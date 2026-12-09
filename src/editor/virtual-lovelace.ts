@@ -9,6 +9,7 @@
  * between zones move between those sections.
  */
 import type {
+  HomeAssistant,
   LovelaceCardConfig,
   Lovelace,
   LovelaceConfig,
@@ -66,6 +67,12 @@ export const sectionPath = (section: number): (string | number)[] => [
   section,
 ];
 
+/** Path of a card of the virtual view (Home Assistant 2026.11+). */
+export const cardPath = (
+  section: number,
+  card: number,
+): (string | number)[] => [...sectionPath(section), "cards", card];
+
 /**
  * Section and card index from a `ll-*-card` event path: `[view, section, card]`
  * before 2026.11, `["views", view, "sections", section, "cards", card]` after.
@@ -84,3 +91,31 @@ export const cardPathFromEvent = (
 
 /** `sessionStorage` key of the dashboard card clipboard (HA 2026.11+). */
 export const CARD_CLIPBOARD_KEY = "dashboardCardClipboard";
+
+/** Whether `hui-section` takes a `path` (Home Assistant 2026.11+). */
+export const sectionUsesPaths = (): boolean => {
+  const ctor = customElements.get("hui-section") as
+    { elementProperties?: Map<PropertyKey, unknown> } | undefined;
+  return ctor?.elementProperties?.has("path") ?? false;
+};
+
+/** A `hui-view` used only for its card action handlers. */
+export type CardActionHandler = HTMLElement & {
+  hass?: HomeAssistant;
+  lovelace?: Lovelace;
+  index?: number;
+};
+
+/**
+ * Home Assistant 2026.11 moved the card actions (delete, copy, cut, paste)
+ * from `hui-section` to `hui-view`, which registers them in its constructor.
+ * A `hui-view` that is never connected never renders, so the editor hands it
+ * those events and Home Assistant runs them on the virtual lovelace with its
+ * own clipboard: the one the edit menus and the card picker read, so "Paste"
+ * shows at once. Undefined before 2026.11 (the sections handle them) or when
+ * `hui-view` is not loaded.
+ */
+export const createCardActionHandler = (): CardActionHandler | undefined => {
+  if (!sectionUsesPaths() || !customElements.get("hui-view")) return undefined;
+  return document.createElement("hui-view") as CardActionHandler;
+};

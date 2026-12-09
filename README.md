@@ -20,7 +20,9 @@ more-info**. A **light more-info for WLED** (secondary color, palette previews,
 effects and presets) lives in its own integration,
 **[WLED More-Info](https://github.com/Cheerpipe/ha-wled-more-info)**.
 
-Requires Home Assistant **2026.10** or newer. 📖 **[Documentation with ~70
+Requires Home Assistant **2026.10** or newer. On **2026.11** and newer, the
+visual editor needs version **0.17.5** or newer: older versions can't add,
+move or edit cards there (YAML still works). 📖 **[Documentation with ~70
 captured examples](docs/README.md)**.
 
 | Popup bound to an entity              | Custom vacuum more-info                            | On a phone                                   |

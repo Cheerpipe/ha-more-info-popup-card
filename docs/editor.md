@@ -36,7 +36,7 @@ Below the options, the popup's cards are a real sections grid in edit mode:
 
 The ⋮ menu of each card has the native entries. **Copy** and **Cut** use the same
 clipboard as the dashboard, so cards can move between the dashboard and any popup.
-**Delete** shows an undo notice inside the editor.
+**Delete** and **Cut** show an undo notice inside the editor.
 
 ![Editor: card menu](images/editor_card_menu.png)
 

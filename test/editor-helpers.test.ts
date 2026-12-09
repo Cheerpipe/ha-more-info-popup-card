@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
+  cardPath,
   cardPathFromEvent,
+  createCardActionHandler,
   createVirtualLovelace,
   sectionPath,
+  sectionUsesPaths,
 } from "../src/editor/virtual-lovelace";
 import { decodeHash } from "../src/history";
 import { computeEntityNameList, deviceInfoLabel } from "../src/ha/entity";
@@ -143,5 +146,55 @@ describe("device info label", () => {
       "ui.dialogs.more_info_control.device_type.service": "Service",
     });
     expect(deviceInfoLabel(hass, "service")).toBe("Service info");
+  });
+});
+
+describe("card actions on Home Assistant 2026.11+", () => {
+  it("builds card paths that the event reader understands", () => {
+    expect(cardPath(2, 3)).toEqual(["views", 0, "sections", 2, "cards", 3]);
+    expect(cardPathFromEvent(cardPath(2, 3))).toEqual({ section: 2, card: 3 });
+  });
+
+  // `customElements` definitions last for the whole file: these run in order.
+  it("has no handler before 2026.11 (hui-section without path)", () => {
+    expect(sectionUsesPaths()).toBe(false);
+    expect(createCardActionHandler()).toBeUndefined();
+  });
+
+  it("has no handler while hui-view is not loaded", () => {
+    customElements.define(
+      "hui-section",
+      class extends HTMLElement {
+        static elementProperties = new Map([["path", {}]]);
+      },
+    );
+    expect(sectionUsesPaths()).toBe(true);
+    expect(createCardActionHandler()).toBeUndefined();
+  });
+
+  it("hands card actions to a detached hui-view", () => {
+    const received: { type: string; detail: unknown }[] = [];
+    customElements.define(
+      "hui-view",
+      class extends HTMLElement {
+        constructor() {
+          super();
+          for (const type of ["ll-copy-card", "ll-paste-card"]) {
+            this.addEventListener(type, (ev) =>
+              received.push({ type, detail: (ev as CustomEvent).detail }),
+            );
+          }
+        }
+      },
+    );
+    const handler = createCardActionHandler();
+    expect(handler?.localName).toBe("hui-view");
+    expect(handler?.isConnected).toBe(false);
+    handler!.dispatchEvent(
+      new CustomEvent("ll-copy-card", { detail: { path: cardPath(1, 0) } }),
+    );
+    expect(received).toEqual([
+      { type: "ll-copy-card", detail: { path: cardPath(1, 0) } },
+    ]);
   });
 });

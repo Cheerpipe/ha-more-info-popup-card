@@ -99,6 +99,7 @@ export const en = {
   "editor.empty": "This popup has no cards yet.",
   "editor.undo": "Undo",
   "editor.card_deleted": "Card deleted",
+  "editor.card_cut": "Card cut",
   "editor.popup_id_invalid": 'Use lowercase letters, digits, "_" and "-" only.',
   "state_card.name": "More-info state",
   "state_card.description":

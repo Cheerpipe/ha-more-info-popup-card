@@ -57,9 +57,13 @@ import {
 import { buildSchema, computeHelper, computeLabel } from "./schema";
 import {
   CARD_CLIPBOARD_KEY,
+  type CardActionHandler,
+  cardPath,
   cardPathFromEvent,
+  createCardActionHandler,
   createVirtualLovelace,
   sectionPath,
+  sectionUsesPaths,
   VIRTUAL_VIEW_INDEX,
 } from "./virtual-lovelace";
 
@@ -79,17 +83,11 @@ type SectionElement = HTMLElement & {
   path?: (string | number)[];
 };
 
-/**
- * Home Assistant 2026.11 gave `hui-section` a `path` and moved the card
- * actions (delete, copy, cut, paste) from `hui-section` up to `hui-view`,
- * which the popup editor is not in: the editor then handles them itself.
+/*
+ * Fallback clipboard for Home Assistant 2026.11+ when `hui-view` is not
+ * loaded: same storage as Home Assistant's, but its edit menus only see a
+ * copy made here after a reload.
  */
-const sectionUsesPaths = (): boolean => {
-  const ctor = customElements.get("hui-section") as
-    { elementProperties?: Map<PropertyKey, unknown> } | undefined;
-  return ctor?.elementProperties?.has("path") ?? false;
-};
-
 const writeCardClipboard = (card: LovelaceCardConfig) => {
   try {
     sessionStorage.setItem(CARD_CLIPBOARD_KEY, JSON.stringify(card));
@@ -167,6 +165,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private readonly _sections = new Map<ZoneId, SectionElement>();
 
   private _sectionsKey?: string;
+
+  /** Virtual lovelace shared by the sections. */
+  private _lovelace?: Lovelace;
+
+  private _actionHandler?: CardActionHandler;
 
   private _undo: ZoneCards[] = [];
 
@@ -307,6 +310,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
         ),
       onToast: this._toast,
     });
+    this._lovelace = lovelace;
     zones.forEach((zone, i) => {
       const section = this._sections.get(zone.id)!;
       section.viewIndex = VIRTUAL_VIEW_INDEX;
@@ -349,6 +353,28 @@ export class MoreInfoPopupCardEditor extends LitElement {
   };
 
   /**
+   * Home Assistant's card action handler (2026.11+), kept up to date with the
+   * editor's `hass` and virtual lovelace.
+   */
+  private _cardActionHandler(): CardActionHandler | undefined {
+    this._actionHandler ??= createCardActionHandler();
+    const handler = this._actionHandler;
+    if (!handler || !this._lovelace) return undefined;
+    handler.hass = this.hass;
+    handler.lovelace = this._lovelace;
+    handler.index = VIRTUAL_VIEW_INDEX;
+    return handler;
+  }
+
+  /** Runs a card action with Home Assistant's handler; false if there is none. */
+  private _runCardAction(type: string, detail: { path: unknown }): boolean {
+    const handler = this._cardActionHandler();
+    if (!handler) return false;
+    handler.dispatchEvent(new CustomEvent(type, { detail }));
+    return true;
+  }
+
+  /**
    * Card actions that `hui-section` no longer handles since 2026.11 (they
    * moved to `hui-view`). Before that, the native handlers run.
    */
@@ -360,17 +386,18 @@ export class MoreInfoPopupCardEditor extends LitElement {
       const zone = path && this._zoneAt(path.section);
       if (!path || !zone) return;
       ev.stopPropagation();
+      if (this._runCardAction(ev.type, ev.detail as { path: unknown })) return;
       const card = this._cards(zone)[path.card];
       switch (ev.type) {
         case "ll-delete-card":
-          this._removeCard(zone, path.card);
+          this._removeCard(zone, path.card, "editor.card_deleted");
           break;
         case "ll-copy-card":
           if (card) writeCardClipboard(card);
           break;
         case "ll-cut-card":
           if (card) writeCardClipboard(card);
-          this._removeCard(zone, path.card, false);
+          this._removeCard(zone, path.card, "editor.card_cut");
           break;
         case "ll-paste-card": {
           const pasted = readCardClipboard();
@@ -387,14 +414,17 @@ export class MoreInfoPopupCardEditor extends LitElement {
   };
 
   /** Removes a card from the grid, with an undo notice. */
-  private _removeCard(zone: ZoneId, index: number, notify = true) {
+  private _removeCard(
+    zone: ZoneId,
+    index: number,
+    message: "editor.card_deleted" | "editor.card_cut",
+  ) {
     const cards = [...this._cards(zone)];
     if (!cards[index]) return;
     cards.splice(index, 1);
     this._setCards({ [zone]: cards });
-    if (!notify) return;
     this._toast({
-      message: localize(this.hass, "editor.card_deleted"),
+      message: localize(this.hass, message),
       action: {
         text: localize(this.hass, "editor.undo"),
         action: this._undoLast,
@@ -402,9 +432,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     });
   }
 
-  /** Forwards copy to the native handler so HA's clipboard cache is updated. */
+  /** Index of a zone's section in the virtual view. */
+  private _sectionIndex(zone: ZoneId): number {
+    return this._zones.findIndex((item) => item.id === zone);
+  }
+
+  /** Copies with Home Assistant's handler so its clipboard is updated. */
   private _copyNative(zone: ZoneId, index: number) {
     if (sectionUsesPaths()) {
+      const path = cardPath(this._sectionIndex(zone), index);
+      if (this._runCardAction("ll-copy-card", { path })) return;
       const card = this._cards(zone)[index];
       if (card) writeCardClipboard(card);
       return;
@@ -463,11 +500,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
   }
 
   private _cut(zone: ZoneId, index: number) {
-    this._copyNative(zone, index);
-    const cards = [...this._cards(zone)];
-    cards.splice(index, 1);
-    this._setCards({ [zone]: cards });
     this._returnToCards();
+    if (
+      sectionUsesPaths() &&
+      this._runCardAction("ll-cut-card", {
+        path: cardPath(this._sectionIndex(zone), index),
+      })
+    )
+      return;
+    this._copyNative(zone, index);
+    this._removeCard(zone, index, "editor.card_cut");
   }
 
   private _cardPicked(ev: CustomEvent<{ config: LovelaceCardConfig }>) {

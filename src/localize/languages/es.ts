@@ -102,6 +102,7 @@ export const es: Record<keyof typeof en, string> = {
   "editor.empty": "Este popup aún no tiene tarjetas.",
   "editor.undo": "Deshacer",
   "editor.card_deleted": "Tarjeta eliminada",
+  "editor.card_cut": "Tarjeta cortada",
   "editor.popup_id_invalid": 'Usa solo minúsculas, números, "_" y "-".',
   "state_card.name": "Estado more-info",
   "state_card.description":
