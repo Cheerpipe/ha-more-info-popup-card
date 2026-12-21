@@ -180,11 +180,14 @@ option you set is applied on top.
 The state header ("Off · 3 hours ago", "66 %") and the big native control.
 Every control with a screenshot: [docs/state-card.md](docs/state-card.md).
 
-Apple TV media players also get a **remote**: a Now playing / Remote switch over
-the native player, with a Siri Remote clickpad (swipes become arrows, tap is
-select), back / TV / play / mute keys, a volume pill you can tap or swipe, and a
-seek slider that can take the color of the cover. It also works with
-`universal` media players and a separate AVR for the volume:
+Media players of Apple TV, Samsung, Android TV (NVIDIA Shield, Google TV
+Streamer, Chromecast with Google TV), Fire TV, Roku and LG TVs also get a
+**remote**: a Now playing / Remote switch over the native player, with a Siri
+Remote clickpad (swipes become arrows, tap is select), back / home / play / mute
+keys, a volume pill you can tap or swipe, and a seek slider that can take the
+color of the cover. Each integration has a key preset; `remote_keys` changes any
+key, or maps every key of an IR blaster, a Harmony hub or scripts. It also works
+with `universal` media players and a separate AVR for the volume:
 [docs/state-card.md#remote](docs/state-card.md#remote).
 
 <img src="docs/images/state_remote.png" alt="Remote view" width="360">
@@ -202,7 +205,10 @@ color: purple # active color of the control: theme color name or any CSS color
 color_off: "#9e9e9e" # inactive color
 button_layout: vertical # push only: vertical | horizontal | square | circle
 show_cancel: true # Cancel button under a running script (trigger, push)
-remote: auto # media players: auto (Apple TV) | none | remote.<id> | media_player.<apple_tv> (for universal players) — adds a Now playing / Remote switch
+remote: auto # media players: auto | none | remote.<id> | media_player.<id> (its device's remote, for universal players) — adds a Now playing / Remote switch
+remote_profile: auto # key preset: auto | apple_tv | samsungtv | androidtv_remote | androidtv | roku | webostv | none
+remote_keys: # optional (YAML): keys of your own, e.g. home: { command: KEY_HOME, hold: KEY_SOURCE }
+remote_device: tv # optional: device of every command (Harmony, Broadlink)
 remote_view: now_playing # view a media player with a remote opens on: now_playing | remote
 audio_entity: media_player.receiver # remote volume and mute go to this media player (AVR)
 haptics: true # haptic feedback of the remote
@@ -324,8 +330,8 @@ cards: []
 ```bash
 npm install
 npm run watch          # rebuilds dist/ on change
-npm run dev:ha         # local Home Assistant 2026.10 on http://localhost:8123
-node dev/onboard.mjs   # creates a test user, the "Popup lab" dashboard and a stand-in Apple TV
+npm run dev:ha         # local Home Assistant 2026.12 on http://localhost:8123
+node dev/onboard.mjs   # creates a test user, the "Popup lab" dashboard and stand-in Apple TV, Samsung, LG and Broadlink devices
 node dev/docs.mjs dashboard   # installs the documentation examples ("Popup docs")
 npm run typecheck && npm run lint && npm test
 ```

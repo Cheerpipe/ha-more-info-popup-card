@@ -195,12 +195,33 @@ export const es: Record<keyof typeof en, string> = {
   "controls.button_layout.circle": "Circular",
   "controls.remote": "Control remoto",
   "controls.remote_helper":
-    "Reproductores: automático busca el control remoto del dispositivo (Apple TV), ninguno lo oculta. Elige un remote, o el reproductor Apple TV cuyo control remoto usar (para reproductores universal o de grupo).",
+    "Reproductores: automático busca el control remoto del dispositivo, ninguno lo oculta. Elige un remote, o el reproductor cuyo control remoto usar (para reproductores universal o de grupo).",
   "controls.remote.auto": "Automático",
   "controls.remote.none": "Ninguno",
   "controls.audio_entity": "Entidad de audio",
   "controls.audio_entity_helper":
     "Vista Remoto: reproductor que recibe el volumen y el silencio (un AVR o sistema de sonido). Vacío: los envía el control remoto.",
+  "controls.remote_keys_section": "Teclas del control remoto",
+  "controls.remote_profile": "Preset de teclas",
+  "controls.remote_profile_helper":
+    "Qué envían las teclas. Automático usa el preset de la integración del control remoto.",
+  "controls.remote_profile.auto": "Automático",
+  "controls.remote_profile.auto_detected": "Automático ({preset})",
+  "controls.remote_profile.auto_missing":
+    "Automático: sin preset para {integration}",
+  "controls.remote_profile.none": "Ninguno (teclas en YAML)",
+  "controls.remote_profile.apple_tv": "Apple TV",
+  "controls.remote_profile.samsungtv": "Samsung Smart TV",
+  "controls.remote_profile.androidtv_remote":
+    "Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast con Google TV)",
+  "controls.remote_profile.androidtv":
+    "Android Debug Bridge (Fire TV, Android TV)",
+  "controls.remote_profile.roku": "Roku",
+  "controls.remote_profile.webostv": "LG webOS TV",
+  "controls.remote_device": "Dispositivo del control",
+  "controls.remote_device_helper":
+    "Dispositivo al que va cada comando: un dispositivo del hub Harmony, o el de los comandos aprendidos de Broadlink.",
+  "controls.remote_keys": "Teclas definidas en YAML",
   "controls.remote_view": "El reproductor abre en",
   "controls.remote_view.now_playing": "Reproduciendo",
   "controls.remote_view.remote": "Remoto",
@@ -247,5 +268,12 @@ export const es: Record<keyof typeof en, string> = {
   "remote.view.remote": "Remoto",
   "remote.clickpad": "Clickpad",
   "remote.home": "TV",
+  "remote.home_screen": "Inicio",
+  "remote.no_preset":
+    "{integration} no tiene preset de teclas. Elige un preset en las opciones de la card, o define las teclas en YAML (remote_keys).",
+  "remote.no_keys":
+    "El clickpad no tiene teclas. Defínelas en YAML (remote_keys) o elige un preset de teclas.",
+  "remote.missing_device":
+    "{integration} necesita el dispositivo a controlar: define el dispositivo del control (remote_device).",
   "remote.not_found": "No se encontró un control remoto para esta entidad.",
 };

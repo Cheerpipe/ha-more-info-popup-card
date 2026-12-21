@@ -192,9 +192,30 @@ export const en = {
   "controls.button_layout.circle": "Circle",
   "controls.remote": "Remote",
   "controls.remote_helper":
-    "Media players: automatic finds the remote of the device (Apple TV), none hides it. Pick a remote, or the Apple TV media player whose remote to use (for universal or group media players).",
+    "Media players: automatic finds the remote of the device, none hides it. Pick a remote, or the media player whose remote to use (for universal or group media players).",
   "controls.remote.auto": "Automatic",
   "controls.remote.none": "None",
+  "controls.remote_keys_section": "Remote keys",
+  "controls.remote_profile": "Key preset",
+  "controls.remote_profile_helper":
+    "What the keys send. Automatic picks the preset of the remote's integration.",
+  "controls.remote_profile.auto": "Automatic",
+  "controls.remote_profile.auto_detected": "Automatic ({preset})",
+  "controls.remote_profile.auto_missing":
+    "Automatic: no preset for {integration}",
+  "controls.remote_profile.none": "None (keys from YAML)",
+  "controls.remote_profile.apple_tv": "Apple TV",
+  "controls.remote_profile.samsungtv": "Samsung Smart TV",
+  "controls.remote_profile.androidtv_remote":
+    "Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast with Google TV)",
+  "controls.remote_profile.androidtv":
+    "Android Debug Bridge (Fire TV, Android TV)",
+  "controls.remote_profile.roku": "Roku",
+  "controls.remote_profile.webostv": "LG webOS TV",
+  "controls.remote_device": "Remote device",
+  "controls.remote_device_helper":
+    "Device every command goes to: a Harmony hub device, or the device of Broadlink learned commands.",
+  "controls.remote_keys": "Keys set in YAML",
   "controls.audio_entity": "Audio entity",
   "controls.audio_entity_helper":
     "Remote view: media player that takes the volume and mute (an AVR or sound system). Empty: the remote sends them.",
@@ -244,5 +265,12 @@ export const en = {
   "remote.view.remote": "Remote",
   "remote.clickpad": "Clickpad",
   "remote.home": "TV",
+  "remote.home_screen": "Home",
+  "remote.no_preset":
+    "{integration} has no key preset. Choose a key preset in the card options, or set the keys in YAML (remote_keys).",
+  "remote.no_keys":
+    "The clickpad has no keys. Set them in YAML (remote_keys), or choose a key preset.",
+  "remote.missing_device":
+    "{integration} needs the device to control: set the remote device (remote_device).",
   "remote.not_found": "No remote found for this entity.",
 } as const;

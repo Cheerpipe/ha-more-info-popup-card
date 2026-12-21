@@ -49,7 +49,12 @@ import { resolveIconPath } from "../ha/icons";
 import "./trigger-control";
 import "./remote-control";
 import { localize } from "../localize/localize";
-import { companionMediaPlayer, resolveRemote } from "./remote-profiles";
+import type { RemoteKeyValue } from "./remote-keymap";
+import {
+  companionMediaPlayer,
+  remoteTarget,
+  type RemoteKey,
+} from "./remote-profiles";
 import {
   ALARM_DISARM_STATES,
   blankBeforePercent,
@@ -123,11 +128,21 @@ export interface StateCardConfig extends LovelaceCardConfig {
   color_off?: string;
   /**
    * Remote of a media player: `auto` (default) finds the remote on the
-   * device of supported integrations (Apple TV), `none` hides it, or a
-   * `remote.*` entity. It adds a Now playing / Remote switch to the media
-   * player control and is the remote of `control: remote`.
+   * device of integrations with a key preset, `none` hides it, a `remote.*`
+   * entity, or the media player whose device's remote to use. It adds a
+   * Now playing / Remote switch to the media player control and is the
+   * remote of `control: remote`.
    */
   remote?: string;
+  /**
+   * Key preset: `auto` (default, the preset of the remote's integration),
+   * a preset id (`remote-profiles.ts`) or `none` (keys from `remote_keys`).
+   */
+  remote_profile?: string;
+  /** `device` of every `remote.send_command` (Harmony, Broadlink). */
+  remote_device?: string;
+  /** Keys sent instead of the preset's, by key name (`remote-keymap.ts`). */
+  remote_keys?: Partial<Record<RemoteKey, RemoteKeyValue>>;
   /**
    * Media player that takes the remote's volume and mute: an AVR or sound
    * system driven apart from the TV box. Unset, the remote sends them.
@@ -1191,46 +1206,55 @@ export class MoreInfoStateCard extends LitElement {
     );
   }
 
-  /** Remote entity and media player of `control: remote`. */
+  /** Remote entity and media players of `control: remote`. */
   private _remoteEntities(stateObj: HassEntity) {
     const hass = this.hass!;
     const entityId = stateObj.entity_id;
     if (computeDomain(entityId) === "remote") {
-      return {
-        remote: entityId,
-        mediaPlayer: companionMediaPlayer(hass, entityId),
-      };
+      const mediaPlayer = companionMediaPlayer(hass, entityId);
+      return { remote: entityId, device: mediaPlayer, mediaPlayer };
     }
-    const option = this._config!.remote;
-    return {
-      remote: resolveRemote(
-        hass,
-        entityId,
-        option === "none" ? "auto" : option,
-      ),
-      mediaPlayer: entityId,
-    };
+    const config = this._config!;
+    const target = remoteTarget(hass, entityId, {
+      ...config,
+      remote: config.remote === "none" ? "auto" : config.remote,
+    });
+    return target ? { ...target, mediaPlayer: entityId } : undefined;
   }
 
-  private _remoteControl(remote: string, mediaPlayer: string | undefined) {
+  private _remoteControl(target: {
+    remote?: string;
+    device?: string;
+    mediaPlayer?: string;
+  }) {
+    const config = this._config!;
     return html`<more-info-popup-remote-control
       .hass=${this.hass}
-      .remote=${remote}
-      .mediaPlayer=${mediaPlayer}
-      .haptics=${this._config!.haptics !== false}
-      .audioEntity=${this._config!.audio_entity}
-      .seekColor=${this._config!.seek_color ?? "theme"}
+      .remote=${target.remote}
+      .device=${target.device}
+      .mediaPlayer=${target.mediaPlayer}
+      .options=${{
+        remote_profile: config.remote_profile,
+        remote_device: config.remote_device,
+        remote_keys: config.remote_keys,
+      }}
+      .haptics=${config.haptics !== false}
+      .audioEntity=${config.audio_entity}
+      .seekColor=${config.seek_color ?? "theme"}
     ></more-info-popup-remote-control>`;
   }
 
   private _remote(stateObj: HassEntity) {
-    const { remote, mediaPlayer } = this._remoteEntities(stateObj);
-    if (!remote || !this.hass!.states[remote]) {
+    const target = this._remoteEntities(stateObj);
+    if (
+      !target ||
+      (target.remote ? !this.hass!.states[target.remote] : !target.device)
+    ) {
       return html`<ha-alert alert-type="info">
         ${localize(this.hass, "remote.not_found")}
       </ha-alert>`;
     }
-    return this._remoteControl(remote, mediaPlayer);
+    return this._remoteControl(target);
   }
 
   /**
@@ -1239,12 +1263,10 @@ export class MoreInfoStateCard extends LitElement {
    */
   private _mediaPlayer(stateObj: HassEntity, element: HTMLElement) {
     const hass = this.hass!;
-    const remote = resolveRemote(
-      hass,
-      stateObj.entity_id,
-      this._config!.remote,
-    );
-    if (!remote || !hass.states[remote]) return element;
+    const target = remoteTarget(hass, stateObj.entity_id, this._config!);
+    if (!target || (target.remote && !hass.states[target.remote])) {
+      return element;
+    }
     const current = this._remoteView;
     const select = (view: RemoteView) => {
       if (view === current) return;
@@ -1271,7 +1293,11 @@ export class MoreInfoStateCard extends LitElement {
           `,
         )}
       </div>
-      ${current === "remote" ? this._remoteControl(remote, stateObj.entity_id) : element}
+      ${
+        current === "remote"
+          ? this._remoteControl({ ...target, mediaPlayer: stateObj.entity_id })
+          : element
+      }
     `;
   }
 

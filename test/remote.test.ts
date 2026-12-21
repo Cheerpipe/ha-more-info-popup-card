@@ -12,8 +12,9 @@ import {
 import {
   companionMediaPlayer,
   companionRemote,
+  REMOTE_PROFILES,
   remoteChoices,
-  remoteProfile,
+  remoteTarget,
   resolveRemote,
 } from "../src/controls/remote-profiles";
 import {
@@ -304,13 +305,66 @@ describe("remote profiles", () => {
     ]);
   });
 
-  it("maps the keys to Apple TV commands", () => {
-    const profile = remoteProfile(home, "remote.living");
-    expect(profile.commands.back).toBe("menu");
-    expect(profile.commands.home).toBe("home");
-    expect(profile.commands.power_off).toBe("turn_off");
+  it("keeps the Apple TV commands", () => {
+    const profile = REMOTE_PROFILES.apple_tv!;
+    expect(profile.keys.back).toBe("menu");
+    expect(profile.keys.home).toBe("home");
+    expect(profile.keys.power_off).toBe("turn_off");
     expect(profile.holdable).toContain("select");
     expect(profile.holdable).not.toContain("volume_up");
+  });
+
+  it("finds the remote of every integration with a preset", () => {
+    const tvs = hass({
+      "media_player.samsung": { device_id: "s", platform: "samsungtv" },
+      "remote.samsung": { device_id: "s", platform: "samsungtv" },
+      "media_player.shield": { device_id: "g", platform: "androidtv_remote" },
+      "remote.shield": { device_id: "g", platform: "androidtv_remote" },
+      "media_player.fire": { device_id: "f", platform: "androidtv" },
+      "remote.fire": { device_id: "f", platform: "androidtv" },
+      "media_player.roku": { device_id: "r", platform: "roku" },
+      "remote.roku": { device_id: "r", platform: "roku" },
+    });
+    expect(companionRemote(tvs, "media_player.samsung")).toBe("remote.samsung");
+    expect(companionRemote(tvs, "media_player.shield")).toBe("remote.shield");
+    expect(companionRemote(tvs, "media_player.fire")).toBe("remote.fire");
+    expect(companionRemote(tvs, "media_player.roku")).toBe("remote.roku");
+  });
+
+  it("drives the media player of integrations without a remote", () => {
+    const lg = hass({
+      "media_player.lg": { device_id: "lg", platform: "webostv" },
+      "media_player.kitchen": { device_id: "k", platform: "sonos" },
+      "media_player.tv": { platform: "universal" },
+    });
+    expect(remoteTarget(lg, "media_player.lg", {})).toEqual({
+      device: "media_player.lg",
+    });
+    expect(remoteTarget(lg, "media_player.lg", { remote: "none" })).toBe(
+      undefined,
+    );
+    // A universal media player in front of the LG.
+    expect(
+      remoteTarget(lg, "media_player.tv", { remote: "media_player.lg" }),
+    ).toEqual({ device: "media_player.lg" });
+    // Other media players get one only with keys of their own.
+    expect(remoteTarget(lg, "media_player.kitchen", {})).toBeUndefined();
+    expect(
+      remoteTarget(lg, "media_player.kitchen", {
+        remote_keys: { up: { perform_action: "script.up" } },
+      }),
+    ).toEqual({ device: "media_player.kitchen" });
+    expect(remoteChoices(lg)).toEqual(["media_player.lg"]);
+  });
+
+  it("targets the remote and keeps the card's media player", () => {
+    expect(remoteTarget(home, "media_player.living", {})).toEqual({
+      remote: "remote.living",
+      device: "media_player.living",
+    });
+    expect(
+      remoteTarget(home, "media_player.kitchen", { remote: "remote.other" }),
+    ).toEqual({ remote: "remote.other", device: "media_player.kitchen" });
   });
 });
 

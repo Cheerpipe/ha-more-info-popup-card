@@ -13,7 +13,15 @@ import {
 import { computeStateName } from "../ha/entity";
 import type { HomeAssistant } from "../ha/types";
 import { computeDomain } from "../ha/entity";
-import { remoteChoices, resolveRemote } from "./remote-profiles";
+import { DEVICE_PLATFORMS, integrationName, presetFor } from "./remote-keymap";
+import {
+  companionMediaPlayer,
+  platformOf,
+  remoteChoices,
+  remoteTarget,
+  REMOTE_PROFILE_IDS,
+  type RemoteTarget,
+} from "./remote-profiles";
 import type { StateCardConfig } from "./state-card";
 import {
   defaultShowState,
@@ -68,6 +76,84 @@ const remoteSelector = (hass: HomeAssistant | undefined) => ({
   },
 });
 
+/** What the remote of this config drives, for the editor. */
+const editorRemote = (
+  config: Partial<StateCardConfig>,
+  hass: HomeAssistant | undefined,
+  control: StateControlName | undefined,
+): RemoteTarget | undefined => {
+  const entity = config.entity;
+  if (!hass || !entity) return undefined;
+  if (computeDomain(entity) === "remote") {
+    return control === "remote"
+      ? { remote: entity, device: companionMediaPlayer(hass, entity) }
+      : undefined;
+  }
+  if (control !== "media_player" && control !== "remote") return undefined;
+  return remoteTarget(hass, entity, {
+    ...config,
+    remote:
+      control === "remote" && config.remote === "none" ? "auto" : config.remote,
+  });
+};
+
+/**
+ * `remote_profile` option: automatic (named after the preset it finds, or
+ * the integration that has none), the presets, or none.
+ */
+const profileSelector = (
+  hass: HomeAssistant | undefined,
+  config: Partial<StateCardConfig>,
+) => {
+  const stateObj = config.entity ? hass?.states[config.entity] : undefined;
+  const target =
+    hass && stateObj
+      ? editorRemote(
+          config,
+          hass,
+          resolveStateControl(config.control, stateObj),
+        )
+      : undefined;
+  const detected =
+    hass && target
+      ? presetFor(hass, {
+          ...target,
+          options: { remote_profile: "auto" },
+        })
+      : {};
+  const auto = detected.profile
+    ? localize(lang(), "controls.remote_profile.auto_detected", {
+        preset: localize(
+          lang(),
+          `controls.remote_profile.${detected.profile.id}` as TranslationKey,
+        ),
+      })
+    : hass && detected.unsupported
+      ? localize(lang(), "controls.remote_profile.auto_missing", {
+          integration: integrationName(hass, detected.unsupported),
+        })
+      : localize(lang(), "controls.remote_profile.auto");
+  return {
+    select: {
+      mode: "dropdown",
+      options: [
+        { value: "auto", label: auto },
+        ...REMOTE_PROFILE_IDS.map((value) => ({
+          value,
+          label: localize(
+            lang(),
+            `controls.remote_profile.${value}` as TranslationKey,
+          ),
+        })),
+        {
+          value: "none",
+          label: localize(lang(), "controls.remote_profile.none"),
+        },
+      ],
+    },
+  };
+};
+
 /** Controls that take `icon` / `color` (the others draw their own icons). */
 const ICON_CONTROLS: readonly (StateControlName | undefined)[] = [
   "toggle",
@@ -103,10 +189,10 @@ export const stateCardOptions = (
   const domain = computeDomain(entity);
   const showState = config.show_state ?? defaultShowState(entity, control);
   const mediaPlayer = domain === "media_player";
+  const target = editorRemote(config, hass, control);
   const withRemote =
-    control === "remote" ||
-    (control === "media_player" &&
-      Boolean(resolveRemote(hass, entity, config.remote)));
+    control === "remote" || (control === "media_player" && Boolean(target));
+  const remotePlatform = hass ? platformOf(hass, target?.remote) : undefined;
   const options: [string, boolean][] = [
     ["show_last_changed", showState],
     [
@@ -123,6 +209,18 @@ export const stateCardOptions = (
     [
       "remote",
       mediaPlayer && (control === "media_player" || control === "remote"),
+    ],
+    ["remote_profile", Boolean(target)],
+    [
+      "remote_device",
+      Boolean(target) &&
+        (DEVICE_PLATFORMS.includes(remotePlatform ?? "") ||
+          config.remote_profile === "none" ||
+          Boolean(config.remote_device)),
+    ],
+    [
+      "remote_keys",
+      Boolean(target) && Object.keys(config.remote_keys ?? {}).length > 0,
     ],
     ["remote_view", control === "media_player" && withRemote],
     ["audio_entity", withRemote],
@@ -164,14 +262,18 @@ export const stateCardForm = () => ({
   schema: (
     hass: HomeAssistant | undefined,
     config: Partial<StateCardConfig> = {},
-  ) => filterSchema(stateCardSchema(hass), stateCardOptions(config, hass)),
+  ) =>
+    filterSchema(stateCardSchema(hass, config), stateCardOptions(config, hass)),
   computeLabel,
   computeHelper: (schema: { name: string }) =>
     localize(lang(), `controls.${schema.name}_helper` as TranslationKey) ||
     undefined,
 });
 
-const stateCardSchema = (hass: HomeAssistant | undefined): FormField[] => [
+const stateCardSchema = (
+  hass: HomeAssistant | undefined,
+  config: Partial<StateCardConfig>,
+): FormField[] => [
   { name: "entity", required: true, selector: { entity: {} } },
   {
     name: "control",
@@ -208,6 +310,13 @@ const stateCardSchema = (hass: HomeAssistant | undefined): FormField[] => [
     ),
   },
   { name: "remote", selector: remoteSelector(hass) },
+  { name: "remote_profile", selector: profileSelector(hass, config) },
+  { name: "remote_device", selector: { text: {} } },
+  {
+    name: "remote_keys",
+    type: "constant",
+    value: Object.keys(config.remote_keys ?? {}).join(", "),
+  },
   { name: "audio_entity", selector: { entity: { domain: "media_player" } } },
   {
     name: "",
