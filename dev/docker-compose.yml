@@ -1,7 +1,7 @@
 # Local Home Assistant for development: `npm run dev:ha`, then http://localhost:8123
 services:
   homeassistant:
-    image: ghcr.io/home-assistant/home-assistant:2026.10
+    image: ghcr.io/home-assistant/home-assistant:2026.12
     container_name: more-info-popup-card-ha
     ports:
       - "8123:8123"

@@ -1,0 +1,10 @@
+{
+  "domain": "samsungtv",
+  "name": "Fake Samsung TV (dev)",
+  "version": "0.0.1",
+  "config_flow": true,
+  "documentation": "https://example.invalid",
+  "codeowners": [],
+  "iot_class": "local_push",
+  "requirements": []
+}

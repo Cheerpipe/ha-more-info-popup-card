@@ -10,10 +10,14 @@ dist/*.map
 # database, logs, caches) is generated on first start.
 dev/config/*
 !dev/config/configuration.yaml
-# Stand-in Apple TV (media player + remote) for the state card remote docs.
+# Stand-ins (Apple TV, Samsung TV, LG webOS, Broadlink) for the state card
+# remote docs and tests.
 !dev/config/custom_components/
 dev/config/custom_components/*
 !dev/config/custom_components/apple_tv/
+!dev/config/custom_components/samsungtv/
+!dev/config/custom_components/webostv/
+!dev/config/custom_components/broadlink/
 __pycache__/
 
 # Dev credentials written by dev/onboard.mjs
