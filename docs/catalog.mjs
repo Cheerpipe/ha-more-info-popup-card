@@ -587,23 +587,27 @@ export const PAGES = [
       {
         title: "Remote",
         text: [
-          "Media players of the Apple TV integration get the remote of their device: a **Now playing / Remote** switch above the native media player control. Nothing to configure (`remote: auto`); other media players are unchanged. The Remote view draws the Siri Remote with the shapes and colors of the native controls.",
+          "Media players get the remote of their device: a **Now playing / Remote** switch above the native media player control. Nothing to configure (`remote: auto`) for the integrations with a key preset: Apple TV, Samsung Smart TV, Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast with Google TV), Android Debug Bridge (Fire TV, Android TV), Roku and LG webOS TV. Other media players are unchanged unless you set their keys. The Remote view draws the Siri Remote with the shapes and colors of the native controls.",
           "",
-          "- **Clickpad.** The ring clicks the arrows (held, they repeat). The center works like the touch surface as far as the integration allows: it only takes key presses, so a drag sends one arrow every few millimeters, a fast flick adds a few more, and a finger that stays still after a drag keeps scrolling that way. A tap is select; a long press holds select (context menu). Arrow keys and Enter drive the focused clickpad.",
-          "- **Buttons.** Back, TV (held: Control Center), play / pause, mute and the volume pill. The pill steps with a tap on + or −, repeats while held, and also takes a swipe up or down anywhere on it: a step every few millimeters, then on while the finger stays still, with the pill stretching toward where the volume goes. Mute uses `media_player.volume_mute` and shows when the media player supports it.",
+          "- **Clickpad.** The ring clicks the arrows (held, they repeat). The center works like the touch surface as far as the integration allows: it only takes key presses, so a drag sends one arrow every few millimeters, a fast flick adds a few more, and a finger that stays still after a drag keeps scrolling that way. A tap is select; a long press holds select where the integration can hold a key (Apple TV: context menu). Arrow keys and Enter drive the focused clickpad.",
+          "- **Buttons.** Back, home (the TV key on Apple TV; held: Control Center), play / pause, mute and the volume pill. The pill steps with a tap on + or −, repeats while held, and also takes a swipe up or down anywhere on it: a step every few millimeters, then on while the finger stays still, with the pill stretching toward where the volume goes. A key with nothing to send is left out, and the others keep their place.",
+          "- **Media player first.** Play / pause, volume, mute and power use the media player of the device where it supports them and the preset has no key of its own: power always goes through `media_player.turn_on` / `turn_off` (the turn on trigger and Wake-on-LAN of Samsung and LG, the Frame TV power off, the on / off commands of ADB), play / pause through `media_player.media_play_pause` when the preset has no toggle (Samsung, LG), and mute through `media_player.volume_mute`, which also shows when it is muted.",
           "- **Now playing strip.** Cover, title, power and, for media players that can seek, a seek slider: it follows the playback, shows the target time while dragged and seeks on release (arrow keys jump 10 s). `seek_color` colors it: `theme` (default), `art` (the dominant color of the cover, kept readable on light and dark themes) or any theme or CSS color.",
-          "- **Commands.** They go through `remote.send_command` one call at a time, merged with `num_repeats` when they come faster than the device answers; repeats still waiting are dropped when the finger leaves, so the focus stops with it.",
+          "- **Commands.** They go one call at a time; `remote.send_command` merges presses into `num_repeats` when they come faster than the device answers, and repeats still waiting are dropped when the finger leaves, so the focus stops with it. A command the device refuses shows Home Assistant's error toast.",
           "- **Haptics.** Keys and gestures give haptic feedback in the companion apps (and vibrate in Android browsers); `haptics: false` turns it off.",
           "",
           "| Option | Default | |",
           "| --- | --- | --- |",
-          "| `remote` | `auto` | `auto` finds the remote of the device (Apple TV), `none` hides it, a `remote.*` entity uses that remote, and another media player uses the remote of its device (for `universal`, group or template media players) |",
+          "| `remote` | `auto` | `auto` finds the remote of the device, `none` hides it, a `remote.*` entity uses that remote, and another media player uses the remote of its device (for `universal`, group or template media players) |",
+          "| `remote_profile` | `auto` | Key preset: `auto` (the preset of the remote's integration), `apple_tv`, `samsungtv`, `androidtv_remote`, `androidtv`, `roku`, `webostv`, or `none` (only `remote_keys`) |",
+          "| `remote_keys` | | Keys of your own, over the preset's (YAML only, see [Key presets and your own keys](#key-presets-and-your-own-keys)) |",
+          "| `remote_device` | | `device` of every command: a Harmony hub device, or the device of Broadlink learned commands |",
           "| `remote_view` | `now_playing` | View the media player opens on: `now_playing` or `remote` |",
           "| `audio_entity` | | Media player that takes the volume and mute instead of the remote (an AVR or sound system) |",
           "| `seek_color` | `theme` | `theme`, `art` or a color |",
           "| `haptics` | `true` | Haptic feedback of keys and gestures |",
           "",
-          "`control: remote` shows the remote alone. The visual editor lists the remotes and Apple TV media players for `remote`. The screenshots use the stand-in Apple TV of the dev instance (`dev/config/custom_components/apple_tv`).",
+          "`control: remote` shows the remote alone. The visual editor lists the remotes and the media players of supported integrations for `remote`, and names the preset it found under Key preset. The screenshots use the stand-in Apple TV of the dev instance (`dev/config/custom_components/apple_tv`).",
         ].join("\n"),
         examples: [
           inPopup(
@@ -654,6 +658,210 @@ export const PAGES = [
               audio_entity: "media_player.living_room_receiver",
               remote_view: "remote",
             }),
+          ),
+        ],
+      },
+      {
+        title: "Key presets and your own keys",
+        text: [
+          "`remote_keys` sets keys of your own over the preset: one line per key you change. Keys: `up`, `down`, `left`, `right`, `select`, `back`, `home`, `play_pause`, `volume_up`, `volume_down`, `mute`, `power` (a toggle, for IR remotes), `power_on`, `power_off`. A key takes:",
+          "",
+          "- a command of `remote.send_command` (`KEY_ENTER`), or a list of them sent in one call;",
+          "- `false`, which leaves the key out;",
+          "- `command` with an optional `device` (Harmony, Broadlink) and `hold`;",
+          "- any action: `perform_action` with `data` and `target`, the same shape as a card's tap action (`action: perform-action` is accepted). Without a `target`, `remote.*` actions go to the remote, and `media_player.*` and the actions of the device's own integration (`webostv.button`, `androidtv.adb_command`…) to its media player. Other actions (scripts, buttons) set their own.",
+          "",
+          "`hold` is what a long press sends: `true` holds the same command (`hold_secs`; only Apple TV, Android TV Remote and Harmony can hold a key), `false` makes it a normal press, and a command or an action sends that instead. Keys of integrations without a preset come only from `remote_keys`: the remote says so while the clickpad has none.",
+          "",
+          "To use the same keys for every TV of one integration, set them once in a popup that matches them all (`match` with `integration`, and `entity: this`): see the last example.",
+        ].join("\n"),
+        examples: [
+          snippet(
+            "state_remote_samsung",
+            "Samsung TV",
+            "Nothing to set: `remote: auto` finds the remote of the Samsung Smart TV integration. To turn the TV on, add an automation on the device's *Device is requested to turn on* trigger that sends Wake-on-LAN: the power button then uses `media_player.turn_on`. Here the home key opens the source list when held, and play / pause is left out.",
+            state("media_player.samsung_tv", {
+              remote_view: "remote",
+              remote_keys: {
+                home: { command: "KEY_HOME", hold: "KEY_SOURCE" },
+                play_pause: false,
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_apple_tv",
+            "Apple TV",
+            "Nothing to set. Holding the TV key opens Control Center and holding select the context menu.",
+            state("media_player.living_room_apple_tv"),
+          ),
+          snippet(
+            "state_remote_shield",
+            "NVIDIA Shield (Android TV Remote)",
+            "Nothing to set with the Android TV Remote integration. Its keys can be held: here home opens the settings when held, and back holds.",
+            state("media_player.shield", {
+              remote_keys: {
+                home: { command: "HOME", hold: "SETTINGS" },
+                back: { command: "BACK", hold: true },
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_shield_adb",
+            "NVIDIA Shield or Android TV over ADB",
+            "Nothing to set with the Android Debug Bridge integration: its remote takes the key names of `androidtv` and shell commands.",
+            state("media_player.shield_adb"),
+          ),
+          snippet(
+            "state_remote_fire_tv",
+            "Fire TV",
+            "Fire TV works with the Android Debug Bridge integration (it has no Android TV Remote service): nothing to set. ADB can't hold a key; a long press can send a shell command instead.",
+            state("media_player.fire_tv", {
+              remote_keys: {
+                select: {
+                  command: "CENTER",
+                  hold: "input keyevent --longpress 23",
+                },
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_google_tv",
+            "Google TV Streamer or Chromecast with Google TV",
+            "Nothing to set on the media player of the Android TV Remote integration. On the Google Cast media player (another integration and device), point `remote` at the remote.",
+            state("media_player.living_room_chromecast", {
+              remote: "remote.living_room_chromecast",
+            }),
+          ),
+          snippet(
+            "state_remote_roku",
+            "Roku",
+            "Nothing to set. With an AVR for the volume:",
+            state("media_player.roku_ultra", {
+              audio_entity: "media_player.receiver",
+            }),
+          ),
+          snippet(
+            "state_remote_lg",
+            "LG webOS TV",
+            "LG TVs have no remote entity: the keys are `webostv.button` actions on the media player, and volume, mute, play / pause and power come from it. Nothing to set; here home opens the quick settings when held and back is Exit.",
+            state("media_player.lg_c3", {
+              remote_keys: {
+                home: {
+                  perform_action: "webostv.button",
+                  data: { button: "HOME" },
+                  hold: {
+                    perform_action: "webostv.button",
+                    data: { button: "MENU" },
+                  },
+                },
+                back: {
+                  perform_action: "webostv.button",
+                  data: { button: "EXIT" },
+                },
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_bravia",
+            "Sony Bravia",
+            "No preset yet (its key names wait for a test on a TV): the IRCC names of `braviatv`. Volume, mute, play / pause and power come from the media player.",
+            state("media_player.bravia", {
+              remote_keys: {
+                up: "Up",
+                down: "Down",
+                left: "Left",
+                right: "Right",
+                select: "Confirm",
+                back: "Return",
+                home: "Home",
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_broadlink",
+            "Broadlink IR (a TV with no media player)",
+            "The names learned with `remote.learn_command`, for the device in `remote_device`. `power` is a toggle: it shows as a key of its own when there is no media player.",
+            state("remote.broadlink_living_room", {
+              control: "remote",
+              remote_device: "tv",
+              remote_keys: {
+                up: "up",
+                down: "down",
+                left: "left",
+                right: "right",
+                select: "ok",
+                back: "back",
+                home: "home",
+                volume_up: "vol_up",
+                volume_down: "vol_down",
+                mute: "mute",
+                power: "power",
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_harmony",
+            "Harmony hub",
+            "The command names of the hub's devices (`harmony_<id>.conf`); a key's own `device` sends the volume to the AVR. Power starts and stops an activity.",
+            state("media_player.living_room", {
+              remote: "remote.harmony_hub",
+              remote_device: "Apple TV",
+              remote_keys: {
+                up: "DirectionUp",
+                down: "DirectionDown",
+                left: "DirectionLeft",
+                right: "DirectionRight",
+                select: "Select",
+                back: "Menu",
+                home: "Home",
+                play_pause: "Play",
+                volume_up: { command: "VolumeUp", device: "Denon AV Receiver" },
+                volume_down: {
+                  command: "VolumeDown",
+                  device: "Denon AV Receiver",
+                },
+                mute: { command: "Mute", device: "Denon AV Receiver" },
+                power_on: {
+                  perform_action: "remote.turn_on",
+                  data: { activity: "Watch Apple TV" },
+                },
+                power_off: { perform_action: "remote.turn_off" },
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_scripts",
+            "Anything Home Assistant can drive",
+            "Scripts, buttons or any action as keys, for a device with no remote entity.",
+            state("media_player.projector", {
+              remote_keys: {
+                up: { perform_action: "script.projector_up" },
+                down: { perform_action: "script.projector_down" },
+                select: {
+                  perform_action: "button.press",
+                  target: { entity_id: "button.projector_enter" },
+                },
+              },
+            }),
+          ),
+          snippet(
+            "state_remote_match",
+            "The same keys for every TV of an integration",
+            "One popup for all the Samsung TVs, opened in place of their more-info.",
+            {
+              type: POPUP,
+              popup_id: "samsung_tvs",
+              replace_more_info: true,
+              match: { integration: "samsungtv", domain: "media_player" },
+              cards: [
+                state("this", {
+                  remote_view: "remote",
+                  remote_keys: {
+                    home: { command: "KEY_HOME", hold: "KEY_SOURCE" },
+                  },
+                }),
+              ],
+            },
           ),
         ],
       },

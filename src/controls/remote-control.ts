@@ -1,9 +1,11 @@
 /**
- * `remote` control of the state card: the Siri Remote of an Apple TV drawn
- * with the shapes of the native controls. A round clickpad (the ring clicks
- * the arrows, the center takes drags, taps and long presses) over the
- * buttons of the remote: back, TV, play / pause, volume and mute. With a
- * media player, a strip above shows what is playing and the power button.
+ * `remote` control of the state card: the Siri Remote drawn with the shapes
+ * of the native controls. A round clickpad (the ring clicks the arrows, the
+ * center takes drags, taps and long presses) over the buttons of the
+ * remote: back, home, play / pause, volume and mute. With a media player, a
+ * strip above shows what is playing and the power button. What each key
+ * sends comes from the keymap (`remote-keymap.ts`): keys with nothing to
+ * send are left out.
  */
 import { css, html, LitElement, nothing, svg } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -27,13 +29,18 @@ import {
   VolumeTracker,
 } from "./remote-gestures";
 import { formatMediaTime, mediaPosition } from "./media-time";
-import { remoteProfile, type RemoteKey } from "./remote-profiles";
+import {
+  callEntity,
+  hasClickpad,
+  integrationName,
+  isSendCommand,
+  MediaFeature,
+  resolveKeymap,
+  type Keymap,
+} from "./remote-keymap";
+import type { RemoteKey, RemoteOptions } from "./remote-profiles";
 
 export const REMOTE_CONTROL_TAG = "more-info-popup-remote-control";
-
-/** `MediaPlayerEntityFeature` (`src/data/media-player.ts`). */
-const SEEK = 2;
-const VOLUME_MUTE = 8;
 
 /** Arrow keys on the seek slider jump this much (s). */
 const SEEK_KEY_STEP = 10;
@@ -68,6 +75,7 @@ const ICONS = {
   minus: svg`<path d="M8 14h12" />`,
   mute: svg`<path d="M8 11h3.5L16 7v14l-4.5-4H8z" /><path d="M6 7l16 15" />`,
   power: svg`<path d="M14 5v8" /><path d="M9 8.2a8 8 0 1 0 10 0" />`,
+  home: svg`<path d="M5.5 12.5 14 5.5l8.5 7" /><path d="M8 10.5V22h12V10.5" />`,
 } as const;
 
 const icon = (name: keyof typeof ICONS) =>
@@ -104,6 +112,18 @@ export class MoreInfoRemoteControl extends LitElement {
 
   /** `remote.*` entity the commands go to. */
   @property({ attribute: false }) accessor remote: string | undefined;
+
+  /**
+   * Media player of the device: presets without a remote entity (webOS)
+   * and actions of its own integration go to it.
+   */
+  @property({ attribute: false }) accessor device: string | undefined;
+
+  /** `remote_profile`, `remote_device` and `remote_keys` of the card. */
+  @property({ attribute: false }) accessor options: Omit<
+    RemoteOptions,
+    "remote"
+  > = {};
 
   /** Media player of the same device: now playing, power and mute. */
   @property({ attribute: false }) accessor mediaPlayer: string | undefined;
@@ -144,13 +164,16 @@ export class MoreInfoRemoteControl extends LitElement {
   private _tapTimer?: ReturnType<typeof setTimeout>;
 
   private readonly _queue = new CommandQueue(
-    (command) => this._call(command),
+    (command) => this._send(command),
     () => this._haptic("failure"),
   );
 
-  /** Volume steps for `audioEntity`, one call at a time like the remote. */
+  /**
+   * Volume steps that don't go to the remote (an AVR, the media player),
+   * one call at a time like the remote, without waiting behind its keys.
+   */
   private readonly _audioQueue = new CommandQueue(
-    (command) => this._callAudio(command),
+    (command) => this._send(command),
     () => this._haptic("failure"),
   );
 
@@ -219,7 +242,7 @@ export class MoreInfoRemoteControl extends LitElement {
 
   private _seekable(media: HassEntity): boolean {
     return (
-      ((media.attributes.supported_features ?? 0) & SEEK) !== 0 &&
+      ((media.attributes.supported_features ?? 0) & MediaFeature.SEEK) !== 0 &&
       Number(media.attributes.media_duration) > 0 &&
       !this._off(media)
     );
@@ -229,42 +252,54 @@ export class MoreInfoRemoteControl extends LitElement {
     return this.remote ? this.hass?.states[this.remote] : undefined;
   }
 
-  private get _audioObj(): HassEntity | undefined {
-    return this.audioEntity ? this.hass?.states[this.audioEntity] : undefined;
+  private get _mediaObj(): HassEntity | undefined {
+    return this.mediaPlayer ? this.hass?.states[this.mediaPlayer] : undefined;
   }
 
-  /** Entity whose volume the pill and mute control. */
-  private get _soundObj(): HassEntity | undefined {
-    return this._audioObj ?? this._mediaObj;
+  /**
+   * What each key sends, for the current state (features, power, mute):
+   * resolved again on each render and before each call.
+   */
+  private get _keymap(): Keymap {
+    return resolveKeymap(this.hass!, {
+      remote: this.remote,
+      device: this.device ?? this.mediaPlayer,
+      mediaPlayer: this.mediaPlayer,
+      audioEntity: this.audioEntity,
+      options: this.options ?? {},
+    });
   }
 
-  /** The volume keys work while their target does. */
-  private get _volumeDisabled(): boolean {
-    const audio = this._audioObj;
-    if (!this.audioEntity) return this._disabled;
-    return !audio || audio.state === "unavailable";
+  /** Entity that is gone or unavailable. */
+  private _unavailable(entityId: string): boolean {
+    const state = this.hass?.states[entityId]?.state;
+    return !state || state === "unavailable";
+  }
+
+  /** A key has nothing to send, or its entity is unavailable. */
+  private _keyDisabled(key: RemoteKey, keymap = this._keymap): boolean {
+    const resolved = keymap.keys[key];
+    if (!resolved) return true;
+    const entity = callEntity(resolved.call);
+    return entity !== undefined && this._unavailable(entity);
+  }
+
+  private _padDisabled(keymap: Keymap): boolean {
+    return (["up", "down", "left", "right", "select"] as const).every((key) =>
+      this._keyDisabled(key, keymap),
+    );
+  }
+
+  private _volumeDisabled(keymap = this._keymap): boolean {
+    return (
+      this._keyDisabled("volume_up", keymap) &&
+      this._keyDisabled("volume_down", keymap)
+    );
   }
 
   private _dropTransient() {
     this._queue.dropTransient();
     this._audioQueue.dropTransient();
-  }
-
-  private async _callAudio({ command, repeats }: RemoteCommand) {
-    for (let i = 0; i < repeats; i += 1) {
-      await this.hass!.callService("media_player", command, {
-        entity_id: this.audioEntity,
-      });
-    }
-  }
-
-  private get _mediaObj(): HassEntity | undefined {
-    return this.mediaPlayer ? this.hass?.states[this.mediaPlayer] : undefined;
-  }
-
-  private get _disabled(): boolean {
-    const state = this._remoteObj?.state;
-    return !state || state === "unavailable";
   }
 
   private _haptic(type: Haptic) {
@@ -285,30 +320,47 @@ export class MoreInfoRemoteControl extends LitElement {
     }
   }
 
-  private _call({ command, repeats, hold }: RemoteCommand): Promise<unknown> {
-    return this.hass!.callService("remote", "send_command", {
-      entity_id: this.remote,
-      command,
-      num_repeats: repeats,
-      // The service waits `delay_secs` (0.4 s by default) after each press.
-      delay_secs: repeats > 1 ? REPEAT_DELAY_SECS : 0,
-      ...(hold ? { hold_secs: 1 } : {}),
-    });
+  /** Sends a key: `remote.send_command` takes the repeats in one call. */
+  private async _send({ command, repeats, hold }: RemoteCommand) {
+    const key = this._keymap.keys[command as RemoteKey];
+    if (!key) return;
+    const alternate = hold && key.hold && key.hold !== "hold_secs";
+    const call = alternate ? (key.hold as typeof key.call) : key.call;
+    const hass = this.hass!;
+    if (isSendCommand(call)) {
+      await hass.callService(
+        call.domain,
+        call.service,
+        {
+          ...call.data,
+          num_repeats: repeats,
+          // The service waits `delay_secs` (0.4 s by default) after each press.
+          delay_secs: repeats > 1 ? REPEAT_DELAY_SECS : 0,
+          ...(hold && key.hold === "hold_secs" ? { hold_secs: 1 } : {}),
+        },
+        call.target,
+      );
+      return;
+    }
+    for (let i = 0; i < repeats; i += 1) {
+      await hass.callService(call.domain, call.service, call.data, call.target);
+    }
   }
 
   private _press(
     key: RemoteKey,
     options: { repeats?: number; hold?: boolean; transient?: boolean } = {},
   ) {
-    if (this.audioEntity && (key === "volume_up" || key === "volume_down")) {
-      if (this._volumeDisabled) return;
-      this._audioQueue.push(key, { ...options, hold: false });
-      return;
-    }
-    if (this._disabled) return;
-    const profile = remoteProfile(this.hass!, this.remote!);
-    const hold = options.hold && profile.holdable.includes(key);
-    this._queue.push(profile.commands[key], { ...options, hold });
+    const keymap = this._keymap;
+    const resolved = keymap.keys[key];
+    if (!resolved || this._keyDisabled(key, keymap)) return;
+    const volume = key === "volume_up" || key === "volume_down";
+    const queue =
+      volume && !isSendCommand(resolved.call) ? this._audioQueue : this._queue;
+    queue.push(key, {
+      ...options,
+      hold: Boolean(options.hold && resolved.hold),
+    });
   }
 
   // Clickpad
@@ -363,7 +415,10 @@ export class MoreInfoRemoteControl extends LitElement {
   }
 
   private _padDown(ev: PointerEvent) {
-    if (this._disabled || (ev.pointerType === "mouse" && ev.button !== 0)) {
+    if (
+      this._padDisabled(this._keymap) ||
+      (ev.pointerType === "mouse" && ev.button !== 0)
+    ) {
       return;
     }
     ev.preventDefault();
@@ -419,15 +474,18 @@ export class MoreInfoRemoteControl extends LitElement {
   };
 
   private _buttonDown(ev: PointerEvent, spec: ButtonSpec) {
-    if (this._disabled || (ev.pointerType === "mouse" && ev.button !== 0)) {
+    const keymap = this._keymap;
+    if (
+      this._keyDisabled(spec.key, keymap) ||
+      (ev.pointerType === "mouse" && ev.button !== 0)
+    ) {
       return;
     }
     capturePointer(ev);
     this._releaseButton();
     const button: NonNullable<typeof this._button> = { spec, fired: false };
     this._button = button;
-    const profile = remoteProfile(this.hass!, this.remote!);
-    if (!profile.holdable.includes(spec.key)) return;
+    if (!keymap.keys[spec.key]?.hold) return;
     button.timer = setTimeout(() => {
       button.fired = true;
       this._press(spec.key, { hold: true });
@@ -458,17 +516,21 @@ export class MoreInfoRemoteControl extends LitElement {
   }
 
   private _remoteButton(
+    keymap: Keymap,
     spec: ButtonSpec,
     iconName: keyof typeof ICONS,
     label: string,
     extraClass = "",
   ) {
+    // A key with nothing to send keeps its place, so the others don't move.
+    const hidden = !keymap.keys[spec.key];
     return html`
       <button
-        class="key ${extraClass}"
+        class=${classMap({ key: true, [extraClass]: Boolean(extraClass), hidden })}
         aria-label=${label}
+        aria-hidden=${hidden ? "true" : nothing}
         title=${label}
-        .disabled=${this._disabled}
+        .disabled=${this._keyDisabled(spec.key, keymap)}
         @pointerdown=${(ev: PointerEvent) => this._buttonDown(ev, spec)}
         @pointerup=${this._buttonUp}
         @pointercancel=${this._releaseButton}
@@ -521,7 +583,7 @@ export class MoreInfoRemoteControl extends LitElement {
 
   private _volumeDown(ev: PointerEvent) {
     if (
-      this._volumeDisabled ||
+      this._volumeDisabled() ||
       (ev.pointerType === "mouse" && ev.button !== 0)
     ) {
       return;
@@ -555,9 +617,11 @@ export class MoreInfoRemoteControl extends LitElement {
   /** Key under the finger before a swipe starts (pressed look). */
   @state() accessor _volumePressed: VolumeDirection | undefined;
 
-  private _volumePill() {
+  private _volumePill(keymap: Keymap) {
     const hass = this.hass!;
     const moving = this._volumeMoving;
+    // Volume keys that go nowhere: no pill (the media player has none).
+    const hidden = !keymap.keys.volume_up && !keymap.keys.volume_down;
     const key = (direction: VolumeDirection) => {
       const label = hass.localize(`ui.card.media_player.volume_${direction}`);
       return html`
@@ -570,7 +634,7 @@ export class MoreInfoRemoteControl extends LitElement {
           })}
           aria-label=${label}
           title=${label}
-          .disabled=${this._volumeDisabled}
+          .disabled=${this._keyDisabled(`volume_${direction}`, keymap)}
           @click=${(ev: MouseEvent) =>
             this._buttonClick(ev, `volume_${direction}`)}
         >
@@ -580,7 +644,12 @@ export class MoreInfoRemoteControl extends LitElement {
     };
     return html`
       <div
-        class=${classMap({ volume: true, [`moving-${moving}`]: moving !== null })}
+        class=${classMap({
+          volume: true,
+          hidden,
+          [`moving-${moving}`]: moving !== null,
+        })}
+        aria-hidden=${hidden ? "true" : nothing}
         @pointerdown=${this._volumeDown}
         @pointermove=${this._volumeMove}
         @pointerup=${this._volumeUp}
@@ -595,26 +664,55 @@ export class MoreInfoRemoteControl extends LitElement {
 
   // Media player
 
-  private _toggleMute() {
-    const media = this._soundObj;
-    if (!media) return;
+  /** Mute and power: sent at once, not behind the keys still queued. */
+  private _now(key: RemoteKey) {
+    const keymap = this._keymap;
+    if (this._keyDisabled(key, keymap)) return;
     this._haptic("light");
-    this.hass!.callService("media_player", "volume_mute", {
-      entity_id: media.entity_id,
-      is_volume_muted: !media.attributes.is_volume_muted,
+    this._send({
+      command: key,
+      repeats: 1,
+      hold: false,
+      transient: false,
     }).catch(() => this._haptic("failure"));
   }
 
-  private _power() {
+  /**
+   * Key of the power button: on or off by the media player's state; with no
+   * media player, the toggle, else on or off by the remote's state.
+   */
+  private _powerKey(keymap: Keymap): RemoteKey | undefined {
     const media = this._mediaObj;
-    if (!media) return;
-    this._press(
-      MEDIA_OFF_STATES.includes(media.state) ? "power_on" : "power_off",
-    );
-    this._haptic("light");
+    if (media) return this._off(media) ? "power_on" : "power_off";
+    const { keys } = keymap;
+    if (keys.power) return "power";
+    if (keys.power_on && keys.power_off) {
+      return this._remoteObj?.state === "off" ? "power_on" : "power_off";
+    }
+    if (keys.power_on) return "power_on";
+    return keys.power_off ? "power_off" : undefined;
   }
 
-  private _nowPlaying() {
+  private _powerButton(keymap: Keymap, extraClass: string) {
+    const key = this._powerKey(keymap);
+    const hass = this.hass!;
+    // Nothing turns it on or off: no button (the strip keeps its layout).
+    if (!keymap.keys.power_on && !keymap.keys.power_off && !keymap.keys.power) {
+      return nothing;
+    }
+    const label = hass.localize("ui.card.media_player.power");
+    return html`<button
+      class="key ${extraClass}"
+      aria-label=${label}
+      title=${label}
+      .disabled=${!key || this._keyDisabled(key, keymap)}
+      @click=${() => key && this._now(key)}
+    >
+      ${icon("power")}
+    </button>`;
+  }
+
+  private _nowPlaying(keymap: Keymap) {
     const media = this._mediaObj;
     if (!this.showNowPlaying || !media) return nothing;
     const hass = this.hass!;
@@ -631,7 +729,6 @@ export class MoreInfoRemoteControl extends LitElement {
         attrs.app_name ??
         hass.formatEntityState(media));
     const picture = !off && (attrs.entity_picture as string | undefined);
-    const powerLabel = hass.localize("ui.card.media_player.power");
     return html`
       <div class="now-playing">
         <div class="row">
@@ -649,15 +746,7 @@ export class MoreInfoRemoteControl extends LitElement {
             <div class="title">${title}</div>
             <div class="secondary">${secondary}</div>
           </div>
-          <button
-            class="key small"
-            aria-label=${powerLabel}
-            title=${powerLabel}
-            .disabled=${this._disabled}
-            @click=${this._power}
-          >
-            ${icon("power")}
-          </button>
+          ${this._powerButton(keymap, "small")}
         </div>
         ${this._seek(media)}
       </div>
@@ -773,29 +862,57 @@ export class MoreInfoRemoteControl extends LitElement {
     `;
   }
 
-  protected override render() {
-    if (!this.hass || !this.remote) return nothing;
-    const hass = this.hass;
-    const t = (key: Parameters<typeof localize>[1]) => localize(hass, key);
-    const sound = this._soundObj;
-    const canMute = sound
-      ? ((sound.attributes.supported_features ?? 0) & VOLUME_MUTE) !== 0
-      : false;
-    const muted = Boolean(sound?.attributes.is_volume_muted);
-    const muteLabel = hass.localize("ui.card.media_player.volume_mute");
+  private _titles = false;
+
+  /** Notices above the keys: nothing for the clickpad, a missing device. */
+  private _notices(keymap: Keymap) {
+    const hass = this.hass!;
+    const notices = [];
+    if ((keymap.unsupported || keymap.missingDevice) && !this._titles) {
+      // Integration names (`component.<domain>.title`) load on demand.
+      this._titles = true;
+      hass.loadBackendTranslation?.("title")?.then(() => this.requestUpdate());
+    }
+    if (!hasClickpad(keymap)) {
+      notices.push(
+        html`<ha-alert alert-type="info">
+          ${
+            keymap.unsupported
+              ? localize(hass, "remote.no_preset", {
+                  integration: integrationName(hass, keymap.unsupported),
+                })
+              : localize(hass, "remote.no_keys")
+          }
+        </ha-alert>`,
+      );
+    }
+    if (keymap.missingDevice) {
+      notices.push(
+        html`<ha-alert alert-type="warning">
+          ${localize(hass, "remote.missing_device", {
+            integration: integrationName(hass, keymap.missingDevice),
+          })}
+        </ha-alert>`,
+      );
+    }
+    return notices;
+  }
+
+  private _clickpad(keymap: Keymap) {
+    if (!hasClickpad(keymap)) return nothing;
+    const disabled = this._padDisabled(keymap);
     return html`
-      ${this._nowPlaying()}
       <div
         class=${classMap({
           pad: true,
-          disabled: this._disabled,
+          disabled,
           [`flash-${this._flash}`]: Boolean(this._flash),
           tapped: this._tapped,
         })}
         role="button"
-        tabindex=${this._disabled ? -1 : 0}
-        aria-label=${t("remote.clickpad")}
-        aria-disabled=${this._disabled}
+        tabindex=${disabled ? -1 : 0}
+        aria-label=${localize(this.hass, "remote.clickpad")}
+        aria-disabled=${disabled}
         @pointerdown=${this._padDown}
         @pointermove=${this._padMove}
         @pointerup=${this._padUp}
@@ -805,10 +922,16 @@ export class MoreInfoRemoteControl extends LitElement {
         @contextmenu=${(ev: Event) => ev.preventDefault()}
       >
         <div class="glow"></div>
-        <span class="tick up"></span>
-        <span class="tick down"></span>
-        <span class="tick left"></span>
-        <span class="tick right"></span>
+        ${(["up", "down", "left", "right"] as const).map(
+          (direction) =>
+            html`<span
+              class=${classMap({
+                tick: true,
+                [direction]: true,
+                hidden: !keymap.keys[direction],
+              })}
+            ></span>`,
+        )}
         <div class="center"></div>
         ${
           this._touch
@@ -821,29 +944,78 @@ export class MoreInfoRemoteControl extends LitElement {
             : nothing
         }
       </div>
-      <div class="keys">
-        ${this._remoteButton({ key: "back" }, "back", hass.localize("ui.common.back"), "back")}
-        ${this._remoteButton({ key: "home" }, "tv", t("remote.home"), "home")}
+    `;
+  }
+
+  private _warned?: string;
+
+  protected override render() {
+    if (!this.hass || (!this.remote && !this.device)) return nothing;
+    const hass = this.hass;
+    const t = (key: Parameters<typeof localize>[1]) => localize(hass, key);
+    const keymap = this._keymap;
+    const unknown = keymap.unknownKeys.join(", ");
+    if (unknown && unknown !== this._warned) {
+      this._warned = unknown;
+      console.warn(`Remote: unknown keys in remote_keys: ${unknown}`);
+    }
+    const muteEntity = keymap.muteEntity
+      ? hass.states[keymap.muteEntity]
+      : undefined;
+    const muted = Boolean(muteEntity?.attributes.is_volume_muted);
+    const muteLabel = hass.localize("ui.card.media_player.volume_mute");
+    const tvHome = keymap.homeIcon === "tv";
+    const standalonePower = !(this.showNowPlaying && this._mediaObj);
+    const { keys } = keymap;
+    // No key to show: no empty grid under the notice.
+    const anyKey =
+      keys.back ||
+      keys.home ||
+      keys.play_pause ||
+      keys.volume_up ||
+      keys.volume_down ||
+      keys.mute ||
+      (standalonePower && (keys.power || keys.power_on || keys.power_off));
+    return html`
+      ${this._nowPlaying(keymap)} ${this._notices(keymap)}
+      ${this._clickpad(keymap)}
+      <div
+        class=${classMap({ keys: true, "no-top": !keys.back && !keys.home })}
+        ?hidden=${!anyKey}
+      >
+        ${this._remoteButton(keymap, { key: "back" }, "back", hass.localize("ui.common.back"), "back")}
         ${this._remoteButton(
+          keymap,
+          { key: "home" },
+          tvHome ? "tv" : "home",
+          t(tvHome ? "remote.home" : "remote.home_screen"),
+          "home",
+        )}
+        ${this._remoteButton(
+          keymap,
           { key: "play_pause" },
           "play_pause",
           hass.localize("ui.card.media_player.media_play_pause"),
           "play",
         )}
-        ${this._volumePill()}
+        ${this._volumePill(keymap)}
         <button
-          class=${classMap({ key: true, mute: true, hidden: !canMute, on: muted })}
+          class=${classMap({
+            key: true,
+            mute: true,
+            hidden: !keymap.keys.mute,
+            on: muted,
+          })}
           aria-label=${muteLabel}
-          aria-pressed=${muted}
+          aria-pressed=${muteEntity ? muted : nothing}
+          aria-hidden=${keymap.keys.mute ? nothing : "true"}
           title=${muteLabel}
-          .disabled=${
-            !canMute ||
-            (this.audioEntity ? this._volumeDisabled : this._disabled)
-          }
-          @click=${this._toggleMute}
+          .disabled=${this._keyDisabled("mute", keymap)}
+          @click=${() => this._now("mute")}
         >
           ${icon("mute")}
         </button>
+        ${standalonePower ? this._powerButton(keymap, "power") : nothing}
       </div>
     `;
   }
@@ -1145,10 +1317,19 @@ export class MoreInfoRemoteControl extends LitElement {
     }
 
     /* Buttons, laid out like the Siri Remote. */
+    .keys[hidden] {
+      display: none;
+    }
+    /* No back or home: no empty row above the others. */
+    .keys.no-top {
+      grid-template-rows: 0 repeat(2, var(--remote-key-size));
+      margin-top: calc(-1 * var(--ha-space-4, 16px));
+    }
     .keys {
       display: grid;
       grid-template-columns: var(--remote-key-size) var(--remote-key-size);
       grid-template-rows: repeat(3, var(--remote-key-size));
+      grid-auto-rows: var(--remote-key-size);
       gap: var(--ha-space-4, 16px) var(--ha-space-10, 40px);
       justify-content: center;
       color: var(--primary-text-color);
@@ -1200,8 +1381,13 @@ export class MoreInfoRemoteControl extends LitElement {
       opacity: 0.5;
       cursor: not-allowed;
     }
-    .key.hidden {
+    .key.hidden,
+    .volume.hidden,
+    .tick.hidden {
       visibility: hidden;
+    }
+    ha-alert {
+      align-self: stretch;
     }
     .key.on {
       color: var(--primary-color);
@@ -1226,6 +1412,11 @@ export class MoreInfoRemoteControl extends LitElement {
     }
     .mute {
       grid-area: 3 / 1;
+    }
+    /* Power with no media player (IR remotes): its own row, centered. */
+    .key.power {
+      grid-area: 4 / 1 / 5 / 3;
+      justify-self: center;
     }
     /*
      * One pill for both volume keys, each half rounded on its own side. A

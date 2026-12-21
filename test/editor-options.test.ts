@@ -100,6 +100,7 @@ describe("stateCardOptions", () => {
       expect(options(config)).toEqual(
         expect.arrayContaining([
           "remote",
+          "remote_profile",
           "remote_view",
           "audio_entity",
           "haptics",
@@ -115,8 +116,24 @@ describe("stateCardOptions", () => {
   it("control: remote on the remote entity: remote options, no picker", () => {
     const shown = options({ entity: "remote.atv", control: "remote" });
     expect(shown).toContain("haptics");
+    expect(shown).toContain("remote_profile");
     expect(shown).not.toContain("remote");
     expect(shown).not.toContain("remote_view");
+  });
+
+  it("key options: device for Harmony / none, YAML keys when set", () => {
+    const base = { entity: "media_player.atv" };
+    expect(options(base)).not.toContain("remote_device");
+    expect(options(base)).not.toContain("remote_keys");
+    expect(options({ ...base, remote_profile: "none" })).toContain(
+      "remote_device",
+    );
+    expect(options({ ...base, remote_keys: { home: "home" } })).toContain(
+      "remote_keys",
+    );
+    expect(options({ entity: "media_player.tv" })).not.toContain(
+      "remote_profile",
+    );
   });
 
   it("shows everything while the entity is unknown", () => {

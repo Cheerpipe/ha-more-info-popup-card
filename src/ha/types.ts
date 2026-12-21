@@ -72,6 +72,8 @@ export interface HomeAssistant {
     domain: string,
     service: string,
     data?: Record<string, unknown>,
+    target?: Record<string, unknown>,
+    notifyOnError?: boolean,
   ): Promise<unknown>;
   formatEntityState(stateObj: HassEntity, state?: string): string;
   formatEntityAttributeName(stateObj: HassEntity, attribute: string): string;

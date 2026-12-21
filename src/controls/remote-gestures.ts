@@ -229,6 +229,7 @@ export class ClickpadTracker {
 }
 
 export interface RemoteCommand {
+  /** What to send: the remote control queues key names. */
   command: string;
   /** Times in a row (`num_repeats`). */
   repeats: number;

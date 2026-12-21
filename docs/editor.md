@@ -80,7 +80,8 @@ every condition type of your Home Assistant version:
 The state card form also follows the config: icons for the toggle, trigger and
 push controls; Cancel for scripts; the push button shape for `push`; the remote
 options for media players (the remote picker on every media player, the rest
-once there is a remote).
+once there is a remote: Key preset names the preset it found, the remote device
+shows for Harmony and Broadlink, and keys set in YAML are listed).
 
 > Options with their own names or icons (`{value, name, icon}`) can only be
 > edited in YAML; the form switches to the code editor for them.
