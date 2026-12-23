@@ -159,7 +159,7 @@ export const headerStyles = css`
     max-width: 100%;
     text-overflow: ellipsis;
     overflow: hidden;
-    text-align: left;
+    text-align: start;
   }
   .title button.breadcrumb {
     cursor: pointer;

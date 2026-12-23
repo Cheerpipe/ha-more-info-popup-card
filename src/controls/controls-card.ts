@@ -4,7 +4,7 @@
  * as a composable card. Each chip can be a native select menu, a toggle,
  * a number stepper or an action, and can be renamed, re-iconed and filtered.
  */
-import { mdiChevronRight, mdiMinus, mdiPlus } from "@mdi/js";
+import { mdiMinus, mdiPlus } from "@mdi/js";
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
@@ -558,7 +558,7 @@ export class MoreInfoControlsCard extends LitElement {
         ${
           arrow
             ? html`<div class="icon">
-                <ha-svg-icon .path=${mdiChevronRight}></ha-svg-icon>
+                <ha-icon-next></ha-icon-next>
               </div>`
             : nothing
         }

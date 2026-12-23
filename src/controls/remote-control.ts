@@ -1116,6 +1116,7 @@ export class MoreInfoRemoteControl extends LitElement {
 
     /* Seek slider: thin track and round thumb like the native media player. */
     .seek {
+      direction: ltr;
       padding: 0 var(--ha-space-1, 4px);
     }
     .seek-track {

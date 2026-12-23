@@ -1683,7 +1683,7 @@ export class MoreInfoStateCard extends LitElement {
       }
       .commands ha-control-button ha-svg-icon {
         z-index: auto;
-        margin-right: 0;
+        margin-inline-end: 0;
       }
       .clean-areas-button {
         --mdc-icon-size: 20px;
@@ -1705,7 +1705,7 @@ export class MoreInfoStateCard extends LitElement {
         font-weight: var(--ha-font-weight-normal);
         line-height: 1.4;
         letter-spacing: 0.25px;
-        text-align: left;
+        text-align: start;
         cursor: pointer;
         overflow: hidden;
         box-sizing: border-box;
@@ -1878,7 +1878,7 @@ export class MoreInfoStateCard extends LitElement {
       }
       ha-control-button ha-svg-icon {
         z-index: -1;
-        margin-right: var(--ha-space-1);
+        margin-inline-end: var(--ha-space-1);
       }
       ha-control-button-group.press {
         align-self: stretch;
