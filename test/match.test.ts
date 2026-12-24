@@ -155,6 +155,31 @@ describe("matchFormData", () => {
   });
 });
 
+describe("exclude patterns in the form", () => {
+  it("have their own field and go back to exclude", () => {
+    const match = { domain: "light", exclude: ["light.a", "light.x_*"] };
+    const data = matchFormData(match);
+    expect(data.exclude).toEqual(["light.a"]);
+    expect(data.exclude_glob).toBe("light.x_*");
+    expect(cleanMatch(data)).toEqual(match);
+    expect(
+      cleanMatch({ ...data, exclude_glob: "light.x_*, light.y?," }),
+    ).toEqual({
+      domain: "light",
+      exclude: ["light.a", "light.x_*", "light.y?"],
+    });
+    expect(cleanMatch({ ...data, exclude: [], exclude_glob: "" })).toEqual({
+      domain: "light",
+    });
+  });
+
+  it("are not shown when there are none", () => {
+    expect(matchFormData({ exclude: "light.a" })).toEqual({
+      exclude: ["light.a"],
+    });
+  });
+});
+
 describe("resolveThisEntity", () => {
   it("replaces entity: this at any depth", () => {
     const cards = [

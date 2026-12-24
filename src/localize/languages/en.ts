@@ -114,6 +114,8 @@ export const en = {
   "editor.match_label": "Label",
   "editor.match_area": "Area",
   "editor.match_exclude": "Except these entities",
+  "editor.match_exclude_glob": "Except entity ID patterns",
+  "editor.match_exclude_glob_helper": "Separated by commas.",
   "editor.no_match": "No entity passes the filters of this popup.",
   "editor.sample": "Example entity",
   "editor.sample_helper":

@@ -117,6 +117,8 @@ export const es: Record<keyof typeof en, string> = {
   "editor.match_label": "Etiqueta",
   "editor.match_area": "Área",
   "editor.match_exclude": "Excepto estas entidades",
+  "editor.match_exclude_glob": "Excepto patrones de ID de entidad",
+  "editor.match_exclude_glob_helper": "Separados por comas.",
   "editor.no_match": "Ninguna entidad cumple los filtros de este popup.",
   "editor.sample": "Entidad de ejemplo",
   "editor.sample_helper":

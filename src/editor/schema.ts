@@ -6,6 +6,7 @@ import {
   mdiViewSplitHorizontal,
 } from "@mdi/js";
 import type { PopupCardConfig, PopupScope } from "../config";
+import type { MatchFormData } from "../match";
 import type { HomeAssistant } from "../ha/types";
 import type { ZoneId } from "../zones";
 import { localize, type TranslationKey } from "../localize/localize";
@@ -50,12 +51,16 @@ const domainOptions = (hass: HomeAssistant) =>
 export type ScopeChoice = PopupScope | "library";
 
 /** What the form edits: the config, with the scope as the user sees it. */
-export type PopupFormData = Omit<PopupCardConfig, "scope"> & {
+export type PopupFormData = Omit<PopupCardConfig, "scope" | "match"> & {
   scope?: ScopeChoice;
+  match?: MatchFormData;
 };
 
 /** Template popup criteria, stored under `match`. */
-const matchSchema = (hass: HomeAssistant): Schema => ({
+const matchSchema = (
+  hass: HomeAssistant,
+  match: MatchFormData | undefined,
+): Schema => ({
   name: "match",
   type: "expandable",
   expanded: true,
@@ -94,6 +99,10 @@ const matchSchema = (hass: HomeAssistant): Schema => ({
     { name: "entity_glob", selector: { text: {} } },
     { name: "entities", selector: { entity: { multiple: true } } },
     { name: "exclude", selector: { entity: { multiple: true } } },
+    // From YAML; most popups have none.
+    ...(match?.exclude_glob
+      ? [{ name: "exclude_glob", selector: { text: {} } }]
+      : []),
   ],
 });
 
@@ -257,7 +266,7 @@ export const buildSchema = (
     title: localize(hass, "editor.section.behavior"),
     schema: [
       { name: "replace_more_info", selector: { boolean: {} } },
-      ...(config.replace_more_info ? [matchSchema(hass)] : []),
+      ...(config.replace_more_info ? [matchSchema(hass, config.match)] : []),
       {
         name: "nested_more_info",
         selector: {
@@ -358,6 +367,7 @@ const HELPERS: Partial<Record<string, TranslationKey>> = {
   replace_more_info: "editor.replace_more_info_helper",
   entity_glob: "editor.entity_glob_helper",
   entities: "editor.match_entities_helper",
+  exclude_glob: "editor.match_exclude_glob_helper",
 };
 
 const LABELS: Partial<Record<string, TranslationKey>> = {
@@ -387,6 +397,7 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   label: "editor.match_label",
   area: "editor.match_area",
   exclude: "editor.match_exclude",
+  exclude_glob: "editor.match_exclude_glob",
   nested_more_info: "editor.nested_more_info",
   dismissable: "editor.dismissable",
   auto_close: "editor.auto_close",
