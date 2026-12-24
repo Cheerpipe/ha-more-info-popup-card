@@ -18,6 +18,7 @@ import {
   mdiContentCut,
   mdiContentDuplicate,
   mdiDelete,
+  mdiInformationOutline,
   mdiListBoxOutline,
 } from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
@@ -34,6 +35,9 @@ import {
   type PopupZoneConfig,
 } from "../config";
 import { setSectionAlign } from "../grid-align";
+import { CONTROLS_CARD_TYPE } from "../controls/controls-card";
+import { STATE_CARD_TYPE } from "../controls/state-card";
+import { computeStateName } from "../ha/entity";
 import { fireEvent } from "../ha/fire-event";
 import { ensureEditorElements } from "../ha/internals";
 import type {
@@ -45,7 +49,23 @@ import type {
   ShowToastParams,
 } from "../ha/types";
 import { localize } from "../localize/localize";
-import { bindEntity, cleanMatch, matchingEntities } from "../match";
+import {
+  bindEntity,
+  bindThis,
+  cleanMatch,
+  matchFormData,
+  namesEntity,
+  THIS_ENTITY,
+  unbindThis,
+} from "../match";
+import {
+  asTemplateCard,
+  editingCandidates,
+  editingSample,
+  previewEntity,
+  sampleCandidates,
+  setActiveSample,
+} from "../template-sample";
 import {
   popupZones,
   withZoneCards,
@@ -54,7 +74,15 @@ import {
   type Zone,
   type ZoneId,
 } from "../zones";
-import { buildSchema, computeHelper, computeLabel } from "./schema";
+import { dashboardPanel } from "../ha/dashboards";
+import { getRegistry } from "../registry";
+import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
+import {
+  buildSchema,
+  computeHelper,
+  computeLabel,
+  type PopupFormData,
+} from "./schema";
 import {
   CARD_CLIPBOARD_KEY,
   type CardActionHandler,
@@ -109,9 +137,18 @@ const readCardClipboard = (): LovelaceCardConfig | undefined => {
 type CardElementEditor = HTMLElement & {
   toggleMode(): void;
   GUImode: boolean;
+  value?: LovelaceCardConfig;
 };
 
+type YamlEditor = LitElement & { setValue?(value: unknown): void };
+
 const UNDO_LIMIT = 30;
+
+/** Cards whose own editors know `entity: this` (`template-sample.ts`). */
+const TEMPLATE_AWARE_CARDS = [
+  `custom:${STATE_CARD_TYPE}`,
+  `custom:${CONTROLS_CARD_TYPE}`,
+];
 
 const ZONE_DEFAULTS = {
   vertical_align: "top",
@@ -166,8 +203,32 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _sectionsKey?: string;
 
-  /** Virtual lovelace shared by the sections. */
+  /** Virtual lovelace of the card actions, on the cards as saved. */
   private _lovelace?: Lovelace;
+
+  /**
+   * Entity shown for `this` in the cards (`template-sample.ts`). Everything
+   * that comes back from the native grid and editors is unbound again.
+   */
+  @state() accessor _sample: string | undefined;
+
+  /** Entities to choose the example from. */
+  private _candidates: string[] = [];
+
+  /** How many entities the popup is for. */
+  private _matchCount = 0;
+
+  private _sampleKey?: { config: PopupCardConfig; entities: unknown };
+
+  /** "On every dashboard" was chosen: shows how to get there. */
+  @state() accessor _wantsLibrary = false;
+
+  @state() accessor _addingToLibrary = false;
+
+  /** ID the popup was added to the library with. */
+  @state() accessor _addedToLibrary: string | undefined;
+
+  @state() accessor _libraryError: string | undefined;
 
   private _actionHandler?: CardActionHandler;
 
@@ -188,6 +249,12 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ensureEditorElements().then(() => {
       this._ready = true;
     });
+    setActiveSample(this._sample);
+  }
+
+  override disconnectedCallback(): void {
+    super.disconnectedCallback();
+    setActiveSample(undefined);
   }
 
   private _titlesRequested = false;
@@ -203,8 +270,54 @@ export class MoreInfoPopupCardEditor extends LitElement {
       this._config &&
       this.hass
     ) {
+      this._syncSample();
       this._syncSections();
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Example entity of a template popup
+  // ---------------------------------------------------------------------------
+
+  private _syncSample() {
+    const hass = this.hass!;
+    const config = this._config!;
+    if (
+      this._sampleKey?.config === config &&
+      this._sampleKey.entities === hass.entities
+    ) {
+      return;
+    }
+    this._sampleKey = { config, entities: hass.entities };
+    const resolved = resolveConfig(config);
+    this._candidates = config.match ? editingCandidates(resolved, hass) : [];
+    this._matchCount = config.match
+      ? sampleCandidates(resolved, hass).length
+      : 0;
+    this._setSample(editingSample(resolved, hass, this._sample));
+  }
+
+  private _setSample(entityId: string | undefined) {
+    this._sample = entityId;
+    setActiveSample(entityId);
+  }
+
+  private _sampleChanged(ev: CustomEvent<{ value?: string }>) {
+    ev.stopPropagation();
+    const value = ev.detail.value;
+    if (!value || !this._config) return;
+    this._setSample(
+      editingSample(resolveConfig(this._config), this.hass!, value),
+    );
+    this._syncSections();
+  }
+
+  private _bind<T>(value: T): T {
+    return this._sample ? bindThis(value, this._sample) : value;
+  }
+
+  private _unbind<T>(value: T): T {
+    return this._sample ? unbindThis(value, this._sample) : value;
   }
 
   // ---------------------------------------------------------------------------
@@ -297,20 +410,28 @@ export class MoreInfoPopupCardEditor extends LitElement {
       section.hass = this.hass;
       setSectionAlign(section, zone.horizontal_align);
     }
-    const key = JSON.stringify(sectionConfigs);
+    const shownConfigs = this._bind(sectionConfigs);
+    const key = JSON.stringify([sectionConfigs, shownConfigs]);
     if (key === this._sectionsKey) return;
     this._sectionsKey = key;
+    const save = (cards: LovelaceCardConfig[][]) =>
+      this._setCards(
+        Object.fromEntries(zones.map((zone, i) => [zone.id, cards[i] ?? []])),
+      );
     // One controller for every zone, so cards can be dragged between them.
     const lovelace = createVirtualLovelace({
-      sections: sectionConfigs,
+      sections: shownConfigs,
       locale: this.hass!.locale,
-      onSave: (cards) =>
-        this._setCards(
-          Object.fromEntries(zones.map((zone, i) => [zone.id, cards[i] ?? []])),
-        ),
+      onSave: (cards) => save(this._unbind(cards)),
       onToast: this._toast,
     });
-    this._lovelace = lovelace;
+    // Copy, cut and paste keep `this` in the shared clipboard.
+    this._lovelace = createVirtualLovelace({
+      sections: sectionConfigs,
+      locale: this.hass!.locale,
+      onSave: save,
+      onToast: this._toast,
+    });
     zones.forEach((zone, i) => {
       const section = this._sections.get(zone.id)!;
       section.viewIndex = VIRTUAL_VIEW_INDEX;
@@ -318,7 +439,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       section.path = sectionPath(i);
       section.preview = true;
       section.lovelace = lovelace;
-      section.config = sectionConfigs[i];
+      section.config = shownConfigs[i];
     });
   }
 
@@ -514,9 +635,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _cardPicked(ev: CustomEvent<{ config: LovelaceCardConfig }>) {
     ev.stopPropagation();
-    const card = ev.detail.config;
-    if (!card?.type || this._sub?.kind !== "add") return;
+    const picked = ev.detail.config;
+    if (!picked?.type || this._sub?.kind !== "add") return;
     const zone = this._sub.zone;
+    // A pasted card keeps its entity; a new one starts with the opened one.
+    const pasted =
+      JSON.stringify(picked) === JSON.stringify(readCardClipboard());
+    const card =
+      this._config?.match && this._sample && !pasted
+        ? asTemplateCard(picked, this._sample)
+        : picked;
     const cards = [...this._cards(zone), card];
     this._setCards({ [zone]: cards });
     this._openEditor(zone, cards.length - 1);
@@ -529,7 +657,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (this._sub?.kind !== "edit") return;
     const { zone, index } = this._sub;
     const cards = [...this._cards(zone)];
-    cards[index] = ev.detail.config;
+    const { config } = ev.detail;
+    // Written by hand, or in our own editors, an entity is just that entity.
+    cards[index] = this._editsSample(config) ? this._unbind(config) : config;
     this._guiModeAvailable = ev.detail.guiModeAvailable ?? true;
     this._setCards({ [zone]: cards });
   }
@@ -538,28 +668,61 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ev: CustomEvent<{ guiMode: boolean; guiModeAvailable: boolean }>,
   ) {
     ev.stopPropagation();
-    this._guiMode = ev.detail.guiMode;
-    this._guiModeAvailable = ev.detail.guiModeAvailable;
+    const { guiMode, guiModeAvailable } = ev.detail;
+    const toYaml = this._guiMode && !guiMode;
+    this._guiMode = guiMode;
+    this._guiModeAvailable = guiModeAvailable;
+    // Cards without a visual editor switch by themselves, once drawn with the
+    // example entity.
+    if (toYaml) this._showSavedYaml(ev.currentTarget as CardElementEditor);
+  }
+
+  private async _showSavedYaml(editor: CardElementEditor) {
+    if (this._sub?.kind !== "edit" || !this._sample) return;
+    const card = this._cards(this._sub.zone)[this._sub.index];
+    const yaml = editor.shadowRoot?.querySelector<YamlEditor>("ha-yaml-editor");
+    await yaml?.updateComplete;
+    if (card) yaml?.setValue?.(card);
   }
 
   private _toggleMode() {
-    this.renderRoot
-      .querySelector<CardElementEditor>("hui-card-element-editor")
-      ?.toggleMode();
+    const editor = this.renderRoot.querySelector<CardElementEditor>(
+      "hui-card-element-editor",
+    );
+    if (!editor || this._sub?.kind !== "edit") return;
+    // The YAML editor reads its value only when it is first drawn.
+    const card = this._cards(this._sub.zone)[this._sub.index];
+    this._guiMode = !editor.GUImode;
+    if (card) editor.value = this._shownCard(card);
+    editor.toggleMode();
+  }
+
+  /** Whether the open editor shows the example entity instead of `this`. */
+  private _editsSample(card: LovelaceCardConfig): boolean {
+    return this._guiMode && !TEMPLATE_AWARE_CARDS.includes(card.type);
+  }
+
+  /** A card as its editor shows it: YAML and our own editors keep `this`. */
+  private _shownCard(card: LovelaceCardConfig): LovelaceCardConfig {
+    return this._editsSample(card) ? this._bind(card) : card;
   }
 
   // ---------------------------------------------------------------------------
   // Popup options
   // ---------------------------------------------------------------------------
 
-  private _valueChanged(ev: CustomEvent<{ value: Partial<PopupCardConfig> }>) {
+  private _valueChanged(ev: CustomEvent<{ value: Partial<PopupFormData> }>) {
     ev.stopPropagation();
     if (!this._config) return;
     const value = { ...ev.detail.value };
+    this._wantsLibrary = !this._inLibrary && value.scope === "library";
+    // The dashboard the card is in decides it, so there is nothing to save.
+    if (value.scope === "library") delete value.scope;
     if (typeof value.popup_id === "string") {
       value.popup_id = sanitizePopupId(value.popup_id);
     }
     const next: Record<string, unknown> = { ...this._config, ...value };
+    if (!value.scope) delete next.scope;
     // Keep the YAML minimal: drop defaults and empty values.
     for (const [key, defaultValue] of Object.entries(DEFAULTS)) {
       if (next[key] === defaultValue) delete next[key];
@@ -585,6 +748,37 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._emit(next as PopupCardConfig);
   }
 
+  /** The card being edited is in the library, or is being added to it. */
+  private get _inLibrary(): boolean {
+    return isLibraryPath(window.location.pathname);
+  }
+
+  private async _addToLibrary() {
+    const hass = this.hass!;
+    this._libraryError = undefined;
+    this._addingToLibrary = true;
+    try {
+      const popup = structuredClone(this._config!);
+      delete popup.scope;
+      await addToLibrary(
+        hass,
+        validateConfig(popup),
+        localize(hass, "editor.library_dashboard"),
+      );
+      this._addedToLibrary = popup.popup_id;
+    } catch (err) {
+      const { message } = (err ?? {}) as { message?: string };
+      this._libraryError =
+        message === "strategy"
+          ? localize(hass, "editor.library_generated")
+          : localize(hass, "editor.library_error", {
+              error: message ?? String(err),
+            });
+    } finally {
+      this._addingToLibrary = false;
+    }
+  }
+
   private _testPopup() {
     if (!this._config) return;
     let config;
@@ -593,10 +787,10 @@ export class MoreInfoPopupCardEditor extends LitElement {
     } catch {
       return;
     }
-    // A template popup is tested with its first matching entity.
+    // A template popup is tested with its example entity.
     config = bindEntity(
       config,
-      config.entity ?? matchingEntities(config, this.hass!)[0],
+      previewEntity(config, this.hass!, this._sample),
     );
     fireEvent(this, "show-dialog", {
       dialogTag: DIALOG_TAG,
@@ -627,21 +821,30 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const hass = this.hass!;
     const config = this._config!;
     // Zone selects show their defaults (the YAML keeps only changes).
+    const inLibrary = this._inLibrary;
     const data = {
       ...DEFAULTS,
       ...config,
+      ...(inLibrary || this._wantsLibrary ? { scope: "library" as const } : {}),
+      ...(config.match ? { match: matchFormData(config.match) } : {}),
       header: { ...ZONE_DEFAULTS, ...config.header },
       footer: { ...ZONE_DEFAULTS, ...config.footer },
     };
-    return html`
+    const [general, ...rest] = buildSchema(hass, data, inLibrary);
+    const form = (schema: unknown[]) => html`
       <ha-form
         .hass=${hass}
         .data=${data}
-        .schema=${buildSchema(hass, data)}
+        .schema=${schema}
         .computeLabel=${computeLabel(hass)}
-        .computeHelper=${computeHelper(hass, config)}
+        .computeHelper=${computeHelper(hass, config, inLibrary)}
         @value-changed=${this._valueChanged}
       ></ha-form>
+    `;
+    return html`
+      ${form([general])}
+      ${this._wantsLibrary ? this._renderLibraryNotice() : nothing}
+      ${form(rest)}
       <div class="cards-header">
         <h3>${localize(hass, "editor.tab.cards")}</h3>
         <ha-button appearance="plain" size="small" @click=${this._testPopup}>
@@ -669,6 +872,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             `
           : nothing
       }
+      ${this._renderSample()}
       ${
         config.layout === "zones"
           ? html`<div class="zones">
@@ -683,6 +887,100 @@ export class MoreInfoPopupCardEditor extends LitElement {
               ${this._renderGrid("main")}
             `
       }
+    `;
+  }
+
+  /** How to have the popup on every dashboard: add it to the library. */
+  private _renderLibraryNotice() {
+    const hass = this.hass!;
+    const id = this._config!.popup_id;
+    const title =
+      dashboardPanel(hass, LIBRARY_URL_PATH)?.title ??
+      localize(hass, "editor.library_dashboard");
+    if (this._addedToLibrary !== undefined && this._addedToLibrary === id) {
+      return html`<ha-alert class="library" alert-type="success">
+        ${localize(hass, "editor.library_added", { title })}
+      </ha-alert>`;
+    }
+    const repeated = getRegistry()
+      .withId(id, "library")
+      .some((host) => host.popupRemote);
+    return html`
+      <ha-alert
+        class="library"
+        alert-type=${repeated ? "warning" : "info"}
+        .narrow=${!repeated}
+        .title=${localize(hass, "editor.library_title")}
+      >
+        ${
+          repeated
+            ? localize(hass, "editor.library_repeated", { title, id })
+            : localize(hass, "editor.library_add_text", { title })
+        }
+        ${
+          repeated
+            ? nothing
+            : html`<ha-button
+                slot="action"
+                appearance="plain"
+                size="small"
+                .loading=${this._addingToLibrary}
+                @click=${this._addToLibrary}
+              >
+                ${localize(hass, "editor.library_add")}
+              </ha-button>`
+        }
+      </ha-alert>
+      ${
+        this._libraryError
+          ? html`<ha-alert class="library" alert-type="error">
+              ${this._libraryError}
+            </ha-alert>`
+          : nothing
+      }
+    `;
+  }
+
+  /** What the cards of a template popup are shown with, and how many match. */
+  private _renderSample() {
+    const hass = this.hass!;
+    if (!this._config?.match) return nothing;
+    if (!this._sample) {
+      return this._matchCount
+        ? nothing
+        : html`<ha-alert alert-type="warning" class="notice">
+            ${localize(hass, "editor.no_match")}
+          </ha-alert>`;
+    }
+    const count = this._matchCount;
+    return html`
+      <ha-selector
+        class="sample"
+        .hass=${hass}
+        .label=${localize(hass, "editor.sample")}
+        .helper=${
+          count === 1
+            ? localize(hass, "editor.sample_helper_one")
+            : localize(hass, "editor.sample_helper", { count })
+        }
+        .selector=${{ entity: { include_entities: this._candidates } }}
+        .required=${true}
+        .value=${this._sample}
+        @value-changed=${this._sampleChanged}
+      ></ha-selector>
+    `;
+  }
+
+  private _renderSampleNote(card: LovelaceCardConfig) {
+    if (!this._sample || !namesEntity(card, THIS_ENTITY)) return nothing;
+    const stateObj = this.hass!.states[this._sample];
+    return html`
+      <p class="sample-note">
+        <ha-svg-icon .path=${mdiInformationOutline}></ha-svg-icon>
+        ${localize(this.hass, "editor.sample_note", {
+          name: stateObj ? computeStateName(stateObj) : this._sample,
+        })}
+      </p>
     `;
   }
 
@@ -786,10 +1084,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
     `;
     return html`
       ${this._renderSubHeader(localize(hass, "editor.edit_card"), actions)}
+      ${this._renderSampleNote(card!)}
       <hui-card-element-editor
         .hass=${hass}
         .lovelace=${this.lovelace}
-        .value=${card}
+        .value=${this._shownCard(card!)}
         .sectionConfig=${this._zoneSectionConfig(zone)}
         show-visibility-tab
         @config-changed=${this._cardChanged}
@@ -816,6 +1115,38 @@ export class MoreInfoPopupCardEditor extends LitElement {
     .notice {
       display: block;
       margin-bottom: var(--ha-space-2);
+    }
+    ha-form {
+      display: block;
+    }
+    ha-form + ha-form,
+    .library,
+    .library + ha-form {
+      display: block;
+      margin-top: var(--ha-space-6);
+    }
+    /* The alert makes its action as narrow as the longest word. */
+    .library ha-button {
+      min-width: max-content;
+    }
+    .library + .library {
+      margin-top: var(--ha-space-2);
+    }
+    .sample {
+      display: block;
+      margin-bottom: var(--ha-space-2);
+    }
+    .sample-note {
+      display: flex;
+      align-items: center;
+      gap: var(--ha-space-2);
+      margin: 0 0 var(--ha-space-4);
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s);
+    }
+    .sample-note ha-svg-icon {
+      --mdc-icon-size: 18px;
+      flex: none;
     }
     .empty {
       color: var(--secondary-text-color);

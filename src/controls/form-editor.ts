@@ -10,6 +10,7 @@ import { html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
 import { fireEvent } from "../ha/fire-event";
 import type { HomeAssistant, LovelaceCardConfig } from "../ha/types";
+import { bindSample, withSample } from "../template-sample";
 import type { EditorDefaults } from "./editor-defaults";
 
 export interface EditorForm {
@@ -35,11 +36,14 @@ export const defineFormEditor = <C extends LovelaceCardConfig>(
 
     private _schema?: { key: string; value: unknown[] };
 
-    /** Same schema object while it doesn't change, so `ha-form` keeps it. */
+    /**
+     * Same schema object while it doesn't change, so `ha-form` keeps it.
+     * With `entity: this` the options are the ones of the example entity.
+     */
     private get _currentSchema(): unknown[] {
       const { schema } = this._form;
       if (typeof schema !== "function") return schema;
-      const value = schema(this.hass, this._config as never);
+      const value = schema(this.hass, bindSample(this._config!) as never);
       const key = JSON.stringify(value);
       if (this._schema?.key !== key) this._schema = { key, value };
       return this._schema.value;
@@ -56,7 +60,9 @@ export const defineFormEditor = <C extends LovelaceCardConfig>(
       return html`
         <ha-form
           .hass=${this.hass}
-          .data=${defaults.fill(this._config, this.hass)}
+          .data=${withSample(this._config, (config) =>
+            defaults.fill(config, this.hass),
+          )}
           .schema=${this._currentSchema}
           .computeLabel=${this._form.computeLabel}
           .computeHelper=${this._form.computeHelper}
@@ -68,7 +74,9 @@ export const defineFormEditor = <C extends LovelaceCardConfig>(
     private _valueChanged(ev: CustomEvent<{ value: C }>) {
       ev.stopPropagation();
       fireEvent(this, "config-changed", {
-        config: defaults.strip(ev.detail.value, this.hass),
+        config: withSample(ev.detail.value, (config) =>
+          defaults.strip(config, this.hass),
+        ),
       });
     }
   }

@@ -5,7 +5,7 @@ import {
   mdiPaletteSwatchOutline,
   mdiViewSplitHorizontal,
 } from "@mdi/js";
-import type { PopupCardConfig } from "../config";
+import type { PopupCardConfig, PopupScope } from "../config";
 import type { HomeAssistant } from "../ha/types";
 import type { ZoneId } from "../zones";
 import { localize, type TranslationKey } from "../localize/localize";
@@ -46,6 +46,14 @@ const domainOptions = (hass: HomeAssistant) =>
     ),
   );
 
+/** `library` is not saved: it is the dashboard the card lives in. */
+export type ScopeChoice = PopupScope | "library";
+
+/** What the form edits: the config, with the scope as the user sees it. */
+export type PopupFormData = Omit<PopupCardConfig, "scope"> & {
+  scope?: ScopeChoice;
+};
+
 /** Template popup criteria, stored under `match`. */
 const matchSchema = (hass: HomeAssistant): Schema => ({
   name: "match",
@@ -80,15 +88,25 @@ const matchSchema = (hass: HomeAssistant): Schema => ({
         },
       ],
     },
+    {
+      name: "",
+      type: "grid",
+      schema: [
+        { name: "label", selector: { label: { multiple: true } } },
+        { name: "area", selector: { area: { multiple: true } } },
+      ],
+    },
     { name: "entity_glob", selector: { text: {} } },
     { name: "entities", selector: { entity: { multiple: true } } },
+    { name: "exclude", selector: { entity: { multiple: true } } },
   ],
 });
 
 /** Built per config, like native editors do, to show dependent fields only when relevant. */
 export const buildSchema = (
   hass: HomeAssistant,
-  config: PopupCardConfig,
+  config: PopupFormData,
+  inLibrary = false,
 ): Schema[] => [
   {
     name: "general",
@@ -111,6 +129,16 @@ export const buildSchema = (
             context: { icon_entity: "entity" },
           },
         ],
+      },
+      {
+        name: "scope",
+        disabled: inLibrary,
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: options(hass, "scope", ["view", "dashboard", "library"]),
+          },
+        },
       },
     ],
   },
@@ -240,7 +268,11 @@ export const buildSchema = (
         selector: {
           select: {
             mode: "list",
-            options: options(hass, "nested_more_info", ["inline", "dialog"]),
+            options: options(hass, "nested_more_info", [
+              "inline",
+              "native",
+              "dialog",
+            ]),
           },
         },
       },
@@ -338,6 +370,7 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   entity: "editor.entity",
   name: "editor.name",
   icon: "editor.icon",
+  scope: "editor.scope",
   breadcrumb: "editor.breadcrumb",
   mode: "editor.mode",
   width: "editor.width",
@@ -356,6 +389,9 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   domain: "editor.match_domain",
   entity_glob: "editor.entity_glob",
   entities: "editor.match_entities",
+  label: "editor.match_label",
+  area: "editor.match_area",
+  exclude: "editor.match_exclude",
   nested_more_info: "editor.nested_more_info",
   dismissable: "editor.dismissable",
   auto_close: "editor.auto_close",
@@ -371,8 +407,14 @@ export const computeLabel =
   };
 
 export const computeHelper =
-  (hass: HomeAssistant, config: PopupCardConfig) =>
+  (hass: HomeAssistant, config: PopupCardConfig, inLibrary = false) =>
   (schema: { name: string }): string | undefined => {
+    if (schema.name === "scope") {
+      return localize(
+        hass,
+        inLibrary ? "editor.scope_library_helper" : "editor.scope_helper",
+      );
+    }
     if (schema.name === "popup_id") {
       return localize(hass, "editor.popup_id_helper", {
         id: config.popup_id || "…",

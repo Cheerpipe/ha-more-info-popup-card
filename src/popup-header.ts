@@ -2,11 +2,23 @@ import { html, nothing, type TemplateResult } from "lit";
 import type { ResolvedPopupConfig } from "./config";
 import { computeEntityNameList, computeRTL, isAdmin } from "./ha/entity";
 import type { ChildView, HomeAssistant, MoreInfoView } from "./ha/types";
+import type { SectionElement, ZoneId, ZoneSections } from "./zones";
 
 export interface Frame {
   entityId?: string;
   view: "root" | MoreInfoView;
   children: ChildView[];
+  /** `root` frames: the popup they show (one per popup opened inside). */
+  popup?: PopupBody;
+}
+
+/** A popup drawn in the dialog: the opened one or one opened from inside. */
+export interface PopupBody {
+  config: ResolvedPopupConfig;
+  /** Link to the dashboard view that defines it, in edit mode. */
+  editPath?: string;
+  zones: ZoneSections;
+  sections: Map<ZoneId, SectionElement>;
 }
 
 export interface HeaderInfo {

@@ -14,6 +14,12 @@ export interface EntityMatch {
   entities?: string[];
   /** Entity ID pattern; `*` matches any text and `?` one character. */
   entity_glob?: string;
+  /** Label(s) of the entity or of its device (any of them). */
+  label?: string | string[];
+  /** Area(s) of the entity, or of its device (any of them). */
+  area?: string | string[];
+  /** Entity IDs or patterns that never match, whatever the rest says. */
+  exclude?: string | string[];
 }
 
 export const THIS_ENTITY = "this";
@@ -24,6 +30,8 @@ const LIST_KEYS = new Set(["entities", "entity_id"]);
 
 const SCORE_EXACT = 100;
 const SCORE_LISTED = 10;
+/** A label is put on purpose: it beats all the other filters together. */
+const SCORE_LABEL = 5;
 
 const globCache = new Map<string, RegExp>();
 
@@ -46,12 +54,56 @@ export const globToRegExp = (glob: string): RegExp => {
   return re;
 };
 
+export const toList = (value: string | string[] | undefined): string[] =>
+  value === undefined ? [] : Array.isArray(value) ? value : [value];
+
+const isExcluded = (match: EntityMatch, entityId: string): boolean =>
+  toList(match.exclude).some((pattern) => globToRegExp(pattern).test(entityId));
+
+/** One entry per filter that is set: whether it passes and its weight. */
+const filterResults = (
+  match: EntityMatch,
+  entityId: string,
+  hass: HomeAssistant | undefined,
+): { passes: boolean; weight: number }[] => {
+  const entry = hass?.entities?.[entityId];
+  const device = entry?.device_id
+    ? hass?.devices?.[entry.device_id]
+    : undefined;
+  const results: { passes: boolean; weight: number }[] = [];
+  const add = (passes: boolean, weight = 1) => results.push({ passes, weight });
+  if (match.integration !== undefined) {
+    add(entry?.platform === match.integration);
+  }
+  if (match.domain !== undefined) {
+    add(entityId.split(".")[0] === match.domain);
+  }
+  if (match.entity_glob !== undefined) {
+    add(globToRegExp(match.entity_glob).test(entityId));
+  }
+  const areas = toList(match.area);
+  if (areas.length) {
+    const area = entry?.area_id || device?.area_id;
+    add(Boolean(area) && areas.includes(area!));
+  }
+  const labels = toList(match.label);
+  if (labels.length) {
+    add(
+      [...(entry?.labels ?? []), ...(device?.labels ?? [])].some((label) =>
+        labels.includes(label),
+      ),
+      SCORE_LABEL,
+    );
+  }
+  return results;
+};
+
 /**
  * How well a `replace_more_info` popup fits an entity: -1 when it does not
  * replace its more-info, otherwise higher is more specific. Its own `entity`
- * beats an explicit `match.entities` entry, which beats the filters
- * (`integration`, `domain`, `entity_glob`, all of them required), ranked by
- * how many are set.
+ * beats an explicit `match.entities` entry, which beats the filters (all of
+ * them required): a label first, then how many are set. `match.exclude`
+ * leaves entities out of the list and the filters.
  */
 export const matchScore = (
   config: ResolvedPopupConfig,
@@ -61,19 +113,12 @@ export const matchScore = (
   if (!config.replace_more_info) return -1;
   if (config.entity === entityId) return SCORE_EXACT;
   const match = config.match;
-  if (!match) return -1;
+  if (!match || isExcluded(match, entityId)) return -1;
   if (match.entities?.includes(entityId)) return SCORE_LISTED;
-  const filters = [
-    match.integration === undefined ||
-      hass?.entities?.[entityId]?.platform === match.integration,
-    match.domain === undefined || entityId.split(".")[0] === match.domain,
-    match.entity_glob === undefined ||
-      globToRegExp(match.entity_glob).test(entityId),
-  ];
-  const count = [match.integration, match.domain, match.entity_glob].filter(
-    (value) => value !== undefined,
-  ).length;
-  return count && filters.every(Boolean) ? count : -1;
+  const filters = filterResults(match, entityId, hass);
+  return filters.length && filters.every((filter) => filter.passes)
+    ? filters.reduce((total, filter) => total + filter.weight, 0)
+    : -1;
 };
 
 /** Entities of `hass` that a template popup applies to (editor preview). */
@@ -85,26 +130,57 @@ export const matchingEntities = (
     (entityId) => matchScore(config, entityId, hass) > 0,
   );
 
-const replaceThis = (
+/** Replaces an entity wherever a card config names one (`entity` keys). */
+const replaceEntity = (
   value: unknown,
   key: string,
-  entityId: string,
+  from: string,
+  to: string,
 ): unknown => {
-  if (value === THIS_ENTITY && ENTITY_KEYS.has(key)) return entityId;
+  if (value === from && ENTITY_KEYS.has(key)) return to;
   if (Array.isArray(value)) {
     return value.map((item) =>
-      item === THIS_ENTITY && LIST_KEYS.has(key)
-        ? entityId
-        : replaceThis(item, "", entityId),
+      item === from && LIST_KEYS.has(key)
+        ? to
+        : replaceEntity(item, "", from, to),
     );
   }
   if (value && typeof value === "object") {
     return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, replaceThis(v, k, entityId)]),
+      Object.entries(value).map(([k, v]) => [k, replaceEntity(v, k, from, to)]),
     );
   }
   return value;
 };
+
+/** Whether a card config names an entity, where `this` would be replaced. */
+export const namesEntity = (
+  value: unknown,
+  entityId: string,
+  key = "",
+): boolean => {
+  if (value === entityId) return ENTITY_KEYS.has(key);
+  if (Array.isArray(value)) {
+    return value.some(
+      (item) =>
+        (item === entityId && LIST_KEYS.has(key)) ||
+        namesEntity(item, entityId),
+    );
+  }
+  return Boolean(
+    value &&
+    typeof value === "object" &&
+    Object.entries(value).some(([k, v]) => namesEntity(v, entityId, k)),
+  );
+};
+
+/** `entity: this` replaced by an entity (a card, or anything with cards). */
+export const bindThis = <T>(value: T, entityId: string): T =>
+  replaceEntity(value, "", THIS_ENTITY, entityId) as T;
+
+/** The opposite of `bindThis`. */
+export const unbindThis = <T>(value: T, entityId: string): T =>
+  replaceEntity(value, "", entityId, THIS_ENTITY) as T;
 
 /**
  * Replaces `entity: this` (also `entity_id`, and `this` items of `entities`
@@ -113,8 +189,7 @@ const replaceThis = (
 export const resolveThisEntity = (
   cards: LovelaceCardConfig[],
   entityId: string | undefined,
-): LovelaceCardConfig[] =>
-  entityId ? (replaceThis(cards, "", entityId) as LovelaceCardConfig[]) : cards;
+): LovelaceCardConfig[] => (entityId ? bindThis(cards, entityId) : cards);
 
 /**
  * The popup as opened for an entity: that entity becomes the popup's entity
@@ -150,3 +225,13 @@ export const cleanMatch = (match: unknown): EntityMatch | undefined => {
     ? (Object.fromEntries(entries) as EntityMatch)
     : undefined;
 };
+
+/** `match` as its form shows it: the selectors with several values want lists. */
+export const matchFormData = (match: EntityMatch): EntityMatch => ({
+  ...match,
+  ...Object.fromEntries(
+    (["label", "area", "exclude"] as const)
+      .filter((key) => match[key] !== undefined)
+      .map((key) => [key, toList(match[key])]),
+  ),
+});

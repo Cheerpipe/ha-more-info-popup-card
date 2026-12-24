@@ -43,13 +43,16 @@ export class VisibilityWatcher {
   private _hass?: HomeAssistant;
   private _stopped = false;
 
+  /** Resolves with the first answer (or when there will be none). */
+  public readonly ready: Promise<void>;
+
   public constructor(
     conditions: VisibilityCondition[],
     /** Where the hidden probe lives (must stay connected while watched). */
     container: HTMLElement,
     private readonly _onChange: (visible: boolean) => void,
   ) {
-    void this._create(conditions, container);
+    this.ready = this._create(conditions, container);
   }
 
   public get visible(): boolean {
