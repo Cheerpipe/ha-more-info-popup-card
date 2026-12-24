@@ -5,6 +5,7 @@ import {
   sizeStyles,
   slugify,
   validateConfig,
+  validateStructure,
   type PopupCardConfig,
 } from "../src/config";
 
@@ -88,6 +89,42 @@ describe("validateConfig", () => {
         max_height: "90%",
       }),
     ).not.toThrow();
+  });
+});
+
+describe("validateStructure", () => {
+  // Every state a text field goes through while it is edited.
+  it.each([
+    [{ popup_id: undefined }],
+    [{ popup_id: null }],
+    [{ popup_id: "" }],
+    [{ custom_width: "7" }],
+    [{ custom_width: "720p" }],
+    [{ min_height: "4" }],
+    [{ max_height: "80v" }],
+    [{ header: { min_height: "1" } }],
+    [{ footer: { min_height: "1" } }],
+    [{ auto_close: -1 }],
+    [{ match: { domain: "Light" } }],
+  ])("accepts %o, which the card rejects", (patch) => {
+    const config = { ...base, ...patch };
+    expect(validateStructure(config)).toBe(config);
+    expect(() => validateConfig(config)).toThrow();
+  });
+
+  it.each([
+    [{ popup_id: {} }, /popup_id/],
+    [{ cards: {} }, /list/],
+    [{ header: [] }, /"header" must be an object/],
+    [{ header: { cards: {} } }, /header.cards/],
+    [{ footer: { min_height: {} } }, /footer.min_height/],
+    [{ custom_width: [] }, /custom_width/],
+    [{ match: [] }, /"match" must be an object/],
+    [{ match: { entities: "light.a" } }, /match.entities/],
+    [{ mode: "drawer" }, /mode/],
+    [{ auto_close: "10" }, /auto_close/],
+  ])("rejects %o, which the form cannot show", (patch, error) => {
+    expect(() => validateStructure({ ...base, ...patch })).toThrow(error);
   });
 });
 

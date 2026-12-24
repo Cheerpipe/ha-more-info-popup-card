@@ -35,6 +35,8 @@ export const setIgnoredParts = (
   target: NativeTarget,
   parts: Iterable<string>,
 ): void => {
+  // The ID was cleared to type another one: there is no popup to keep it for.
+  if (!popupId) return;
   const stored = read();
   const list = [...new Set(parts)];
   if (list.length) stored[keyOf(popupId, target)] = list;
