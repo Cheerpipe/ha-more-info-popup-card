@@ -45,6 +45,11 @@ describe("validateConfig", () => {
     [{ match: { integration: 3 } }, /match.integration/],
     [{ match: { entities: "light.a" } }, /match.entities/],
     [{ match: { entities: ["light"] } }, /match.entities/],
+    [{ match: { label: 3 } }, /match.label/],
+    [{ match: { area: [1] } }, /match.area/],
+    [{ match: { exclude: {} } }, /match.exclude/],
+    [{ scope: "library" }, /scope/],
+    [{ nested_more_info: "popup" }, /nested_more_info/],
   ])("rejects %o", (patch, error) => {
     expect(() => validateConfig({ ...base, ...patch })).toThrow(error);
   });
@@ -59,9 +64,19 @@ describe("validateConfig", () => {
           domain: "light",
           entities: ["light.a"],
           entity_glob: "light.wled_*",
+          label: "ambient",
+          area: ["living_room", "kitchen"],
+          exclude: ["light.wled_master", "light.*_test"],
         },
       }),
     ).not.toThrow();
+  });
+
+  it("accepts the scopes", () => {
+    for (const scope of ["view", "dashboard"] as const) {
+      expect(() => validateConfig({ ...base, scope })).not.toThrow();
+    }
+    expect(resolveConfig(base).scope).toBe("view");
   });
 
   it("accepts CSS lengths", () => {

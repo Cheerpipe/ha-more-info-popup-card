@@ -13,6 +13,7 @@ import type {
   MoreInfoView,
 } from "./ha/types";
 import { matchScore } from "./match";
+import type { PopupLevel, PopupSources } from "./sources";
 import { getActivePopup } from "./state";
 
 export interface OpenOptions {
@@ -24,7 +25,17 @@ export interface OpenOptions {
 export interface PopupHost extends HTMLElement {
   readonly popupConfig: ResolvedPopupConfig | undefined;
   readonly hass?: HomeAssistant;
+  /** Where the popup works; the view its card is on by default. */
+  readonly popupLevel?: PopupLevel;
+  /** Mounted by `PopupSources`: its card is on another view. */
+  readonly popupRemote?: boolean;
+  /** false while its visibility conditions are not met. */
+  readonly popupEnabled?: boolean;
+  /** Link to the view that defines it, in edit mode. */
+  readonly popupEditPath?: string;
   openPopup(options?: OpenOptions): void;
+  /** The popups of other views or of the library changed. */
+  popupsChanged?(): void;
 }
 
 interface CustomActionDetail {
@@ -32,6 +43,24 @@ interface CustomActionDetail {
     | string
     | { open?: string; close?: string; toggle?: string; entity?: string };
 }
+
+/** The closest popup wins: the view, its dashboard, then the library. */
+const LEVEL_RANK: Record<PopupLevel, number> = {
+  view: 3,
+  dashboard: 2,
+  library: 1,
+};
+
+/** Longest wait for the library when nothing closer applies (ms). */
+const LIBRARY_WAIT = 1500;
+
+/**
+ * Longest wait of a link with a hash for the popup of its view (ms). Its config
+ * says that it is coming; only a hidden section never draws it.
+ */
+const VIEW_WAIT = 5000;
+
+const HASH_CHECK_INTERVAL = 100;
 
 const REGISTRY_KEY = Symbol.for("more-info-popup-card.registry");
 
@@ -44,49 +73,130 @@ export class PopupRegistry {
 
   private _checkScheduled = false;
 
+  private _changeScheduled = false;
+
+  /** The hash being looked for, since a link with it was followed. */
+  private _hash?: { id: string; until: number };
+
+  private _hashTimer?: ReturnType<typeof setTimeout>;
+
+  private _sources?: PopupSources;
+
+  /** Native events let through after waiting for the library. */
+  private readonly _released = new WeakSet<Event>();
+
   constructor(private readonly _win: Window = window) {}
+
+  /** Popups of the rest of the dashboard and of the library. */
+  public useSources(sources: PopupSources): void {
+    this._install();
+    this._sources = sources;
+  }
 
   public register(host: PopupHost): void {
     this._install();
     this._hosts.add(host);
+    if (host.popupRemote) this.changed();
     // Deep link, or a navigation to another view that carries a hash: the
     // card registers after the view rendered, so check once it is in.
-    this._scheduleLocationCheck();
+    this.checkLocation();
   }
 
   public unregister(host: PopupHost): void {
     this._hosts.delete(host);
+    if (host.popupRemote) this.changed();
   }
 
-  /** Most recently registered connected host for an id. */
-  public get(popupId: string | undefined): PopupHost | undefined {
-    if (!popupId) return undefined;
-    let found: PopupHost | undefined;
-    for (const host of this._hosts) {
-      if (host.isConnected && host.popupConfig?.popup_id === popupId) {
-        found = host;
+  /** Tells the cards on the view that the popups from elsewhere changed. */
+  public changed(): void {
+    if (this._changeScheduled) return;
+    this._changeScheduled = true;
+    queueMicrotask(() => {
+      this._changeScheduled = false;
+      for (const host of this._hosts) {
+        if (!host.popupRemote) host.popupsChanged?.();
       }
-    }
-    return found;
+    });
+  }
+
+  /** The popups that can open now, in registration order. */
+  private _available(): PopupHost[] {
+    this._sources?.syncDashboard();
+    const library = this._sources?.libraryActive ?? true;
+    return [...this._hosts].filter(
+      (host) =>
+        host.isConnected &&
+        host.popupConfig &&
+        host.popupEnabled !== false &&
+        (library || host.popupLevel !== "library"),
+    );
   }
 
   /**
-   * The `replace_more_info` popup for an entity: its own `entity` first, then
-   * the most specific `match`; ties go to the most recently registered.
+   * The best host: the closest level, then the highest score, then a card on
+   * this view over its copy, then the most recently registered.
    */
-  public findByEntity(entityId: string): PopupHost | undefined {
-    let found: PopupHost | undefined;
-    let best = 0;
-    for (const host of this._hosts) {
-      const config = host.popupConfig;
-      if (!host.isConnected || !config) continue;
-      const score = matchScore(config, entityId, host.hass ?? this._hass());
-      if (score > 0 && score >= best) {
-        found = host;
-        best = score;
+  private _best(score: (host: PopupHost) => number): PopupHost | undefined {
+    let found: { host: PopupHost; rank: number[] } | undefined;
+    for (const host of this._available()) {
+      const value = score(host);
+      if (value <= 0) continue;
+      const rank = [
+        LEVEL_RANK[host.popupLevel ?? "view"],
+        value,
+        host.popupRemote ? 0 : 1,
+      ];
+      const current = found?.rank ?? [];
+      const diff = rank.findIndex((part, i) => part !== current[i]);
+      if (!found || diff === -1 || rank[diff]! > current[diff]!) {
+        found = { host, rank };
       }
     }
-    return found;
+    return found?.host;
+  }
+
+  /** The popup with an id; the closest one if it is repeated. */
+  public get(popupId: string | undefined): PopupHost | undefined {
+    if (!popupId) return undefined;
+    return this._best((host) =>
+      host.popupConfig!.popup_id === popupId ? 1 : 0,
+    );
+  }
+
+  /**
+   * The `replace_more_info` popup for an entity. In the closest level that
+   * has one: its own `entity` first, then the most specific `match`.
+   */
+  public findByEntity(entityId: string): PopupHost | undefined {
+    return this._best((host) =>
+      matchScore(host.popupConfig!, entityId, host.hass ?? this._hass()),
+    );
+  }
+
+  /** Popups with this id in each level (notices of the placeholders). */
+  public withId(popupId: string, level: PopupLevel): PopupHost[] {
+    return [...this._hosts].filter(
+      (host) =>
+        host.isConnected &&
+        host.popupConfig?.popup_id === popupId &&
+        (host.popupLevel ?? "view") === level,
+    );
+  }
+
+  /** Whether the library may still bring a popup for what was asked. */
+  private get _libraryPending(): boolean {
+    return Boolean(
+      this._sources &&
+      !this._sources.libraryLoaded &&
+      this._sources.libraryActive,
+    );
+  }
+
+  private _libraryLoaded(): Promise<unknown> {
+    return Promise.race([
+      this._sources?.libraryReady,
+      new Promise((resolve) => setTimeout(resolve, LIBRARY_WAIT)),
+    ]);
   }
 
   /** The app's `hass`, for hosts that have not received theirs yet. */
@@ -98,6 +208,10 @@ export class PopupRegistry {
 
   public open(popupId: string, options?: OpenOptions): boolean {
     const host = this.get(popupId);
+    if (!host && this._libraryPending) {
+      this._libraryLoaded().then(() => this.get(popupId)?.openPopup(options));
+      return false;
+    }
     host?.openPopup(options);
     return Boolean(host);
   }
@@ -123,7 +237,8 @@ export class PopupRegistry {
     });
   }
 
-  private _scheduleLocationCheck() {
+  /** Opens the popup of the URL's hash, if there is one now. */
+  public checkLocation(): void {
     if (this._checkScheduled) return;
     this._checkScheduled = true;
     queueMicrotask(() => {
@@ -136,8 +251,46 @@ export class PopupRegistry {
     });
   }
 
+  /**
+   * The popup of the URL's hash. The dashboard may still be loading: until its
+   * card is drawn, the popup of the view would lose to one with the same id
+   * from the library, so this waits for it.
+   */
   private _hostForHash(): PopupHost | undefined {
-    return this.get(decodeHash(this._win.location.hash));
+    const id = decodeHash(this._win.location.hash);
+    if (!id) {
+      this._hash = undefined;
+      return undefined;
+    }
+    if (this._hash?.id !== id) {
+      this._hash = { id, until: Date.now() + VIEW_WAIT };
+    }
+    const host = this.get(id);
+    const waiting = Date.now() < this._hash.until;
+    if (host && !(waiting && this._viewPending(host, id))) {
+      this._hash = undefined;
+      return host;
+    }
+    if (waiting) {
+      clearTimeout(this._hashTimer);
+      this._hashTimer = setTimeout(
+        () => this.checkLocation(),
+        HASH_CHECK_INTERVAL,
+      );
+    }
+    return undefined;
+  }
+
+  /** Whether the view on screen has its own card for this popup to come. */
+  private _viewPending(host: PopupHost, id: string): boolean {
+    if (!host.popupRemote || !this._sources) return false;
+    const drawn = [...this._hosts].some(
+      (other) =>
+        !other.popupRemote &&
+        other.isConnected &&
+        other.popupConfig?.popup_id === id,
+    );
+    return !drawn && this._sources.viewDefines(id);
   }
 
   private _onLocationChanged = (ev: Event) => {
@@ -187,21 +340,53 @@ export class PopupRegistry {
 
   private _onMoreInfo = (ev: Event) => {
     const detail = (ev as CustomEvent<MoreInfoEventDetail>).detail;
-    if (!detail?.entityId) return;
-    const host = this.findByEntity(detail.entityId);
-    if (!host) return;
+    if (!detail?.entityId || this._released.has(ev)) return;
     // Events coming from inside a popup are handled by the popup itself.
     const fromPopup = ev
       .composedPath()
       .some((node) => (node as Element).localName === DIALOG_TAG);
     if (fromPopup) return;
-    ev.stopImmediatePropagation();
+    const host = this.findByEntity(detail.entityId);
+    if (host) {
+      ev.stopImmediatePropagation();
+      this._openFor(host, detail);
+    } else if (this._libraryPending) {
+      // Right after loading the page: the library may have a popup for it.
+      ev.stopImmediatePropagation();
+      this._openOrRelease(ev, detail);
+    }
+  };
+
+  private _openFor(host: PopupHost, detail: MoreInfoEventDetail) {
     const view = detail.view ?? detail.tab;
     host.openPopup({
       view: view && view !== "info" ? view : undefined,
-      entity: detail.entityId,
+      entity: detail.entityId!,
     });
-  };
+  }
+
+  private async _openOrRelease(ev: Event, detail: MoreInfoEventDetail) {
+    const target = ev.composedPath()[0] ?? this._win;
+    await this._libraryLoaded();
+    const host = this.findByEntity(detail.entityId!);
+    if (host) {
+      this._openFor(host, detail);
+      return;
+    }
+    const native = new CustomEvent(ev.type, {
+      bubbles: ev.bubbles,
+      cancelable: ev.cancelable,
+      composed: ev.composed,
+      detail,
+    });
+    this._released.add(native);
+    // The card may be gone by now: Home Assistant listens on its root.
+    const node = target as Partial<Node>;
+    (node.isConnected === false
+      ? (this._win.document?.querySelector("home-assistant") ?? this._win)
+      : target
+    ).dispatchEvent(native);
+  }
 }
 
 export const getRegistry = (): PopupRegistry => {

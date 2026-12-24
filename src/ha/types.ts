@@ -16,10 +16,12 @@ export interface EntityRegistryDisplayEntry {
   next_name_part?: string | null;
   platform?: string;
   translation_key?: string;
+  labels?: string[];
 }
 
 export interface DeviceRegistryEntry {
   id: string;
+  labels?: string[];
   name: string | null;
   name_by_user: string | null;
   area_id: string | null;
@@ -49,7 +51,16 @@ export interface HassService {
 export type EntityNameType =
   "entity" | "device" | "parent_device" | "area" | "floor";
 
+export interface PanelInfo {
+  component_name: string;
+  url_path: string;
+  title?: string | null;
+  config?: { mode?: "yaml" | "storage" } | null;
+}
+
 export interface HomeAssistant {
+  panels?: Record<string, PanelInfo>;
+  panelUrl?: string;
   states: Record<string, HassEntity>;
   entities: Record<string, EntityRegistryDisplayEntry>;
   devices: Record<string, DeviceRegistryEntry>;
@@ -110,6 +121,8 @@ export interface LovelaceSectionConfig {
 
 export interface LovelaceViewConfig {
   type?: string;
+  path?: string;
+  title?: string;
   sections?: LovelaceSectionConfig[];
   [key: string]: unknown;
 }

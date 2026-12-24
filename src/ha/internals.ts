@@ -116,7 +116,7 @@ export const parseHaVersion = (
   return match ? [Number(match[1]), Number(match[2])] : undefined;
 };
 
-export const MIN_HA_VERSION: [number, number] = [2026, 10];
+export const MIN_HA_VERSION: [number, number] = [2026, 12];
 
 export const isSupportedHaVersion = (version: string | undefined): boolean => {
   const parsed = parseHaVersion(version);

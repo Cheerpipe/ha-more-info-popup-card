@@ -22,6 +22,7 @@ import {
   REMOTE_PROFILE_IDS,
   type RemoteTarget,
 } from "./remote-profiles";
+import { entitySelector } from "../template-sample";
 import type { StateCardConfig } from "./state-card";
 import {
   defaultShowState,
@@ -274,7 +275,7 @@ const stateCardSchema = (
   hass: HomeAssistant | undefined,
   config: Partial<StateCardConfig>,
 ): FormField[] => [
-  { name: "entity", required: true, selector: { entity: {} } },
+  { name: "entity", required: true, selector: entitySelector(hass) },
   {
     name: "control",
     selector: select(
@@ -345,12 +346,12 @@ const field = (key: string, selector: unknown, required = false) => ({
 });
 
 /** Every field of a controls card item, in form order. */
-const CONTROL_ITEM_FIELDS = () => ({
+const CONTROL_ITEM_FIELDS = (hass?: HomeAssistant) => ({
   type: field(
     "type",
     select(["select", "toggle", "number", "action", "button"], "controls.type"),
   ),
-  entity: field("entity", { entity: {} }),
+  entity: field("entity", entitySelector(hass)),
   attribute: field(
     "attribute",
     select(
@@ -409,9 +410,12 @@ export const controlItemFields = (item: ControlItemConfig): string[] => {
  */
 export const controlItemSchema = (
   item: ControlItemConfig,
-  { visibility = true } = {},
+  {
+    visibility = true,
+    hass,
+  }: { visibility?: boolean; hass?: HomeAssistant } = {},
 ) => {
-  const fields = CONTROL_ITEM_FIELDS();
+  const fields = CONTROL_ITEM_FIELDS(hass);
   const names = controlItemFields(item).filter(
     (name) => visibility || name !== "visibility",
   );

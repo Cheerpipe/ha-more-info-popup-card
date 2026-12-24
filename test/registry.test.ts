@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveConfig, type PopupCardConfig } from "../src/config";
 import type { HomeAssistant } from "../src/ha/types";
+import type { PopupSources } from "../src/sources";
 import { PopupRegistry, type PopupHost } from "../src/registry";
 import { setActivePopup } from "../src/state";
 import { FakeWindow } from "./fake-window";
@@ -281,5 +282,212 @@ describe("PopupRegistry template popups", () => {
     template("first", { integration: "wled" });
     const second = template("second", { integration: "wled" });
     expect(registry.findByEntity("light.wled")).toBe(second);
+  });
+});
+
+describe("PopupRegistry levels", () => {
+  let registry: PopupRegistry;
+  let sources: { libraryActive: boolean; libraryLoaded: boolean };
+
+  beforeEach(() => {
+    document.body.innerHTML = "";
+    registry = new PopupRegistry(new FakeWindow() as unknown as Window);
+    sources = Object.assign(
+      { libraryActive: true, libraryLoaded: true },
+      { syncDashboard: () => true, libraryReady: Promise.resolve() },
+    );
+    registry.useSources(sources as unknown as PopupSources);
+  });
+
+  const at = (
+    level: PopupHost["popupLevel"],
+    patch: Partial<PopupCardConfig>,
+    extra: Partial<Pick<PopupHost, "popupRemote" | "popupEnabled">> = {},
+  ) => {
+    const el = host({ replace_more_info: true, ...patch });
+    Object.entries({ popupLevel: level, ...extra }).forEach(([key, value]) =>
+      Object.defineProperty(el, key, { value, configurable: true }),
+    );
+    registry.register(el);
+    return el;
+  };
+
+  it("tells the cards on the view once when popups from elsewhere change", async () => {
+    const view = at("view", {});
+    view.popupsChanged = vi.fn<() => void>();
+    const remote = { popupRemote: true };
+    const first = at("library", { popup_id: "a" }, remote);
+    first.popupsChanged = vi.fn<() => void>();
+    at("library", { popup_id: "b" }, remote);
+    await flush();
+    expect(view.popupsChanged).toHaveBeenCalledTimes(1);
+    expect(first.popupsChanged).not.toHaveBeenCalled();
+    registry.unregister(first);
+    await flush();
+    expect(view.popupsChanged).toHaveBeenCalledTimes(2);
+  });
+
+  it("prefers the closest level, even over a more specific popup", () => {
+    const view = at("view", { match: { domain: "light" } });
+    const dashboard = at("dashboard", { match: { entities: ["light.a"] } });
+    const library = at("library", { entity: "light.a" });
+    expect(registry.findByEntity("light.a")).toBe(view);
+    registry.unregister(view);
+    expect(registry.findByEntity("light.a")).toBe(dashboard);
+    registry.unregister(dashboard);
+    expect(registry.findByEntity("light.a")).toBe(library);
+  });
+
+  it("goes to the next level for entities a level leaves out", () => {
+    at("view", { match: { domain: "light", exclude: ["light.a"] } });
+    const library = at("library", { match: { domain: "light" } });
+    expect(registry.findByEntity("light.a")).toBe(library);
+  });
+
+  it("opens the closest popup with a repeated ID", () => {
+    const view = at("view", {});
+    at("library", {}, { popupRemote: true });
+    expect(registry.get("salon")).toBe(view);
+  });
+
+  it("prefers the card on the view over its copy", () => {
+    const card = at("dashboard", { entity: "light.a" });
+    at("dashboard", { entity: "light.a" }, { popupRemote: true });
+    expect(registry.get("salon")).toBe(card);
+    expect(registry.findByEntity("light.a")).toBe(card);
+  });
+
+  it("skips popups whose visibility is not met", () => {
+    const library = at("library", { match: { domain: "light" } });
+    at("dashboard", { entity: "light.a" }, { popupEnabled: false });
+    expect(registry.findByEntity("light.a")).toBe(library);
+  });
+
+  it("does not use the library outside the dashboards", () => {
+    at("library", { entity: "light.a" });
+    sources.libraryActive = false;
+    expect(registry.findByEntity("light.a")).toBeUndefined();
+    expect(registry.get("salon")).toBeUndefined();
+  });
+});
+
+describe("PopupRegistry links to a popup of two levels", () => {
+  let win: FakeWindow;
+  let registry: PopupRegistry;
+  let viewDefines: ReturnType<typeof vi.fn<(id: string) => boolean>>;
+
+  const card = (level: PopupHost["popupLevel"], popupRemote: boolean) => {
+    const el = host();
+    Object.defineProperty(el, "popupLevel", { value: level });
+    Object.defineProperty(el, "popupRemote", { value: popupRemote });
+    registry.register(el);
+    return el;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = "";
+    win = new FakeWindow("/lovelace/home#salon");
+    registry = new PopupRegistry(win as unknown as Window);
+    viewDefines = vi.fn<(id: string) => boolean>(() => true);
+    registry.useSources({
+      libraryActive: true,
+      libraryLoaded: true,
+      libraryReady: Promise.resolve(),
+      syncDashboard: () => true,
+      viewDefines,
+    } as unknown as PopupSources);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("waits for the card of the view instead of using the library", async () => {
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(library.openPopup).not.toHaveBeenCalled();
+    const view = card("view", false);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(view.openPopup).toHaveBeenCalledTimes(1);
+    expect(library.openPopup).not.toHaveBeenCalled();
+    expect(win.location.hash).toBe("");
+  });
+
+  it("uses the library at once when the view has no such popup", async () => {
+    viewDefines.mockReturnValue(false);
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(library.openPopup).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait forever for a card that is never drawn", async () => {
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(5200);
+    expect(library.openPopup).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("PopupRegistry while the library loads", () => {
+  const tap = (entityId: string, view?: string) => {
+    const source = document.createElement("div");
+    document.body.appendChild(source);
+    source.dispatchEvent(
+      new CustomEvent("hass-more-info", {
+        bubbles: true,
+        composed: true,
+        detail: { entityId, view },
+      }),
+    );
+  };
+
+  const setup = () => {
+    document.body.innerHTML = "";
+    let loaded!: () => void;
+    const sources = {
+      libraryActive: true,
+      libraryLoaded: false,
+      syncDashboard: () => true,
+      libraryReady: new Promise<void>((resolve) => {
+        loaded = () => {
+          sources.libraryLoaded = true;
+          resolve();
+        };
+      }),
+    };
+    const registry = new PopupRegistry(window);
+    registry.useSources(sources as unknown as PopupSources);
+    const native = vi.fn();
+    document.body.addEventListener("hass-more-info", native);
+    return { registry, sources, native, loaded };
+  };
+
+  it("holds the more-info and opens the popup of the library", async () => {
+    const { registry, native, loaded } = setup();
+    tap("light.a", "history");
+    expect(native).not.toHaveBeenCalled();
+    const popup = host({ entity: "light.a", replace_more_info: true });
+    Object.defineProperty(popup, "popupLevel", { value: "library" });
+    registry.register(popup);
+    loaded();
+    await flush();
+    expect(popup.openPopup).toHaveBeenCalledExactlyOnceWith({
+      view: "history",
+      entity: "light.a",
+    });
+    expect(native).not.toHaveBeenCalled();
+    registry.unregister(popup);
+  });
+
+  it("lets the same more-info through when there is no popup", async () => {
+    const { native, loaded } = setup();
+    tap("light.other", "history");
+    loaded();
+    await flush();
+    expect(native).toHaveBeenCalledOnce();
+    expect((native.mock.calls[0]![0] as CustomEvent).detail).toEqual({
+      entityId: "light.other",
+      view: "history",
+    });
   });
 });

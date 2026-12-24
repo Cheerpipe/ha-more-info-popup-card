@@ -5,7 +5,8 @@ import {
   mdiPaletteSwatchOutline,
   mdiViewSplitHorizontal,
 } from "@mdi/js";
-import type { PopupCardConfig } from "../config";
+import type { PopupCardConfig, PopupScope } from "../config";
+import type { MatchFormData } from "../match";
 import type { HomeAssistant } from "../ha/types";
 import type { ZoneId } from "../zones";
 import { localize, type TranslationKey } from "../localize/localize";
@@ -46,8 +47,20 @@ const domainOptions = (hass: HomeAssistant) =>
     ),
   );
 
+/** `library` is not saved: it is the dashboard the card lives in. */
+export type ScopeChoice = PopupScope | "library";
+
+/** What the form edits: the config, with the scope as the user sees it. */
+export type PopupFormData = Omit<PopupCardConfig, "scope" | "match"> & {
+  scope?: ScopeChoice;
+  match?: MatchFormData;
+};
+
 /** Template popup criteria, stored under `match`. */
-const matchSchema = (hass: HomeAssistant): Schema => ({
+const matchSchema = (
+  hass: HomeAssistant,
+  match: MatchFormData | undefined,
+): Schema => ({
   name: "match",
   type: "expandable",
   expanded: true,
@@ -80,15 +93,24 @@ const matchSchema = (hass: HomeAssistant): Schema => ({
         },
       ],
     },
+    // Not side by side: Home Assistant draws their labels differently.
+    { name: "area", selector: { area: { multiple: true } } },
+    { name: "label", selector: { label: { multiple: true } } },
     { name: "entity_glob", selector: { text: {} } },
     { name: "entities", selector: { entity: { multiple: true } } },
+    { name: "exclude", selector: { entity: { multiple: true } } },
+    // From YAML; most popups have none.
+    ...(match?.exclude_glob !== undefined
+      ? [{ name: "exclude_glob", selector: { text: {} } }]
+      : []),
   ],
 });
 
 /** Built per config, like native editors do, to show dependent fields only when relevant. */
 export const buildSchema = (
   hass: HomeAssistant,
-  config: PopupCardConfig,
+  config: PopupFormData,
+  inLibrary = false,
 ): Schema[] => [
   {
     name: "general",
@@ -111,6 +133,16 @@ export const buildSchema = (
             context: { icon_entity: "entity" },
           },
         ],
+      },
+      {
+        name: "scope",
+        disabled: inLibrary,
+        selector: {
+          select: {
+            mode: "dropdown",
+            options: options(hass, "scope", ["view", "dashboard", "library"]),
+          },
+        },
       },
     ],
   },
@@ -234,13 +266,17 @@ export const buildSchema = (
     title: localize(hass, "editor.section.behavior"),
     schema: [
       { name: "replace_more_info", selector: { boolean: {} } },
-      ...(config.replace_more_info ? [matchSchema(hass)] : []),
+      ...(config.replace_more_info ? [matchSchema(hass, config.match)] : []),
       {
         name: "nested_more_info",
         selector: {
           select: {
             mode: "list",
-            options: options(hass, "nested_more_info", ["inline", "dialog"]),
+            options: options(hass, "nested_more_info", [
+              "inline",
+              "native",
+              "dialog",
+            ]),
           },
         },
       },
@@ -331,6 +367,7 @@ const HELPERS: Partial<Record<string, TranslationKey>> = {
   replace_more_info: "editor.replace_more_info_helper",
   entity_glob: "editor.entity_glob_helper",
   entities: "editor.match_entities_helper",
+  exclude_glob: "editor.match_exclude_glob_helper",
 };
 
 const LABELS: Partial<Record<string, TranslationKey>> = {
@@ -338,6 +375,7 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   entity: "editor.entity",
   name: "editor.name",
   icon: "editor.icon",
+  scope: "editor.scope",
   breadcrumb: "editor.breadcrumb",
   mode: "editor.mode",
   width: "editor.width",
@@ -356,6 +394,10 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   domain: "editor.match_domain",
   entity_glob: "editor.entity_glob",
   entities: "editor.match_entities",
+  label: "editor.match_label",
+  area: "editor.match_area",
+  exclude: "editor.match_exclude",
+  exclude_glob: "editor.match_exclude_glob",
   nested_more_info: "editor.nested_more_info",
   dismissable: "editor.dismissable",
   auto_close: "editor.auto_close",
@@ -371,8 +413,14 @@ export const computeLabel =
   };
 
 export const computeHelper =
-  (hass: HomeAssistant, config: PopupCardConfig) =>
+  (hass: HomeAssistant, config: PopupCardConfig, inLibrary = false) =>
   (schema: { name: string }): string | undefined => {
+    if (schema.name === "scope") {
+      return localize(
+        hass,
+        inLibrary ? "editor.scope_library_helper" : "editor.scope_helper",
+      );
+    }
     if (schema.name === "popup_id") {
       return localize(hass, "editor.popup_id_helper", {
         id: config.popup_id || "…",

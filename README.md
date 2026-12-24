@@ -11,7 +11,8 @@ edited with the **native visual editor** (drag & drop, resize, copy / cut /
 paste, duplicate, delete with undo, per-card visibility).
 
 Optionally bind it to an entity to get the native history, settings and ⋮ menu
-in the header, and to **replace that entity's more-info** everywhere on the view.
+in the header, and to **replace that entity's more-info**, or the one of many
+entities: on a view, on a whole dashboard or **on every dashboard**.
 
 It also ships the native **building blocks of a more-info dialog** as cards (the
 state header with its big control, and the row of chips with selects, toggles,
@@ -20,9 +21,7 @@ more-info**. A **light more-info for WLED** (secondary color, palette previews,
 effects and presets) lives in its own integration,
 **[WLED More-Info](https://github.com/Cheerpipe/ha-wled-more-info)**.
 
-Requires Home Assistant **2026.10** or newer. On **2026.11** and newer, the
-visual editor needs version **0.17.5** or newer: older versions can't add,
-move or edit cards there (YAML still works). 📖 **[Documentation with ~70
+Requires Home Assistant **2026.12** or newer. 📖 **[Documentation with ~70
 captured examples](docs/README.md)**.
 
 | Popup bound to an entity              | Custom vacuum more-info                            | On a phone                                   |
@@ -72,12 +71,36 @@ cards:
 | Trigger                                | How                                                                              |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
 | Navigate action                        | `tap_action: { action: navigate, navigation_path: "#living_room" }`              |
-| Entity more-info (`replace_more_info`) | Any card on the view that opens the entity's more-info opens the popup instead   |
+| Entity more-info (`replace_more_info`) | Any card that opens the entity's more-info opens the popup instead               |
 | `fire-dom-event`                       | `tap_action: { action: fire-dom-event, more_info_popup: { open: living_room } }` |
 | Link / bookmark                        | `/dashboard/view#living_room`                                                    |
 
 `fire-dom-event` also accepts `close` (optionally with an ID) and `toggle`;
 `open` and `toggle` take an optional `entity` for popups that use `entity: this`.
+
+### Where a popup works
+
+By default, on the view its card is on. **Where it works**, in the editor, takes
+it further, so one card is enough:
+
+| Where it works              | How                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| **On this view**            | The default                                                                  |
+| **On this whole dashboard** | `scope: dashboard`                                                           |
+| **On every dashboard**      | The card is in the dashboard with the URL `more-info-popups` (the _library_) |
+
+If several popups fit an entity, the closest one wins: the view, then the
+dashboard, then every dashboard. So you can have one popup for all your lights
+everywhere, and a different one for a view or for a single lamp.
+
+> [!IMPORTANT]
+> For **every dashboard**, the URL of the dashboard that has the popups must be
+> **exactly `more-info-popups`**, letter by letter. Any other name is a normal
+> dashboard, and its popups only work there. The title is free. The
+> **Add to library** button of the editor creates it for you with the right URL.
+
+📖 **[Examples of every level, step by step](docs/scopes.md)**: one entity, a view,
+a dashboard, every dashboard, exceptions, labels and areas.
 
 ### Options
 
@@ -100,16 +123,18 @@ More examples for every option: [docs/popup-card.md](docs/popup-card.md).
 | `horizontal_align`    | `left`   | Rows narrower than the grid (cards with fewer `grid_options.columns`): `left`, `center` or `right`.                                                                                                       |
 | `card_borders`        | `true`   | `false` removes the border and shadow of the cards inside the popup.                                                                                                                                      |
 | `show_header_actions` | `true`   | Show history, settings and menu when an entity is set.                                                                                                                                                    |
-| `replace_more_info`   | `false`  | Show this popup instead of the entity's native more-info on this view.                                                                                                                                    |
+| `scope`               | `view`   | `view` or `dashboard`: where it works. For every dashboard, see [Where a popup works](#where-a-popup-works).                                                                                              |
+| `replace_more_info`   | `false`  | Show this popup instead of the entity's native more-info.                                                                                                                                                 |
 | `match`               |          | With `replace_more_info`: also replace the more-info of these entities. See [One popup for many entities](#one-popup-for-many-entities).                                                                  |
-| `nested_more_info`    | `inline` | Entities opened from inside the popup: `inline` (navigate inside, like HA) or `dialog`.                                                                                                                   |
+| `nested_more_info`    | `inline` | Entities opened from inside the popup: `inline` (inside, with their own popup if they have one), `native` (inside, always with Home Assistant's controls) or `dialog`.                                    |
 | `dismissable`         | `true`   | Close with Esc, clicking outside or swiping down.                                                                                                                                                         |
 | `auto_close`          | `0`      | Seconds of inactivity before closing (`0` = never).                                                                                                                                                       |
 | `keep_alive`          | `false`  | Keep the cards loaded while closed for a faster reopen.                                                                                                                                                   |
 
 ### One popup for many entities
 
-A popup with `match` replaces the more-info of every entity it matches, so a
+In the editor: **Behavior → Also for these entities**. A popup with `match`
+replaces the more-info of every entity it matches, so a
 dashboard full of WLED lights needs a single popup. In its cards, `entity: this`
 is the entity that was opened, which also becomes the popup's entity (title,
 area ▸ device breadcrumb, history, settings and ⋮ menu, like the native header).
@@ -155,17 +180,24 @@ Or only some lights, by entity ID: `match: { entity_glob: light.living_room_* }`
 | ------------- | ------------------------------------------------------ |
 | `integration` | Entities provided by this integration (`wled`, `hue`…) |
 | `domain`      | Entities of this domain (`light`, `switch`…)           |
+| `area`        | Entities in this area, or in any of a list             |
+| `label`       | Entities with this label, or with any of a list        |
 | `entity_glob` | Entity IDs matching the pattern; `*` matches any text  |
-| `entities`    | These entities, always (whatever the other keys say)   |
+| `entities`    | These entities, always (whatever the filters say)      |
+| `exclude`     | Never these: entity IDs or patterns                    |
 
-`integration`, `domain` and `entity_glob` must all match. `this` is replaced in
-`entity`, `entity_id` and `entities` lists at any depth of the cards. When
-several popups apply to an entity, the one with that `entity` wins, then an
-`entities` entry, then the one with more criteria, then the last one on the view.
+`integration`, `domain`, `area`, `label` and `entity_glob` must all match. `this`
+is replaced in `entity`, `entity_id` and `entities` lists at any depth of the
+cards. When several popups of the same level apply to an entity, the one with
+that `entity` wins, then an `entities` entry, then the one with more criteria (a
+label counts more), then the last one on the view.
 
 ### Notes
 
-- A popup is available on the views where its card is placed.
+- A popup is available on the view where its card is placed, unless
+  [Where it works](#where-a-popup-works) says otherwise.
+- Administrators have **Edit popup** in the ⋮ menu of the popup: it opens the
+  view that has the card, in edit mode.
 - Child cards support the usual `grid_options` and `visibility` options.
 - In the editor, **Test popup** opens the real popup with the unsaved configuration.
 
@@ -317,6 +349,7 @@ cards: []
 
 | Page                                   | Content                                         |
 | -------------------------------------- | ----------------------------------------------- |
+| [Where a popup works](docs/scopes.md)  | One entity, a view, a dashboard or all of them  |
 | [Popup card](docs/popup-card.md)       | 17 examples: basics, sizes, presentation, views |
 | [State card](docs/state-card.md)       | 26 examples: every native control and option    |
 | [Controls card](docs/controls-card.md) | 19 examples: every chip type and attribute      |

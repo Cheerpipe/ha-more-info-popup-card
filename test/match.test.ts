@@ -4,9 +4,14 @@ import {
   bindEntity,
   cleanMatch,
   globToRegExp,
+  matchFormData,
+  matchingEntities,
   matchScore,
+  namesEntity,
   resolveThisEntity,
+  unbindThis,
 } from "../src/match";
+import type { HomeAssistant } from "../src/ha/types";
 
 const config = (patch: Partial<PopupCardConfig> = {}) =>
   resolveConfig({
@@ -39,6 +44,168 @@ describe("matchScore", () => {
     expect(
       matchScore(config({ match: { integration: "wled" } }), "light.a"),
     ).toBe(-1);
+  });
+});
+
+describe("matchScore with labels, areas and exceptions", () => {
+  const hass = {
+    states: {
+      "light.sofa": {},
+      "light.desk": {},
+      "light.oven": {},
+      "switch.oven": {},
+    },
+    entities: {
+      "light.sofa": { labels: ["ambient"], area_id: "living_room" },
+      // Area and labels of its device.
+      "light.desk": { labels: [], device_id: "desk" },
+      // Its own area wins over the device's.
+      "light.oven": { area_id: "kitchen", device_id: "desk" },
+      "switch.oven": { area_id: "kitchen" },
+    },
+    devices: { desk: { area_id: "office", labels: ["ambient", "work"] } },
+  } as unknown as HomeAssistant;
+  const matches = (match: PopupCardConfig["match"]) =>
+    matchingEntities(config({ match }), hass);
+
+  it("matches labels of the entity and of its device", () => {
+    expect(matches({ label: "ambient" })).toEqual([
+      "light.sofa",
+      "light.desk",
+      "light.oven",
+    ]);
+    expect(matches({ label: ["work", "other"] })).toEqual([
+      "light.desk",
+      "light.oven",
+    ]);
+  });
+
+  it("matches the area of the entity, then of its device", () => {
+    expect(matches({ area: "office" })).toEqual(["light.desk"]);
+    expect(matches({ area: ["kitchen", "office"], domain: "light" })).toEqual([
+      "light.desk",
+      "light.oven",
+    ]);
+  });
+
+  it("leaves out the exceptions, by ID or pattern", () => {
+    expect(matches({ domain: "light", exclude: "light.sofa" })).toEqual([
+      "light.desk",
+      "light.oven",
+    ]);
+    expect(matches({ area: "kitchen", exclude: ["switch.*"] })).toEqual([
+      "light.oven",
+    ]);
+    expect(
+      matches({ entities: ["light.sofa"], exclude: ["light.sofa"] }),
+    ).toEqual([]);
+    expect(matches({ exclude: ["light.sofa"] })).toEqual([]);
+  });
+
+  it("does not exclude the popup's own entity", () => {
+    const own = config({
+      entity: "light.sofa",
+      match: { domain: "light", exclude: ["light.*"] },
+    });
+    expect(matchingEntities(own, hass)).toEqual(["light.sofa"]);
+  });
+
+  it("ranks a label above any other filters, and a list above it", () => {
+    const score = (match: PopupCardConfig["match"]) =>
+      matchScore(config({ match }), "light.sofa", hass);
+    const filters = score({
+      domain: "light",
+      area: "living_room",
+      entity_glob: "light.*",
+    });
+    expect(score({ label: "ambient" })).toBeGreaterThan(filters);
+    expect(score({ entities: ["light.sofa"] })).toBeGreaterThan(
+      score({ label: "ambient", domain: "light", area: "living_room" }),
+    );
+  });
+});
+
+describe("unbindThis", () => {
+  it("restores what bindThis replaced", () => {
+    const cards = [
+      { type: "tile", entity: "this", name: "light.a" },
+      { type: "entities", entities: ["this", "light.b"] },
+    ];
+    const bound = resolveThisEntity(cards, "light.a");
+    expect(unbindThis(bound, "light.a")).toEqual(cards);
+  });
+});
+
+describe("namesEntity", () => {
+  it("only looks where a card names entities", () => {
+    expect(namesEntity([{ type: "tile", entity: "light.a" }], "light.a")).toBe(
+      true,
+    );
+    expect(namesEntity({ entities: ["light.a"] }, "light.a")).toBe(true);
+    expect(namesEntity({ name: "light.a" }, "light.a")).toBe(false);
+  });
+});
+
+describe("matchFormData", () => {
+  it("shows single values as lists", () => {
+    expect(matchFormData({ domain: "light", label: "a" })).toEqual({
+      domain: "light",
+      label: ["a"],
+    });
+  });
+});
+
+describe("exclude patterns in the form", () => {
+  it("have their own field and go back to exclude", () => {
+    const match = { domain: "light", exclude: ["light.a", "light.x_*"] };
+    const data = matchFormData(match);
+    expect(data.exclude).toEqual(["light.a"]);
+    expect(data.exclude_glob).toBe("light.x_*");
+    expect(cleanMatch(data)).toEqual(match);
+    expect(
+      cleanMatch({ ...data, exclude_glob: "light.x_*, light.y?," }),
+    ).toEqual({
+      domain: "light",
+      exclude: ["light.a", "light.x_*", "light.y?"],
+    });
+    expect(cleanMatch({ ...data, exclude: [], exclude_glob: "" })).toEqual({
+      domain: "light",
+    });
+  });
+
+  it("keep the text being typed, pattern or not", () => {
+    expect(
+      matchFormData({ exclude: ["light.a", "light.x"] }, "light.x"),
+    ).toEqual({
+      exclude: ["light.a"],
+      exclude_glob: "light.x",
+    });
+    expect(matchFormData({ exclude: ["light.x_*"] }, "light.x_*, ")).toEqual({
+      exclude: [],
+      exclude_glob: "light.x_*, ",
+    });
+    expect(matchFormData({ exclude: ["light.a"] }, "")).toEqual({
+      exclude: ["light.a"],
+      exclude_glob: "",
+    });
+  });
+
+  it("forget the typed text when the config says something else", () => {
+    for (const typed of ["light.x_*", ""]) {
+      expect(matchFormData({ exclude: ["light.y_*"] }, typed)).toEqual({
+        exclude: [],
+        exclude_glob: "light.y_*",
+      });
+    }
+    expect(matchFormData({ domain: "light" }, "light.x_*")).toEqual({
+      domain: "light",
+    });
+  });
+
+  it("are not shown when there are none", () => {
+    expect(matchFormData({ exclude: "light.a" })).toEqual({
+      exclude: ["light.a"],
+    });
   });
 });
 

@@ -15,6 +15,9 @@ import { isDefined, whenDefined } from "./ha/internals";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
 import { allCards, type BodyConfig } from "./zones";
 
+/** Longest wait for the popup's cards to load before it opens anyway (ms). */
+export const OPEN_PRELOAD_TIMEOUT = 1000;
+
 const CUSTOM_PREFIX = "custom:";
 
 /** The cards of a popup, nested ones (stacks, conditional) included. */

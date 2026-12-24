@@ -13,7 +13,14 @@ export type PopupWidth = "small" | "medium" | "large" | "full" | "custom";
  * dialog); "auto" always fits the content.
  */
 export type PopupHeight = "native" | "auto" | "custom";
-export type NestedMoreInfo = "inline" | "dialog";
+/**
+ * Entities opened from inside the popup: "inline" navigates inside it, to
+ * their own popup if they have one; "native" always to HA's own controls;
+ * "dialog" opens a separate dialog.
+ */
+export type NestedMoreInfo = "inline" | "native" | "dialog";
+/** Where the popup works: the view its card is on, or its whole dashboard. */
+export type PopupScope = "view" | "dashboard";
 export type VerticalAlign = "top" | "center" | "bottom";
 export type HorizontalAlign = "left" | "center" | "right";
 export type PopupLayout = "single" | "zones";
@@ -30,6 +37,8 @@ export interface PopupZoneConfig {
 export interface PopupCardConfig extends LovelaceCardConfig {
   type: `custom:${typeof CARD_TYPE}`;
   popup_id: string;
+  /** Popups of the library dashboard work on every dashboard instead. */
+  scope?: PopupScope;
   entity?: string;
   name?: string;
   icon?: string;
@@ -86,6 +95,7 @@ export type ResolvedPopupConfig = Required<
   Pick<PopupCardConfig, OptionalKeys>;
 
 export const DEFAULTS = {
+  scope: "view",
   breadcrumb: "auto",
   mode: "auto",
   width: "medium",
@@ -106,7 +116,8 @@ export const DEFAULTS = {
 const MODES: PopupMode[] = ["auto", "dialog", "bottom_sheet", "top_sheet"];
 const WIDTHS: PopupWidth[] = ["small", "medium", "large", "full", "custom"];
 const HEIGHTS: PopupHeight[] = ["native", "auto", "custom"];
-const NESTED: NestedMoreInfo[] = ["inline", "dialog"];
+const NESTED: NestedMoreInfo[] = ["inline", "native", "dialog"];
+const SCOPES: PopupScope[] = ["view", "dashboard"];
 const VERTICAL: VerticalAlign[] = ["top", "center", "bottom"];
 const HORIZONTAL: HorizontalAlign[] = ["left", "center", "right"];
 const LAYOUTS: PopupLayout[] = ["single", "zones"];
@@ -163,7 +174,21 @@ const validateZone = (key: "header" | "footer", zone: unknown) => {
   assertLength(`${key}.min_height`, z.min_height);
 };
 
-const MATCH_KEYS = ["integration", "domain", "entities", "entity_glob"];
+const MATCH_KEYS = [
+  "integration",
+  "domain",
+  "entities",
+  "entity_glob",
+  "label",
+  "area",
+  "exclude",
+];
+
+const isTextOrList = (value: unknown): boolean =>
+  typeof value === "string"
+    ? value !== ""
+    : Array.isArray(value) &&
+      value.every((item) => typeof item === "string" && item !== "");
 
 const validateMatch = (match: unknown) => {
   if (match === undefined) return;
@@ -183,6 +208,11 @@ const validateMatch = (match: unknown) => {
   for (const key of ["integration", "domain", "entity_glob"]) {
     if (m[key] !== undefined && (typeof m[key] !== "string" || !m[key])) {
       throw new Error(`"match.${key}" must be a text`);
+    }
+  }
+  for (const key of ["label", "area", "exclude"]) {
+    if (m[key] !== undefined && !isTextOrList(m[key])) {
+      throw new Error(`"match.${key}" must be a text or a list of texts`);
     }
   }
   if (m.domain !== undefined && !/^[a-z0-9_]+$/.test(m.domain as string)) {
@@ -221,6 +251,7 @@ export const validateConfig = (config: unknown): PopupCardConfig => {
   if (c.cards !== undefined && !Array.isArray(c.cards)) {
     throw new Error('"cards" must be a list');
   }
+  assertOneOf("scope", c.scope, SCOPES);
   assertOneOf("mode", c.mode, MODES);
   assertOneOf("width", c.width, WIDTHS);
   assertOneOf("height", c.height, HEIGHTS);

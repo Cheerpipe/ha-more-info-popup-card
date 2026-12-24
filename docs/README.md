@@ -1,10 +1,12 @@
 # Documentation
 
-Every example in these pages was installed in a real Home Assistant 2026.10 and
-captured from it. The YAML shown is exactly what produced each screenshot.
+Every example in these pages was installed in a real Home Assistant and captured
+from it. The YAML shown is exactly what produced each screenshot. The card needs
+Home Assistant 2026.12 or newer.
 
 | Page                              | What it covers                                                                                   |
 | --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [Where a popup works](scopes.md)  | One entity, a view, a dashboard or every dashboard, with step by step examples                   |
 | [Popup card](popup-card.md)       | The container: basics, sizes, dialog / bottom sheet, entity views, ways to open it, behavior     |
 | [State card](state-card.md)       | The more-info state header and every native big control                                          |
 | [Controls card](controls-card.md) | Select, toggle, number, action and button chips, and how to customize them                       |

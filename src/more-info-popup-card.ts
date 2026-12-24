@@ -5,9 +5,16 @@
  * inline popup surface in the card editor preview. Opening it shows
  * `<more-info-popup-dialog>` through HA's dialog manager.
  */
-import { mdiClose, mdiDockWindow, mdiEyeOff } from "@mdi/js";
+import {
+  mdiAlertOutline,
+  mdiClose,
+  mdiDockWindow,
+  mdiEyeOff,
+  mdiLayersOutline,
+} from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
+import { classMap } from "lit/directives/class-map.js";
 import {
   CARD_TAG,
   CARD_TYPE,
@@ -38,16 +45,26 @@ import "./popup-dialog";
 import type { PopupDialogParams } from "./popup-dialog";
 import { computeHeaderInfo, renderTitle } from "./popup-header";
 import { getRegistry, type OpenOptions, type PopupHost } from "./registry";
-import { bindEntity, matchingEntities } from "./match";
-import { preloadPopup, preloadPopupWithin } from "./preload";
+import { bindEntity } from "./match";
+import { activeSample, onSampleChange, previewEntity } from "./template-sample";
+import {
+  OPEN_PRELOAD_TIMEOUT,
+  preloadPopup,
+  preloadPopupWithin,
+} from "./preload";
+import {
+  isLibraryPath,
+  PopupSources,
+  type PopupLevel,
+  type PopupOrigin,
+} from "./sources";
+import { isEditableDashboard, type HassConnection } from "./ha/dashboards";
+import { VisibilityWatcher, type VisibilityCondition } from "./ha/visibility";
 import "./editor/popup-card-editor";
 import { CONTROLS_CARD_TYPE } from "./controls/controls-card";
 import { STATE_CARD_TYPE } from "./controls/state-card";
 
 declare const __VERSION__: string;
-
-/** Longest wait for the popup's cards to load before it opens anyway (ms). */
-const OPEN_PRELOAD_TIMEOUT = 1000;
 
 type Surface = "hidden" | "placeholder" | "preview";
 
@@ -83,12 +100,24 @@ export class MoreInfoPopupCard
 
   @state() accessor _surface: Surface = "hidden";
 
+  /** Set on copies of a card of another view (`sources.ts`). */
+  public popupOrigin?: PopupOrigin;
+
+  private _visibility?: {
+    key: string;
+    watcher: VisibilityWatcher;
+    /** Home Assistant has answered; before that the popup does not apply. */
+    known: boolean;
+  };
+
   /** Keep connected while hidden so triggers stay registered (like `conditional`). */
   public connectedWhileHidden = true;
 
   private _preview = false;
 
   private _previewZones?: ZoneSections;
+
+  private _unsubSample?: () => void;
 
   public get preview(): boolean {
     return this._preview;
@@ -97,10 +126,43 @@ export class MoreInfoPopupCard
   public set preview(value: boolean) {
     this._preview = Boolean(value);
     this._syncSurface();
+    this._syncVisibility();
   }
 
   public get popupConfig(): ResolvedPopupConfig | undefined {
     return this._config;
+  }
+
+  public get popupLevel(): PopupLevel {
+    if (this.popupOrigin) return this.popupOrigin.level;
+    if (isLibraryPath(window.location.pathname)) return "library";
+    return this._config?.scope ?? "view";
+  }
+
+  public get popupRemote(): boolean {
+    return Boolean(this.popupOrigin);
+  }
+
+  /**
+   * Its `visibility` decides whether a dashboard or library popup applies.
+   * On its own view a popup always opens, as it has always done.
+   */
+  public get popupEnabled(): boolean {
+    if (!this._visibility) return true;
+    return this._visibility.known && this._visibility.watcher.visible;
+  }
+
+  public get popupReady(): Promise<unknown> | undefined {
+    return this._visibility?.watcher.ready;
+  }
+
+  /** Link to the view the card is on, in edit mode; undefined if read-only. */
+  public get popupEditPath(): string | undefined {
+    const [, urlPath, viewPath] = this.popupOrigin
+      ? ["", this.popupOrigin.urlPath, this.popupOrigin.viewPath]
+      : window.location.pathname.split("/");
+    if (!urlPath || !isEditableDashboard(this.hass, urlPath)) return undefined;
+    return `/${urlPath}/${viewPath || "0"}?edit=1`;
   }
 
   public setConfig(config: PopupCardConfig): void {
@@ -108,6 +170,38 @@ export class MoreInfoPopupCard
     // Attributes cannot be set in the constructor; this runs before hui-card
     // connects the element and checks its visibility.
     this._syncSurface();
+    this._syncVisibility();
+    if (this.isConnected && this.popupRemote) getRegistry().changed();
+  }
+
+  /** From the registry: what the placeholder says may be out of date. */
+  public popupsChanged(): void {
+    if (this._surface === "placeholder") this.requestUpdate();
+  }
+
+  private _syncVisibility() {
+    if (!this.isConnected) return;
+    const conditions =
+      this.popupLevel === "view" || this._preview
+        ? []
+        : (this.popupOrigin?.visibility ??
+          (this._config as { visibility?: VisibilityCondition[] } | undefined)
+            ?.visibility ??
+          []);
+    const key = JSON.stringify(conditions);
+    if (this._visibility?.key === key) return;
+    this._visibility?.watcher.stop();
+    this._visibility = undefined;
+    if (!conditions.length) return;
+    const watcher = new VisibilityWatcher(conditions, this, () => undefined);
+    watcher.hass = this.hass;
+    const visibility = { key, watcher, known: false };
+    this._visibility = visibility;
+    watcher.ready.then(() => {
+      visibility.known = true;
+      // A link with its hash may have been waiting for it.
+      if (this._visibility === visibility) getRegistry().checkLocation();
+    });
   }
 
   public getCardSize(): number {
@@ -143,6 +237,7 @@ export class MoreInfoPopupCard
         dialogParams: {
           config,
           view: options?.view,
+          editPath: this.popupEditPath,
         } satisfies PopupDialogParams,
         addHistory: true,
       });
@@ -151,22 +246,34 @@ export class MoreInfoPopupCard
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this._syncVisibility();
     getRegistry().register(this);
+    this._unsubSample = onSampleChange(() => {
+      if (this._surface === "preview") this.requestUpdate();
+    });
     this._syncSurface();
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     getRegistry().unregister(this);
+    this._unsubSample?.();
+    this._visibility?.watcher.stop();
+    this._visibility = undefined;
   }
 
   /**
    * - Dashboard in use: hidden (no gap in the grid).
+   * - The library in use: placeholder, or it would look empty.
    * - Dashboard edit mode (inside `hui-card-edit-mode` / `hui-card-options`): placeholder.
    * - Card editor preview: inline popup surface.
    */
   private _computeSurface(): Surface {
-    if (!this._preview) return "hidden";
+    if (!this._preview) {
+      return !this.popupOrigin && isLibraryPath(window.location.pathname)
+        ? "placeholder"
+        : "hidden";
+    }
     return this.closest("hui-card-edit-mode, hui-card-options")
       ? "placeholder"
       : "preview";
@@ -174,7 +281,17 @@ export class MoreInfoPopupCard
 
   private _syncSurface() {
     const surface = this._computeSurface();
-    if (surface !== this._surface) this._surface = surface;
+    const previous = this._surface;
+    if (surface !== previous) this._surface = surface;
+    // Opening the dashboard in edit mode asks for the size before the card is
+    // in the page, when a placeholder can't be told from the preview.
+    if (
+      this.isConnected &&
+      surface === "placeholder" &&
+      previous === "preview"
+    ) {
+      fireEvent(this, "card-updated");
+    }
     const hidden = surface === "hidden";
     if (this.hasAttribute("hidden") !== hidden) {
       this.toggleAttribute("hidden", hidden);
@@ -186,8 +303,9 @@ export class MoreInfoPopupCard
   }
 
   protected override willUpdate(changed: PropertyValues<this>): void {
-    if (changed.has("hass") && this._previewZones) {
-      this._previewZones.hass = this.hass;
+    if (changed.has("hass")) {
+      if (this._previewZones) this._previewZones.hass = this.hass;
+      if (this._visibility) this._visibility.watcher.hass = this.hass;
     }
     if (changed.has("hass") || changed.has("_config")) this._schedulePreload();
   }
@@ -205,12 +323,8 @@ export class MoreInfoPopupCard
     const run = () => {
       const hass = this.hass;
       if (!hass || this._config !== template) return;
-      // A template popup preloads with its first matching entity.
-      const config = bindEntity(
-        template,
-        template.entity ?? matchingEntities(template, hass)[0],
-      );
-      preloadPopup(config, hass);
+      // A template popup preloads with one of its entities.
+      preloadPopup(bindEntity(template, previewEntity(template, hass)), hass);
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(run, { timeout: 5000 });
@@ -234,19 +348,65 @@ export class MoreInfoPopupCard
       : this._renderPreview(this._config);
   }
 
-  private _renderPlaceholder(config: ResolvedPopupConfig) {
+  /** Opens the popup from its placeholder in the library. */
+  private _openFromPlaceholder() {
+    if (!this._config || !this.hass) return;
+    this.openPopup({ entity: previewEntity(this._config, this.hass) });
+  }
+
+  /** What the placeholder says: the ID and its contents, scope or clash. */
+  private _placeholderNote(config: ResolvedPopupConfig): {
+    icon?: string;
+    text: string;
+    warning?: boolean;
+  } {
+    // Long IDs are cut off, so what matters more goes first.
+    const first = (text: string) => `${text} · #${config.popup_id}`;
     const hass = this.hass!;
-    const stateObj = config.entity ? hass.states[config.entity] : undefined;
-    const name =
-      config.name ?? (stateObj ? computeStateName(stateObj) : config.popup_id);
+    const level = this.popupLevel;
+    const library = getRegistry()
+      .withId(config.popup_id, "library")
+      .filter((host) => host.popupRemote);
+    if (level === "library" && library.length > 1) {
+      return {
+        icon: mdiAlertOutline,
+        text: first(localize(hass, "card.duplicate_id")),
+        warning: true,
+      };
+    }
+    if (level !== "library" && library.length) {
+      return {
+        icon: mdiLayersOutline,
+        text: first(localize(hass, "card.overrides_library")),
+      };
+    }
+    // The cards of the library are always in view.
+    const icon = level === "library" ? undefined : mdiEyeOff;
+    if (level === "dashboard") {
+      return { icon, text: first(localize(hass, "card.scope_dashboard")) };
+    }
     const count = allCards(config).length;
     const cards =
       count === 1
         ? localize(hass, "card.cards_count_one")
         : localize(hass, "card.cards_count", { count });
+    return { icon, text: `#${config.popup_id} · ${cards}` };
+  }
+
+  private _renderPlaceholder(config: ResolvedPopupConfig) {
+    const hass = this.hass!;
+    const stateObj = config.entity ? hass.states[config.entity] : undefined;
+    const name =
+      config.name ?? (stateObj ? computeStateName(stateObj) : config.popup_id);
+    const note = this._placeholderNote(config);
+    const interactive = !this._preview;
     return html`
       <ha-card class="placeholder">
-        <ha-tile-container>
+        <ha-tile-container
+          .interactive=${interactive}
+          .actionHandlerOptions=${{}}
+          @action=${interactive ? this._openFromPlaceholder : nothing}
+        >
           <ha-tile-icon
             slot="icon"
             .icon=${config.icon}
@@ -266,11 +426,21 @@ export class MoreInfoPopupCard
             <span slot="primary">${name}</span>
             <span
               slot="secondary"
-              class="secondary"
-              title=${localize(hass, "card.hidden_hint", { id: config.popup_id })}
+              class=${classMap({ secondary: true, warning: Boolean(note.warning) })}
+              title=${localize(
+                hass,
+                this.popupLevel === "library"
+                  ? "card.library_hint"
+                  : "card.hidden_hint",
+                { id: config.popup_id },
+              )}
             >
-              <ha-svg-icon .path=${mdiEyeOff}></ha-svg-icon>
-              #${config.popup_id} · ${cards}
+              ${
+                note.icon
+                  ? html`<ha-svg-icon .path=${note.icon}></ha-svg-icon>`
+                  : nothing
+              }
+              <span class="note">${note.text}</span>
             </span>
           </ha-tile-info>
         </ha-tile-container>
@@ -280,10 +450,10 @@ export class MoreInfoPopupCard
 
   private _renderPreview(template: ResolvedPopupConfig) {
     const hass = this.hass!;
-    // A template popup previews with its first matching entity.
+    // A template popup previews with the example entity of its editor.
     const config = bindEntity(
       template,
-      template.entity ?? matchingEntities(template, hass)[0],
+      previewEntity(template, hass, activeSample()),
     );
     this._previewZones ??= new ZoneSections();
     const sections = this._previewZones.update(config, hass);
@@ -328,9 +498,19 @@ export class MoreInfoPopupCard
         --tile-icon-color: var(--tile-color);
       }
       .secondary {
-        display: inline-flex;
+        display: flex;
         align-items: center;
         gap: var(--ha-space-1);
+        min-width: 0;
+      }
+      .note {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .secondary.warning ha-svg-icon {
+        color: var(--warning-color);
       }
       .secondary ha-svg-icon {
         --mdc-icon-size: 14px;
@@ -356,6 +536,9 @@ export class MoreInfoPopupCard
 
 if (!customElements.get(CARD_TAG)) {
   customElements.define(CARD_TAG, MoreInfoPopupCard);
+  const sources = new PopupSources();
+  getRegistry().useSources(sources);
+  sources.start(window.hassConnection);
   window.customCards = window.customCards ?? [];
   window.customCards.push({
     type: CARD_TYPE,
@@ -388,6 +571,9 @@ if (!customElements.get(CARD_TAG)) {
 }
 
 declare global {
+  interface Window {
+    hassConnection?: Promise<{ conn: HassConnection }>;
+  }
   interface HTMLElementTagNameMap {
     [CARD_TAG]: MoreInfoPopupCard;
   }

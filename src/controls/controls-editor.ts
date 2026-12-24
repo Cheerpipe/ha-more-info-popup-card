@@ -19,6 +19,8 @@ import {
   reuseEqualConditions,
   type VisibilityCondition,
 } from "../ha/visibility";
+import { THIS_ENTITY } from "../match";
+import { bindSample, withSample } from "../template-sample";
 import { CONTROLS_CARD_DEFAULTS } from "./editor-defaults";
 import {
   assertControlsCardConfig,
@@ -74,16 +76,18 @@ export class MoreInfoControlsCardEditor extends LitElement {
   }
 
   private get _filled(): ControlsCardConfig {
-    return CONTROLS_CARD_DEFAULTS.fill(
+    return withSample(
       { ...this._config!, controls: this._config!.controls ?? [] },
-      this.hass,
+      (config) => CONTROLS_CARD_DEFAULTS.fill(config, this.hass),
     );
   }
 
   private _save(config: ControlsCardConfig) {
     this._config = config;
     fireEvent(this, "config-changed", {
-      config: CONTROLS_CARD_DEFAULTS.strip(config, this.hass),
+      config: withSample(config, (bound) =>
+        CONTROLS_CARD_DEFAULTS.strip(bound, this.hass),
+      ),
     });
   }
 
@@ -93,6 +97,9 @@ export class MoreInfoControlsCardEditor extends LitElement {
 
   private _title(item: ControlItemConfig): string {
     const stateObj = item.entity ? this.hass?.states[item.entity] : undefined;
+    if (!item.name && item.entity === THIS_ENTITY) {
+      return localize(this.hass, "editor.this_entity");
+    }
     return (
       item.name ||
       (stateObj ? computeStateName(stateObj) : item.entity) ||
@@ -265,6 +272,7 @@ export class MoreInfoControlsCardEditor extends LitElement {
         .data=${item}
         .schema=${controlItemSchema(item, {
           visibility: !this._nativeVisibility,
+          hass,
         })}
         .computeLabel=${(schema: { name: string }) =>
           controlItemLabel(schema.name)}
@@ -285,7 +293,7 @@ export class MoreInfoControlsCardEditor extends LitElement {
                 <hui-card-visibility-editor
                   .hass=${hass}
                   .config=${this._visibilityConfig(index, item)}
-                  .entityId=${item.entity}
+                  .entityId=${bindSample(item).entity}
                   @value-changed=${this._visibilityChanged}
                 ></hui-card-visibility-editor>
               </div>

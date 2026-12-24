@@ -26,8 +26,8 @@
   - [History](#history)
   - [Settings](#settings)
   - [Related](#related)
-  - [Details / attributes](#details-attributes)
-  - [The ⋮ menu](#the-menu)
+  - [Details / attributes](#details--attributes)
+  - [The ⋮ menu](#the--menu)
   - [Entities opened from inside](#entities-opened-from-inside)
 - [Opening a popup](#opening-a-popup)
   - [Navigate action](#navigate-action)
@@ -412,7 +412,7 @@ cards:
 
 ### The ⋮ menu
 
-Same entries as the native menu, plus **Entity controls** (the native more-info of the entity).
+Same entries as the native menu, plus **Entity controls** (the native more-info of the entity) and, for administrators, **Edit popup** (the view that has the card, in edit mode).
 
 ![The ⋮ menu](images/view_menu.png)
 
@@ -427,7 +427,7 @@ cards:
 
 ### Entities opened from inside
 
-`nested_more_info: inline` (default): a card inside the popup that opens a more-info navigates inside the popup, with the back arrow. Use `dialog` to open a separate dialog instead.
+`nested_more_info: inline` (default): a card inside the popup that opens a more-info navigates inside the popup, with the back arrow. If that entity has its own popup, its cards are shown; if not, the native controls. `native` always shows the native controls, and `dialog` opens a separate dialog instead.
 
 ![Entities opened from inside](images/nested_inline.png)
 
@@ -444,7 +444,7 @@ cards:
 
 ## Opening a popup
 
-A popup is available on the views where its card is placed.
+A popup is available on the view where its card is placed. For a whole dashboard or for every dashboard, see [Where a popup works](scopes.md).
 
 ### Navigate action
 
@@ -460,7 +460,7 @@ tap_action:
 
 ### Replace an entity's more-info
 
-With `replace_more_info: true`, anything on the view that opens the entity's more-info (tiles, the search, history…) opens the popup instead. Requested views (history, settings…) open inside the popup.
+With `replace_more_info: true`, anything that opens the entity's more-info (tiles, the search, history…) opens the popup instead. Requested views (history, settings…) open inside the popup.
 
 ```yaml
 type: custom:more-info-popup-card
@@ -472,7 +472,7 @@ cards: []
 
 ### One popup for many entities
 
-This single card makes every WLED light on the view (each segment and the main light) open the WLED card instead of the native more-info. With `match`, one popup replaces the more-info of every entity it matches: `integration` (the integration that provides the entity), `domain` and `entity_glob` (`*` matches any text) must all match, and `entities` are always included. The opened entity becomes the popup's entity (title, history, settings, menu) and replaces `this` in `entity: this`, `entity_id: this` and `entities` lists of the cards. When several popups match, the one with that `entity` wins, then an `entities` entry, then the one with more criteria.
+This single card makes every WLED light on the view (each segment and the main light) open the WLED card instead of the native more-info. With `match`, one popup replaces the more-info of every entity it matches: `integration` (the integration that provides the entity), `domain`, `area`, `label` and `entity_glob` (`*` matches any text) must all match, `entities` are always included and `exclude` never. The opened entity becomes the popup's entity (title, history, settings, menu) and replaces `this` in `entity: this`, `entity_id: this` and `entities` lists of the cards. When several popups match, the one with that `entity` wins, then an `entities` entry, then the one with more criteria.
 
 ```yaml
 type: custom:more-info-popup-card

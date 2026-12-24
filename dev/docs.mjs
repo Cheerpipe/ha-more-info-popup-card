@@ -197,7 +197,8 @@ const anchor = (title) =>
     .toLowerCase()
     .replace(/[^\w\s-]/g, "")
     .trim()
-    .replace(/\s+/g, "-");
+    // Like GitHub: one hyphen per space, also where a symbol was removed.
+    .replace(/\s/g, "-");
 
 const renderExample = (example) => {
   const lines = [`### ${example.title}`, "", example.text, ""];

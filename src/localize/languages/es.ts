@@ -7,11 +7,16 @@ export const es: Record<keyof typeof en, string> = {
   "card.cards_count": "{count} tarjetas",
   "card.cards_count_one": "1 tarjeta",
   "card.hidden_hint": "Oculta en el dashboard · se abre con #{id}",
+  "card.library_hint": "Se abre con #{id} desde cualquier dashboard",
+  "card.scope_dashboard": "Este dashboard",
+  "card.overrides_library": "Reemplaza al de la biblioteca",
+  "card.duplicate_id": "ID repetido",
   "card.missing_elements":
     "A esta versión de Home Assistant le faltan elementos que el popup necesita. Revisa la consola del navegador.",
   "card.unsupported_version":
     "More-info popup card requiere Home Assistant {version} o superior.",
   "dialog.entity_controls": "Controles de la entidad",
+  "dialog.edit_popup": "Editar popup",
   "editor.tab.cards": "Tarjetas",
   "editor.tab.popup": "Popup",
   "editor.section.general": "General",
@@ -20,6 +25,28 @@ export const es: Record<keyof typeof en, string> = {
   "editor.section.behavior": "Comportamiento",
   "editor.popup_id": "ID del popup",
   "editor.popup_id_helper": "Ábrelo con una acción Navegar a #{id}",
+  "editor.scope": "Dónde funciona",
+  "editor.scope_helper":
+    "Si varios popups sirven para una entidad, gana el más cercano: el de la vista, el del dashboard y, al final, el de todos los dashboards.",
+  "editor.scope_library_helper":
+    "Este dashboard es la biblioteca de popups: los suyos se abren desde cualquier dashboard.",
+  "editor.scope.view": "En esta vista",
+  "editor.scope.dashboard": "En todo este dashboard",
+  "editor.scope.library": "En todos los dashboards",
+  "editor.library_title": "Popups para todos los dashboards",
+  "editor.library_add_text":
+    "Van en su propio dashboard, «{title}» ({url}). Añade este ahí y después cancela o elimina esta tarjeta: guardada aquí no sirve para los demás dashboards.",
+  "editor.library_yaml":
+    "Van en su propio dashboard, «{title}» ({url}), que está en YAML: copia el código de esta tarjeta en su archivo.",
+  "editor.library_add": "Añadir a la biblioteca",
+  "editor.library_added":
+    "Añadido a «{title}»: ya se abre desde cualquier dashboard. Cancela o elimina esta tarjeta, que lo reemplazaría aquí.",
+  "editor.library_repeated":
+    "«{title}» ya tiene un popup con el ID {id}. Edítalo ahí, o cambia este ID para añadir también este.",
+  "editor.library_generated":
+    "Home Assistant genera la biblioteca automáticamente. Toma el control de ese dashboard para añadir popups.",
+  "editor.library_error": "No se añadió a la biblioteca: {error}",
+  "editor.library_dashboard": "Popups more-info",
   "editor.entity": "Entidad",
   "editor.entity_helper":
     "Opcional. Habilita los botones de historial, ajustes y menú de la cabecera nativa.",
@@ -77,19 +104,38 @@ export const es: Record<keyof typeof en, string> = {
   "editor.show_header_actions": "Mostrar historial, ajustes y menú",
   "editor.replace_more_info": "Reemplazar el more-info de la entidad",
   "editor.replace_more_info_helper":
-    "Al abrir la entidad, o cualquier entidad que coincida abajo, desde cualquier tarjeta de esta vista se muestra este popup.",
+    "Al abrir la entidad, o cualquier entidad que coincida abajo, desde cualquier tarjeta se muestra este popup.",
   "editor.match": "También para estas entidades (popup plantilla)",
   "editor.match_integration": "Integración",
   "editor.match_domain": "Dominio",
   "editor.entity_glob": "Patrón de ID de entidad",
   "editor.entity_glob_helper":
-    "Por ejemplo light.wled_*. * coincide con cualquier texto. Integración, dominio y patrón deben coincidir todos.",
+    "Por ejemplo light.wled_* (* coincide con cualquier texto). La entidad debe cumplir todos los filtros que pongas, desde la integración hasta este.",
   "editor.match_entities": "Entidades",
   "editor.match_entities_helper":
-    "Siempre incluidas. Usa entity: this en las tarjetas para la entidad que se abrió.",
+    "Siempre incluidas, digan lo que digan los filtros.",
+  "editor.match_label": "Etiqueta",
+  "editor.match_area": "Área",
+  "editor.match_exclude": "Excepto estas entidades",
+  "editor.match_exclude_glob": "Excepto patrones de ID de entidad",
+  "editor.match_exclude_glob_helper": "Separados por comas.",
+  "editor.no_match": "Ninguna entidad cumple los filtros de este popup.",
+  "editor.sample": "Entidad de ejemplo",
+  "editor.sample_helper":
+    "Las tarjetas de abajo se muestran con ella. El popup sirve para {count} entidades y se abre con la que toques.",
+  "editor.sample_helper_one":
+    "Las tarjetas de abajo se muestran con ella. Por ahora no coincide ninguna otra entidad.",
+  "editor.sample_note":
+    "{name} es solo el ejemplo: la tarjeta usa la entidad que se abra.",
+  "editor.fixed_note": "Esta tarjeta siempre muestra {name}.",
+  "editor.follow_entity": "Usar la entidad que se abra",
+  "editor.this_entity": "La entidad que se abra",
+  "editor.this_entity_example": "Por ejemplo {name}",
   "editor.nested_more_info": "Entidades abiertas desde dentro del popup",
   "editor.nested_more_info.inline":
-    "Navegar dentro del popup (como Home Assistant)",
+    "Dentro de este popup, con su propio popup si lo tienen",
+  "editor.nested_more_info.native":
+    "Dentro de este popup, siempre con los controles de Home Assistant",
   "editor.nested_more_info.dialog": "Abrir un diálogo aparte",
   "editor.dismissable": "Cerrar con Esc, clic fuera o deslizando",
   "editor.auto_close": "Cerrar automáticamente tras inactividad",
