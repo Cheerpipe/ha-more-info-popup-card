@@ -20,7 +20,7 @@ Complete popups that replace the native more-info of an entity (`replace_more_in
 
 ### Vacuum
 
-Status, command buttons, renamed suction levels and a chip that opens a rooms popup.
+The native status and buttons, renamed suction levels, and a chip that opens a rooms popup in place of Cleaning by area.
 
 ![Vacuum](images/recipe_vacuum.png)
 
@@ -32,28 +32,9 @@ replace_more_info: true
 cards:
   - type: custom:more-info-state-card
     entity: vacuum.demo_vacuum_0_ground_floor
+    show_clean_areas: false
   - type: custom:more-info-controls-card
     controls:
-      - type: button
-        entity: vacuum.demo_vacuum_0_ground_floor
-        name: Start
-        icon: mdi:play
-        perform_action: vacuum.start
-      - type: button
-        entity: vacuum.demo_vacuum_0_ground_floor
-        name: Pause
-        icon: mdi:pause
-        perform_action: vacuum.pause
-      - type: button
-        entity: vacuum.demo_vacuum_0_ground_floor
-        name: Dock
-        icon: mdi:home-import-outline
-        perform_action: vacuum.return_to_base
-      - type: button
-        entity: vacuum.demo_vacuum_0_ground_floor
-        name: Locate
-        icon: mdi:map-marker
-        perform_action: vacuum.locate
       - entity: vacuum.demo_vacuum_0_ground_floor
         attribute: fan_speed
         name: Suction
@@ -172,7 +153,7 @@ cards:
 
 ### Cover
 
-Position plus tilt as a second state card and favorite positions as buttons.
+The native control with two chips of its own: a position and the light of the room.
 
 ![Cover](images/recipe_cover.png)
 
@@ -186,23 +167,8 @@ cards:
     entity: cover.living_room_window
   - type: custom:more-info-controls-card
     controls:
-      - type: button
-        entity: cover.living_room_window
-        name: Open
-        icon: mdi:arrow-up
-        perform_action: cover.open_cover
-      - type: button
-        entity: cover.living_room_window
-        name: Stop
-        icon: mdi:stop
-        perform_action: cover.stop_cover
-      - type: button
-        entity: cover.living_room_window
-        name: Close
-        icon: mdi:arrow-down
-        perform_action: cover.close_cover
       - type: action
-        name: Half
+        name: "Half open"
         icon: mdi:window-shutter-open
         tap_action:
           action: perform-action
@@ -211,6 +177,7 @@ cards:
             entity_id: cover.living_room_window
           data:
             position: 50
+      - entity: light.living_room_rgbww_lights
 ```
 
 ### Water heater

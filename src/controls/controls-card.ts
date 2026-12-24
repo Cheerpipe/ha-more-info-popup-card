@@ -4,7 +4,7 @@
  * as a composable card. Each chip can be a native select menu, a toggle,
  * a number stepper or an action, and can be renamed, re-iconed and filtered.
  */
-import { mdiMinus, mdiPlus } from "@mdi/js";
+import { mdiMinus, mdiPlus, mdiTextureBox } from "@mdi/js";
 import { css, html, LitElement, nothing, type TemplateResult } from "lit";
 import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
@@ -22,11 +22,17 @@ import { localize } from "../localize/localize";
 import { VisibilityWatcher, type VisibilityCondition } from "../ha/visibility";
 import {
   ATTRIBUTE_SELECTS,
+  attributeLabel,
+  attributeSupported,
+  CLEAN_AREA_ATTRIBUTE,
   ENTITY_SELECT,
   SELECT_DOMAINS,
+  STATE_ATTRIBUTE,
   STATE_SELECT,
   type AttributeSelect,
 } from "./attributes";
+import { CONTROLS_CARD_TYPE } from "./card-types";
+import { openCleanAreas } from "./clean-areas";
 import {
   BUTTON_DEFAULTS,
   INACTIVE_STATES,
@@ -38,12 +44,10 @@ import {
   type ControlItemConfig,
   type ControlsCardConfig,
 } from "./items";
-import { CONTROLS_CARD_LOAD, ensureMoreInfoElements } from "./loader";
+import { controlsCardLoads, ensureMoreInfoElements } from "./loader";
 import { isDefined } from "../ha/internals";
 import { CONTROLS_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, chipStyles } from "./styles";
-
-export const CONTROLS_CARD_TYPE = "more-info-controls-card";
 
 export class MoreInfoControlsCard extends LitElement {
   /** `ha-form` editor that shows the values used for unset options. */
@@ -113,7 +117,8 @@ export class MoreInfoControlsCard extends LitElement {
       }
       if (
         item.attribute &&
-        item.attribute !== "state" &&
+        item.attribute !== STATE_ATTRIBUTE &&
+        item.attribute !== CLEAN_AREA_ATTRIBUTE &&
         !ATTRIBUTE_SELECTS[item.attribute] &&
         !item.options
       ) {
@@ -124,6 +129,7 @@ export class MoreInfoControlsCard extends LitElement {
     });
     this._config = config;
     this._syncWatchers();
+    this._load();
   }
 
   /** Starts, keeps or stops the visibility watcher of each item. */
@@ -182,15 +188,52 @@ export class MoreInfoControlsCard extends LitElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this._load();
+  }
+
+  private _load() {
+    if (this._ready || !this.isConnected || !this._config) return;
+    const loads = controlsCardLoads(this._config);
     // Usually preloaded by the popup: draw in the first update.
-    const [domain, tags] = CONTROLS_CARD_LOAD;
-    if (tags.every(isDefined)) {
+    if (loads.every(([, tags]) => tags.every(isDefined))) {
       this._ready = true;
       return;
     }
-    ensureMoreInfoElements(domain, [...tags]).then(() => {
+    Promise.all(
+      loads.map(([domain, tags]) => ensureMoreInfoElements(domain, [...tags])),
+    ).then(() => {
       this._ready = true;
     });
+  }
+
+  /** Chips in the native container, which sizes them by how many there are. */
+  private _chipCount?: number;
+
+  protected override updated(): void {
+    const container = this.renderRoot.querySelector(
+      "ha-more-info-control-select-container",
+    ) as (LitElement & HTMLElement) | null;
+    const count = container?.childElementCount;
+    // It only counts them when it draws itself.
+    if (container && this._chipCount !== undefined && count !== this._chipCount)
+      container.requestUpdate?.();
+    this._chipCount = count;
+    this._syncHidden();
+  }
+
+  /**
+   * A card whose entity has none of the controls (a popup for many entities)
+   * leaves no gap. Not in edit mode, where it must stay selectable.
+   */
+  private _syncHidden() {
+    const hidden =
+      !this.preview &&
+      Boolean(this.hass && this._config?.controls.length) &&
+      this._config!.controls.every((item) => !this._supported(item));
+    if (this.hasAttribute("hidden") === hidden) return;
+    this.toggleAttribute("hidden", hidden);
+    // hui-card only re-checks visibility on this event.
+    fireEvent(this, "card-visibility-changed", { value: !hidden });
   }
 
   override disconnectedCallback(): void {
@@ -215,12 +258,28 @@ export class MoreInfoControlsCard extends LitElement {
     return item.entity ? this.hass?.states[item.entity] : undefined;
   }
 
+  /**
+   * The native more-info only draws the chips the entity has. Your own
+   * options, and entities that don't exist, always show.
+   */
+  private _supported(item: ControlItemConfig): boolean {
+    const stateObj = this._stateObj(item);
+    return (
+      !stateObj ||
+      !item.attribute ||
+      item.attribute === STATE_ATTRIBUTE ||
+      Boolean(item.options) ||
+      inferControlType(item) !== "select" ||
+      attributeSupported(stateObj, item.attribute)
+    );
+  }
+
   private _selectSpec(
     item: ControlItemConfig,
     stateObj: HassEntity,
   ): AttributeSelect | undefined {
     if (item.attribute) {
-      if (item.attribute === "state") return STATE_SELECT;
+      if (item.attribute === STATE_ATTRIBUTE) return STATE_SELECT;
       return (
         ATTRIBUTE_SELECTS[item.attribute] ?? {
           options: () => [],
@@ -277,10 +336,9 @@ export class MoreInfoControlsCard extends LitElement {
   ): string {
     if (item.name) return item.name;
     if (!stateObj) return "";
-    if (item.attribute && item.attribute !== "state") {
-      return this.hass!.formatEntityAttributeName(stateObj, item.attribute);
-    }
-    return computeStateName(stateObj);
+    const { attribute } = item;
+    if (!attribute) return computeStateName(stateObj);
+    return attributeLabel(this.hass!, stateObj, attribute);
   }
 
   /** `colored: false` keeps the default color (an inactive toggle). */
@@ -327,7 +385,9 @@ export class MoreInfoControlsCard extends LitElement {
     const custom = normalizeOptions(item.options);
     const values = custom ? custom.map((o) => o.value) : spec.options(stateObj);
     const attribute =
-      item.attribute && item.attribute !== "state" ? item.attribute : undefined;
+      item.attribute && item.attribute !== STATE_ATTRIBUTE
+        ? item.attribute
+        : undefined;
     const formatValue = (value: string) => {
       const option = custom?.find((o) => o.value === value);
       if (option?.name) return option.name;
@@ -349,9 +409,10 @@ export class MoreInfoControlsCard extends LitElement {
         ...(iconPath ? { iconPath } : {}),
       };
     });
-    // hvac_mode and select options are states: use state icons for them.
+    // Select options are states: use state icons for them.
+    const attributeIcons = spec.attributeIcons ?? !spec.formatAsState;
     const renderIcon = (value: string) =>
-      attribute && !spec.formatAsState
+      attribute && attributeIcons
         ? html`<ha-attribute-icon
             slot="icon"
             .hass=${hass}
@@ -384,6 +445,29 @@ export class MoreInfoControlsCard extends LitElement {
       >
         ${this._icon(item, isEntitySelect ? stateObj : undefined, isEntitySelect ? undefined : spec.icon, "icon")}
       </ha-control-select-menu>
+    `;
+  }
+
+  private _renderCleanArea(item: ControlItemConfig, stateObj: HassEntity) {
+    const open = (ev: Event) => {
+      ev.stopPropagation();
+      openCleanAreas(this, this.hass!, stateObj);
+    };
+    return html`
+      <button
+        class="chip action clean-area"
+        ?disabled=${stateObj.state === "unavailable"}
+        @click=${open}
+      >
+        <div class="icon">${this._icon(item, stateObj, mdiTextureBox)}</div>
+        <div class="content">
+          <p class="label">${this._label(item, stateObj)}</p>
+          <p class="value">
+            ${this.hass!.localize("ui.dialogs.more_info_control.vacuum.by_area")}
+          </p>
+        </div>
+        <div class="icon"><ha-icon-next></ha-icon-next></div>
+      </button>
     `;
   }
 
@@ -583,7 +667,9 @@ export class MoreInfoControlsCard extends LitElement {
     }
     switch (type) {
       case "select":
-        return this._renderSelect(item, stateObj);
+        return item.attribute === CLEAN_AREA_ATTRIBUTE
+          ? this._renderCleanArea(item, stateObj)
+          : this._renderSelect(item, stateObj);
       case "toggle":
         return this._renderToggle(item, stateObj);
       case "number":
@@ -619,7 +705,11 @@ export class MoreInfoControlsCard extends LitElement {
     const appearance = this._config.appearance ?? "plain";
     const items = this._config.controls
       .map((item, index) => ({ item, index }))
-      .filter(({ index }) => this.preview || !this._hiddenItems.has(index));
+      .filter(
+        ({ item, index }) =>
+          (this.preview || !this._hiddenItems.has(index)) &&
+          this._supported(item),
+      );
     // Same layout as more-info: command buttons above the chips row.
     const buttons = items.filter(
       ({ item }) => inferControlType(item) === "button",
@@ -627,9 +717,10 @@ export class MoreInfoControlsCard extends LitElement {
     const chips = items.filter(
       ({ item }) => inferControlType(item) !== "button",
     );
-    // Every item hidden by its conditions: nothing to show (the "add
-    // controls" hint is for a card without items).
-    if (!items.length && this._config.controls.length) return nothing;
+    // Every item hidden by its conditions or missing from the entity: nothing
+    // to show, except in edit mode.
+    const empty = !this._config.controls.length;
+    if (!items.length && !empty && !this.preview) return nothing;
     return html`
       <ha-card class=${appearance}>
         ${
@@ -637,7 +728,7 @@ export class MoreInfoControlsCard extends LitElement {
             ? nothing
             : !items.length
               ? html`<p class="empty">
-                  ${localize(this.hass, "controls.empty")}
+                  ${localize(this.hass, empty ? "controls.empty" : "controls.none_supported")}
                 </p>`
               : html`
                   ${
@@ -672,6 +763,14 @@ export class MoreInfoControlsCard extends LitElement {
     cardAppearanceStyles,
     chipStyles,
     css`
+      /* As in the dialog and in the native chips: dashboard sections have
+         another one, and our chips would be spaced differently. */
+      :host {
+        line-height: normal;
+      }
+      :host([hidden]) {
+        display: none;
+      }
       ha-card.card {
         padding: var(--ha-space-4);
       }

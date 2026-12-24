@@ -53,6 +53,11 @@ import {
   preloadPopupWithin,
 } from "./preload";
 import {
+  suggestControlsCard,
+  suggestPopup,
+  suggestStateCard,
+} from "./suggestions";
+import {
   isLibraryPath,
   PopupSources,
   type PopupLevel,
@@ -61,8 +66,9 @@ import {
 import { isEditableDashboard, type HassConnection } from "./ha/dashboards";
 import { VisibilityWatcher, type VisibilityCondition } from "./ha/visibility";
 import "./editor/popup-card-editor";
-import { CONTROLS_CARD_TYPE } from "./controls/controls-card";
-import { STATE_CARD_TYPE } from "./controls/state-card";
+import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "./controls/card-types";
+import "./controls/controls-card";
+import "./controls/state-card";
 
 declare const __VERSION__: string;
 
@@ -131,6 +137,11 @@ export class MoreInfoPopupCard
 
   public get popupConfig(): ResolvedPopupConfig | undefined {
     return this._config;
+  }
+
+  /** Drawn in the card editor or picker, not a popup of the dashboard. */
+  public get popupIsPreview(): boolean {
+    return this._surface === "preview";
   }
 
   public get popupLevel(): PopupLevel {
@@ -546,6 +557,8 @@ if (!customElements.get(CARD_TAG)) {
     description: localize(undefined, "card.description"),
     preview: false,
     documentationURL: "https://github.com/Cheerpipe/ha-more-info-popup-card",
+    getEntitySuggestion: (hass, entityId) =>
+      suggestPopup(hass, entityId, (id) => getRegistry().isTaken(id)),
   });
   window.customCards.push(
     {
@@ -554,6 +567,7 @@ if (!customElements.get(CARD_TAG)) {
       description: localize(undefined, "state_card.description"),
       preview: true,
       documentationURL: "https://github.com/Cheerpipe/ha-more-info-popup-card",
+      getEntitySuggestion: suggestStateCard,
     },
     {
       type: CONTROLS_CARD_TYPE,
@@ -561,6 +575,7 @@ if (!customElements.get(CARD_TAG)) {
       description: localize(undefined, "controls_card.description"),
       preview: true,
       documentationURL: "https://github.com/Cheerpipe/ha-more-info-popup-card",
+      getEntitySuggestion: suggestControlsCard,
     },
   );
   console.info(

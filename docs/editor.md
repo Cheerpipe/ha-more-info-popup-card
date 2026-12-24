@@ -40,6 +40,50 @@ The cards of such a popup show the entity you open. While you edit, they use an
 a card, choose **The entity that is opened** (`entity: this` in YAML). If a card
 has a fixed entity, a notice says so, and has a button to change it.
 
+## Start from the native more-info
+
+An empty popup with an entity offers the cards that make up the dialog of Home
+Assistant for that entity. **Add native controls** adds them all:
+
+![Start from the native more-info](images/editor_native_start.png)
+
+The popup now looks the same as the native dialog. What you get are copies made
+of normal cards: a state card with the main control and a **single** controls
+card with the chips, in the native order (plus history, activity and the members
+of a group, where the dialog has them). Remove, move or edit any of them, and add
+your own chips to the same controls card so they sit together.
+
+| Your popup                                | What the editor offers                                                                                          |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Empty, with an entity                     | Everything, highlighted                                                                                         |
+| Empty, without entity                     | A field to choose the entity to start from                                                                      |
+| Has the state card, but not all the chips | Only the missing chips, one by one or all at once. They go to the controls card you have, in their native place |
+| Has `control: more_info`                  | **Split into parts**: the same controls, as cards that you can edit                                             |
+| Only has cards of your own                | Nothing on its own. **Add native controls** is next to **Test popup**                                           |
+
+![Missing native controls](images/editor_native_missing.png)
+
+- Nothing is added without a click, and every click has **Undo**.
+- A control is never offered twice: the editor looks at all the cards of the
+  popup, also inside stacks and in the header and footer, and at the features of
+  tile cards.
+- **Ignore** hides the offer, and what you remove is not offered again. This is
+  remembered in your browser, not in the YAML. **Add native controls**, next to
+  **Test popup**, brings it back.
+- In a popup for many entities, the cards are saved with `entity: this` and have
+  the chips of all of them. Each entity shows the ones it has.
+
+The same suggestions are at the top of **+** (add card) and in the editor of the
+state and controls cards.
+
+### Suggestions of Home Assistant
+
+In a dashboard, **Add card → By entity** suggests three cards of this project for
+the entity you choose: the popup with the native controls already in it (it
+replaces the more-info of that entity), the state card and the controls card.
+
+![Suggestions of Home Assistant](images/suggestions.png)
+
 ## Cards of the popup
 
 Below the options, the popup's cards are a real sections grid in edit mode:

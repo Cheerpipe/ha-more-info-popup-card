@@ -475,7 +475,7 @@ export const PAGES = [
     sections: [
       {
         title: "Controls",
-        text: "Lights get the whole native light control: the brightness slider, the button bar (power, brightness, color, color temperature, white) and the favorite colors; on/off lights get the lightbulb toggle. Entities whose more-info is a view of its own (camera, conversation, counter, date, datetime, group, image, input_datetime, person, remote, sun, time, timer, update, weather) and those whose more-info is only the state row (number, select, text, scene and the `input_*` helpers) use `control: more_info`: the native more-info content itself, under the native state row where more-info shows one. The state header is then hidden by default (`show_state: true` adds it back). On a full-height sheet, the control sits in the free height like in more-info. Scripts, buttons and automations, which more-info only gives plain buttons, get `control: trigger`: a momentary switch with the shape, size and colors of the toggle. Tapping it sends the handle up in the state color, confirms with a check (or an error) and drops it back; a running script keeps it up and breathing, with Cancel below (`show_cancel: false` hides it). Automations run their actions (conditions skipped, like more-info) and get an on/off button below; scripts with fields show the native fields form, and the switch waits for the required ones. The header says when it last ran or was pressed. `control: script` and `control: press` keep the plain native buttons. `control: push` is the same action as one big stateless push button, lit only while the action happens (the press, a running script); `button_layout` shapes it: `vertical` (like the toggle, default), `horizontal`, `square` or `circle`. `icon` (and `icon_off` for the toggle) replace the entity icon of the toggle, trigger and push controls; `color` and `color_off` recolor the native control through the state color variables it reads, so they reach every control that uses the state color.",
+        text: "Lights get the whole native light control: the brightness slider, the button bar (power, brightness, color, color temperature, white) and the favorite colors; on/off lights get the lightbulb toggle. Entities whose more-info is a view of its own (camera, conversation, counter, date, datetime, group, image, input_datetime, person, remote, sun, time, timer, update, weather) and those whose more-info is only the state row (number, select, text, scene and the `input_*` helpers) use `control: more_info`: the native more-info content itself, under the native state row where more-info shows one. The state header is then hidden by default (`show_state: true` adds it back). On a full-height sheet, the control sits in the free height like in more-info. Scripts, buttons and automations, which more-info only gives plain buttons, get `control: trigger`: a momentary switch with the shape, size and colors of the toggle. Tapping it sends the handle up in the state color, confirms with a check (or an error) and drops it back; a running script keeps it up and breathing, with Cancel below (`show_cancel: false` hides it). Automations run their actions (conditions skipped, like more-info) and get an on/off button below; scripts with fields show the native fields form, and the switch waits for the required ones. The header says when it last ran or was pressed. `control: script` and `control: press` keep the plain native buttons. `control: state_row`, `history` and `logbook` are the three parts of the more-info of a sensor, a number or a select, each as a card of its own. `control: push` is the same action as one big stateless push button, lit only while the action happens (the press, a running script); `button_layout` shapes it: `vertical` (like the toggle, default), `horizontal`, `square` or `circle`. `icon` (and `icon_off` for the toggle) replace the entity icon of the toggle, trigger and push controls; `color` and `color_off` recolor the native control through the state color variables it reads, so they reach every control that uses the state color.",
         examples: [
           inPopup(
             "state_toggle",
@@ -501,21 +501,21 @@ export const PAGES = [
           inPopup(
             "state_position",
             "position",
-            "Covers with position, like more-info: position and tilt sliders side by side, the switch to the open / stop / close buttons and the favorite positions. Open / close-only covers get the toggle. Header: state · position.",
-            "cover.hall_window",
-            [state("cover.hall_window")],
+            "Covers, like more-info: the drawing of the cover that you drag, the switch between position and tilt when it has both, the open / stop / close buttons and the favorite positions. While it moves, the header says the position you asked for.",
+            "cover.living_room_window",
+            [state("cover.living_room_window")],
           ),
           inPopup(
             "state_tilt",
             "tilt",
-            "Cover tilt position alone: a forced control shows only that control, without the mode switch or favorites.",
+            "Cover tilt alone: a forced control shows only that control, without the switch, the buttons or the favorites. `position` does the same with the position.",
             "cover.pergola_roof",
             [state("cover.pergola_roof", { control: "tilt" })],
           ),
           inPopup(
             "state_cover_buttons",
             "cover_buttons",
-            "Open / stop / close buttons, forced here on an open / close-only cover (which gets the toggle by default).",
+            "Only the open / stop / close buttons.",
             "cover.garage_door",
             [state("cover.garage_door", { control: "cover_buttons" })],
           ),
@@ -550,37 +550,50 @@ export const PAGES = [
           inPopup(
             "state_temperature",
             "temperature",
-            "Thermostat dial. Climate has no state header natively.",
-            "climate.ecobee",
-            [state("climate.ecobee")],
+            "Climate, like more-info: the current temperature and humidity above the dial, and the switch between temperature and humidity when it has both. It has no state header natively. The modes and presets are chips of the [controls card](controls-card.md#climate-modes). `control: temperature` is the dial alone, with the current temperature inside.",
+            "climate.hvac",
+            [state("climate.hvac")],
           ),
           inPopup(
             "state_climate_humidity",
             "climate_humidity",
-            "Target humidity of a climate entity.",
+            "Target humidity of a climate entity, alone.",
             "climate.hvac",
             [state("climate.hvac", { control: "climate_humidity" })],
           ),
           inPopup(
             "state_humidity",
             "humidity",
-            "Humidifiers.",
+            "Humidifiers, with the current humidity above the dial when they measure it. `control: humidity` is the dial alone.",
             "humidifier.hygrostat",
             [state("humidifier.hygrostat")],
           ),
           inPopup(
             "state_water_heater",
             "water_heater",
-            "Water heaters.",
+            "Water heaters, with the current temperature above the dial when they measure it. `control: water_heater` is the dial alone.",
             "water_heater.demo_water_heater_celsius",
             [state("water_heater.demo_water_heater_celsius")],
           ),
           inPopup(
             "state_vacuum",
             "vacuum_status",
-            "Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.",
+            "Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card, and Cleaning by area can be there too (`show_clean_areas: false` here and a `clean_area` chip there), like in more-info. Lawn mowers get start / pause, stop and dock.",
             vacuum,
             [state(vacuum)],
+          ),
+          inPopup(
+            "state_history",
+            "state_row, history, logbook",
+            "What the more-info of a sensor is made of, in parts you can move or remove. Sensors with a number have no activity in Home Assistant.",
+            "binary_sensor.movement_backyard",
+            [
+              state("binary_sensor.movement_backyard", {
+                control: "state_row",
+              }),
+              state("binary_sensor.movement_backyard", { control: "history" }),
+              state("binary_sensor.movement_backyard", { control: "logbook" }),
+            ],
           ),
         ],
       },
@@ -924,7 +937,7 @@ export const PAGES = [
     file: "controls-card.md",
     title: "Controls card",
     intro:
-      "`custom:more-info-controls-card` renders the row of chips at the bottom of a native more-info, and the command buttons above it. Item `type` is inferred when omitted: `select` for select entities and attributes, `number` for number entities, `toggle` for toggleable entities, `action` otherwise.",
+      "`custom:more-info-controls-card` renders the row of chips at the bottom of a native more-info, and the command buttons above it. Item `type` is inferred when omitted: `select` for select entities and attributes, `number` for number entities, `toggle` for toggleable entities, `action` otherwise. A chip of an attribute that the entity doesn't have is not drawn, so a popup for many entities (`entity: this`) can have the chips of all of them.",
     sections: [
       {
         title: "Select chips",
@@ -985,10 +998,15 @@ export const PAGES = [
           ),
           inPopup(
             "select_vacuum",
-            "Vacuum fan speed",
-            "`attribute: fan_speed`.",
+            "Vacuum fan speed and cleaning by area",
+            "`fan_speed` is a select. `clean_area` opens the native view to choose the areas, for vacuums that clean by area.",
             vacuum,
-            [controls([{ entity: vacuum, attribute: "fan_speed" }])],
+            [
+              controls([
+                { entity: vacuum, attribute: "fan_speed" },
+                { entity: vacuum, attribute: "clean_area" },
+              ]),
+            ],
           ),
           inPopup(
             "select_humidifier",
@@ -1315,41 +1333,13 @@ export const PAGES = [
           popup(
             "recipe_vacuum",
             "Vacuum",
-            "Status, command buttons, renamed suction levels and a chip that opens a rooms popup.",
+            "The native status and buttons, renamed suction levels, and a chip that opens a rooms popup in place of Cleaning by area.",
             {
               entity: vacuum,
               replace_more_info: true,
               cards: [
-                state(vacuum),
+                state(vacuum, { show_clean_areas: false }),
                 controls([
-                  {
-                    type: "button",
-                    entity: vacuum,
-                    name: "Start",
-                    icon: "mdi:play",
-                    perform_action: "vacuum.start",
-                  },
-                  {
-                    type: "button",
-                    entity: vacuum,
-                    name: "Pause",
-                    icon: "mdi:pause",
-                    perform_action: "vacuum.pause",
-                  },
-                  {
-                    type: "button",
-                    entity: vacuum,
-                    name: "Dock",
-                    icon: "mdi:home-import-outline",
-                    perform_action: "vacuum.return_to_base",
-                  },
-                  {
-                    type: "button",
-                    entity: vacuum,
-                    name: "Locate",
-                    icon: "mdi:map-marker",
-                    perform_action: "vacuum.locate",
-                  },
                   {
                     entity: vacuum,
                     attribute: "fan_speed",
@@ -1447,7 +1437,7 @@ export const PAGES = [
           popup(
             "recipe_cover",
             "Cover",
-            "Position plus tilt as a second state card and favorite positions as buttons.",
+            "The native control with two chips of its own: a position and the light of the room.",
             {
               entity: "cover.living_room_window",
               replace_more_info: true,
@@ -1455,29 +1445,8 @@ export const PAGES = [
                 state("cover.living_room_window"),
                 controls([
                   {
-                    type: "button",
-                    entity: "cover.living_room_window",
-                    name: "Open",
-                    icon: "mdi:arrow-up",
-                    perform_action: "cover.open_cover",
-                  },
-                  {
-                    type: "button",
-                    entity: "cover.living_room_window",
-                    name: "Stop",
-                    icon: "mdi:stop",
-                    perform_action: "cover.stop_cover",
-                  },
-                  {
-                    type: "button",
-                    entity: "cover.living_room_window",
-                    name: "Close",
-                    icon: "mdi:arrow-down",
-                    perform_action: "cover.close_cover",
-                  },
-                  {
                     type: "action",
-                    name: "Half",
+                    name: "Half open",
                     icon: "mdi:window-shutter-open",
                     tap_action: {
                       action: "perform-action",
@@ -1486,6 +1455,7 @@ export const PAGES = [
                       data: { position: 50 },
                     },
                   },
+                  { entity: "light.living_room_rgbww_lights" },
                 ]),
               ],
             },

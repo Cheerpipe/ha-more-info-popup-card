@@ -191,6 +191,7 @@ export const contentStyles = css`
   }
   /* ha-more-info-info .content */
   .body {
+    --more-info-popup-inset: var(--ha-space-6);
     display: flex;
     flex-direction: column;
     padding: var(--ha-space-6);

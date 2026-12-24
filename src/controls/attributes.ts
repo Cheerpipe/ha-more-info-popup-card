@@ -4,22 +4,27 @@
  * `-climate`, `-vacuum`, `-humidifier`, `-water_heater`, `-media_player`).
  */
 import {
+  mdiAccount,
+  mdiAccountArrowRight,
   mdiArrowOscillating,
+  mdiArrowOscillatingOff,
   mdiCreation,
   mdiFan,
+  mdiFire,
   mdiLoginVariant,
   mdiMusicNote,
   mdiPower,
   mdiRotateRight,
+  mdiSnowflake,
+  mdiSunSnowflakeVariant,
   mdiThermostat,
+  mdiThermostatAuto,
   mdiTuneVariant,
   mdiWaterBoiler,
-  mdiAccountArrowLeft,
-  mdiAccountArrowRight,
-  mdiArrowOscillatingOff,
+  mdiWaterPercent,
 } from "@mdi/js";
-import { computeDomain } from "../ha/entity";
-import type { HassEntity } from "../ha/types";
+import { computeDomain, computeStateName } from "../ha/entity";
+import type { HassEntity, HomeAssistant } from "../ha/types";
 
 export interface AttributeSelect {
   /** Option values, as strings (booleans are "true"/"false"). */
@@ -32,9 +37,68 @@ export interface AttributeSelect {
   formatAsState?: boolean;
   /** Fixed icons per option, like the native control (on/off style attributes). */
   optionIcons?: Record<string, string>;
-  /** false: no per-option attribute icons (the native chip only has its own icon). */
+  /**
+   * Icons of the options: `true` the ones of the attribute, `false` none (the
+   * native chip only has its own icon). Default: the attribute's, or the
+   * state's for options that are states.
+   */
   attributeIcons?: boolean;
+  /** Home Assistant string of the label, where it isn't the attribute name. */
+  labelKey?: string;
+  /** The entity has it. Default: it lists options. */
+  supported?: (stateObj: HassEntity) => boolean;
 }
+
+/** `supported_features` bits of the chips without a list of options. */
+const FanFeature = { OSCILLATE: 2, DIRECTION: 4 } as const;
+const WATER_HEATER_AWAY_MODE = 4;
+const VACUUM_CLEAN_AREA = 16384;
+
+const has = (domain: string, feature: number) => (stateObj: HassEntity) =>
+  computeDomain(stateObj.entity_id) === domain &&
+  ((stateObj.attributes.supported_features ?? 0) & feature) !== 0;
+
+/** Native order of the options; the ones it doesn't know go last. */
+const sorted =
+  (order: readonly string[], options: (stateObj: HassEntity) => string[]) =>
+  (stateObj: HassEntity) => {
+    const index = (value: string) => {
+      const found = order.indexOf(value);
+      return found < 0 ? order.length : found;
+    };
+    return options(stateObj).sort((a, b) => index(a) - index(b));
+  };
+
+/** `HVAC_MODES` and `CLIMATE_HVAC_MODE_ICONS` (`src/data/climate.ts`). */
+const HVAC_MODES = [
+  "auto",
+  "heat_cool",
+  "heat",
+  "cool",
+  "dry",
+  "fan_only",
+  "off",
+];
+const HVAC_MODE_ICONS: Record<string, string> = {
+  cool: mdiSnowflake,
+  dry: mdiWaterPercent,
+  fan_only: mdiFan,
+  auto: mdiThermostatAuto,
+  heat: mdiFire,
+  off: mdiPower,
+  heat_cool: mdiSunSnowflakeVariant,
+};
+
+/** `OPERATION_MODES` (`src/data/water_heater.ts`). */
+const OPERATION_MODES = [
+  "electric",
+  "gas",
+  "heat_pump",
+  "eco",
+  "performance",
+  "high_demand",
+  "off",
+];
 
 const list = (attribute: string) => (stateObj: HassEntity) =>
   ((stateObj.attributes[attribute] as unknown[] | undefined) ?? []).map(String);
@@ -62,13 +126,12 @@ const boolean = (
   service: string,
   icon: string,
   offIcon: string,
+  supported: AttributeSelect["supported"],
 ): AttributeSelect => ({
   optionIcons: { true: icon, false: offIcon },
+  supported,
   options: () => ["true", "false"],
-  value: (stateObj) =>
-    stateObj.attributes[attribute] == null
-      ? undefined
-      : String(Boolean(stateObj.attributes[attribute])),
+  value: (stateObj) => String(Boolean(stateObj.attributes[attribute])),
   service: (stateObj) => [computeDomain(stateObj.entity_id), service],
   data: (value) => ({ [attribute]: value === "true" }),
   icon,
@@ -98,44 +161,57 @@ export const ATTRIBUTE_SELECTS: Record<string, AttributeSelect> = {
     mdiArrowOscillating,
   ),
   hvac_mode: {
-    options: list("hvac_modes"),
+    options: sorted(HVAC_MODES, list("hvac_modes")),
     value: (stateObj) => stateObj.state,
     service: () => ["climate", "set_hvac_mode"],
     data: (value) => ({ hvac_mode: value }),
     icon: mdiThermostat,
+    optionIcons: HVAC_MODE_ICONS,
     formatAsState: true,
+    labelKey: "ui.card.climate.mode",
   },
   fan_speed: {
     ...simple("fan_speed_list", "fan_speed", "set_fan_speed", mdiFan),
     attributeIcons: false,
   },
-  mode: simple("available_modes", "mode", "set_mode", mdiTuneVariant),
+  mode: {
+    ...simple("available_modes", "mode", "set_mode", mdiTuneVariant),
+    labelKey: "ui.card.humidifier.mode",
+  },
   direction: {
     options: () => ["forward", "reverse"],
     value: attr("direction"),
     service: () => ["fan", "set_direction"],
     data: (value) => ({ direction: value }),
     icon: mdiRotateRight,
+    supported: has("fan", FanFeature.DIRECTION),
   },
   oscillating: boolean(
     "oscillating",
     "oscillate",
     mdiArrowOscillating,
     mdiArrowOscillatingOff,
+    has("fan", FanFeature.OSCILLATE),
   ),
-  operation_mode: simple(
-    "operation_list",
-    "operation_mode",
-    "set_operation_mode",
-    mdiWaterBoiler,
-  ),
+  // The state is the operation mode.
+  operation_mode: {
+    options: sorted(OPERATION_MODES, list("operation_list")),
+    value: (stateObj) => stateObj.state,
+    service: () => ["water_heater", "set_operation_mode"],
+    data: (value) => ({ operation_mode: value }),
+    icon: mdiWaterBoiler,
+    formatAsState: true,
+    attributeIcons: true,
+    labelKey: "ui.card.water_heater.mode",
+  },
   away_mode: {
     options: () => ["on", "off"],
     value: attr("away_mode"),
     service: () => ["water_heater", "set_away_mode"],
     data: (value) => ({ away_mode: value === "on" }),
-    icon: mdiAccountArrowRight,
-    optionIcons: { on: mdiAccountArrowRight, off: mdiAccountArrowLeft },
+    icon: mdiAccount,
+    optionIcons: { on: mdiAccountArrowRight, off: mdiAccount },
+    supported: has("water_heater", WATER_HEATER_AWAY_MODE),
   },
   source: {
     ...simple("source_list", "source", "select_source", mdiLoginVariant),
@@ -152,6 +228,27 @@ export const ATTRIBUTE_SELECTS: Record<string, AttributeSelect> = {
   },
 };
 
+/** Label of a chip, the same as in the native more-info. */
+export const attributeLabel = (
+  hass: HomeAssistant,
+  stateObj: HassEntity,
+  attribute: string,
+): string => {
+  if (attribute === STATE_ATTRIBUTE) {
+    return computeDomain(stateObj.entity_id) === "humidifier"
+      ? hass.localize("ui.card.humidifier.state")
+      : computeStateName(stateObj);
+  }
+  if (attribute === CLEAN_AREA_ATTRIBUTE) {
+    return hass.localize("ui.dialogs.more_info_control.vacuum.cleaning");
+  }
+  const key = ATTRIBUTE_SELECTS[attribute]?.labelKey;
+  return (
+    (key && hass.localize(key)) ||
+    hass.formatEntityAttributeName(stateObj, attribute)
+  );
+};
+
 /** `select` / `input_select` entities: the state is the selected option. */
 export const ENTITY_SELECT: AttributeSelect = {
   options: list("options"),
@@ -163,6 +260,7 @@ export const ENTITY_SELECT: AttributeSelect = {
 };
 
 /** `humidifier` on/off is a select chip natively ("State"). */
+export const STATE_ATTRIBUTE = "state";
 export const STATE_SELECT: AttributeSelect = {
   options: () => ["off", "on"],
   value: (stateObj) => stateObj.state,
@@ -170,6 +268,30 @@ export const STATE_SELECT: AttributeSelect = {
   data: () => ({}),
   icon: mdiPower,
   formatAsState: true,
+  attributeIcons: false,
+};
+
+/**
+ * "Cleaning: by area" of a vacuum (`more-info-vacuum`): it opens a view
+ * instead of listing options, but sits in the same row of chips.
+ */
+export const CLEAN_AREA_ATTRIBUTE = "clean_area";
+export const supportsCleanArea = has("vacuum", VACUUM_CLEAN_AREA);
+
+/**
+ * The entity has what this chip changes. Unknown attributes (with their own
+ * options and action) are up to the user.
+ */
+export const attributeSupported = (
+  stateObj: HassEntity,
+  attribute: string,
+): boolean => {
+  if (attribute === CLEAN_AREA_ATTRIBUTE) return supportsCleanArea(stateObj);
+  const spec = ATTRIBUTE_SELECTS[attribute];
+  if (!spec) return true;
+  return spec.supported
+    ? spec.supported(stateObj)
+    : spec.options(stateObj).length > 0;
 };
 
 export const SELECT_DOMAINS = ["select", "input_select"];
@@ -196,9 +318,9 @@ export const TOGGLE_DOMAINS = [
 /** Attributes the editor offers for an entity (the ones it actually has). */
 export const availableAttributes = (
   stateObj: HassEntity | undefined,
-): string[] =>
-  stateObj
-    ? Object.entries(ATTRIBUTE_SELECTS)
-        .filter(([, spec]) => spec.options(stateObj).length > 0)
-        .map(([name]) => name)
-    : Object.keys(ATTRIBUTE_SELECTS);
+): string[] => {
+  const names = [...Object.keys(ATTRIBUTE_SELECTS), CLEAN_AREA_ATTRIBUTE];
+  return stateObj
+    ? names.filter((name) => attributeSupported(stateObj, name))
+    : names;
+};

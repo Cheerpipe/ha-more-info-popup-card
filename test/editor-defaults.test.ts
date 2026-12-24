@@ -29,6 +29,7 @@ describe("state card editor defaults", () => {
       show_state: true,
       show_last_changed: true,
       show_cancel: true,
+      show_clean_areas: true,
       remote: "auto",
       remote_profile: "auto",
       remote_view: "now_playing",

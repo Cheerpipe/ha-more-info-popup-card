@@ -28,6 +28,7 @@ import {
   controlItemLabel,
   controlItemSchema,
   controlsCardOptionsSchema,
+  itemUnsupported,
 } from "./forms";
 import {
   inferControlType,
@@ -123,6 +124,9 @@ export class MoreInfoControlsCardEditor extends LitElement {
           `controls.attribute.${item.attribute}` as TranslationKey,
         ) || item.attribute,
       );
+    }
+    if (itemUnsupported(item, this.hass)) {
+      parts.push(localize(this.hass, "controls.unsupported"));
     }
     if (item.visibility?.length) {
       parts.push(localize(this.hass, "controls.visibility"));

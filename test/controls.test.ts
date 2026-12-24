@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
   ATTRIBUTE_SELECTS,
+  attributeSupported,
   availableAttributes,
   ENTITY_SELECT,
 } from "../src/controls/attributes";
 import { inferControlType } from "../src/controls/items";
 import {
   autoStateControl,
+  fillsHeight,
   remountsStateCard,
   showsStateRow,
 } from "../src/controls/state-controls";
@@ -27,9 +29,8 @@ describe("autoStateControl (same choice as more-info)", () => {
     [entity("fan.b", "off", { supported_features: 0 }), "toggle"],
     [entity("cover.a", "open", { supported_features: 15 }), "position"],
     [entity("cover.b", "open", { supported_features: 128 }), "tilt"],
-    [entity("cover.c", "open", { supported_features: 3 }), "cover_toggle"],
-    [entity("cover.d", "open", { supported_features: 11 }), "cover_buttons"],
-    [entity("cover.e", "open", { supported_features: 51 }), "cover_buttons"],
+    [entity("cover.c", "open", { supported_features: 3 }), "position"],
+    [entity("cover.e", "open", { supported_features: 51 }), "position"],
     [entity("valve.a", "open", { supported_features: 15 }), "valve_position"],
     [entity("valve.b", "open", { supported_features: 3 }), "valve_toggle"],
     [entity("valve.c", "open", { supported_features: 11 }), "valve_buttons"],
@@ -80,6 +81,7 @@ describe("inferControlType", () => {
 
 describe("attribute selects", () => {
   const fan = entity("fan.a", "on", {
+    supported_features: 63,
     preset_modes: ["auto", "sleep"],
     preset_mode: "auto",
     oscillating: false,
@@ -115,7 +117,64 @@ describe("attribute selects", () => {
     expect(availableAttributes(fan)).toEqual(
       expect.arrayContaining(["preset_mode", "direction", "oscillating"]),
     );
-    expect(availableAttributes(fan)).not.toContain("effect");
+    expect(availableAttributes(fan)).toEqual([
+      "preset_mode",
+      "direction",
+      "oscillating",
+    ]);
+  });
+
+  it("follows the features where there is no list of options", () => {
+    const simple = entity("fan.b", "on", { supported_features: 1 });
+    expect(attributeSupported(simple, "oscillating")).toBe(false);
+    expect(attributeSupported(simple, "direction")).toBe(false);
+    // Same bit, another domain.
+    const light = entity("light.a", "on", { supported_features: 4 });
+    expect(attributeSupported(light, "direction")).toBe(false);
+    expect(attributeSupported(light, "away_mode")).toBe(false);
+    const vacuum = entity("vacuum.a", "docked", { supported_features: 16384 });
+    expect(attributeSupported(vacuum, "clean_area")).toBe(true);
+    expect(attributeSupported(light, "my_own_attribute")).toBe(true);
+  });
+
+  it("orders the modes like Home Assistant, unknown ones last", () => {
+    const climate = entity("climate.a", "cool", {
+      hvac_modes: ["off", "cool", "turbo", "heat", "auto"],
+    });
+    expect(ATTRIBUTE_SELECTS.hvac_mode.options(climate)).toEqual([
+      "auto",
+      "heat",
+      "cool",
+      "off",
+      "turbo",
+    ]);
+    // The state's own list stays as it was.
+    expect(climate.attributes.hvac_modes[0]).toBe("off");
+    const heater = entity("water_heater.a", "eco", {
+      operation_list: ["off", "performance", "eco", "electric"],
+    });
+    expect(ATTRIBUTE_SELECTS.operation_mode.options(heater)).toEqual([
+      "electric",
+      "eco",
+      "performance",
+      "off",
+    ]);
+    expect(ATTRIBUTE_SELECTS.operation_mode.value(heater)).toBe("eco");
+  });
+});
+
+describe("fillsHeight (free height of a tall popup)", () => {
+  it.each([
+    ["brightness" as const, entity("light.a", "on"), true],
+    ["more_info" as const, entity("weather.a", "sunny"), true],
+    ["more_info" as const, entity("camera.a", "idle"), true],
+    ["more_info" as const, entity("sensor.a", "1"), false],
+    ["state_row" as const, entity("sensor.a", "1"), false],
+    ["history" as const, entity("sensor.a", "1"), false],
+    ["logbook" as const, entity("light.a", "on"), false],
+    [undefined, entity("light.a", "on"), true],
+  ])("%s of %o → %s", (control, stateObj, expected) => {
+    expect(fillsHeight(control, stateObj)).toBe(expected);
   });
 });
 

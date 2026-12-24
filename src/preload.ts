@@ -7,36 +7,19 @@
  * grows once they arrive. Preloading them lets the popup open at its final
  * size.
  */
-import { CONTROLS_CARD_TYPE } from "./controls/controls-card";
-import { CONTROLS_CARD_LOAD, ensureMoreInfoElements } from "./controls/loader";
-import { STATE_CARD_TYPE, type StateCardConfig } from "./controls/state-card";
+import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "./controls/card-types";
+import type { ControlsCardConfig } from "./controls/items";
+import { controlsCardLoads, ensureMoreInfoElements } from "./controls/loader";
+import type { StateCardConfig } from "./controls/state-card";
 import { stateCardLoads } from "./controls/state-controls";
 import { isDefined, whenDefined } from "./ha/internals";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
-import { allCards, type BodyConfig } from "./zones";
+import { allCards, flattenCards, type BodyConfig } from "./zones";
 
 /** Longest wait for the popup's cards to load before it opens anyway (ms). */
 export const OPEN_PRELOAD_TIMEOUT = 1000;
 
 const CUSTOM_PREFIX = "custom:";
-
-/** The cards of a popup, nested ones (stacks, conditional) included. */
-const flattenCards = (
-  cards: LovelaceCardConfig[],
-  out: LovelaceCardConfig[] = [],
-): LovelaceCardConfig[] => {
-  for (const card of cards) {
-    if (!card || typeof card !== "object") continue;
-    out.push(card);
-    if (Array.isArray(card.cards)) {
-      flattenCards(card.cards as LovelaceCardConfig[], out);
-    }
-    if (card.card && typeof card.card === "object") {
-      flattenCards([card.card as LovelaceCardConfig], out);
-    }
-  }
-  return out;
-};
 
 /** Built-in card elements already being imported (one per type). */
 const nativeImports = new Map<string, Promise<boolean>>();
@@ -77,8 +60,9 @@ const loadCard = (
     );
   }
   if (tag === CONTROLS_CARD_TYPE) {
-    const [domain, tags] = CONTROLS_CARD_LOAD;
-    return [ensureMoreInfoElements(domain, [...tags])];
+    return controlsCardLoads(card as ControlsCardConfig).map(([domain, tags]) =>
+      ensureMoreInfoElements(domain, [...tags]),
+    );
   }
   // Another custom card: its resource may still be loading. A card can
   // also load what it draws with ahead of time (WLED card).

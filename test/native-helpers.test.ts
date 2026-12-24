@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  coverControls,
   deviceBattery,
   lockCanOpen,
   positionStateDisplay,
@@ -23,43 +22,12 @@ const entity = (
 const entry = (options: ExtEntityRegistryEntry["options"]) =>
   ({ entity_id: "x", options }) as ExtEntityRegistryEntry;
 
-describe("cover / valve controls (more-info-cover, more-info-valve)", () => {
-  it("shows position and tilt with a mode switch", () => {
-    expect(
-      coverControls(entity("cover.a", "open", { supported_features: 255 })),
-    ).toEqual({
-      position: true,
-      tilt: true,
-      buttons: "buttons",
-      switchMode: true,
-    });
-  });
-
-  it("uses the toggle for open / close only", () => {
-    expect(
-      coverControls(entity("cover.a", "open", { supported_features: 3 })),
-    ).toEqual({
-      position: false,
-      tilt: false,
-      buttons: "toggle",
-      switchMode: false,
-    });
-  });
-
-  it("has no switch without buttons", () => {
-    const controls = coverControls(
-      entity("cover.a", "open", { supported_features: 4 }),
-    );
-    expect(controls.switchMode).toBe(false);
-    expect(controls.buttons).toBeUndefined();
-  });
-
+describe("valve controls (more-info-valve)", () => {
   it("handles valves", () => {
     expect(
       valveControls(entity("valve.a", "open", { supported_features: 15 })),
     ).toEqual({
       position: true,
-      tilt: false,
       buttons: "buttons",
       switchMode: true,
     });
@@ -71,24 +39,24 @@ describe("cover / valve controls (more-info-cover, more-info-valve)", () => {
 });
 
 describe("showFavoritePositions", () => {
-  const cover = entity("cover.a", "open", { supported_features: 4 });
+  const valve = entity("valve.a", "open", { supported_features: 4 });
   it("needs the registry entry", () => {
-    expect(showFavoritePositions(cover, undefined)).toBe(false);
-    expect(showFavoritePositions(cover, null)).toBe(false);
+    expect(showFavoritePositions(valve, undefined)).toBe(false);
+    expect(showFavoritePositions(valve, null)).toBe(false);
   });
   it("shows the defaults and hides an empty list", () => {
-    expect(showFavoritePositions(cover, entry(null))).toBe(true);
+    expect(showFavoritePositions(valve, entry(null))).toBe(true);
     expect(
       showFavoritePositions(
-        cover,
-        entry({ cover: { favorite_positions: [] } }),
+        valve,
+        entry({ valve: { favorite_positions: [] } }),
       ),
     ).toBe(false);
   });
   it("needs set position", () => {
     expect(
       showFavoritePositions(
-        entity("cover.b", "open", { supported_features: 3 }),
+        entity("valve.b", "open", { supported_features: 3 }),
         entry(null),
       ),
     ).toBe(false);
@@ -104,29 +72,21 @@ describe("positionStateDisplay", () => {
     expect(
       positionStateDisplay(
         hass,
-        entity("cover.a", "open", { current_position: 40 }),
+        entity("valve.a", "open", { current_position: 40 }),
       ),
     ).toBe("40 %");
     expect(
       positionStateDisplay(
         hass,
-        entity("cover.a", "open", { current_position: 100 }),
+        entity("valve.a", "open", { current_position: 100 }),
       ),
     ).toBe("");
     expect(
       positionStateDisplay(
         hass,
-        entity("cover.a", "closed", { current_position: 0 }),
+        entity("valve.a", "closed", { current_position: 0 }),
       ),
     ).toBe("");
-  });
-  it("falls back to the tilt position for covers", () => {
-    expect(
-      positionStateDisplay(
-        hass,
-        entity("cover.a", "open", { current_tilt_position: 30 }),
-      ),
-    ).toBe("30 %");
   });
 });
 

@@ -4,7 +4,12 @@
  * native reorderable list with an edit form per item.
  */
 import { localize, type TranslationKey } from "../localize/localize";
-import { ATTRIBUTE_SELECTS } from "./attributes";
+import {
+  attributeSupported,
+  availableAttributes,
+  STATE_ATTRIBUTE,
+  supportsCleanArea,
+} from "./attributes";
 import {
   inferControlType,
   type ControlItemConfig,
@@ -22,7 +27,7 @@ import {
   REMOTE_PROFILE_IDS,
   type RemoteTarget,
 } from "./remote-profiles";
-import { entitySelector } from "../template-sample";
+import { bindSample, entitySelector } from "../template-sample";
 import type { StateCardConfig } from "./state-card";
 import {
   defaultShowState,
@@ -200,6 +205,10 @@ export const stateCardOptions = (
       "show_cancel",
       domain === "script" && (control === "trigger" || control === "push"),
     ],
+    [
+      "show_clean_areas",
+      control === "vacuum_status" && supportsCleanArea(stateObj),
+    ],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
     ["icon_off", control === "toggle"],
@@ -279,7 +288,14 @@ const stateCardSchema = (
   {
     name: "control",
     selector: select(
-      ["auto", "none", ...Object.keys(STATE_CONTROLS)],
+      [
+        "auto",
+        "none",
+        // The same as "position" now: only for the cards that have it.
+        ...Object.keys(STATE_CONTROLS).filter(
+          (name) => name !== "cover_toggle" || config.control === name,
+        ),
+      ],
       "controls.control",
     ),
   },
@@ -290,6 +306,7 @@ const stateCardSchema = (
       { name: "show_state", selector: { boolean: {} } },
       { name: "show_last_changed", selector: { boolean: {} } },
       { name: "show_cancel", selector: { boolean: {} } },
+      { name: "show_clean_areas", selector: { boolean: {} } },
     ],
   },
   { name: "state_override", selector: { text: {} } },
@@ -345,8 +362,49 @@ const field = (key: string, selector: unknown, required = false) => ({
   selector,
 });
 
+/**
+ * Attributes offered for an item: the ones its entity has, and the one it
+ * already uses. Any other can be typed.
+ */
+const itemAttributes = (
+  item: ControlItemConfig,
+  hass: HomeAssistant | undefined,
+): string[] => {
+  const { entity } = bindSample(item);
+  const stateObj = entity ? hass?.states[entity] : undefined;
+  const names = [
+    ...(!entity || !stateObj || computeDomain(entity) === "humidifier"
+      ? [STATE_ATTRIBUTE]
+      : []),
+    ...availableAttributes(stateObj),
+  ];
+  return item.attribute && !names.includes(item.attribute)
+    ? [...names, item.attribute]
+    : names;
+};
+
+/** The item shows an attribute its entity doesn't have (so, nothing). */
+export const itemUnsupported = (
+  item: ControlItemConfig,
+  hass: HomeAssistant | undefined,
+): boolean => {
+  const { entity } = bindSample(item);
+  const stateObj = entity ? hass?.states[entity] : undefined;
+  return Boolean(
+    stateObj &&
+    item.attribute &&
+    item.attribute !== STATE_ATTRIBUTE &&
+    !item.options &&
+    inferControlType(item) === "select" &&
+    !attributeSupported(stateObj, item.attribute),
+  );
+};
+
 /** Every field of a controls card item, in form order. */
-const CONTROL_ITEM_FIELDS = (hass?: HomeAssistant) => ({
+const CONTROL_ITEM_FIELDS = (
+  hass?: HomeAssistant,
+  item: ControlItemConfig = {},
+) => ({
   type: field(
     "type",
     select(["select", "toggle", "number", "action", "button"], "controls.type"),
@@ -354,11 +412,7 @@ const CONTROL_ITEM_FIELDS = (hass?: HomeAssistant) => ({
   entity: field("entity", entitySelector(hass)),
   attribute: field(
     "attribute",
-    select(
-      ["state", ...Object.keys(ATTRIBUTE_SELECTS)],
-      "controls.attribute",
-      true,
-    ),
+    select(itemAttributes(item, hass), "controls.attribute", true),
   ),
   name: field("name", { text: {} }),
   icon: field("icon", { icon: {} }),
@@ -415,7 +469,7 @@ export const controlItemSchema = (
     hass,
   }: { visibility?: boolean; hass?: HomeAssistant } = {},
 ) => {
-  const fields = CONTROL_ITEM_FIELDS(hass);
+  const fields = CONTROL_ITEM_FIELDS(hass, item);
   const names = controlItemFields(item).filter(
     (name) => visibility || name !== "visibility",
   );

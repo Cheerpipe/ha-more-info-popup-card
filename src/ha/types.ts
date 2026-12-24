@@ -104,6 +104,13 @@ export interface LovelaceCardConfig {
   [key: string]: any;
 }
 
+/** `src/data/lovelace_custom_cards.ts` */
+export interface CustomCardSuggestion {
+  /** Shown after the name of the card. */
+  label?: string;
+  config: LovelaceCardConfig;
+}
+
 export interface LovelaceGridOptions {
   columns?: number | "full";
   rows?: number | "auto";
@@ -209,6 +216,11 @@ declare global {
       description?: string;
       preview?: boolean;
       documentationURL?: string;
+      /** "By entity" tab of the card picker. */
+      getEntitySuggestion?: (
+        hass: HomeAssistant,
+        entityId: string,
+      ) => CustomCardSuggestion | CustomCardSuggestion[] | null;
     }[];
   }
 }

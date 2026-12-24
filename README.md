@@ -50,6 +50,9 @@ dashboard resource (`/local/more-info-popup-card.js`, type _JavaScript module_).
 2. Give it a **popup ID** (for example `living_room`) and add cards to it.
 3. Open it from any card with a **Navigate** action to `#living_room`.
 
+To customize the more-info of an entity instead of starting from zero, use
+[Start from the native more-info](#start-from-the-native-more-info).
+
 ```yaml
 type: custom:more-info-popup-card
 popup_id: living_room
@@ -65,6 +68,27 @@ cards:
   - type: tile
     entity: light.reading_lamp
 ```
+
+### Start from the native more-info
+
+Give the popup an entity and the editor offers **Add native controls**: one click
+adds the cards that make up the dialog of Home Assistant for it, so the popup
+starts looking the same. They are normal cards, so you can remove the controls
+you don't use, change their order and put yours next to them.
+
+![Start from the native more-info](docs/images/editor_native_start.png)
+
+- **Nothing is added twice.** If the popup already has some of them, the editor
+  only offers the ones that are missing, and puts each one in its native place.
+- **Nothing is added by itself.** It is always a click, with **Undo**.
+- What you remove or ignore is not offered again. You can still get it back with
+  **Add native controls**, next to **Test popup**.
+- It also works in a [popup for many entities](#one-popup-for-many-entities):
+  each entity shows the controls it has.
+
+In a dashboard, **Add card → By entity** also suggests the popup already filled,
+and the state and controls cards of that entity. More in
+[docs/editor.md](docs/editor.md#start-from-the-native-more-info).
 
 ### Ways to open a popup
 
@@ -209,7 +233,9 @@ option you set is applied on top.
 
 ### `custom:more-info-state-card`
 
-The state header ("Off · 3 hours ago", "66 %") and the big native control.
+The state header ("Off · 3 hours ago", "66 %") and the big native control. The
+modes, presets and effects that more-info has below it are chips of the
+[controls card](#custommore-info-controls-card).
 Every control with a screenshot: [docs/state-card.md](docs/state-card.md).
 
 Media players of Apple TV, Samsung, Android TV (NVIDIA Shield, Google TV
@@ -227,7 +253,7 @@ with `universal` media players and a separate AVR for the volume:
 ```yaml
 type: custom:more-info-state-card
 entity: fan.living_room
-control: auto # auto | none | toggle | brightness | fan_speed | position | tilt | cover_toggle | cover_buttons | valve_position | valve_toggle | valve_buttons | lock | alarm_modes | temperature | climate_humidity | humidity | water_heater | vacuum_status | lawn_mower_status | media_player | remote | more_info | script | press | trigger | push
+control: auto # auto | none | toggle | brightness | fan_speed | position | tilt | cover_buttons | valve_position | valve_toggle | valve_buttons | lock | alarm_modes | temperature | climate_humidity | humidity | water_heater | vacuum_status | lawn_mower_status | media_player | remote | more_info | state_row | history | logbook | script | press | trigger | push
 show_state: true # default: like more-info (climate, humidifier and water heater have none)
 show_last_changed: true
 state_override: "" # replaces the state text (and the button text)
@@ -237,6 +263,7 @@ color: purple # active color of the control: theme color name or any CSS color
 color_off: "#9e9e9e" # inactive color
 button_layout: vertical # push only: vertical | horizontal | square | circle
 show_cancel: true # Cancel button under a running script (trigger, push)
+show_clean_areas: true # vacuums: "Cleaning by area" under the commands
 remote: auto # media players: auto | none | remote.<id> | media_player.<id> (its device's remote, for universal players) — adds a Now playing / Remote switch
 remote_profile: auto # key preset: auto | apple_tv | samsungtv | androidtv_remote | androidtv | roku | webostv | none
 remote_keys: # optional (YAML): keys of your own, e.g. home: { command: KEY_HOME, hold: KEY_SOURCE }
@@ -271,8 +298,9 @@ On phones the chips row scrolls sideways, like Home Assistant; `wrap: true` puts
 The type is inferred when omitted. Select attributes: `effect`, `preset_mode`,
 `fan_mode`, `hvac_mode`, `swing_mode`, `swing_horizontal_mode`, `fan_speed`, `mode`,
 `direction`, `oscillating`, `operation_mode`, `away_mode`, `source`, `sound_mode`
-(each calls the same service as the native control), or any attribute with your
-own `options` + `perform_action` + `data_key`.
+(each calls the same service as the native control), `clean_area` (vacuums), or
+any attribute with your own `options` + `perform_action` + `data_key`. A chip of
+an attribute that the entity doesn't have is not drawn.
 
 ```yaml
 type: custom:more-info-controls-card
