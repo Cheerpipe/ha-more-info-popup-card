@@ -33,6 +33,7 @@ import {
   type ResolvedPopupConfig,
 } from "./config";
 import { panelCardBox } from "./grid-align";
+import { editPopup } from "./edit-popup";
 import { haNavigate } from "./ha/actions";
 import { remeasureLists } from "./ha/lists";
 import {
@@ -589,8 +590,10 @@ export class MoreInfoPopupDialog extends LitElement {
     const entityId = frame?.entityId;
     const action = ev.detail?.item?.value;
     if (action === "edit_popup") {
-      const path = frame?.popup?.editPath;
-      if (path) haNavigate(this, path);
+      const popup = frame?.popup;
+      if (popup?.editPath) {
+        editPopup(this, popup.config.popup_id, popup.editPath);
+      }
       return;
     }
     if (!entityId) return;

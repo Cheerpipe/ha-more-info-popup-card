@@ -220,8 +220,8 @@ label counts more), then the last one on the view.
 
 - A popup is available on the view where its card is placed, unless
   [Where it works](#where-a-popup-works) says otherwise.
-- Administrators have **Edit popup** in the ⋮ menu of the popup: it opens the
-  view that has the card, in edit mode.
+- Administrators have **Edit popup** in the ⋮ menu of the popup: it goes to
+  the view that has the card, in edit mode, and opens its editor.
 - Child cards support the usual `grid_options` and `visibility` options.
 - In the editor, **Test popup** opens the real popup with the unsaved configuration.
 

@@ -175,6 +175,16 @@ export class PopupRegistry {
     );
   }
 
+  /** The cards with this id drawn on the view, not mounted from elsewhere. */
+  public onView(popupId: string): PopupHost[] {
+    return [...this._hosts].filter(
+      (host) =>
+        host.isConnected &&
+        !host.popupRemote &&
+        host.popupConfig?.popup_id === popupId,
+    );
+  }
+
   /** Popups with this id in each level (notices of the placeholders). */
   public withId(popupId: string, level: PopupLevel): PopupHost[] {
     return [...this._hosts].filter(
