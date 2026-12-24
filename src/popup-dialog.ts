@@ -34,6 +34,7 @@ import {
 } from "./config";
 import { panelCardBox } from "./grid-align";
 import { haNavigate } from "./ha/actions";
+import { remeasureLists } from "./ha/lists";
 import {
   computeDomain,
   computeEditPath,
@@ -690,6 +691,11 @@ export class MoreInfoPopupDialog extends LitElement {
       el.scrollHeight - el.scrollTop - el.clientHeight > SCROLL_FADE_SAFE_AREA;
   };
 
+  /** The open animation has ended: what was measured during it is wrong. */
+  private _afterShow = () => {
+    if (this._observedContent) void remeasureLists(this._observedContent);
+  };
+
   // ---------------------------------------------------------------------------
   // Render
   // ---------------------------------------------------------------------------
@@ -717,6 +723,7 @@ export class MoreInfoPopupDialog extends LitElement {
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
+            @after-show=${this._afterShow}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -760,6 +767,7 @@ export class MoreInfoPopupDialog extends LitElement {
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
+            @after-show=${this._afterShow}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -774,6 +782,7 @@ export class MoreInfoPopupDialog extends LitElement {
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
+            @after-show=${this._afterShow}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
