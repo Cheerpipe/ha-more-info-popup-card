@@ -1,17 +1,20 @@
-var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDescriptor;var w7=(L,V)=>(V=Symbol[L])?V:Symbol.for("Symbol."+L),U1=L=>{throw TypeError(L)};var k7=(L,V,C)=>V in L?I5(L,V,{enumerable:!0,configurable:!0,writable:!0,value:C}):L[V]=C;var y7=(L,V)=>I5(L,"name",{value:V,configurable:!0});var U=L=>[,,,nH(L?.[w7("metadata")]??null)],T7=["class","method","getter","setter","accessor","field","value","get","set"],M2=L=>L!==void 0&&typeof L!="function"?U1("Function expected"):L,AH=(L,V,C,H,e)=>({kind:T7[L],name:V,metadata:H,addInitializer:t=>C._?U1("Already initialized"):e.push(M2(t||null))}),D=(L,V)=>k7(V,w7("metadata"),L[3]),a=(L,V,C,H)=>{for(var e=0,t=L[V>>1],r=t&&t.length;e<r;e++)V&1?t[e].call(C):H=t[e].call(C,H);return H},p=(L,V,C,H,e,t)=>{var r,o,i,n,A,s=V&7,u=!!(V&8),v=!!(V&16),g=s>3?L.length+1:s?u?1:2:0,$=T7[s+5],S=s>3&&(L[g-1]=[]),W=L[g]||(L[g]=[]),G=s&&(!v&&!u&&(e=e.prototype),s<5&&(s>3||!v)&&dH(s<4?e:{get[C](){return b7(this,t)},set[C](B){return O7(this,t,B)}},C));s?v&&s<4&&y7(t,(s>2?"set ":s>1?"get ":"")+C):y7(e,C);for(var a1=H.length-1;a1>=0;a1--)n=AH(s,C,i={},L[3],W),s&&(n.static=u,n.private=v,A=n.access={has:v?B=>sH(e,B):B=>C in B},s^3&&(A.get=v?B=>(s^1?b7:lH)(B,e,s^4?t:G.get):B=>B[C]),s>2&&(A.set=v?(B,i2)=>O7(B,e,i2,s^4?t:G.set):(B,i2)=>B[C]=i2)),o=(0,H[a1])(s?s<4?v?t:G[$]:s>4?void 0:{get:G.get,set:G.set}:e,n),i._=1,s^4||o===void 0?M2(o)&&(s>4?S.unshift(o):s?v?t=o:G[$]=o:e=o):typeof o!="object"||o===null?U1("Object expected"):(M2(r=o.get)&&(G.get=r),M2(r=o.set)&&(G.set=r),M2(r=o.init)&&S.unshift(r));return s||D(L,e),G&&I5(e,C,G),v?s^4?t:G:e},m=(L,V,C)=>k7(L,typeof V!="symbol"?V+"":V,C),z5=(L,V,C)=>V.has(L)||U1("Cannot "+C),sH=(L,V)=>Object(V)!==V?U1('Cannot use the "in" operator on this value'):L.has(V),b7=(L,V,C)=>(z5(L,V,"read from private field"),C?C.call(L):V.get(L)),c=(L,V,C)=>V.has(L)?U1("Cannot add the same private member more than once"):V instanceof WeakSet?V.add(L):V.set(L,C),O7=(L,V,C,H)=>(z5(L,V,"write to private field"),H?H.call(L,C):V.set(L,C),C),lH=(L,V,C)=>(z5(L,V,"access private method"),C);var P7="M17 18H21V16H17V14L14 17L17 20V18M11 4C8.8 4 7 5.8 7 8S8.8 12 11 12 15 10.2 15 8 13.2 4 11 4M11 14C6.6 14 3 15.8 3 18V20H12.5C12.2 19.2 12 18.4 12 17.5C12 16.3 12.3 15.2 12.9 14.1C12.3 14.1 11.7 14 11 14";var W5="M18 16H14V18H18V20L21 17L18 14V16M11 4C8.8 4 7 5.8 7 8S8.8 12 11 12 15 10.2 15 8 13.2 4 11 4M11 14C6.6 14 3 15.8 3 18V20H12.5C12.2 19.2 12 18.4 12 17.5C12 16.3 12.3 15.2 12.9 14.1C12.3 14.1 11.7 14 11 14";var E7="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z";var B7="M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16";var R2="M6 14H9L5 18L1 14H4C4 11.3 5.7 6.6 11 6.1V8.1C7.6 8.6 6 11.9 6 14M20 14C20 11.3 18.3 6.6 13 6.1V8.1C16.4 8.7 18 11.9 18 14H15L19 18L23 14H20Z",R7="M13 8.1V6.1C18.3 6.6 20 11.4 20 14H23L20.1 16.9L17.2 14H18C18 11.9 16.4 8.6 13 8.1M7.8 7.1L2.4 1.7L1.1 3L6.3 8.2C4.7 10 4 12.4 4 14H1L5 18L9 14H6C6 12.7 6.6 11 7.9 9.7L20.9 22.7L22.2 21.4L9.3 8.7L7.8 7.1M11 6.1L9.5 6.4L11 7.8V6.1Z";var F7="M12,18V6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z";var $7="M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17M19 19H5V5H19V19.1M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z";var F2="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";var $2="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";var D2="M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z";var N2="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z";var D7="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z",N7="M19,3L13,9L15,11L22,4V3M12,12.5A0.5,0.5 0 0,1 11.5,12A0.5,0.5 0 0,1 12,11.5A0.5,0.5 0 0,1 12.5,12A0.5,0.5 0 0,1 12,12.5M6,20A2,2 0 0,1 4,18C4,16.89 4.9,16 6,16A2,2 0 0,1 8,18C8,19.11 7.1,20 6,20M6,8A2,2 0 0,1 4,6C4,4.89 4.9,4 6,4A2,2 0 0,1 8,6C8,7.11 7.1,8 6,8M9.64,7.64C9.87,7.14 10,6.59 10,6A4,4 0 0,0 6,2A4,4 0 0,0 2,6A4,4 0 0,0 6,10C6.59,10 7.14,9.87 7.64,9.64L10,12L7.64,14.36C7.14,14.13 6.59,14 6,14A4,4 0 0,0 2,18A4,4 0 0,0 6,22A4,4 0 0,0 10,18C10,17.41 9.87,16.86 9.64,16.36L12,14L19,21H22V20L9.64,7.64Z",I7="M11,17H4A2,2 0 0,1 2,15V3A2,2 0 0,1 4,1H16V3H4V15H11V13L15,16L11,19V17M19,21V7H8V13H6V7A2,2 0 0,1 8,5H19A2,2 0 0,1 21,7V21A2,2 0 0,1 19,23H8A2,2 0 0,1 6,21V19H8V21H19Z";var z7="M19,1L17.74,3.75L15,5L17.74,6.26L19,9L20.25,6.26L23,5L20.25,3.75M9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.74,17.74L15,19L17.74,20.25L19,23L20.25,20.25L23,19L20.25,17.74";var I2="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z";var W7="M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z";var z2="M18 18V20H4A2 2 0 0 1 2 18V8H4V18M22 6V14A2 2 0 0 1 20 16H8A2 2 0 0 1 6 14V6A2 2 0 0 1 8 4H20A2 2 0 0 1 22 6M20 6H8V14H20Z";var U7="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z";var G7="M21 11H3V9H21V11M21 13H3V15H21V13Z";var K7="M11.83,9L15,12.16C15,12.11 15,12.05 15,12A3,3 0 0,0 12,9C11.94,9 11.89,9 11.83,9M7.53,9.8L9.08,11.35C9.03,11.56 9,11.77 9,12A3,3 0 0,0 12,15C12.22,15 12.44,14.97 12.65,14.92L14.2,16.47C13.53,16.8 12.79,17 12,17A5,5 0 0,1 7,12C7,11.21 7.2,10.47 7.53,9.8M2,4.27L4.28,6.55L4.73,7C3.08,8.3 1.78,10 1,12C2.73,16.39 7,19.5 12,19.5C13.55,19.5 15.03,19.2 16.38,18.66L16.81,19.08L19.73,22L21,20.73L3.27,3M12,7A5,5 0 0,1 17,12C17,12.64 16.87,13.26 16.64,13.82L19.57,16.75C21.07,15.5 22.27,13.86 23,12C21.27,7.61 17,4.5 12,4.5C10.6,4.5 9.26,4.75 8,5.2L10.17,7.35C10.74,7.13 11.35,7 12,7Z";var a2="M12,11A1,1 0 0,0 11,12A1,1 0 0,0 12,13A1,1 0 0,0 13,12A1,1 0 0,0 12,11M12.5,2C17,2 17.11,5.57 14.75,6.75C13.76,7.24 13.32,8.29 13.13,9.22C13.61,9.42 14.03,9.73 14.35,10.13C18.05,8.13 22.03,8.92 22.03,12.5C22.03,17 18.46,17.1 17.28,14.73C16.78,13.74 15.72,13.3 14.79,13.11C14.59,13.59 14.28,14 13.88,14.34C15.87,18.03 15.08,22 11.5,22C7,22 6.91,18.42 9.27,17.24C10.25,16.75 10.69,15.71 10.89,14.79C10.4,14.59 9.97,14.27 9.65,13.87C5.96,15.85 2,15.07 2,11.5C2,7 5.56,6.89 6.74,9.26C7.24,10.25 8.29,10.68 9.22,10.87C9.41,10.39 9.73,9.97 10.14,9.65C8.15,5.96 8.94,2 12.5,2Z";var Q7="M12.5,2C9.64,2 8.57,4.55 9.29,7.47L15,13.16C15.87,13.37 16.81,13.81 17.28,14.73C18.46,17.1 22.03,17 22.03,12.5C22.03,8.92 18.05,8.13 14.35,10.13C14.03,9.73 13.61,9.42 13.13,9.22C13.32,8.29 13.76,7.24 14.75,6.75C17.11,5.57 17,2 12.5,2M3.28,4L2,5.27L4.47,7.73C3.22,7.74 2,8.87 2,11.5C2,15.07 5.96,15.85 9.65,13.87C9.97,14.27 10.4,14.59 10.89,14.79C10.69,15.71 10.25,16.75 9.27,17.24C6.91,18.42 7,22 11.5,22C13.8,22 14.94,20.36 14.94,18.21L18.73,22L20,20.72L3.28,4Z";var q7="M15.5,17H14L12,9.5L10,17H8.5L6.1,7H7.8L9.34,14.5L11.3,7H12.7L14.67,14.5L16.2,7H17.9M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z";var Y7="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z";var j7="M13 5C15.21 5 17 6.79 17 9C17 10.5 16.2 11.77 15 12.46V11.24C15.61 10.69 16 9.89 16 9C16 7.34 14.66 6 13 6S10 7.34 10 9C10 9.89 10.39 10.69 11 11.24V12.46C9.8 11.77 9 10.5 9 9C9 6.79 10.79 5 13 5M20 20.5C19.97 21.32 19.32 21.97 18.5 22H13C12.62 22 12.26 21.85 12 21.57L8 17.37L8.74 16.6C8.93 16.39 9.2 16.28 9.5 16.28H9.7L12 18V9C12 8.45 12.45 8 13 8S14 8.45 14 9V13.47L15.21 13.6L19.15 15.79C19.68 16.03 20 16.56 20 17.14V20.5M20 2H4C2.9 2 2 2.9 2 4V12C2 13.11 2.9 14 4 14H8V12L4 12L4 4H20L20 12H18V14H20V13.96L20.04 14C21.13 14 22 13.09 22 12V4C22 2.9 21.11 2 20 2Z";var U5="M15 13L11 17V14H2V12H11V9L15 13M5 20V16H7V18H17V10.19L12 5.69L7.21 10H4.22L12 3L22 12H19V20H5Z";var W2="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";var X7="M12,18.54L19.37,12.8L21,14.07L12,21.07L3,14.07L4.62,12.81L12,18.54M12,16L3,9L12,2L21,9L12,16M12,4.53L6.26,9L12,13.47L17.74,9L12,4.53Z";var J7="M12,2C9.76,2 7.78,3.05 6.5,4.68L16.31,14.5C17.94,13.21 19,11.24 19,9A7,7 0 0,0 12,2M3.28,4L2,5.27L5.04,8.3C5,8.53 5,8.76 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H14.73L18.73,22L20,20.72L3.28,4M9,20V21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9Z";var C4="M12,6A6,6 0 0,1 18,12C18,14.22 16.79,16.16 15,17.2V19A1,1 0 0,1 14,20H10A1,1 0 0,1 9,19V17.2C7.21,16.16 6,14.22 6,12A6,6 0 0,1 12,6M14,21V22A1,1 0 0,1 13,23H11A1,1 0 0,1 10,22V21H14M20,11H23V13H20V11M1,11H4V13H1V11M13,1V4H11V1H13M4.92,3.5L7.05,5.64L5.63,7.05L3.5,4.93L4.92,3.5M16.95,5.63L19.07,3.5L20.5,4.93L18.37,7.05L16.95,5.63Z";var H4="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z";var V4="M11 15H17V17H11V15M9 7H7V9H9V7M11 13H17V11H11V13M11 9H17V7H11V9M9 11H7V13H9V11M21 5V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H19C20.1 3 21 3.9 21 5M19 5H5V19H19V5M9 15H7V17H9V15Z";var L4="M19,3H5C3.89,3 3,3.89 3,5V9H5V5H19V19H5V15H3V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M10.08,15.58L11.5,17L16.5,12L11.5,7L10.08,8.41L12.67,11H3V13H12.67L10.08,15.58Z";var e4="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z";var t4="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";var r4="M19,13H5V11H19V13Z";var o4="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V7H18V3H12Z";var i4="M2.5 19.6L3.8 20.2V11.2L1.4 17C1 18.1 1.5 19.2 2.5 19.6M15.2 4.8L20.2 16.8L12.9 19.8L7.9 7.9V7.8L15.2 4.8M15.3 2.8C15 2.8 14.8 2.8 14.5 2.9L7.1 6C6.4 6.3 5.9 7 5.9 7.8C5.9 8 5.9 8.3 6 8.6L11 20.5C11.3 21.3 12 21.7 12.8 21.7C13.1 21.7 13.3 21.7 13.6 21.6L21 18.5C22 18.1 22.5 16.9 22.1 15.9L17.1 4C16.8 3.2 16 2.8 15.3 2.8M10.5 9.9C9.9 9.9 9.5 9.5 9.5 8.9S9.9 7.9 10.5 7.9C11.1 7.9 11.5 8.4 11.5 8.9S11.1 9.9 10.5 9.9M5.9 19.8C5.9 20.9 6.8 21.8 7.9 21.8H9.3L5.9 13.5V19.8Z";var G5="M14,19H18V5H14M6,19H10V5H6V19Z";var M4="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z";var a4="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z";var U2="M8,5.14V19.14L19,12.14L8,5.14Z";var n4="M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z";var d4="M3,5V19L11,12M13,19H16V5H13M18,5V19H21V5";var A4="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";var K5="M18 11H15V14H13V11H10V9H13V6H15V9H18M20 4V16H8V4H20M20 2H8C6.9 2 6 2.9 6 4V16C6 17.11 6.9 18 8 18H20C21.11 18 22 17.11 22 16V4C22 2.9 21.11 2 20 2M4 6H2V20C2 21.11 2.9 22 4 22H18V20H4V6Z";var T1="M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13";var s4="M9,2C7.89,2 7,2.89 7,4V20C7,21.11 7.89,22 9,22H15C16.11,22 17,21.11 17,20V4C17,2.89 16.11,2 15,2H13V4H11V2H9M11,6H13V8H15V10H13V12H11V10H9V8H11V6M9,14H11V16H9V14M13,14H15V16H13V14M9,18H11V20H9V18M13,18H15V20H13V18Z";var l4="M16.89,15.5L18.31,16.89C19.21,15.73 19.76,14.39 19.93,13H17.91C17.77,13.87 17.43,14.72 16.89,15.5M13,17.9V19.92C14.39,19.75 15.74,19.21 16.9,18.31L15.46,16.87C14.71,17.41 13.87,17.76 13,17.9M19.93,11C19.76,9.61 19.21,8.27 18.31,7.11L16.89,8.53C17.43,9.28 17.77,10.13 17.91,11M15.55,5.55L11,1V4.07C7.06,4.56 4,7.92 4,12C4,16.08 7.05,19.44 11,19.93V17.91C8.16,17.43 6,14.97 6,12C6,9.03 8.16,6.57 11,6.09V10L15.55,5.55Z";var G1="M18,18H6V6H18V18Z";var p4="M9,3L5,7H8V14H10V7H13M16,17V10H14V17H11L15,21L19,17H16Z";var m4="M22.08,11.04H20.08V4H13.05V2H11.04V4H4V11.04H2V13.05H4V20.08H11.04V22.08H13.05V20.08H20.08V13.05H22.08V11.04M18.07,18.07H13.05V16.06H11.04V18.07H6V13.05H8.03V11.04H6V6H11.04V8.03H13.05V6H18.07V11.04H16.06V13.05H18.07V18.07M13.05,12.05A1,1 0 0,1 12.05,13.05C11.5,13.05 11.04,12.6 11.04,12.05C11.04,11.5 11.5,11.04 12.05,11.04C12.6,11.04 13.05,11.5 13.05,12.05Z";var c4="M20 2H4C2.9 2 2 2.9 2 4V20C2 21.11 2.9 22 4 22H20C21.11 22 22 21.11 22 20V4C22 2.9 21.11 2 20 2M4 6L6 4H10.9L4 10.9V6M4 13.7L13.7 4H18.6L4 18.6V13.7M20 18L18 20H13.1L20 13.1V18M20 10.3L10.3 20H5.4L20 5.4V10.3Z";var v4="M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z";var u4="M18,11H14.82C14.4,9.84 13.3,9 12,9C10.7,9 9.6,9.84 9.18,11H6C5.67,11 4,10.9 4,9V8C4,6.17 5.54,6 6,6H16.18C16.6,7.16 17.7,8 19,8A3,3 0 0,0 22,5A3,3 0 0,0 19,2C17.7,2 16.6,2.84 16.18,4H6C4.39,4 2,5.06 2,8V9C2,11.94 4.39,13 6,13H9.18C9.6,14.16 10.7,15 12,15C13.3,15 14.4,14.16 14.82,13H18C18.33,13 20,13.1 20,15V16C20,17.83 18.46,18 18,18H7.82C7.4,16.84 6.3,16 5,16A3,3 0 0,0 2,19A3,3 0 0,0 5,22C6.3,22 7.4,21.16 7.82,20H18C19.61,20 22,18.93 22,16V15C22,12.07 19.61,11 18,11M19,4A1,1 0 0,1 20,5A1,1 0 0,1 19,6A1,1 0 0,1 18,5A1,1 0 0,1 19,4M5,20A1,1 0 0,1 4,19A1,1 0 0,1 5,18A1,1 0 0,1 6,19A1,1 0 0,1 5,20Z";var K1="M8 13C6.14 13 4.59 14.28 4.14 16H2V18H4.14C4.59 19.72 6.14 21 8 21S11.41 19.72 11.86 18H22V16H11.86C11.41 14.28 9.86 13 8 13M8 19C6.9 19 6 18.1 6 17C6 15.9 6.9 15 8 15S10 15.9 10 17C10 18.1 9.1 19 8 19M19.86 6C19.41 4.28 17.86 3 16 3S12.59 4.28 12.14 6H2V8H12.14C12.59 9.72 14.14 11 16 11S19.41 9.72 19.86 8H22V6H19.86M16 9C14.9 9 14 8.1 14 7C14 5.9 14.9 5 16 5S18 5.9 18 7C18 8.1 17.1 9 16 9Z";var x4="M21 13.1C20.9 13.1 20.7 13.2 20.6 13.3L19.6 14.3L21.7 16.4L22.7 15.4C22.9 15.2 22.9 14.8 22.7 14.6L21.4 13.3C21.3 13.2 21.2 13.1 21 13.1M19.1 14.9L13 20.9V23H15.1L21.2 16.9L19.1 14.9M21 3H13V9H21V3M19 7H15V5H19V7M13 18.06V11H21V11.1C20.24 11.1 19.57 11.5 19.19 11.89L18.07 13H15V16.07L13 18.06M11 3H3V13H11V3M9 11H5V5H9V11M11 20.06V15H3V21H11V20.06M9 19H5V17H9V19Z";var h4="M3,5H21V7H3V5M3,11V9H21V11H3M3,19V13H21V19H3Z";var Z4="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z";var S4="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z";var f4="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z";var G2=globalThis,K2=G2.ShadowRoot&&(G2.ShadyCSS===void 0||G2.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,Q5=Symbol(),g4=new WeakMap,n2=class{constructor(V,C,H){if(this._$cssResult$=!0,H!==Q5)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=V,this.t=C}get styleSheet(){let V=this.o,C=this.t;if(K2&&V===void 0){let H=C!==void 0&&C.length===1;H&&(V=g4.get(C)),V===void 0&&((this.o=V=new CSSStyleSheet).replaceSync(this.cssText),H&&g4.set(C,V))}return V}toString(){return this.cssText}},_4=L=>new n2(typeof L=="string"?L:L+"",void 0,Q5),k=(L,...V)=>{let C=L.length===1?L[0]:V.reduce((H,e,t)=>H+(r=>{if(r._$cssResult$===!0)return r.cssText;if(typeof r=="number")return r;throw Error("Value passed to 'css' function must be a 'css' function result: "+r+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(e)+L[t+1],L[0]);return new n2(C,L,Q5)},y4=(L,V)=>{if(K2)L.adoptedStyleSheets=V.map(C=>C instanceof CSSStyleSheet?C:C.styleSheet);else for(let C of V){let H=document.createElement("style"),e=G2.litNonce;e!==void 0&&H.setAttribute("nonce",e),H.textContent=C.cssText,L.appendChild(H)}},q5=K2?L=>L:L=>L instanceof CSSStyleSheet?(V=>{let C="";for(let H of V.cssRules)C+=H.cssText;return _4(C)})(L):L;var{is:pH,defineProperty:mH,getOwnPropertyDescriptor:cH,getOwnPropertyNames:vH,getOwnPropertySymbols:uH,getPrototypeOf:xH}=Object,Q2=globalThis,b4=Q2.trustedTypes,hH=b4?b4.emptyScript:"",ZH=Q2.reactiveElementPolyfillSupport,d2=(L,V)=>L,A2={toAttribute(L,V){switch(V){case Boolean:L=L?hH:null;break;case Object:case Array:L=L==null?L:JSON.stringify(L)}return L},fromAttribute(L,V){let C=L;switch(V){case Boolean:C=L!==null;break;case Number:C=L===null?null:Number(L);break;case Object:case Array:try{C=JSON.parse(L)}catch{C=null}}return C}},q2=(L,V)=>!pH(L,V),O4={attribute:!0,type:String,converter:A2,reflect:!1,useDefault:!1,hasChanged:q2};Symbol.metadata??=Symbol("metadata"),Q2.litPropertyMetadata??=new WeakMap;var l1=class extends HTMLElement{static addInitializer(V){this._$Ei(),(this.l??=[]).push(V)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(V,C=O4){if(C.state&&(C.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(V)&&((C=Object.create(C)).wrapped=!0),this.elementProperties.set(V,C),!C.noAccessor){let H=Symbol(),e=this.getPropertyDescriptor(V,H,C);e!==void 0&&mH(this.prototype,V,e)}}static getPropertyDescriptor(V,C,H){let{get:e,set:t}=cH(this.prototype,V)??{get(){return this[C]},set(r){this[C]=r}};return{get:e,set(r){let o=e?.call(this);t?.call(this,r),this.requestUpdate(V,o,H)},configurable:!0,enumerable:!0}}static getPropertyOptions(V){return this.elementProperties.get(V)??O4}static _$Ei(){if(this.hasOwnProperty(d2("elementProperties")))return;let V=xH(this);V.finalize(),V.l!==void 0&&(this.l=[...V.l]),this.elementProperties=new Map(V.elementProperties)}static finalize(){if(this.hasOwnProperty(d2("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(d2("properties"))){let C=this.properties,H=[...vH(C),...uH(C)];for(let e of H)this.createProperty(e,C[e])}let V=this[Symbol.metadata];if(V!==null){let C=litPropertyMetadata.get(V);if(C!==void 0)for(let[H,e]of C)this.elementProperties.set(H,e)}this._$Eh=new Map;for(let[C,H]of this.elementProperties){let e=this._$Eu(C,H);e!==void 0&&this._$Eh.set(e,C)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(V){let C=[];if(Array.isArray(V)){let H=new Set(V.flat(1/0).reverse());for(let e of H)C.unshift(q5(e))}else V!==void 0&&C.push(q5(V));return C}static _$Eu(V,C){let H=C.attribute;return H===!1?void 0:typeof H=="string"?H:typeof V=="string"?V.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(V=>this.enableUpdating=V),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(V=>V(this))}addController(V){(this._$EO??=new Set).add(V),this.renderRoot!==void 0&&this.isConnected&&V.hostConnected?.()}removeController(V){this._$EO?.delete(V)}_$E_(){let V=new Map,C=this.constructor.elementProperties;for(let H of C.keys())this.hasOwnProperty(H)&&(V.set(H,this[H]),delete this[H]);V.size>0&&(this._$Ep=V)}createRenderRoot(){let V=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return y4(V,this.constructor.elementStyles),V}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(V=>V.hostConnected?.())}enableUpdating(V){}disconnectedCallback(){this._$EO?.forEach(V=>V.hostDisconnected?.())}attributeChangedCallback(V,C,H){this._$AK(V,H)}_$ET(V,C){let H=this.constructor.elementProperties.get(V),e=this.constructor._$Eu(V,H);if(e!==void 0&&H.reflect===!0){let t=(H.converter?.toAttribute!==void 0?H.converter:A2).toAttribute(C,H.type);this._$Em=V,t==null?this.removeAttribute(e):this.setAttribute(e,t),this._$Em=null}}_$AK(V,C){let H=this.constructor,e=H._$Eh.get(V);if(e!==void 0&&this._$Em!==e){let t=H.getPropertyOptions(e),r=typeof t.converter=="function"?{fromAttribute:t.converter}:t.converter?.fromAttribute!==void 0?t.converter:A2;this._$Em=e;let o=r.fromAttribute(C,t.type);this[e]=o??this._$Ej?.get(e)??o,this._$Em=null}}requestUpdate(V,C,H,e=!1,t){if(V!==void 0){let r=this.constructor;if(e===!1&&(t=this[V]),H??=r.getPropertyOptions(V),!((H.hasChanged??q2)(t,C)||H.useDefault&&H.reflect&&t===this._$Ej?.get(V)&&!this.hasAttribute(r._$Eu(V,H))))return;this.C(V,C,H)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(V,C,{useDefault:H,reflect:e,wrapped:t},r){H&&!(this._$Ej??=new Map).has(V)&&(this._$Ej.set(V,r??C??this[V]),t!==!0||r!==void 0)||(this._$AL.has(V)||(this.hasUpdated||H||(C=void 0),this._$AL.set(V,C)),e===!0&&this._$Em!==V&&(this._$Eq??=new Set).add(V))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(C){Promise.reject(C)}let V=this.scheduleUpdate();return V!=null&&await V,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let H=this.constructor.elementProperties;if(H.size>0)for(let[e,t]of H){let{wrapped:r}=t,o=this[e];r!==!0||this._$AL.has(e)||o===void 0||this.C(e,void 0,t,o)}}let V=!1,C=this._$AL;try{V=this.shouldUpdate(C),V?(this.willUpdate(C),this._$EO?.forEach(H=>H.hostUpdate?.()),this.update(C)):this._$EM()}catch(H){throw V=!1,this._$EM(),H}V&&this._$AE(C)}willUpdate(V){}_$AE(V){this._$EO?.forEach(C=>C.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(V)),this.updated(V)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(V){return!0}update(V){this._$Eq&&=this._$Eq.forEach(C=>this._$ET(C,this[C])),this._$EM()}updated(V){}firstUpdated(V){}};l1.elementStyles=[],l1.shadowRootOptions={mode:"open"},l1[d2("elementProperties")]=new Map,l1[d2("finalized")]=new Map,ZH?.({ReactiveElement:l1}),(Q2.reactiveElementVersions??=[]).push("2.1.2");var j5=globalThis,w4=L=>L,Y2=j5.trustedTypes,k4=Y2?Y2.createPolicy("lit-html",{createHTML:L=>L}):void 0,X5="$lit$",p1=`lit$${Math.random().toFixed(9).slice(2)}$`,J5="?"+p1,SH=`<${J5}>`,B1=document,l2=()=>B1.createComment(""),p2=L=>L===null||typeof L!="object"&&typeof L!="function",C3=Array.isArray,F4=L=>C3(L)||typeof L?.[Symbol.iterator]=="function",Y5=`[ 	
-\f\r]`,s2=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,T4=/-->/g,P4=/>/g,P1=RegExp(`>|${Y5}(?:([^\\s"'>=/]+)(${Y5}*=${Y5}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,"g"),E4=/'/g,B4=/"/g,$4=/^(?:script|style|textarea|title)$/i,H3=L=>(V,...C)=>({_$litType$:L,strings:V,values:C}),M=H3(1),m1=H3(2),WL=H3(3),t1=Symbol.for("lit-noChange"),d=Symbol.for("lit-nothing"),R4=new WeakMap,E1=B1.createTreeWalker(B1,129);function D4(L,V){if(!C3(L)||!L.hasOwnProperty("raw"))throw Error("invalid template strings array");return k4!==void 0?k4.createHTML(V):V}var N4=(L,V)=>{let C=L.length-1,H=[],e,t=V===2?"<svg>":V===3?"<math>":"",r=s2;for(let o=0;o<C;o++){let i=L[o],n,A,s=-1,u=0;for(;u<i.length&&(r.lastIndex=u,A=r.exec(i),A!==null);)u=r.lastIndex,r===s2?A[1]==="!--"?r=T4:A[1]!==void 0?r=P4:A[2]!==void 0?($4.test(A[2])&&(e=RegExp("</"+A[2],"g")),r=P1):A[3]!==void 0&&(r=P1):r===P1?A[0]===">"?(r=e??s2,s=-1):A[1]===void 0?s=-2:(s=r.lastIndex-A[2].length,n=A[1],r=A[3]===void 0?P1:A[3]==='"'?B4:E4):r===B4||r===E4?r=P1:r===T4||r===P4?r=s2:(r=P1,e=void 0);let v=r===P1&&L[o+1].startsWith("/>")?" ":"";t+=r===s2?i+SH:s>=0?(H.push(n),i.slice(0,s)+X5+i.slice(s)+p1+v):i+p1+(s===-2?o:v)}return[D4(L,t+(L[C]||"<?>")+(V===2?"</svg>":V===3?"</math>":"")),H]},m2=class L{constructor({strings:V,_$litType$:C},H){let e;this.parts=[];let t=0,r=0,o=V.length-1,i=this.parts,[n,A]=N4(V,C);if(this.el=L.createElement(n,H),E1.currentNode=this.el.content,C===2||C===3){let s=this.el.content.firstChild;s.replaceWith(...s.childNodes)}for(;(e=E1.nextNode())!==null&&i.length<o;){if(e.nodeType===1){if(e.hasAttributes())for(let s of e.getAttributeNames())if(s.endsWith(X5)){let u=A[r++],v=e.getAttribute(s).split(p1),g=/([.?@])?(.*)/.exec(u);i.push({type:1,index:t,name:g[2],strings:v,ctor:g[1]==="."?X2:g[1]==="?"?J2:g[1]==="@"?C5:F1}),e.removeAttribute(s)}else s.startsWith(p1)&&(i.push({type:6,index:t}),e.removeAttribute(s));if($4.test(e.tagName)){let s=e.textContent.split(p1),u=s.length-1;if(u>0){e.textContent=Y2?Y2.emptyScript:"";for(let v=0;v<u;v++)e.append(s[v],l2()),E1.nextNode(),i.push({type:2,index:++t});e.append(s[u],l2())}}}else if(e.nodeType===8)if(e.data===J5)i.push({type:2,index:t});else{let s=-1;for(;(s=e.data.indexOf(p1,s+1))!==-1;)i.push({type:7,index:t}),s+=p1.length-1}t++}}static createElement(V,C){let H=B1.createElement("template");return H.innerHTML=V,H}};function R1(L,V,C=L,H){if(V===t1)return V;let e=H!==void 0?C._$Co?.[H]:C._$Cl,t=p2(V)?void 0:V._$litDirective$;return e?.constructor!==t&&(e?._$AO?.(!1),t===void 0?e=void 0:(e=new t(L),e._$AT(L,C,H)),H!==void 0?(C._$Co??=[])[H]=e:C._$Cl=e),e!==void 0&&(V=R1(L,e._$AS(L,V.values),e,H)),V}var j2=class{constructor(V,C){this._$AV=[],this._$AN=void 0,this._$AD=V,this._$AM=C}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(V){let{el:{content:C},parts:H}=this._$AD,e=(V?.creationScope??B1).importNode(C,!0);E1.currentNode=e;let t=E1.nextNode(),r=0,o=0,i=H[0];for(;i!==void 0;){if(r===i.index){let n;i.type===2?n=new Q1(t,t.nextSibling,this,V):i.type===1?n=new i.ctor(t,i.name,i.strings,this,V):i.type===6&&(n=new H5(t,this,V)),this._$AV.push(n),i=H[++o]}r!==i?.index&&(t=E1.nextNode(),r++)}return E1.currentNode=B1,e}p(V){let C=0;for(let H of this._$AV)H!==void 0&&(H.strings!==void 0?(H._$AI(V,H,C),C+=H.strings.length-2):H._$AI(V[C])),C++}},Q1=class L{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(V,C,H,e){this.type=2,this._$AH=d,this._$AN=void 0,this._$AA=V,this._$AB=C,this._$AM=H,this.options=e,this._$Cv=e?.isConnected??!0}get parentNode(){let V=this._$AA.parentNode,C=this._$AM;return C!==void 0&&V?.nodeType===11&&(V=C.parentNode),V}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(V,C=this){V=R1(this,V,C),p2(V)?V===d||V==null||V===""?(this._$AH!==d&&this._$AR(),this._$AH=d):V!==this._$AH&&V!==t1&&this._(V):V._$litType$!==void 0?this.$(V):V.nodeType!==void 0?this.T(V):F4(V)?this.k(V):this._(V)}O(V){return this._$AA.parentNode.insertBefore(V,this._$AB)}T(V){this._$AH!==V&&(this._$AR(),this._$AH=this.O(V))}_(V){this._$AH!==d&&p2(this._$AH)?this._$AA.nextSibling.data=V:this.T(B1.createTextNode(V)),this._$AH=V}$(V){let{values:C,_$litType$:H}=V,e=typeof H=="number"?this._$AC(V):(H.el===void 0&&(H.el=m2.createElement(D4(H.h,H.h[0]),this.options)),H);if(this._$AH?._$AD===e)this._$AH.p(C);else{let t=new j2(e,this),r=t.u(this.options);t.p(C),this.T(r),this._$AH=t}}_$AC(V){let C=R4.get(V.strings);return C===void 0&&R4.set(V.strings,C=new m2(V)),C}k(V){C3(this._$AH)||(this._$AH=[],this._$AR());let C=this._$AH,H,e=0;for(let t of V)e===C.length?C.push(H=new L(this.O(l2()),this.O(l2()),this,this.options)):H=C[e],H._$AI(t),e++;e<C.length&&(this._$AR(H&&H._$AB.nextSibling,e),C.length=e)}_$AR(V=this._$AA.nextSibling,C){for(this._$AP?.(!1,!0,C);V!==this._$AB;){let H=w4(V).nextSibling;w4(V).remove(),V=H}}setConnected(V){this._$AM===void 0&&(this._$Cv=V,this._$AP?.(V))}},F1=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(V,C,H,e,t){this.type=1,this._$AH=d,this._$AN=void 0,this.element=V,this.name=C,this._$AM=e,this.options=t,H.length>2||H[0]!==""||H[1]!==""?(this._$AH=Array(H.length-1).fill(new String),this.strings=H):this._$AH=d}_$AI(V,C=this,H,e){let t=this.strings,r=!1;if(t===void 0)V=R1(this,V,C,0),r=!p2(V)||V!==this._$AH&&V!==t1,r&&(this._$AH=V);else{let o=V,i,n;for(V=t[0],i=0;i<t.length-1;i++)n=R1(this,o[H+i],C,i),n===t1&&(n=this._$AH[i]),r||=!p2(n)||n!==this._$AH[i],n===d?V=d:V!==d&&(V+=(n??"")+t[i+1]),this._$AH[i]=n}r&&!e&&this.j(V)}j(V){V===d?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,V??"")}},X2=class extends F1{constructor(){super(...arguments),this.type=3}j(V){this.element[this.name]=V===d?void 0:V}},J2=class extends F1{constructor(){super(...arguments),this.type=4}j(V){this.element.toggleAttribute(this.name,!!V&&V!==d)}},C5=class extends F1{constructor(V,C,H,e,t){super(V,C,H,e,t),this.type=5}_$AI(V,C=this){if((V=R1(this,V,C,0)??d)===t1)return;let H=this._$AH,e=V===d&&H!==d||V.capture!==H.capture||V.once!==H.once||V.passive!==H.passive,t=V!==d&&(H===d||e);e&&this.element.removeEventListener(this.name,this,H),t&&this.element.addEventListener(this.name,this,V),this._$AH=V}handleEvent(V){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,V):this._$AH.handleEvent(V)}},H5=class{constructor(V,C,H){this.element=V,this.type=6,this._$AN=void 0,this._$AM=C,this.options=H}get _$AU(){return this._$AM._$AU}_$AI(V){R1(this,V)}},I4={M:X5,P:p1,A:J5,C:1,L:N4,R:j2,D:F4,V:R1,I:Q1,H:F1,N:J2,U:C5,B:X2,F:H5},fH=j5.litHtmlPolyfillSupport;fH?.(m2,Q1),(j5.litHtmlVersions??=[]).push("3.3.3");var z4=(L,V,C)=>{let H=C?.renderBefore??V,e=H._$litPart$;if(e===void 0){let t=C?.renderBefore??null;H._$litPart$=e=new Q1(V.insertBefore(l2(),t),t,void 0,C??{})}return e._$AI(L),e};var V3=globalThis,E=class extends l1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let V=super.createRenderRoot();return this.renderOptions.renderBefore??=V.firstChild,V}update(V){let C=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(V),this._$Do=z4(C,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return t1}};E._$litElement$=!0,E.finalized=!0,V3.litElementHydrateSupport?.({LitElement:E});var gH=V3.litElementPolyfillSupport;gH?.({LitElement:E});(V3.litElementVersions??=[]).push("4.2.2");var _H={attribute:!0,type:String,converter:A2,reflect:!1,hasChanged:q2},yH=(L=_H,V,C)=>{let{kind:H,metadata:e}=C,t=globalThis.litPropertyMetadata.get(e);if(t===void 0&&globalThis.litPropertyMetadata.set(e,t=new Map),H==="setter"&&((L=Object.create(L)).wrapped=!0),t.set(C.name,L),H==="accessor"){let{name:r}=C;return{set(o){let i=V.get.call(this);V.set.call(this,o),this.requestUpdate(r,i,L,!0,o)},init(o){return o!==void 0&&this.C(r,void 0,L,o),o}}}if(H==="setter"){let{name:r}=C;return function(o){let i=this[r];V.call(this,o),this.requestUpdate(r,i,L,!0,o)}}throw Error("Unsupported decorator location: "+H)};function _(L){return(V,C)=>typeof C=="object"?yH(L,V,C):((H,e,t)=>{let r=e.hasOwnProperty(t);return e.constructor.createProperty(t,H),r?Object.getOwnPropertyDescriptor(e,t):void 0})(L,V,C)}function h(L){return _({...L,state:!0,attribute:!1})}var L5={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},q1=L=>(...V)=>({_$litDirective$:L,values:V}),g1=class{constructor(V){}get _$AU(){return this._$AM._$AU}_$AT(V,C,H){this._$Ct=V,this._$AM=C,this._$Ci=H}_$AS(V,C){return this.update(V,C)}update(V,C){return this.render(...C)}};var b=q1(class extends g1{constructor(L){if(super(L),L.type!==L5.ATTRIBUTE||L.name!=="class"||L.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(L){return" "+Object.keys(L).filter(V=>L[V]).join(" ")+" "}update(L,[V]){if(this.st===void 0){this.st=new Set,L.strings!==void 0&&(this.nt=new Set(L.strings.join(" ").split(/\s/).filter(H=>H!=="")));for(let H in V)V[H]&&!this.nt?.has(H)&&this.st.add(H);return this.render(V)}let C=L.element.classList;for(let H of this.st)H in V||(C.remove(H),this.st.delete(H));for(let H in V){let e=!!V[H];e===this.st.has(H)||this.nt?.has(H)||(e?(C.add(H),this.st.add(H)):(C.remove(H),this.st.delete(H)))}return t1}});var v2="more-info-popup-card",u2="more-info-popup-card",d1="more-info-popup-dialog",x2="more-info-popup-card-editor",c1={scope:"view",breadcrumb:"auto",mode:"auto",width:"medium",height:"native",column_span:1,layout:"single",vertical_align:"top",horizontal_align:"left",card_borders:!0,show_header_actions:!0,replace_more_info:!1,nested_more_info:"inline",dismissable:!0,auto_close:0,keep_alive:!1},bH=["auto","dialog","bottom_sheet","top_sheet"],OH=["small","medium","large","full","custom"],wH=["native","auto","custom"],kH=["inline","native","dialog"],TH=["view","dashboard"],G4=["top","center","bottom"],K4=["left","center","right"],PH=["single","zones"],EH=/^[a-z0-9][a-z0-9_-]*$/,BH=/^\d+(\.\d+)?(px|%|vw|vh|dvh|svh|lvh|em|rem)$/,Q4=L=>L.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^[_-]+|[_-]+$/g,"").slice(0,48),n1=(L,V,C)=>{if(V!==void 0&&!C.includes(V))throw new Error(`"${L}" must be one of: ${C.join(", ")}`)},e5=(L,V)=>{if(V!==void 0&&V!==""&&!BH.test(String(V)))throw new Error(`"${L}" must be a CSS length such as 720px or 80vh`)},L3=["cards","vertical_align","horizontal_align","min_height"],W4=(L,V)=>{if(V===void 0)return;if(!V||typeof V!="object"||Array.isArray(V))throw new Error(`"${L}" must be an object with: ${L3.join(", ")}`);let C=V,H=Object.keys(C).find(e=>!L3.includes(e));if(H)throw new Error(`Unknown "${L}.${H}"; use: ${L3.join(", ")}`);if(C.cards!==void 0&&!Array.isArray(C.cards))throw new Error(`"${L}.cards" must be a list`);n1(`${L}.vertical_align`,C.vertical_align,G4),n1(`${L}.horizontal_align`,C.horizontal_align,K4),e5(`${L}.min_height`,C.min_height)},c2=["integration","domain","entities","entity_glob","label","area","exclude"],RH=L=>typeof L=="string"?L!=="":Array.isArray(L)&&L.every(V=>typeof V=="string"&&V!==""),FH=L=>{if(L===void 0)return;if(!L||typeof L!="object"||Array.isArray(L))throw new Error(`"match" must be an object with: ${c2.join(", ")}`);let V=L,C=Object.keys(V).find(H=>!c2.includes(H));if(C)throw new Error(`Unknown "match.${C}"; use: ${c2.join(", ")}`);if(!c2.some(H=>V[H]!==void 0))throw new Error(`"match" needs one of: ${c2.join(", ")}`);for(let H of["integration","domain","entity_glob"])if(V[H]!==void 0&&(typeof V[H]!="string"||!V[H]))throw new Error(`"match.${H}" must be a text`);for(let H of["label","area","exclude"])if(V[H]!==void 0&&!RH(V[H]))throw new Error(`"match.${H}" must be a text or a list of texts`);if(V.domain!==void 0&&!/^[a-z0-9_]+$/.test(V.domain))throw new Error('"match.domain" must be a domain such as light');if(V.entities!==void 0&&(!Array.isArray(V.entities)||V.entities.some(H=>typeof H!="string"||!H.includes("."))))throw new Error('"match.entities" must be a list of entity IDs')},Y1=L=>{if(!L||typeof L!="object")throw new Error("Invalid configuration");let V=L;if(!V.popup_id||typeof V.popup_id!="string")throw new Error('"popup_id" is required');if(!EH.test(V.popup_id))throw new Error('"popup_id" may only contain lowercase letters, digits, "_" and "-"');if(V.entity!==void 0&&(typeof V.entity!="string"||!V.entity.includes(".")))throw new Error('"entity" must be an entity ID');if(FH(V.match),V.cards!==void 0&&!Array.isArray(V.cards))throw new Error('"cards" must be a list');if(n1("scope",V.scope,TH),n1("mode",V.mode,bH),n1("width",V.width,OH),n1("height",V.height,wH),n1("nested_more_info",V.nested_more_info,kH),n1("layout",V.layout,PH),W4("header",V.header),W4("footer",V.footer),n1("vertical_align",V.vertical_align,G4),n1("horizontal_align",V.horizontal_align,K4),V.card_borders!==void 0&&typeof V.card_borders!="boolean")throw new Error('"card_borders" must be true or false');if(e5("custom_width",V.custom_width),e5("min_height",V.min_height),e5("max_height",V.max_height),V.column_span!==void 0&&(!Number.isInteger(V.column_span)||V.column_span<1||V.column_span>4))throw new Error('"column_span" must be an integer between 1 and 4');if(V.auto_close!==void 0&&(typeof V.auto_close!="number"||V.auto_close<0))throw new Error('"auto_close" must be a positive number of seconds');return V},j1=L=>({...c1,...L,cards:L.cards??[]}),e3=L=>L.width==="custom"?"medium":L.width==="medium"&&L.column_span>1?"large":L.width,$H={small:"var(--ha-dialog-width-sm, 320px)",medium:"var(--ha-dialog-width-md, 580px)",large:"var(--ha-dialog-width-lg, 1024px)"},U4="calc(100dvh - max(var(--safe-area-inset-top), 48px))",q4=L=>{let V={};if(L.width==="custom"&&L.custom_width)V["--ha-dialog-width-md"]=L.custom_width,V["--ha-bottom-sheet-max-width"]=L.custom_width;else{let C=$H[e3(L)];C&&(V["--ha-bottom-sheet-max-width"]=C)}return L.height==="native"&&(V["--ha-bottom-sheet-height"]=U4,V["--ha-bottom-sheet-max-height"]=U4),L.height==="custom"&&(L.min_height&&(V["--ha-dialog-min-height"]=L.min_height,V["--ha-bottom-sheet-height"]=L.min_height),L.max_height&&(V["--ha-dialog-max-height"]=L.max_height,V["--ha-bottom-sheet-max-height"]=L.max_height)),V};var x=L=>L.substring(0,L.indexOf(".")),t5=L=>L.substring(L.indexOf(".")+1),j4=["scene","automation"],X4=["script"],J4=["camera","configurator"],DH=["counter","input_number","number","proximity","sensor"],NH=["alarm_control_panel","automation","camera","climate","configurator","conversation","counter","cover","date","datetime","fan","group","humidifier","image","input_boolean","input_datetime","lawn_mower","light","lock","media_player","person","remote","script","scene","siren","sun","switch","time","timer","update","vacuum","valve","water_heater","weather"],X1=L=>!!L.user?.is_admin,C9=(L,V)=>L.config.components.includes(V),IH=(L,V)=>C9(L,"history")&&!J4.includes(x(V)),zH=(L,V)=>{if(!C9(L,"logbook")||!L.states[V])return!1;let H=x(V);return!(J4.includes(H)||DH.includes(H))},H9=(L,V,C)=>(!C||NH.includes(x(V)))&&(IH(L,V)||zH(L,V)),t3=L=>X1(L)||!!L.auth.external?.config.hasEntityAddTo,r3=(L,V)=>L.entities[V]?.device_id??null,V9=(L,V)=>L.localize(`ui.dialogs.more_info_control.${V}_info`)||L.localize("ui.dialogs.more_info_control.device_or_service_info",{type:L.localize(`ui.dialogs.more_info_control.device_type.${V}`)}),L9=(L,V)=>(V&&L.devices[V]?.entry_type)==="service"?"service":"device",e9=L=>{if(!L)return!1;let V=x(L.entity_id);return j4.includes(V)&&L.attributes.id||X4.includes(V)?!0:V==="person"&&L.attributes.editable!=="false"},t9=(L,V)=>{let C=x(L.entity_id),H=L.entity_id;return(j4.includes(C)||C==="person")&&(H=L.attributes.id),X4.includes(C)&&(H=V),H?`/config/${C}/edit/${H}`:void 0},N=L=>L.attributes.friendly_name??L.entity_id.substring(L.entity_id.indexOf(".")+1),Y4=(L,V)=>{let C=V?L.devices[V]:void 0;return C&&(C.name_by_user||C.name)?.trim()||void 0},o3=(L,V)=>{let C=L.states[V],H=L.entities[V];if(!H)return[C?N(C):V];let e=H.device_id?L.devices[H.device_id]:void 0,t=H.area_id||e?.area_id,r=t?L.areas[t]?.name:void 0,o=u=>C&&L.formatEntityName&&L.formatEntityName(C,{type:u})||void 0,i=Y4(L,H.device_id),n=o("entity")??(C?N(C):void 0);n&&i&&n===i&&(n=void 0);let A=H.next_name_part==="device"||!n,s=A&&e?.next_name_part==="parent_device"?Y4(L,e.parent_device_id):void 0;return[r,s,A?i:void 0,n].filter(u=>!!u)},r9=L=>!!L.translationMetadata?.translations?.[L.language]?.isRTL;var O=(L,V,C,H={})=>{let e=new CustomEvent(V,{bubbles:H.bubbles??!0,cancelable:H.cancelable??!1,composed:H.composed??!0,detail:C??{}});return L.dispatchEvent(e),e};var WH=["ha-adaptive-dialog","ha-dialog","ha-bottom-sheet","ha-dialog-header","ha-icon-button","ha-icon-button-prev","ha-dropdown","ha-dropdown-item","hui-section"],a9={info:"ha-more-info-info",history:"ha-more-info-history-and-logbook",settings:"ha-more-info-settings",related:"ha-more-info-related",details:"ha-more-info-details",add_to:"ha-more-info-add-to"},r1=L=>customElements.get(L)!==void 0,Y=async(L,V=5e3)=>{if(r1(L))return!0;let C,H=await Promise.race([customElements.whenDefined(L).then(()=>!0),new Promise(e=>{C=setTimeout(()=>e(!1),V)})]);return clearTimeout(C),H},o9,n9=()=>(o9??=(async()=>{await Y("ha-more-info-dialog");let L=[];for(let V of WH)await Y(V,2e3)||L.push(V);return L.length&&console.warn("[more-info-popup-card] Missing Home Assistant elements:",L.join(", ")),L})(),o9),i9=async L=>{let V=customElements.get(L);try{await V?.getConfigElement?.()}catch{}},M9,d9=()=>(M9??=(async()=>{await Promise.all([Y("hui-tile-card"),Y("hui-grid-card")]),await Promise.all([i9("hui-tile-card"),i9("hui-grid-card")]),await Promise.all([Y("ha-form"),Y("hui-card-picker"),Y("hui-card-element-editor")])})(),M9),UH=L=>{let V=L?.match(/^(\d{4})\.(\d{1,2})/);return V?[Number(V[1]),Number(V[2])]:void 0},h2=[2026,12],A9=L=>{let V=UH(L);if(!V)return!0;let[C,H]=V;return C>h2[0]||C===h2[0]&&H>=h2[1]},i3=(L,V,C,H)=>{let e=customElements.get(V)?.prototype?.[C];if(typeof e!="function")return console.warn("[more-info-popup-card] Missing",`${V}.${C}`),!1;let t=Object.assign(document.createElement("span"),H);t.hidden=!0,L.appendChild(t);try{e.call(t)}finally{t.remove()}return!0};var s9="important",GH=" !"+s9,R=q1(class extends g1{constructor(L){if(super(L),L.type!==L5.ATTRIBUTE||L.name!=="style"||L.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(L){return Object.keys(L).reduce((V,C)=>{let H=L[C];return H==null?V:V+`${C=C.includes("-")?C:C.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${H};`},"")}update(L,[V]){let{style:C}=L.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(V)),this.render(V);for(let H of this.ft)V[H]==null&&(this.ft.delete(H),H.includes("-")?C.removeProperty(H):C[H]=null);for(let H in V){let e=V[H];if(e!=null){this.ft.add(H);let t=typeof e=="string"&&e.endsWith(GH);H.includes("-")||t?C.setProperty(H,t?e.slice(0,-11):e,t?s9:""):C[H]=e}}return t1}});var _1="popup-align",KH=`
-  :host([${_1}]) .container {
+var OV=Object.create;var f3=Object.defineProperty;var wV=Object.getOwnPropertyDescriptor;var x4=(e,V)=>(V=Symbol[e])?V:Symbol.for("Symbol."+e),r2=e=>{throw TypeError(e)};var h4=(e,V,C)=>V in e?f3(e,V,{enumerable:!0,configurable:!0,writable:!0,value:C}):e[V]=C;var c4=(e,V)=>f3(e,"name",{value:V,configurable:!0});var Q=e=>[,,,OV(e?.[x4("metadata")]??null)],Z4=["class","method","getter","setter","accessor","field","value","get","set"],b2=e=>e!==void 0&&typeof e!="function"?r2("Function expected"):e,kV=(e,V,C,H,L)=>({kind:Z4[e],name:V,metadata:H,addInitializer:t=>C._?r2("Already initialized"):L.push(b2(t||null))}),U=(e,V)=>h4(V,x4("metadata"),e[3]),n=(e,V,C,H)=>{for(var L=0,t=e[V>>1],r=t&&t.length;L<r;L++)V&1?t[L].call(C):H=t[L].call(C,H);return H},m=(e,V,C,H,L,t)=>{var r,o,i,a,d,A=V&7,p=!!(V&8),h=!!(V&16),f=A>3?e.length+1:A?p?1:2:0,Z=Z4[A+5],x=A>3&&(e[f-1]=[]),T=e[f]||(e[f]=[]),P=A&&(!h&&!p&&(L=L.prototype),A<5&&(A>3||!h)&&wV(A<4?L:{get[C](){return v4(this,t)},set[C](R){return u4(this,t,R)}},C));A?h&&A<4&&c4(t,(A>2?"set ":A>1?"get ":"")+C):c4(L,C);for(var N=H.length-1;N>=0;N--)a=kV(A,C,i={},e[3],T),A&&(a.static=p,a.private=h,d=a.access={has:h?R=>TV(L,R):R=>C in R},A^3&&(d.get=h?R=>(A^1?v4:PV)(R,L,A^4?t:P.get):R=>R[C]),A>2&&(d.set=h?(R,y2)=>u4(R,L,y2,A^4?t:P.set):(R,y2)=>R[C]=y2)),o=(0,H[N])(A?A<4?h?t:P[Z]:A>4?void 0:{get:P.get,set:P.set}:L,a),i._=1,A^4||o===void 0?b2(o)&&(A>4?x.unshift(o):A?h?t=o:P[Z]=o:L=o):typeof o!="object"||o===null?r2("Object expected"):(b2(r=o.get)&&(P.get=r),b2(r=o.set)&&(P.set=r),b2(r=o.init)&&x.unshift(r));return A||U(e,L),P&&f3(L,C,P),h?A^4?t:P:L},c=(e,V,C)=>h4(e,typeof V!="symbol"?V+"":V,C),g3=(e,V,C)=>V.has(e)||r2("Cannot "+C),TV=(e,V)=>Object(V)!==V?r2('Cannot use the "in" operator on this value'):e.has(V),v4=(e,V,C)=>(g3(e,V,"read from private field"),C?C.call(e):V.get(e)),v=(e,V,C)=>V.has(e)?r2("Cannot add the same private member more than once"):V instanceof WeakSet?V.add(e):V.set(e,C),u4=(e,V,C,H)=>(g3(e,V,"write to private field"),H?H.call(e,C):V.set(e,C),C),PV=(e,V,C)=>(g3(e,V,"access private method"),C);var _3="M12,4A4,4 0 0,1 16,8A4,4 0 0,1 12,12A4,4 0 0,1 8,8A4,4 0 0,1 12,4M12,14C16.42,14 20,15.79 20,18V20H4V18C4,15.79 7.58,14 12,14Z";var S4="M18 16H14V18H18V20L21 17L18 14V16M11 4C8.8 4 7 5.8 7 8S8.8 12 11 12 15 10.2 15 8 13.2 4 11 4M11 14C6.6 14 3 15.8 3 18V20H12.5C12.2 19.2 12 18.4 12 17.5C12 16.3 12.3 15.2 12.9 14.1C12.3 14.1 11.7 14 11 14";var f4="M11,15H13V17H11V15M11,7H13V13H11V7M12,2C6.47,2 2,6.5 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M12,20A8,8 0 0,1 4,12A8,8 0 0,1 12,4A8,8 0 0,1 20,12A8,8 0 0,1 12,20Z";var g4="M12,2L1,21H23M12,6L19.53,19H4.47M11,10V14H13V10M11,16V18H13V16";var _4="M20,19H4.09L14.18,4.43L15.82,5.57L11.28,12.13C12.89,12.96 14,14.62 14,16.54C14,16.7 14,16.85 13.97,17H20V19M7.91,17H11.96C12,16.85 12,16.7 12,16.54C12,15.28 11.24,14.22 10.14,13.78L7.91,17Z";var o5="M6 14H9L5 18L1 14H4C4 11.3 5.7 6.6 11 6.1V8.1C7.6 8.6 6 11.9 6 14M20 14C20 11.3 18.3 6.6 13 6.1V8.1C16.4 8.7 18 11.9 18 14H15L19 18L23 14H20Z",y4="M13 8.1V6.1C18.3 6.6 20 11.4 20 14H23L20.1 16.9L17.2 14H18C18 11.9 16.4 8.6 13 8.1M7.8 7.1L2.4 1.7L1.1 3L6.3 8.2C4.7 10 4 12.4 4 14H1L5 18L9 14H6C6 12.7 6.6 11 7.9 9.7L20.9 22.7L22.2 21.4L9.3 8.7L7.8 7.1M11 6.1L9.5 6.4L11 7.8V6.1Z";var b4="M17.45,17.55L12,23L6.55,17.55L7.96,16.14L11,19.17V4.83L7.96,7.86L6.55,6.45L12,1L17.45,6.45L16.04,7.86L13,4.83V19.17L16.04,16.14L17.45,17.55Z";var O4="M12,18V6A6,6 0 0,1 18,12A6,6 0 0,1 12,18M20,15.31L23.31,12L20,8.69V4H15.31L12,0.69L8.69,4H4V8.69L0.69,12L4,15.31V20H8.69L12,23.31L15.31,20H20V15.31Z";var w4="M9 17H7V10H9V17M13 17H11V7H13V17M17 17H15V13H17V17M19 19H5V5H19V19.1M19 3H5C3.9 3 3 3.9 3 5V19C3 20.1 3.9 21 5 21H19C20.1 21 21 20.1 21 19V5C21 3.9 20.1 3 19 3Z";var i5="M21,7L9,19L3.5,13.5L4.91,12.09L9,16.17L19.59,5.59L21,7Z";var M5="M19,6.41L17.59,5L12,10.59L6.41,5L5,6.41L10.59,12L5,17.59L6.41,19L12,13.41L17.59,19L19,17.59L13.41,12L19,6.41Z";var a5="M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z";var n5="M12,8A4,4 0 0,1 16,12A4,4 0 0,1 12,16A4,4 0 0,1 8,12A4,4 0 0,1 12,8M12,10A2,2 0 0,0 10,12A2,2 0 0,0 12,14A2,2 0 0,0 14,12A2,2 0 0,0 12,10M10,22C9.75,22 9.54,21.82 9.5,21.58L9.13,18.93C8.5,18.68 7.96,18.34 7.44,17.94L4.95,18.95C4.73,19.03 4.46,18.95 4.34,18.73L2.34,15.27C2.21,15.05 2.27,14.78 2.46,14.63L4.57,12.97L4.5,12L4.57,11L2.46,9.37C2.27,9.22 2.21,8.95 2.34,8.73L4.34,5.27C4.46,5.05 4.73,4.96 4.95,5.05L7.44,6.05C7.96,5.66 8.5,5.32 9.13,5.07L9.5,2.42C9.54,2.18 9.75,2 10,2H14C14.25,2 14.46,2.18 14.5,2.42L14.87,5.07C15.5,5.32 16.04,5.66 16.56,6.05L19.05,5.05C19.27,4.96 19.54,5.05 19.66,5.27L21.66,8.73C21.79,8.95 21.73,9.22 21.54,9.37L19.43,11L19.5,12L19.43,13L21.54,14.63C21.73,14.78 21.79,15.05 21.66,15.27L19.66,18.73C19.54,18.95 19.27,19.04 19.05,18.95L16.56,17.95C16.04,18.34 15.5,18.68 14.87,18.93L14.5,21.58C14.46,21.82 14.25,22 14,22H10M11.25,4L10.88,6.61C9.68,6.86 8.62,7.5 7.85,8.39L5.44,7.35L4.69,8.65L6.8,10.2C6.4,11.37 6.4,12.64 6.8,13.8L4.68,15.36L5.43,16.66L7.86,15.62C8.63,16.5 9.68,17.14 10.87,17.38L11.24,20H12.76L13.13,17.39C14.32,17.14 15.37,16.5 16.14,15.62L18.57,16.66L19.32,15.36L17.2,13.81C17.6,12.64 17.6,11.37 17.2,10.2L19.31,8.65L18.56,7.35L16.15,8.39C15.38,7.5 14.32,6.86 13.12,6.62L12.75,4H11.25Z";var k4="M19,21H8V7H19M19,5H8A2,2 0 0,0 6,7V21A2,2 0 0,0 8,23H19A2,2 0 0,0 21,21V7A2,2 0 0,0 19,5M16,1H4A2,2 0 0,0 2,3V17H4V3H16V1Z",T4="M19,3L13,9L15,11L22,4V3M12,12.5A0.5,0.5 0 0,1 11.5,12A0.5,0.5 0 0,1 12,11.5A0.5,0.5 0 0,1 12.5,12A0.5,0.5 0 0,1 12,12.5M6,20A2,2 0 0,1 4,18C4,16.89 4.9,16 6,16A2,2 0 0,1 8,18C8,19.11 7.1,20 6,20M6,8A2,2 0 0,1 4,6C4,4.89 4.9,4 6,4A2,2 0 0,1 8,6C8,7.11 7.1,8 6,8M9.64,7.64C9.87,7.14 10,6.59 10,6A4,4 0 0,0 6,2A4,4 0 0,0 2,6A4,4 0 0,0 6,10C6.59,10 7.14,9.87 7.64,9.64L10,12L7.64,14.36C7.14,14.13 6.59,14 6,14A4,4 0 0,0 2,18A4,4 0 0,0 6,22A4,4 0 0,0 10,18C10,17.41 9.87,16.86 9.64,16.36L12,14L19,21H22V20L9.64,7.64Z",P4="M11,17H4A2,2 0 0,1 2,15V3A2,2 0 0,1 4,1H16V3H4V15H11V13L15,16L11,19V17M19,21V7H8V13H6V7A2,2 0 0,1 8,5H19A2,2 0 0,1 21,7V21A2,2 0 0,1 19,23H8A2,2 0 0,1 6,21V19H8V21H19Z";var E4="M19,1L17.74,3.75L15,5L17.74,6.26L19,9L20.25,6.26L23,5L20.25,3.75M9,4L6.5,9.5L1,12L6.5,14.5L9,20L11.5,14.5L17,12L11.5,9.5M19,15L17.74,17.74L15,19L17.74,20.25L19,23L20.25,20.25L23,19L20.25,17.74";var d5="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z";var R4="M3 6H21V4H3C1.9 4 1 4.9 1 6V18C1 19.1 1.9 20 3 20H7V18H3V6M13 12H9V13.78C8.39 14.33 8 15.11 8 16C8 16.89 8.39 17.67 9 18.22V20H13V18.22C13.61 17.67 14 16.88 14 16S13.61 14.33 13 13.78V12M11 17.5C10.17 17.5 9.5 16.83 9.5 16S10.17 14.5 11 14.5 12.5 15.17 12.5 16 11.83 17.5 11 17.5M22 8H16C15.5 8 15 8.5 15 9V19C15 19.5 15.5 20 16 20H22C22.5 20 23 19.5 23 19V9C23 8.5 22.5 8 22 8M21 18H17V10H21V18Z";var s5="M18 18V20H4A2 2 0 0 1 2 18V8H4V18M22 6V14A2 2 0 0 1 20 16H8A2 2 0 0 1 6 14V6A2 2 0 0 1 8 4H20A2 2 0 0 1 22 6M20 6H8V14H20Z";var B4="M12,16A2,2 0 0,1 14,18A2,2 0 0,1 12,20A2,2 0 0,1 10,18A2,2 0 0,1 12,16M12,10A2,2 0 0,1 14,12A2,2 0 0,1 12,14A2,2 0 0,1 10,12A2,2 0 0,1 12,10M12,4A2,2 0 0,1 14,6A2,2 0 0,1 12,8A2,2 0 0,1 10,6A2,2 0 0,1 12,4Z";var $4="M21 11H3V9H21V11M21 13H3V15H21V13Z";var F4="M11.83,9L15,12.16C15,12.11 15,12.05 15,12A3,3 0 0,0 12,9C11.94,9 11.89,9 11.83,9M7.53,9.8L9.08,11.35C9.03,11.56 9,11.77 9,12A3,3 0 0,0 12,15C12.22,15 12.44,14.97 12.65,14.92L14.2,16.47C13.53,16.8 12.79,17 12,17A5,5 0 0,1 7,12C7,11.21 7.2,10.47 7.53,9.8M2,4.27L4.28,6.55L4.73,7C3.08,8.3 1.78,10 1,12C2.73,16.39 7,19.5 12,19.5C13.55,19.5 15.03,19.2 16.38,18.66L16.81,19.08L19.73,22L21,20.73L3.27,3M12,7A5,5 0 0,1 17,12C17,12.64 16.87,13.26 16.64,13.82L19.57,16.75C21.07,15.5 22.27,13.86 23,12C21.27,7.61 17,4.5 12,4.5C10.6,4.5 9.26,4.75 8,5.2L10.17,7.35C10.74,7.13 11.35,7 12,7Z";var o2="M12,11A1,1 0 0,0 11,12A1,1 0 0,0 12,13A1,1 0 0,0 13,12A1,1 0 0,0 12,11M12.5,2C17,2 17.11,5.57 14.75,6.75C13.76,7.24 13.32,8.29 13.13,9.22C13.61,9.42 14.03,9.73 14.35,10.13C18.05,8.13 22.03,8.92 22.03,12.5C22.03,17 18.46,17.1 17.28,14.73C16.78,13.74 15.72,13.3 14.79,13.11C14.59,13.59 14.28,14 13.88,14.34C15.87,18.03 15.08,22 11.5,22C7,22 6.91,18.42 9.27,17.24C10.25,16.75 10.69,15.71 10.89,14.79C10.4,14.59 9.97,14.27 9.65,13.87C5.96,15.85 2,15.07 2,11.5C2,7 5.56,6.89 6.74,9.26C7.24,10.25 8.29,10.68 9.22,10.87C9.41,10.39 9.73,9.97 10.14,9.65C8.15,5.96 8.94,2 12.5,2Z";var D4="M12.5,2C9.64,2 8.57,4.55 9.29,7.47L15,13.16C15.87,13.37 16.81,13.81 17.28,14.73C18.46,17.1 22.03,17 22.03,12.5C22.03,8.92 18.05,8.13 14.35,10.13C14.03,9.73 13.61,9.42 13.13,9.22C13.32,8.29 13.76,7.24 14.75,6.75C17.11,5.57 17,2 12.5,2M3.28,4L2,5.27L4.47,7.73C3.22,7.74 2,8.87 2,11.5C2,15.07 5.96,15.85 9.65,13.87C9.97,14.27 10.4,14.59 10.89,14.79C10.69,15.71 10.25,16.75 9.27,17.24C6.91,18.42 7,22 11.5,22C13.8,22 14.94,20.36 14.94,18.21L18.73,22L20,20.72L3.28,4Z";var N4="M15.5,17H14L12,9.5L10,17H8.5L6.1,7H7.8L9.34,14.5L11.3,7H12.7L14.67,14.5L16.2,7H17.9M19,3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3Z";var I4="M6,13H18V11H6M3,6V8H21V6M10,18H14V16H10V18Z";var z4="M17.66 11.2C17.43 10.9 17.15 10.64 16.89 10.38C16.22 9.78 15.46 9.35 14.82 8.72C13.33 7.26 13 4.85 13.95 3C13 3.23 12.17 3.75 11.46 4.32C8.87 6.4 7.85 10.07 9.07 13.22C9.11 13.32 9.15 13.42 9.15 13.55C9.15 13.77 9 13.97 8.8 14.05C8.57 14.15 8.33 14.09 8.14 13.93C8.08 13.88 8.04 13.83 8 13.76C6.87 12.33 6.69 10.28 7.45 8.64C5.78 10 4.87 12.3 5 14.47C5.06 14.97 5.12 15.47 5.29 15.97C5.43 16.57 5.7 17.17 6 17.7C7.08 19.43 8.95 20.67 10.96 20.92C13.1 21.19 15.39 20.8 17.03 19.32C18.86 17.66 19.5 15 18.56 12.72L18.43 12.46C18.22 12 17.66 11.2 17.66 11.2M14.5 17.5C14.22 17.74 13.76 18 13.4 18.1C12.28 18.5 11.16 17.94 10.5 17.28C11.69 17 12.4 16.12 12.61 15.23C12.78 14.43 12.46 13.77 12.33 13C12.21 12.26 12.23 11.63 12.5 10.94C12.69 11.32 12.89 11.7 13.13 12C13.9 13 15.11 13.44 15.37 14.8C15.41 14.94 15.43 15.08 15.43 15.23C15.46 16.05 15.1 16.95 14.5 17.5H14.5Z";var W4="M13 5C15.21 5 17 6.79 17 9C17 10.5 16.2 11.77 15 12.46V11.24C15.61 10.69 16 9.89 16 9C16 7.34 14.66 6 13 6S10 7.34 10 9C10 9.89 10.39 10.69 11 11.24V12.46C9.8 11.77 9 10.5 9 9C9 6.79 10.79 5 13 5M20 20.5C19.97 21.32 19.32 21.97 18.5 22H13C12.62 22 12.26 21.85 12 21.57L8 17.37L8.74 16.6C8.93 16.39 9.2 16.28 9.5 16.28H9.7L12 18V9C12 8.45 12.45 8 13 8S14 8.45 14 9V13.47L15.21 13.6L19.15 15.79C19.68 16.03 20 16.56 20 17.14V20.5M20 2H4C2.9 2 2 2.9 2 4V12C2 13.11 2.9 14 4 14H8V12L4 12L4 4H20L20 12H18V14H20V13.96L20.04 14C21.13 14 22 13.09 22 12V4C22 2.9 21.11 2 20 2Z";var y3="M15 13L11 17V14H2V12H11V9L15 13M5 20V16H7V18H17V10.19L12 5.69L7.21 10H4.22L12 3L22 12H19V20H5Z";var A5="M11,9H13V7H11M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,17H13V11H11V17Z";var U4="M12,18.54L19.37,12.8L21,14.07L12,21.07L3,14.07L4.62,12.81L12,18.54M12,16L3,9L12,2L21,9L12,16M12,4.53L6.26,9L12,13.47L17.74,9L12,4.53Z";var G4="M12,2C9.76,2 7.78,3.05 6.5,4.68L16.31,14.5C17.94,13.21 19,11.24 19,9A7,7 0 0,0 12,2M3.28,4L2,5.27L5.04,8.3C5,8.53 5,8.76 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H14.73L18.73,22L20,20.72L3.28,4M9,20V21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9Z";var K4="M12,6A6,6 0 0,1 18,12C18,14.22 16.79,16.16 15,17.2V19A1,1 0 0,1 14,20H10A1,1 0 0,1 9,19V17.2C7.21,16.16 6,14.22 6,12A6,6 0 0,1 12,6M14,21V22A1,1 0 0,1 13,23H11A1,1 0 0,1 10,22V21H14M20,11H23V13H20V11M1,11H4V13H1V11M13,1V4H11V1H13M4.92,3.5L7.05,5.64L5.63,7.05L3.5,4.93L4.92,3.5M16.95,5.63L19.07,3.5L20.5,4.93L18.37,7.05L16.95,5.63Z";var Q4="M10.59,13.41C11,13.8 11,14.44 10.59,14.83C10.2,15.22 9.56,15.22 9.17,14.83C7.22,12.88 7.22,9.71 9.17,7.76V7.76L12.71,4.22C14.66,2.27 17.83,2.27 19.78,4.22C21.73,6.17 21.73,9.34 19.78,11.29L18.29,12.78C18.3,11.96 18.17,11.14 17.89,10.36L18.36,9.88C19.54,8.71 19.54,6.81 18.36,5.64C17.19,4.46 15.29,4.46 14.12,5.64L10.59,9.17C9.41,10.34 9.41,12.24 10.59,13.41M13.41,9.17C13.8,8.78 14.44,8.78 14.83,9.17C16.78,11.12 16.78,14.29 14.83,16.24V16.24L11.29,19.78C9.34,21.73 6.17,21.73 4.22,19.78C2.27,17.83 2.27,14.66 4.22,12.71L5.71,11.22C5.7,12.04 5.83,12.86 6.11,13.65L5.64,14.12C4.46,15.29 4.46,17.19 5.64,18.36C6.81,19.54 8.71,19.54 9.88,18.36L13.41,14.83C14.59,13.66 14.59,11.76 13.41,10.59C13,10.2 13,9.56 13.41,9.17Z";var q4="M11 15H17V17H11V15M9 7H7V9H9V7M11 13H17V11H11V13M11 9H17V7H11V9M9 11H7V13H9V11M21 5V19C21 20.1 20.1 21 19 21H5C3.9 21 3 20.1 3 19V5C3 3.9 3.9 3 5 3H19C20.1 3 21 3.9 21 5M19 5H5V19H19V5M9 15H7V17H9V15Z";var Y4="M19,3H5C3.89,3 3,3.89 3,5V9H5V5H19V19H5V15H3V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3M10.08,15.58L11.5,17L16.5,12L11.5,7L10.08,8.41L12.67,11H3V13H12.67L10.08,15.58Z";var j4="M12,11.5A2.5,2.5 0 0,1 9.5,9A2.5,2.5 0 0,1 12,6.5A2.5,2.5 0 0,1 14.5,9A2.5,2.5 0 0,1 12,11.5M12,2A7,7 0 0,0 5,9C5,14.25 12,22 12,22C12,22 19,14.25 19,9A7,7 0 0,0 12,2Z";var X4="M3,6H21V8H3V6M3,11H21V13H3V11M3,16H21V18H3V16Z";var J4="M19,13H5V11H19V13Z";var C9="M12 3V13.55C11.41 13.21 10.73 13 10 13C7.79 13 6 14.79 6 17S7.79 21 10 21 14 19.21 14 17V7H18V3H12Z";var H9="M2.5 19.6L3.8 20.2V11.2L1.4 17C1 18.1 1.5 19.2 2.5 19.6M15.2 4.8L20.2 16.8L12.9 19.8L7.9 7.9V7.8L15.2 4.8M15.3 2.8C15 2.8 14.8 2.8 14.5 2.9L7.1 6C6.4 6.3 5.9 7 5.9 7.8C5.9 8 5.9 8.3 6 8.6L11 20.5C11.3 21.3 12 21.7 12.8 21.7C13.1 21.7 13.3 21.7 13.6 21.6L21 18.5C22 18.1 22.5 16.9 22.1 15.9L17.1 4C16.8 3.2 16 2.8 15.3 2.8M10.5 9.9C9.9 9.9 9.5 9.5 9.5 8.9S9.9 7.9 10.5 7.9C11.1 7.9 11.5 8.4 11.5 8.9S11.1 9.9 10.5 9.9M5.9 19.8C5.9 20.9 6.8 21.8 7.9 21.8H9.3L5.9 13.5V19.8Z";var b3="M14,19H18V5H14M6,19H10V5H6V19Z";var V9="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z";var e9="M14.06,9L15,9.94L5.92,19H5V18.08L14.06,9M17.66,3C17.41,3 17.15,3.1 16.96,3.29L15.13,5.12L18.88,8.87L20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18.17,3.09 17.92,3 17.66,3M14.06,6.19L3,17.25V21H6.75L17.81,9.94L14.06,6.19Z";var l5="M8,5.14V19.14L19,12.14L8,5.14Z";var L9="M12,20C7.59,20 4,16.41 4,12C4,7.59 7.59,4 12,4C16.41,4 20,7.59 20,12C20,16.41 16.41,20 12,20M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M10,16.5L16,12L10,7.5V16.5Z";var t9="M3,5V19L11,12M13,19H16V5H13M18,5V19H21V5";var p5="M19,13H13V19H11V13H5V11H11V5H13V11H19V13Z";var O3="M18 11H15V14H13V11H10V9H13V6H15V9H18M20 4V16H8V4H20M20 2H8C6.9 2 6 2.9 6 4V16C6 17.11 6.9 18 8 18H20C21.11 18 22 17.11 22 16V4C22 2.9 21.11 2 20 2M4 6H2V20C2 21.11 2.9 22 4 22H18V20H4V6Z";var E1="M16.56,5.44L15.11,6.89C16.84,7.94 18,9.83 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12C6,9.83 7.16,7.94 8.88,6.88L7.44,5.44C5.36,6.88 4,9.28 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12C20,9.28 18.64,6.88 16.56,5.44M13,3H11V13H13";var r9="M9,2C7.89,2 7,2.89 7,4V20C7,21.11 7.89,22 9,22H15C16.11,22 17,21.11 17,20V4C17,2.89 16.11,2 15,2H13V4H11V2H9M11,6H13V8H15V10H13V12H11V10H9V8H11V6M9,14H11V16H9V14M13,14H15V16H13V14M9,18H11V20H9V18M13,18H15V20H13V18Z";var o9="M16.89,15.5L18.31,16.89C19.21,15.73 19.76,14.39 19.93,13H17.91C17.77,13.87 17.43,14.72 16.89,15.5M13,17.9V19.92C14.39,19.75 15.74,19.21 16.9,18.31L15.46,16.87C14.71,17.41 13.87,17.76 13,17.9M19.93,11C19.76,9.61 19.21,8.27 18.31,7.11L16.89,8.53C17.43,9.28 17.77,10.13 17.91,11M15.55,5.55L11,1V4.07C7.06,4.56 4,7.92 4,12C4,16.08 7.05,19.44 11,19.93V17.91C8.16,17.43 6,14.97 6,12C6,9.03 8.16,6.57 11,6.09V10L15.55,5.55Z";var i9="M20.79,13.95L18.46,14.57L16.46,13.44V10.56L18.46,9.43L20.79,10.05L21.31,8.12L19.54,7.65L20,5.88L18.07,5.36L17.45,7.69L15.45,8.82L13,7.38V5.12L14.71,3.41L13.29,2L12,3.29L10.71,2L9.29,3.41L11,5.12V7.38L8.5,8.82L6.5,7.69L5.92,5.36L4,5.88L4.47,7.65L2.7,8.12L3.22,10.05L5.55,9.43L7.55,10.56V13.45L5.55,14.58L3.22,13.96L2.7,15.89L4.47,16.36L4,18.12L5.93,18.64L6.55,16.31L8.55,15.18L11,16.62V18.88L9.29,20.59L10.71,22L12,20.71L13.29,22L14.7,20.59L13,18.88V16.62L15.5,15.17L17.5,16.3L18.12,18.63L20,18.12L19.53,16.35L21.3,15.88L20.79,13.95M9.5,10.56L12,9.11L14.5,10.56V13.44L12,14.89L9.5,13.44V10.56Z";var i2="M18,18H6V6H18V18Z";var M9="M12.92 1.58L11.18 2.58L12.39 4.67L11.8 6.85L9 7.6L7.38 6L7.42 3.59L5.43 3.59L5.43 5.42L3.59 5.42L3.6 7.42L6 7.42L7.65 9.03L6.9 11.82L4.68 12.4L2.59 11.2L1.59 12.93L3.17 13.84L2.26 15.42L4 16.42L5.19 14.33L7.42 13.75L7.92 14.26L9.32 12.86L8.78 12.32L9.53 9.54L12.32 8.78L12.85 9.32L14.26 7.91L13.73 7.37L14.32 5.19L16.41 4L15.41 2.25L13.83 3.16L12.92 1.58M20.72 4L4 20.72L5.27 22L10.16 17.11C10.63 17.43 11.15 17.68 11.71 17.83C14.38 18.55 17.12 16.96 17.83 14.29C18.22 12.86 17.93 11.36 17.11 10.16L22 5.27L20.72 4M18.74 9C19.18 9.63 19.53 10.38 19.75 11.19C19.97 12 20.03 12.81 19.96 13.61L22.65 10.41L18.74 9M19.32 15.95C19 16.67 18.5 17.35 17.93 17.94C17.34 18.53 16.66 19 15.96 19.34L20.05 20.06L19.32 15.95M9 18.71L10.41 22.66L13.59 19.95C12.81 20 12 19.97 11.19 19.76C10.36 19.54 9.62 19.17 9 18.71Z";var a9="M9,3L5,7H8V14H10V7H13M16,17V10H14V17H11L15,21L19,17H16Z";var n9="M22.08,11.04H20.08V4H13.05V2H11.04V4H4V11.04H2V13.05H4V20.08H11.04V22.08H13.05V20.08H20.08V13.05H22.08V11.04M18.07,18.07H13.05V16.06H11.04V18.07H6V13.05H8.03V11.04H6V6H11.04V8.03H13.05V6H18.07V11.04H16.06V13.05H18.07V18.07M13.05,12.05A1,1 0 0,1 12.05,13.05C11.5,13.05 11.04,12.6 11.04,12.05C11.04,11.5 11.5,11.04 12.05,11.04C12.6,11.04 13.05,11.5 13.05,12.05Z";var m5="M20 2H4C2.9 2 2 2.9 2 4V20C2 21.11 2.9 22 4 22H20C21.11 22 22 21.11 22 20V4C22 2.9 21.11 2 20 2M4 6L6 4H10.9L4 10.9V6M4 13.7L13.7 4H18.6L4 18.6V13.7M20 18L18 20H13.1L20 13.1V18M20 10.3L10.3 20H5.4L20 5.4V10.3Z";var d9="M15 13V5A3 3 0 0 0 9 5V13A5 5 0 1 0 15 13M12 4A1 1 0 0 1 13 5V8H11V5A1 1 0 0 1 12 4Z";var s9="M16.95,16.95L14.83,14.83C15.55,14.1 16,13.1 16,12C16,11.26 15.79,10.57 15.43,10L17.6,7.81C18.5,9 19,10.43 19,12C19,13.93 18.22,15.68 16.95,16.95M12,5C13.57,5 15,5.5 16.19,6.4L14,8.56C13.43,8.21 12.74,8 12,8A4,4 0 0,0 8,12C8,13.1 8.45,14.1 9.17,14.83L7.05,16.95C5.78,15.68 5,13.93 5,12A7,7 0 0,1 12,5M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12C22,6.47 17.5,2 12,2Z",A9="M12 2C6.5 2 2 6.5 2 12S6.5 22 12 22C12.4 22 12.7 22 13.1 21.9L15.4 15.3L14.8 14.7C15.5 14 16 13 16 11.9C16 11.2 15.8 10.5 15.4 9.9L17.6 7.7C18.5 9 19 10.4 19 12H20C20.3 12 20.6 12.1 20.8 12.2C20.8 12.2 20.9 12.2 20.9 12.3C21.3 12.5 21.7 12.9 21.9 13.4C22 12.9 22 12.5 22 12C22 6.5 17.5 2 12 2M14 8.6C13.4 8.2 12.7 8 12 8C9.8 8 8 9.8 8 12C8 13.1 8.4 14.1 9.2 14.8L7.1 16.9C5.8 15.7 5 13.9 5 12C5 8.1 8.1 5 12 5C13.6 5 15 5.5 16.2 6.4L14 8.6M20 14H18L14.8 23H16.7L17.4 21H20.6L21.3 23H23.2L20 14M17.8 19.7L19 16L20.2 19.7H17.8Z";var l9="M18,11H14.82C14.4,9.84 13.3,9 12,9C10.7,9 9.6,9.84 9.18,11H6C5.67,11 4,10.9 4,9V8C4,6.17 5.54,6 6,6H16.18C16.6,7.16 17.7,8 19,8A3,3 0 0,0 22,5A3,3 0 0,0 19,2C17.7,2 16.6,2.84 16.18,4H6C4.39,4 2,5.06 2,8V9C2,11.94 4.39,13 6,13H9.18C9.6,14.16 10.7,15 12,15C13.3,15 14.4,14.16 14.82,13H18C18.33,13 20,13.1 20,15V16C20,17.83 18.46,18 18,18H7.82C7.4,16.84 6.3,16 5,16A3,3 0 0,0 2,19A3,3 0 0,0 5,22C6.3,22 7.4,21.16 7.82,20H18C19.61,20 22,18.93 22,16V15C22,12.07 19.61,11 18,11M19,4A1,1 0 0,1 20,5A1,1 0 0,1 19,6A1,1 0 0,1 18,5A1,1 0 0,1 19,4M5,20A1,1 0 0,1 4,19A1,1 0 0,1 5,18A1,1 0 0,1 6,19A1,1 0 0,1 5,20Z";var M2="M8 13C6.14 13 4.59 14.28 4.14 16H2V18H4.14C4.59 19.72 6.14 21 8 21S11.41 19.72 11.86 18H22V16H11.86C11.41 14.28 9.86 13 8 13M8 19C6.9 19 6 18.1 6 17C6 15.9 6.9 15 8 15S10 15.9 10 17C10 18.1 9.1 19 8 19M19.86 6C19.41 4.28 17.86 3 16 3S12.59 4.28 12.14 6H2V8H12.14C12.59 9.72 14.14 11 16 11S19.41 9.72 19.86 8H22V6H19.86M16 9C14.9 9 14 8.1 14 7C14 5.9 14.9 5 16 5S18 5.9 18 7C18 8.1 17.1 9 16 9Z";var p9="M21 13.1C20.9 13.1 20.7 13.2 20.6 13.3L19.6 14.3L21.7 16.4L22.7 15.4C22.9 15.2 22.9 14.8 22.7 14.6L21.4 13.3C21.3 13.2 21.2 13.1 21 13.1M19.1 14.9L13 20.9V23H15.1L21.2 16.9L19.1 14.9M21 3H13V9H21V3M19 7H15V5H19V7M13 18.06V11H21V11.1C20.24 11.1 19.57 11.5 19.19 11.89L18.07 13H15V16.07L13 18.06M11 3H3V13H11V3M9 11H5V5H9V11M11 20.06V15H3V21H11V20.06M9 19H5V17H9V19Z";var m9="M3,5H21V7H3V5M3,11V9H21V11H3M3,19V13H21V19H3Z";var c9="M14,3.23V5.29C16.89,6.15 19,8.83 19,12C19,15.17 16.89,17.84 14,18.7V20.77C18,19.86 21,16.28 21,12C21,7.72 18,4.14 14,3.23M16.5,12C16.5,10.23 15.5,8.71 14,7.97V16C15.5,15.29 16.5,13.76 16.5,12M3,9V15H7L12,20V4L7,9H3Z";var v9="M12,4L9.91,6.09L12,8.18M4.27,3L3,4.27L7.73,9H3V15H7L12,20V13.27L16.25,17.53C15.58,18.04 14.83,18.46 14,18.7V20.77C15.38,20.45 16.63,19.82 17.68,18.96L19.73,21L21,19.73L12,10.73M19,12C19,12.94 18.8,13.82 18.46,14.64L19.97,16.15C20.62,14.91 21,13.5 21,12C21,7.72 18,4.14 14,3.23V5.29C16.89,6.15 19,8.83 19,12M16.5,12C16.5,10.23 15.5,8.71 14,7.97V10.18L16.45,12.63C16.5,12.43 16.5,12.21 16.5,12Z";var u9="M8 2C6.89 2 6 2.89 6 4V16C6 17.11 6.89 18 8 18H9V20H6V22H9C10.11 22 11 21.11 11 20V18H13V20C13 21.11 13.89 22 15 22H18V20H15V18H16C17.11 18 18 17.11 18 16V4C18 2.89 17.11 2 16 2H8M12 4.97A2 2 0 0 1 14 6.97A2 2 0 0 1 12 8.97A2 2 0 0 1 10 6.97A2 2 0 0 1 12 4.97M10 14.5H14V16H10V14.5Z";var c5="M12,3.25C12,3.25 6,10 6,14C6,17.32 8.69,20 12,20A6,6 0 0,0 18,14C18,10 12,3.25 12,3.25M14.47,9.97L15.53,11.03L9.53,17.03L8.47,15.97M9.75,10A1.25,1.25 0 0,1 11,11.25A1.25,1.25 0 0,1 9.75,12.5A1.25,1.25 0 0,1 8.5,11.25A1.25,1.25 0 0,1 9.75,10M14.25,14.5A1.25,1.25 0 0,1 15.5,15.75A1.25,1.25 0 0,1 14.25,17A1.25,1.25 0 0,1 13,15.75A1.25,1.25 0 0,1 14.25,14.5Z";var v5=globalThis,u5=v5.ShadowRoot&&(v5.ShadyCSS===void 0||v5.ShadyCSS.nativeShadow)&&"adoptedStyleSheets"in Document.prototype&&"replace"in CSSStyleSheet.prototype,w3=Symbol(),x9=new WeakMap,O2=class{constructor(V,C,H){if(this._$cssResult$=!0,H!==w3)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=V,this.t=C}get styleSheet(){let V=this.o,C=this.t;if(u5&&V===void 0){let H=C!==void 0&&C.length===1;H&&(V=x9.get(C)),V===void 0&&((this.o=V=new CSSStyleSheet).replaceSync(this.cssText),H&&x9.set(C,V))}return V}toString(){return this.cssText}},h9=e=>new O2(typeof e=="string"?e:e+"",void 0,w3),E=(e,...V)=>{let C=e.length===1?e[0]:V.reduce((H,L,t)=>H+(r=>{if(r._$cssResult$===!0)return r.cssText;if(typeof r=="number")return r;throw Error("Value passed to 'css' function must be a 'css' function result: "+r+". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.")})(L)+e[t+1],e[0]);return new O2(C,e,w3)},Z9=(e,V)=>{if(u5)e.adoptedStyleSheets=V.map(C=>C instanceof CSSStyleSheet?C:C.styleSheet);else for(let C of V){let H=document.createElement("style"),L=v5.litNonce;L!==void 0&&H.setAttribute("nonce",L),H.textContent=C.cssText,e.appendChild(H)}},k3=u5?e=>e:e=>e instanceof CSSStyleSheet?(V=>{let C="";for(let H of V.cssRules)C+=H.cssText;return h9(C)})(e):e;var{is:EV,defineProperty:RV,getOwnPropertyDescriptor:BV,getOwnPropertyNames:$V,getOwnPropertySymbols:FV,getPrototypeOf:DV}=Object,x5=globalThis,S9=x5.trustedTypes,NV=S9?S9.emptyScript:"",IV=x5.reactiveElementPolyfillSupport,w2=(e,V)=>e,k2={toAttribute(e,V){switch(V){case Boolean:e=e?NV:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,V){let C=e;switch(V){case Boolean:C=e!==null;break;case Number:C=e===null?null:Number(e);break;case Object:case Array:try{C=JSON.parse(e)}catch{C=null}}return C}},h5=(e,V)=>!EV(e,V),f9={attribute:!0,type:String,converter:k2,reflect:!1,useDefault:!1,hasChanged:h5};Symbol.metadata??=Symbol("metadata"),x5.litPropertyMetadata??=new WeakMap;var S1=class extends HTMLElement{static addInitializer(V){this._$Ei(),(this.l??=[]).push(V)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(V,C=f9){if(C.state&&(C.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(V)&&((C=Object.create(C)).wrapped=!0),this.elementProperties.set(V,C),!C.noAccessor){let H=Symbol(),L=this.getPropertyDescriptor(V,H,C);L!==void 0&&RV(this.prototype,V,L)}}static getPropertyDescriptor(V,C,H){let{get:L,set:t}=BV(this.prototype,V)??{get(){return this[C]},set(r){this[C]=r}};return{get:L,set(r){let o=L?.call(this);t?.call(this,r),this.requestUpdate(V,o,H)},configurable:!0,enumerable:!0}}static getPropertyOptions(V){return this.elementProperties.get(V)??f9}static _$Ei(){if(this.hasOwnProperty(w2("elementProperties")))return;let V=DV(this);V.finalize(),V.l!==void 0&&(this.l=[...V.l]),this.elementProperties=new Map(V.elementProperties)}static finalize(){if(this.hasOwnProperty(w2("finalized")))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(w2("properties"))){let C=this.properties,H=[...$V(C),...FV(C)];for(let L of H)this.createProperty(L,C[L])}let V=this[Symbol.metadata];if(V!==null){let C=litPropertyMetadata.get(V);if(C!==void 0)for(let[H,L]of C)this.elementProperties.set(H,L)}this._$Eh=new Map;for(let[C,H]of this.elementProperties){let L=this._$Eu(C,H);L!==void 0&&this._$Eh.set(L,C)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(V){let C=[];if(Array.isArray(V)){let H=new Set(V.flat(1/0).reverse());for(let L of H)C.unshift(k3(L))}else V!==void 0&&C.push(k3(V));return C}static _$Eu(V,C){let H=C.attribute;return H===!1?void 0:typeof H=="string"?H:typeof V=="string"?V.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(V=>this.enableUpdating=V),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(V=>V(this))}addController(V){(this._$EO??=new Set).add(V),this.renderRoot!==void 0&&this.isConnected&&V.hostConnected?.()}removeController(V){this._$EO?.delete(V)}_$E_(){let V=new Map,C=this.constructor.elementProperties;for(let H of C.keys())this.hasOwnProperty(H)&&(V.set(H,this[H]),delete this[H]);V.size>0&&(this._$Ep=V)}createRenderRoot(){let V=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return Z9(V,this.constructor.elementStyles),V}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(V=>V.hostConnected?.())}enableUpdating(V){}disconnectedCallback(){this._$EO?.forEach(V=>V.hostDisconnected?.())}attributeChangedCallback(V,C,H){this._$AK(V,H)}_$ET(V,C){let H=this.constructor.elementProperties.get(V),L=this.constructor._$Eu(V,H);if(L!==void 0&&H.reflect===!0){let t=(H.converter?.toAttribute!==void 0?H.converter:k2).toAttribute(C,H.type);this._$Em=V,t==null?this.removeAttribute(L):this.setAttribute(L,t),this._$Em=null}}_$AK(V,C){let H=this.constructor,L=H._$Eh.get(V);if(L!==void 0&&this._$Em!==L){let t=H.getPropertyOptions(L),r=typeof t.converter=="function"?{fromAttribute:t.converter}:t.converter?.fromAttribute!==void 0?t.converter:k2;this._$Em=L;let o=r.fromAttribute(C,t.type);this[L]=o??this._$Ej?.get(L)??o,this._$Em=null}}requestUpdate(V,C,H,L=!1,t){if(V!==void 0){let r=this.constructor;if(L===!1&&(t=this[V]),H??=r.getPropertyOptions(V),!((H.hasChanged??h5)(t,C)||H.useDefault&&H.reflect&&t===this._$Ej?.get(V)&&!this.hasAttribute(r._$Eu(V,H))))return;this.C(V,C,H)}this.isUpdatePending===!1&&(this._$ES=this._$EP())}C(V,C,{useDefault:H,reflect:L,wrapped:t},r){H&&!(this._$Ej??=new Map).has(V)&&(this._$Ej.set(V,r??C??this[V]),t!==!0||r!==void 0)||(this._$AL.has(V)||(this.hasUpdated||H||(C=void 0),this._$AL.set(V,C)),L===!0&&this._$Em!==V&&(this._$Eq??=new Set).add(V))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(C){Promise.reject(C)}let V=this.scheduleUpdate();return V!=null&&await V,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[L,t]of this._$Ep)this[L]=t;this._$Ep=void 0}let H=this.constructor.elementProperties;if(H.size>0)for(let[L,t]of H){let{wrapped:r}=t,o=this[L];r!==!0||this._$AL.has(L)||o===void 0||this.C(L,void 0,t,o)}}let V=!1,C=this._$AL;try{V=this.shouldUpdate(C),V?(this.willUpdate(C),this._$EO?.forEach(H=>H.hostUpdate?.()),this.update(C)):this._$EM()}catch(H){throw V=!1,this._$EM(),H}V&&this._$AE(C)}willUpdate(V){}_$AE(V){this._$EO?.forEach(C=>C.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(V)),this.updated(V)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(V){return!0}update(V){this._$Eq&&=this._$Eq.forEach(C=>this._$ET(C,this[C])),this._$EM()}updated(V){}firstUpdated(V){}};S1.elementStyles=[],S1.shadowRootOptions={mode:"open"},S1[w2("elementProperties")]=new Map,S1[w2("finalized")]=new Map,IV?.({ReactiveElement:S1}),(x5.reactiveElementVersions??=[]).push("2.1.2");var P3=globalThis,g9=e=>e,Z5=P3.trustedTypes,_9=Z5?Z5.createPolicy("lit-html",{createHTML:e=>e}):void 0,E3="$lit$",f1=`lit$${Math.random().toFixed(9).slice(2)}$`,R3="?"+f1,zV=`<${R3}>`,W1=document,P2=()=>W1.createComment(""),E2=e=>e===null||typeof e!="object"&&typeof e!="function",B3=Array.isArray,T9=e=>B3(e)||typeof e?.[Symbol.iterator]=="function",T3=`[ 	
+\f\r]`,T2=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,y9=/-->/g,b9=/>/g,I1=RegExp(`>|${T3}(?:([^\\s"'>=/]+)(${T3}*=${T3}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,"g"),O9=/'/g,w9=/"/g,P9=/^(?:script|style|textarea|title)$/i,$3=e=>(V,...C)=>({_$litType$:e,strings:V,values:C}),M=$3(1),g1=$3(2),kt=$3(3),l1=Symbol.for("lit-noChange"),s=Symbol.for("lit-nothing"),k9=new WeakMap,z1=W1.createTreeWalker(W1,129);function E9(e,V){if(!B3(e)||!e.hasOwnProperty("raw"))throw Error("invalid template strings array");return _9!==void 0?_9.createHTML(V):V}var R9=(e,V)=>{let C=e.length-1,H=[],L,t=V===2?"<svg>":V===3?"<math>":"",r=T2;for(let o=0;o<C;o++){let i=e[o],a,d,A=-1,p=0;for(;p<i.length&&(r.lastIndex=p,d=r.exec(i),d!==null);)p=r.lastIndex,r===T2?d[1]==="!--"?r=y9:d[1]!==void 0?r=b9:d[2]!==void 0?(P9.test(d[2])&&(L=RegExp("</"+d[2],"g")),r=I1):d[3]!==void 0&&(r=I1):r===I1?d[0]===">"?(r=L??T2,A=-1):d[1]===void 0?A=-2:(A=r.lastIndex-d[2].length,a=d[1],r=d[3]===void 0?I1:d[3]==='"'?w9:O9):r===w9||r===O9?r=I1:r===y9||r===b9?r=T2:(r=I1,L=void 0);let h=r===I1&&e[o+1].startsWith("/>")?" ":"";t+=r===T2?i+zV:A>=0?(H.push(a),i.slice(0,A)+E3+i.slice(A)+f1+h):i+f1+(A===-2?o:h)}return[E9(e,t+(e[C]||"<?>")+(V===2?"</svg>":V===3?"</math>":"")),H]},R2=class e{constructor({strings:V,_$litType$:C},H){let L;this.parts=[];let t=0,r=0,o=V.length-1,i=this.parts,[a,d]=R9(V,C);if(this.el=e.createElement(a,H),z1.currentNode=this.el.content,C===2||C===3){let A=this.el.content.firstChild;A.replaceWith(...A.childNodes)}for(;(L=z1.nextNode())!==null&&i.length<o;){if(L.nodeType===1){if(L.hasAttributes())for(let A of L.getAttributeNames())if(A.endsWith(E3)){let p=d[r++],h=L.getAttribute(A).split(f1),f=/([.?@])?(.*)/.exec(p);i.push({type:1,index:t,name:f[2],strings:h,ctor:f[1]==="."?f5:f[1]==="?"?g5:f[1]==="@"?_5:G1}),L.removeAttribute(A)}else A.startsWith(f1)&&(i.push({type:6,index:t}),L.removeAttribute(A));if(P9.test(L.tagName)){let A=L.textContent.split(f1),p=A.length-1;if(p>0){L.textContent=Z5?Z5.emptyScript:"";for(let h=0;h<p;h++)L.append(A[h],P2()),z1.nextNode(),i.push({type:2,index:++t});L.append(A[p],P2())}}}else if(L.nodeType===8)if(L.data===R3)i.push({type:2,index:t});else{let A=-1;for(;(A=L.data.indexOf(f1,A+1))!==-1;)i.push({type:7,index:t}),A+=f1.length-1}t++}}static createElement(V,C){let H=W1.createElement("template");return H.innerHTML=V,H}};function U1(e,V,C=e,H){if(V===l1)return V;let L=H!==void 0?C._$Co?.[H]:C._$Cl,t=E2(V)?void 0:V._$litDirective$;return L?.constructor!==t&&(L?._$AO?.(!1),t===void 0?L=void 0:(L=new t(e),L._$AT(e,C,H)),H!==void 0?(C._$Co??=[])[H]=L:C._$Cl=L),L!==void 0&&(V=U1(e,L._$AS(e,V.values),L,H)),V}var S5=class{constructor(V,C){this._$AV=[],this._$AN=void 0,this._$AD=V,this._$AM=C}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(V){let{el:{content:C},parts:H}=this._$AD,L=(V?.creationScope??W1).importNode(C,!0);z1.currentNode=L;let t=z1.nextNode(),r=0,o=0,i=H[0];for(;i!==void 0;){if(r===i.index){let a;i.type===2?a=new a2(t,t.nextSibling,this,V):i.type===1?a=new i.ctor(t,i.name,i.strings,this,V):i.type===6&&(a=new y5(t,this,V)),this._$AV.push(a),i=H[++o]}r!==i?.index&&(t=z1.nextNode(),r++)}return z1.currentNode=W1,L}p(V){let C=0;for(let H of this._$AV)H!==void 0&&(H.strings!==void 0?(H._$AI(V,H,C),C+=H.strings.length-2):H._$AI(V[C])),C++}},a2=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(V,C,H,L){this.type=2,this._$AH=s,this._$AN=void 0,this._$AA=V,this._$AB=C,this._$AM=H,this.options=L,this._$Cv=L?.isConnected??!0}get parentNode(){let V=this._$AA.parentNode,C=this._$AM;return C!==void 0&&V?.nodeType===11&&(V=C.parentNode),V}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(V,C=this){V=U1(this,V,C),E2(V)?V===s||V==null||V===""?(this._$AH!==s&&this._$AR(),this._$AH=s):V!==this._$AH&&V!==l1&&this._(V):V._$litType$!==void 0?this.$(V):V.nodeType!==void 0?this.T(V):T9(V)?this.k(V):this._(V)}O(V){return this._$AA.parentNode.insertBefore(V,this._$AB)}T(V){this._$AH!==V&&(this._$AR(),this._$AH=this.O(V))}_(V){this._$AH!==s&&E2(this._$AH)?this._$AA.nextSibling.data=V:this.T(W1.createTextNode(V)),this._$AH=V}$(V){let{values:C,_$litType$:H}=V,L=typeof H=="number"?this._$AC(V):(H.el===void 0&&(H.el=R2.createElement(E9(H.h,H.h[0]),this.options)),H);if(this._$AH?._$AD===L)this._$AH.p(C);else{let t=new S5(L,this),r=t.u(this.options);t.p(C),this.T(r),this._$AH=t}}_$AC(V){let C=k9.get(V.strings);return C===void 0&&k9.set(V.strings,C=new R2(V)),C}k(V){B3(this._$AH)||(this._$AH=[],this._$AR());let C=this._$AH,H,L=0;for(let t of V)L===C.length?C.push(H=new e(this.O(P2()),this.O(P2()),this,this.options)):H=C[L],H._$AI(t),L++;L<C.length&&(this._$AR(H&&H._$AB.nextSibling,L),C.length=L)}_$AR(V=this._$AA.nextSibling,C){for(this._$AP?.(!1,!0,C);V!==this._$AB;){let H=g9(V).nextSibling;g9(V).remove(),V=H}}setConnected(V){this._$AM===void 0&&(this._$Cv=V,this._$AP?.(V))}},G1=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(V,C,H,L,t){this.type=1,this._$AH=s,this._$AN=void 0,this.element=V,this.name=C,this._$AM=L,this.options=t,H.length>2||H[0]!==""||H[1]!==""?(this._$AH=Array(H.length-1).fill(new String),this.strings=H):this._$AH=s}_$AI(V,C=this,H,L){let t=this.strings,r=!1;if(t===void 0)V=U1(this,V,C,0),r=!E2(V)||V!==this._$AH&&V!==l1,r&&(this._$AH=V);else{let o=V,i,a;for(V=t[0],i=0;i<t.length-1;i++)a=U1(this,o[H+i],C,i),a===l1&&(a=this._$AH[i]),r||=!E2(a)||a!==this._$AH[i],a===s?V=s:V!==s&&(V+=(a??"")+t[i+1]),this._$AH[i]=a}r&&!L&&this.j(V)}j(V){V===s?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,V??"")}},f5=class extends G1{constructor(){super(...arguments),this.type=3}j(V){this.element[this.name]=V===s?void 0:V}},g5=class extends G1{constructor(){super(...arguments),this.type=4}j(V){this.element.toggleAttribute(this.name,!!V&&V!==s)}},_5=class extends G1{constructor(V,C,H,L,t){super(V,C,H,L,t),this.type=5}_$AI(V,C=this){if((V=U1(this,V,C,0)??s)===l1)return;let H=this._$AH,L=V===s&&H!==s||V.capture!==H.capture||V.once!==H.once||V.passive!==H.passive,t=V!==s&&(H===s||L);L&&this.element.removeEventListener(this.name,this,H),t&&this.element.addEventListener(this.name,this,V),this._$AH=V}handleEvent(V){typeof this._$AH=="function"?this._$AH.call(this.options?.host??this.element,V):this._$AH.handleEvent(V)}},y5=class{constructor(V,C,H){this.element=V,this.type=6,this._$AN=void 0,this._$AM=C,this.options=H}get _$AU(){return this._$AM._$AU}_$AI(V){U1(this,V)}},B9={M:E3,P:f1,A:R3,C:1,L:R9,R:S5,D:T9,V:U1,I:a2,H:G1,N:g5,U:_5,B:f5,F:y5},WV=P3.litHtmlPolyfillSupport;WV?.(R2,a2),(P3.litHtmlVersions??=[]).push("3.3.3");var $9=(e,V,C)=>{let H=C?.renderBefore??V,L=H._$litPart$;if(L===void 0){let t=C?.renderBefore??null;H._$litPart$=L=new a2(V.insertBefore(P2(),t),t,void 0,C??{})}return L._$AI(e),L};var F3=globalThis,D=class extends S1{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let V=super.createRenderRoot();return this.renderOptions.renderBefore??=V.firstChild,V}update(V){let C=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(V),this._$Do=$9(C,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return l1}};D._$litElement$=!0,D.finalized=!0,F3.litElementHydrateSupport?.({LitElement:D});var UV=F3.litElementPolyfillSupport;UV?.({LitElement:D});(F3.litElementVersions??=[]).push("4.2.2");var GV={attribute:!0,type:String,converter:k2,reflect:!1,hasChanged:h5},KV=(e=GV,V,C)=>{let{kind:H,metadata:L}=C,t=globalThis.litPropertyMetadata.get(L);if(t===void 0&&globalThis.litPropertyMetadata.set(L,t=new Map),H==="setter"&&((e=Object.create(e)).wrapped=!0),t.set(C.name,e),H==="accessor"){let{name:r}=C;return{set(o){let i=V.get.call(this);V.set.call(this,o),this.requestUpdate(r,i,e,!0,o)},init(o){return o!==void 0&&this.C(r,void 0,e,o),o}}}if(H==="setter"){let{name:r}=C;return function(o){let i=this[r];V.call(this,o),this.requestUpdate(r,i,e,!0,o)}}throw Error("Unsupported decorator location: "+H)};function y(e){return(V,C)=>typeof C=="object"?KV(e,V,C):((H,L,t)=>{let r=L.hasOwnProperty(t);return L.constructor.createProperty(t,H),r?Object.getOwnPropertyDescriptor(L,t):void 0})(e,V,C)}function S(e){return y({...e,state:!0,attribute:!1})}var O5={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},n2=e=>(...V)=>({_$litDirective$:e,values:V}),R1=class{constructor(V){}get _$AU(){return this._$AM._$AU}_$AT(V,C,H){this._$Ct=V,this._$AM=C,this._$Ci=H}_$AS(V,C){return this.update(V,C)}update(V,C){return this.render(...C)}};var O=n2(class extends R1{constructor(e){if(super(e),e.type!==O5.ATTRIBUTE||e.name!=="class"||e.strings?.length>2)throw Error("`classMap()` can only be used in the `class` attribute and must be the only part in the attribute.")}render(e){return" "+Object.keys(e).filter(V=>e[V]).join(" ")+" "}update(e,[V]){if(this.st===void 0){this.st=new Set,e.strings!==void 0&&(this.nt=new Set(e.strings.join(" ").split(/\s/).filter(H=>H!=="")));for(let H in V)V[H]&&!this.nt?.has(H)&&this.st.add(H);return this.render(V)}let C=e.element.classList;for(let H of this.st)H in V||(C.remove(H),this.st.delete(H));for(let H in V){let L=!!V[H];L===this.st.has(H)||this.nt?.has(H)||(L?(C.add(H),this.st.add(H)):(C.remove(H),this.st.delete(H)))}return l1}});var K1="more-info-popup-card",$2="more-info-popup-card",x1="more-info-popup-dialog",F2="more-info-popup-card-editor",_1={scope:"view",breadcrumb:"auto",mode:"auto",width:"medium",height:"native",column_span:1,layout:"single",vertical_align:"top",horizontal_align:"left",card_borders:!0,show_header_actions:!0,replace_more_info:!1,nested_more_info:"inline",dismissable:!0,auto_close:0,keep_alive:!1},QV=["auto","dialog","bottom_sheet","top_sheet"],qV=["small","medium","large","full","custom"],YV=["native","auto","custom"],jV=["inline","native","dialog"],XV=["view","dashboard"],N9=["top","center","bottom"],I9=["left","center","right"],JV=["single","zones"],Ce=/^[a-z0-9][a-z0-9_-]*$/,He=/^\d+(\.\d+)?(px|%|vw|vh|dvh|svh|lvh|em|rem)$/,D2=e=>e.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9_-]+/g,"_").replace(/^[_-]+|[_-]+$/g,"").slice(0,48),u1=(e,V,C)=>{if(V!==void 0&&!C.includes(V))throw new Error(`"${e}" must be one of: ${C.join(", ")}`)},w5=(e,V)=>{if(V!==void 0&&V!==""&&!He.test(String(V)))throw new Error(`"${e}" must be a CSS length such as 720px or 80vh`)},D3=["cards","vertical_align","horizontal_align","min_height"],F9=(e,V)=>{if(V===void 0)return;if(!V||typeof V!="object"||Array.isArray(V))throw new Error(`"${e}" must be an object with: ${D3.join(", ")}`);let C=V,H=Object.keys(C).find(L=>!D3.includes(L));if(H)throw new Error(`Unknown "${e}.${H}"; use: ${D3.join(", ")}`);if(C.cards!==void 0&&!Array.isArray(C.cards))throw new Error(`"${e}.cards" must be a list`);u1(`${e}.vertical_align`,C.vertical_align,N9),u1(`${e}.horizontal_align`,C.horizontal_align,I9),w5(`${e}.min_height`,C.min_height)},B2=["integration","domain","entities","entity_glob","label","area","exclude"],Ve=e=>typeof e=="string"?e!=="":Array.isArray(e)&&e.every(V=>typeof V=="string"&&V!==""),ee=e=>{if(e===void 0)return;if(!e||typeof e!="object"||Array.isArray(e))throw new Error(`"match" must be an object with: ${B2.join(", ")}`);let V=e,C=Object.keys(V).find(H=>!B2.includes(H));if(C)throw new Error(`Unknown "match.${C}"; use: ${B2.join(", ")}`);if(!B2.some(H=>V[H]!==void 0))throw new Error(`"match" needs one of: ${B2.join(", ")}`);for(let H of["integration","domain","entity_glob"])if(V[H]!==void 0&&(typeof V[H]!="string"||!V[H]))throw new Error(`"match.${H}" must be a text`);for(let H of["label","area","exclude"])if(V[H]!==void 0&&!Ve(V[H]))throw new Error(`"match.${H}" must be a text or a list of texts`);if(V.domain!==void 0&&!/^[a-z0-9_]+$/.test(V.domain))throw new Error('"match.domain" must be a domain such as light');if(V.entities!==void 0&&(!Array.isArray(V.entities)||V.entities.some(H=>typeof H!="string"||!H.includes("."))))throw new Error('"match.entities" must be a list of entity IDs')},d2=e=>{if(!e||typeof e!="object")throw new Error("Invalid configuration");let V=e;if(!V.popup_id||typeof V.popup_id!="string")throw new Error('"popup_id" is required');if(!Ce.test(V.popup_id))throw new Error('"popup_id" may only contain lowercase letters, digits, "_" and "-"');if(V.entity!==void 0&&(typeof V.entity!="string"||!V.entity.includes(".")))throw new Error('"entity" must be an entity ID');if(ee(V.match),V.cards!==void 0&&!Array.isArray(V.cards))throw new Error('"cards" must be a list');if(u1("scope",V.scope,XV),u1("mode",V.mode,QV),u1("width",V.width,qV),u1("height",V.height,YV),u1("nested_more_info",V.nested_more_info,jV),u1("layout",V.layout,JV),F9("header",V.header),F9("footer",V.footer),u1("vertical_align",V.vertical_align,N9),u1("horizontal_align",V.horizontal_align,I9),V.card_borders!==void 0&&typeof V.card_borders!="boolean")throw new Error('"card_borders" must be true or false');if(w5("custom_width",V.custom_width),w5("min_height",V.min_height),w5("max_height",V.max_height),V.column_span!==void 0&&(!Number.isInteger(V.column_span)||V.column_span<1||V.column_span>4))throw new Error('"column_span" must be an integer between 1 and 4');if(V.auto_close!==void 0&&(typeof V.auto_close!="number"||V.auto_close<0))throw new Error('"auto_close" must be a positive number of seconds');return V},s2=e=>({..._1,...e,cards:e.cards??[]}),N3=e=>e.width==="custom"?"medium":e.width==="medium"&&e.column_span>1?"large":e.width,Le={small:"var(--ha-dialog-width-sm, 320px)",medium:"var(--ha-dialog-width-md, 580px)",large:"var(--ha-dialog-width-lg, 1024px)"},D9="calc(100dvh - max(var(--safe-area-inset-top), 48px))",z9=e=>{let V={};if(e.width==="custom"&&e.custom_width)V["--ha-dialog-width-md"]=e.custom_width,V["--ha-bottom-sheet-max-width"]=e.custom_width;else{let C=Le[N3(e)];C&&(V["--ha-bottom-sheet-max-width"]=C)}return e.height==="native"&&(V["--ha-bottom-sheet-height"]=D9,V["--ha-bottom-sheet-max-height"]=D9),e.height==="custom"&&(e.min_height&&(V["--ha-dialog-min-height"]=e.min_height,V["--ha-bottom-sheet-height"]=e.min_height),e.max_height&&(V["--ha-dialog-max-height"]=e.max_height,V["--ha-bottom-sheet-max-height"]=e.max_height)),V};var u=e=>e.substring(0,e.indexOf(".")),k5=e=>e.substring(e.indexOf(".")+1),U9=["scene","automation"],G9=["script"],K9=["camera","configurator"],te=["counter","proximity"],re=["date","enum","timestamp","uptime"],I3=["alarm_control_panel","automation","calendar","camera","climate","configurator","conversation","counter","cover","date","datetime","fan","group","humidifier","image","input_boolean","input_datetime","lawn_mower","light","lock","media_player","person","remote","script","scene","siren","sun","switch","time","timer","timer_list","update","vacuum","valve","water_heater","weather"],A2=e=>!!e.user?.is_admin,Q9=(e,V)=>e.config.components.includes(V),oe=({attributes:e})=>"unit_of_measurement"in e||"state_class"in e||e.device_class!==void 0&&!re.includes(e.device_class),z3=(e,V)=>Q9(e,"history")&&!K9.includes(u(V)),W3=(e,V)=>{if(!Q9(e,"logbook"))return!1;let C=e.states[V];if(!C)return!1;let H=u(V);return K9.includes(H)||te.includes(H)?!1:H!=="sensor"||!oe(C)},q9=(e,V,C)=>(!C||I3.includes(u(V)))&&(z3(e,V)||W3(e,V)),U3=e=>A2(e)||!!e.auth.external?.config.hasEntityAddTo,G3=(e,V)=>e.entities[V]?.device_id??null,Y9=(e,V)=>e.localize(`ui.dialogs.more_info_control.${V}_info`)||e.localize("ui.dialogs.more_info_control.device_or_service_info",{type:e.localize(`ui.dialogs.more_info_control.device_type.${V}`)}),j9=(e,V)=>(V&&e.devices[V]?.entry_type)==="service"?"service":"device",X9=e=>{if(!e)return!1;let V=u(e.entity_id);return U9.includes(V)&&e.attributes.id||G9.includes(V)?!0:V==="person"&&e.attributes.editable!=="false"},J9=(e,V)=>{let C=u(e.entity_id),H=e.entity_id;return(U9.includes(C)||C==="person")&&(H=e.attributes.id),G9.includes(C)&&(H=V),H?`/config/${C}/edit/${H}`:void 0},$=e=>e.attributes.friendly_name??e.entity_id.substring(e.entity_id.indexOf(".")+1),W9=(e,V)=>{let C=V?e.devices[V]:void 0;return C&&(C.name_by_user||C.name)?.trim()||void 0},K3=(e,V)=>{let C=e.states[V],H=e.entities[V];if(!H)return[C?$(C):V];let L=H.device_id?e.devices[H.device_id]:void 0,t=H.area_id||L?.area_id,r=t?e.areas[t]?.name:void 0,o=p=>C&&e.formatEntityName&&e.formatEntityName(C,{type:p})||void 0,i=W9(e,H.device_id),a=o("entity")??(C?$(C):void 0);a&&i&&a===i&&(a=void 0);let d=H.next_name_part==="device"||!a,A=d&&L?.next_name_part==="parent_device"?W9(e,L.parent_device_id):void 0;return[r,A,d?i:void 0,a].filter(p=>!!p)},C6=e=>!!e.translationMetadata?.translations?.[e.language]?.isRTL;var k=(e,V,C,H={})=>{let L=new CustomEvent(V,{bubbles:H.bubbles??!0,cancelable:H.cancelable??!1,composed:H.composed??!0,detail:C??{}});return e.dispatchEvent(L),L};var ie=["ha-adaptive-dialog","ha-dialog","ha-bottom-sheet","ha-dialog-header","ha-icon-button","ha-icon-button-prev","ha-dropdown","ha-dropdown-item","hui-section"],L6={info:"ha-more-info-info",history:"ha-more-info-history-and-logbook",settings:"ha-more-info-settings",related:"ha-more-info-related",details:"ha-more-info-details",add_to:"ha-more-info-add-to"},p1=e=>customElements.get(e)!==void 0,V1=async(e,V=5e3)=>{if(p1(e))return!0;let C,H=await Promise.race([customElements.whenDefined(e).then(()=>!0),new Promise(L=>{C=setTimeout(()=>L(!1),V)})]);return clearTimeout(C),H},H6,t6=()=>(H6??=(async()=>{await V1("ha-more-info-dialog");let e=[];for(let V of ie)await V1(V,2e3)||e.push(V);return e.length&&console.warn("[more-info-popup-card] Missing Home Assistant elements:",e.join(", ")),e})(),H6),V6=async e=>{let V=customElements.get(e);try{await V?.getConfigElement?.()}catch{}},e6,r6=()=>(e6??=(async()=>{await Promise.all([V1("hui-tile-card"),V1("hui-grid-card")]),await Promise.all([V6("hui-tile-card"),V6("hui-grid-card")]),await Promise.all([V1("ha-form"),V1("hui-card-picker"),V1("hui-card-element-editor")])})(),e6),Me=e=>{let V=e?.match(/^(\d{4})\.(\d{1,2})/);return V?[Number(V[1]),Number(V[2])]:void 0},N2=[2026,12],o6=e=>{let V=Me(e);if(!V)return!0;let[C,H]=V;return C>N2[0]||C===N2[0]&&H>=N2[1]},T5=(e,V,C,H)=>{let L=customElements.get(V)?.prototype?.[C];if(typeof L!="function")return console.warn("[more-info-popup-card] Missing",`${V}.${C}`),!1;let t=Object.assign(document.createElement("span"),H);t.hidden=!0,e.appendChild(t);try{L.call(t)}finally{t.remove()}return!0};var i6="important",ae=" !"+i6,I=n2(class extends R1{constructor(e){if(super(e),e.type!==O5.ATTRIBUTE||e.name!=="style"||e.strings?.length>2)throw Error("The `styleMap` directive must be used in the `style` attribute and must be the only part in the attribute.")}render(e){return Object.keys(e).reduce((V,C)=>{let H=e[C];return H==null?V:V+`${C=C.includes("-")?C:C.replace(/(?:^(webkit|moz|ms|o)|)(?=[A-Z])/g,"-$&").toLowerCase()}:${H};`},"")}update(e,[V]){let{style:C}=e.element;if(this.ft===void 0)return this.ft=new Set(Object.keys(V)),this.render(V);for(let H of this.ft)V[H]==null&&(this.ft.delete(H),H.includes("-")?C.removeProperty(H):C[H]=null);for(let H in V){let L=V[H];if(L!=null){this.ft.add(H);let t=typeof L=="string"&&L.endsWith(ae);H.includes("-")||t?C.setProperty(H,t?L.slice(0,-11):L,t?i6:""):C[H]=L}}return l1}});var B1="popup-align",ne=`
+  .card:not(:has(~ .card:not(.hidden) > :not([hidden]))) {
+    --more-info-last-card: 1;
+  }
+  :host([${B1}]) .container {
     display: flex;
     flex-wrap: wrap;
   }
-  :host([${_1}="center"]) .container {
+  :host([${B1}="center"]) .container {
     justify-content: center;
   }
-  :host([${_1}="right"]) .container {
+  :host([${B1}="right"]) .container {
     justify-content: flex-end;
   }
-  :host([${_1}]) .card {
+  :host([${B1}]) .card {
     flex: 0 0 auto;
     box-sizing: border-box;
     width: calc(
@@ -20,54 +23,54 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         var(--grid-column-count) - var(--column-gap)
     );
   }
-  :host([${_1}]) .card.full-width {
+  :host([${B1}]) .card.full-width {
     width: 100%;
   }
   /* "Add card" button of the editor preview (3 columns wide) */
-  :host([${_1}]) .add {
+  :host([${B1}]) .add {
     flex: 0 0 auto;
     width: calc(
       (100% + var(--column-gap)) * 3 / var(--grid-column-count) -
         var(--column-gap)
     );
   }
-`,Z2,l9=(L,V)=>{let C=L.shadowRoot;return C?(Z2??=new CSSStyleSheet,Z2.cssRules.length||Z2.replaceSync(KH),C.adoptedStyleSheets.includes(Z2)||(C.adoptedStyleSheets=[...C.adoptedStyleSheets,Z2]),V==="left"?L.removeAttribute(_1):L.setAttribute(_1,V),!0):!1},p9=new WeakMap,M3=new WeakMap,r5=(L,V)=>{M3.set(L,V);let C=()=>{let H=L.querySelector("hui-grid-section");H&&(l9(H,M3.get(L))||H.updateComplete?.then(()=>l9(H,M3.get(L))))};if(!p9.has(L)){let H=new MutationObserver(C);H.observe(L,{childList:!0}),p9.set(L,H)}C()};var S2=L=>{let V={id:"main",cards:L.cards??[],vertical_align:L.vertical_align??c1.vertical_align,horizontal_align:L.horizontal_align??c1.horizontal_align};if(L.layout!=="zones")return[V];let C=H=>({id:H,cards:L[H]?.cards??[],vertical_align:L[H]?.vertical_align??"top",horizontal_align:L[H]?.horizontal_align??"left",min_height:L[H]?.min_height});return[C("header"),V,C("footer")]},c9=(L,V)=>(V==="main"?L.cards:L[V]?.cards)??[],v9=(L,V,C)=>{if(V==="main")return{...L,cards:C};let H={...L[V],cards:C};C.length||delete H.cards;let e={...L,[V]:H};return Object.keys(H).length||delete e[V],e},o5=L=>S2(L).flatMap(V=>V.cards),a3=(L,V)=>({type:"grid",column_span:L.column_span??c1.column_span,cards:V}),J1=class{_sections=new Map;_keys=new Map;update(V,C){let H=new Map;for(let e of S2(V)){let t=this._sections.get(e.id);t||(t=document.createElement("hui-section"),this._sections.set(e.id,t)),t.hass=C;let r=a3(V,e.cards),o=JSON.stringify(r);this._keys.get(e.id)!==o&&(this._keys.set(e.id,o),t.config=r),r5(t,e.horizontal_align),H.set(e.id,t)}return H}set hass(V){for(let C of this._sections.values())C.hass=V}},QH=L=>L.id==="main"||L.cards.length>0,m9=(L,V,C)=>M`
+`,I2,M6=(e,V)=>{let C=e.shadowRoot;return C?(I2??=new CSSStyleSheet,I2.cssRules.length||I2.replaceSync(ne),C.adoptedStyleSheets.includes(I2)||(C.adoptedStyleSheets=[...C.adoptedStyleSheets,I2]),V==="left"?e.removeAttribute(B1):e.setAttribute(B1,V),!0):!1},a6=new WeakMap,Q3=new WeakMap,P5=(e,V)=>{Q3.set(e,V);let C=()=>{let H=e.querySelector("hui-grid-section");H&&(M6(H,Q3.get(e))||H.updateComplete?.then(()=>M6(H,Q3.get(e))))};if(!a6.has(e)){let H=new MutationObserver(C);H.observe(e,{childList:!0}),a6.set(e,H)}C()};var y1=e=>{let V={id:"main",cards:e.cards??[],vertical_align:e.vertical_align??_1.vertical_align,horizontal_align:e.horizontal_align??_1.horizontal_align};if(e.layout!=="zones")return[V];let C=H=>({id:H,cards:e[H]?.cards??[],vertical_align:e[H]?.vertical_align??"top",horizontal_align:e[H]?.horizontal_align??"left",min_height:e[H]?.min_height});return[C("header"),V,C("footer")]},h1=(e,V)=>(V==="main"?e.cards:e[V]?.cards)??[],b1=(e,V,C)=>{if(V==="main")return{...e,cards:C};let H={...e[V],cards:C};C.length||delete H.cards;let L={...e,[V]:H};return Object.keys(H).length||delete L[V],L},J=e=>y1(e).flatMap(V=>V.cards),q=(e,V=[])=>{for(let C of e)!C||typeof C!="object"||(V.push(C),Array.isArray(C.cards)&&q(C.cards,V),C.card&&typeof C.card=="object"&&q([C.card],V));return V},q3=(e,V)=>({type:"grid",column_span:e.column_span??_1.column_span,cards:V}),l2=class{_sections=new Map;_keys=new Map;update(V,C){let H=new Map;for(let L of y1(V)){let t=this._sections.get(L.id);t||(t=document.createElement("hui-section"),this._sections.set(L.id,t)),t.hass=C;let r=q3(V,L.cards),o=JSON.stringify(r);this._keys.get(L.id)!==o&&(this._keys.set(L.id,o),t.config=r),P5(t,L.horizontal_align),H.set(L.id,t)}return H}set hass(V){for(let C of this._sections.values())C.hass=V}},de=e=>e.id==="main"||e.cards.length>0,n6=(e,V,C)=>M`
   <div
-    class="zone zone-${L.id} align-${L.vertical_align} ${C?"ha-scrollbar":""}"
-    style=${R({"min-height":L.min_height||void 0})}
+    class="zone zone-${e.id} align-${e.vertical_align} ${C?"ha-scrollbar":""}"
+    style=${I({"min-height":e.min_height||void 0})}
     @scroll=${C}
   >
     ${V}
   </div>
-`,i5=(L,V,C={})=>{let H=S2(L),e=R({"--column-span":String(L.column_span??c1.column_span)}),t=L.card_borders===!1;if(L.layout!=="zones"){let[r]=H;return M`
+`,E5=(e,V,C={})=>{let H=y1(e),L=I({"--column-span":String(e.column_span??_1.column_span)}),t=e.card_borders===!1;if(e.layout!=="zones"){let[r]=H;return M`
       <div
-        class=${b({body:!0,[`align-${r.vertical_align}`]:!0,borderless:t})}
+        class=${O({body:!0,[`align-${r.vertical_align}`]:!0,borderless:t})}
         ?hidden=${C.hidden??!1}
-        style=${e}
+        style=${L}
       >
         ${V.get("main")}
       </div>
     `}return M`
     <div
-      class=${b({body:!0,zones:!0,borderless:t})}
+      class=${O({body:!0,zones:!0,borderless:t})}
       ?hidden=${C.hidden??!1}
-      style=${e}
+      style=${L}
     >
-      ${H.filter(QH).map(r=>r.id!=="main"?m9(r,V.get(r.id)):M`
+      ${H.filter(de).map(r=>r.id!=="main"?n6(r,V.get(r.id)):M`
               <div class="zone-main-frame">
-                ${m9(r,V.get(r.id),C.onScroll)}
+                ${n6(r,V.get(r.id),C.onScroll)}
                 ${C.onScroll?M`
                         <div
-                          class=${b({"fade-top":!0,visible:!!C.fadeTop})}
+                          class=${O({"fade-top":!0,visible:!!C.fadeTop})}
                         ></div>
                         <div
-                          class=${b({"fade-bottom":!0,visible:!!C.fadeBottom})}
+                          class=${O({"fade-bottom":!0,visible:!!C.fadeBottom})}
                         ></div>
                       `:""}
               </div>
             `)}
     </div>
-  `},M5=k`
+  `},R5=E`
   .body.zones {
     padding: 0;
   }
@@ -115,7 +118,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
     display: block;
     width: 100%;
   }
-`;var u9=k`
+`;var d6=E`
   ha-dialog,
   ha-adaptive-dialog {
     --mdc-dialog-min-width: 400px;
@@ -167,7 +170,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         )
     );
   }
-`,x9=k`
+`,s6=E`
   ha-bottom-sheet {
     --ha-bottom-sheet-border-radius: var(--ha-border-radius-2xl);
     --ha-bottom-sheet-surface-background: var(
@@ -178,7 +181,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       var(--safe-area-inset-bottom) var(--safe-area-inset-left);
     --ha-bottom-sheet-content-padding: 0;
   }
-`,h9=k`
+`,A6=E`
   .ha-scrollbar::-webkit-scrollbar {
     width: 0.4rem;
     height: 0.4rem;
@@ -192,7 +195,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
     scrollbar-color: var(--scrollbar-thumb-color) transparent;
     scrollbar-width: thin;
   }
-`,Z9=k`
+`,l6=E`
   .fade-top,
   .fade-bottom {
     position: absolute;
@@ -220,7 +223,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
   .fade-bottom.visible {
     opacity: 1;
   }
-`,a5=k`
+`,B5=E`
   .title {
     display: flex;
     flex-direction: column;
@@ -267,7 +270,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
   .title button.breadcrumb:hover {
     background-color: rgba(var(--rgb-secondary-text-color), 0.08);
   }
-`,n5=k`
+`,$5=E`
   .content-wrapper {
     flex: 1 1 auto;
     min-height: 0;
@@ -288,6 +291,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
   }
   /* ha-more-info-info .content */
   .body {
+    --more-info-popup-inset: var(--ha-space-6);
     display: flex;
     flex-direction: column;
     padding: var(--ha-space-6);
@@ -306,499 +310,65 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
     padding: var(--ha-space-2) 0 var(--ha-space-6) 0;
     display: block;
   }
-`;var n3={"card.name":"More-info popup","card.description":"A container shown as a native more-info popup, with a sections-style grid of cards inside.","card.cards_count":"{count} cards","card.cards_count_one":"1 card","card.hidden_hint":"Hidden on the dashboard \xB7 opens with #{id}","card.library_hint":"Opens with #{id} from any dashboard","card.scope_dashboard":"This dashboard","card.overrides_library":"Replaces the library's","card.duplicate_id":"Repeated ID","card.missing_elements":"This Home Assistant version is missing elements the popup needs. Check the browser console.","card.unsupported_version":"More-info popup card requires Home Assistant {version} or newer.","dialog.entity_controls":"Entity controls","dialog.edit_popup":"Edit popup","editor.tab.cards":"Cards","editor.tab.popup":"Popup","editor.section.general":"General","editor.section.appearance":"Appearance","editor.section.zones":"Zones","editor.section.behavior":"Behavior","editor.popup_id":"Popup ID","editor.popup_id_helper":"Open it with a Navigate action to #{id}","editor.scope":"Where it works","editor.scope_helper":"If several popups fit an entity, the closest one wins: the view, then the dashboard, then every dashboard.","editor.scope_library_helper":"This dashboard is the popup library: its popups open from any dashboard.","editor.scope.view":"On this view","editor.scope.dashboard":"On this whole dashboard","editor.scope.library":"On every dashboard","editor.library_title":"Popups for every dashboard","editor.library_add_text":"They live in their own dashboard, \u201C{title}\u201D ({url}). Add this one there, then cancel or delete this card: saved here, it does not reach the other dashboards.","editor.library_yaml":"They live in their own dashboard, \u201C{title}\u201D ({url}), which is in YAML: copy this card's code to its file.","editor.library_add":"Add to library","editor.library_added":"Added to \u201C{title}\u201D: it opens from any dashboard now. Cancel or delete this card, which would replace it here.","editor.library_repeated":"\u201C{title}\u201D already has a popup with the ID {id}. Edit it there, or change this ID to add this one too.","editor.library_generated":"The library is generated by Home Assistant. Take control of that dashboard to add popups.","editor.library_error":"Not added to the library: {error}","editor.library_dashboard":"More-info popups","editor.entity":"Entity","editor.entity_helper":"Optional. Enables the history, settings and menu buttons of the native header.","editor.name":"Title","editor.icon":"Icon","editor.breadcrumb":"Breadcrumb","editor.breadcrumb_helper":"Text above the title. Type your own text or pick an option.","editor.breadcrumb.auto":"Area and device (automatic)","editor.breadcrumb.none":"None","editor.mode":"Presentation","editor.mode.auto":"Automatic (like Home Assistant)","editor.mode.dialog":"Centered dialog","editor.mode.bottom_sheet":"Bottom sheet","editor.mode.top_sheet":"Top sheet (drops from the top)","editor.width":"Width","editor.width.small":"Small","editor.width.medium":"Medium (default)","editor.width.large":"Large","editor.width.full":"Full width","editor.width.custom":"Custom","editor.custom_width":"Custom width","editor.height":"Height","editor.height.native":"Like the native more-info","editor.height.auto":"Fit content","editor.height.custom":"Custom","editor.min_height":"Minimum height","editor.max_height":"Maximum height","editor.length_helper":"CSS length, for example 720px, 80vh or 90%","editor.column_span":"Grid width (sections)","editor.column_span_helper":"1 = 12 columns like a dashboard section; 2 = 24 columns.","editor.layout":"Layout","editor.layout.single":"One zone","editor.layout.zones":"Header, main and footer","editor.layout_helper":"With three zones the header and footer stay pinned and the main zone takes the free height (and scrolls).","editor.zone.header":"Header","editor.zone.header_hint":"Pinned at the top","editor.zone.main":"Main","editor.zone.main_hint":"Takes the free height and scrolls","editor.zone.footer":"Footer","editor.zone.footer_hint":"Pinned at the bottom","editor.vertical_align":"Vertical alignment","editor.vertical_align.top":"Top","editor.vertical_align.center":"Center","editor.vertical_align.bottom":"Bottom","editor.horizontal_align":"Horizontal alignment","editor.horizontal_align.left":"Left","editor.horizontal_align.center":"Center","editor.horizontal_align.right":"Right","editor.horizontal_align_helper":"For rows narrower than the grid (cards with fewer columns in Layout).","editor.card_borders":"Show card borders","editor.show_header_actions":"Show history, settings and menu","editor.replace_more_info":"Replace the entity's more-info","editor.replace_more_info_helper":"Opening the entity, or any entity matched below, from any card shows this popup instead.","editor.match":"Also for these entities (template popup)","editor.match_integration":"Integration","editor.match_domain":"Domain","editor.entity_glob":"Entity ID pattern","editor.entity_glob_helper":"For example light.wled_* (* matches any text). An entity must pass all the filters you set, from the integration to this one.","editor.match_entities":"Entities","editor.match_entities_helper":"Always included, whatever the filters say.","editor.match_label":"Label","editor.match_area":"Area","editor.match_exclude":"Except these entities","editor.match_exclude_glob":"Except entity ID patterns","editor.match_exclude_glob_helper":"Separated by commas.","editor.no_match":"No entity passes the filters of this popup.","editor.sample":"Example entity","editor.sample_helper":"The cards below are shown with it. The popup is for {count} entities and opens with the one you tap.","editor.sample_helper_one":"The cards below are shown with it. No other entity matches for now.","editor.sample_note":"{name} is only the example: the card uses the entity that is opened.","editor.fixed_note":"This card always shows {name}.","editor.follow_entity":"Use the entity that is opened","editor.this_entity":"The entity that is opened","editor.this_entity_example":"For example {name}","editor.nested_more_info":"Entities opened from inside the popup","editor.nested_more_info.inline":"Inside this popup, with their own popup if they have one","editor.nested_more_info.native":"Inside this popup, always with Home Assistant's controls","editor.nested_more_info.dialog":"Open a separate dialog","editor.dismissable":"Close with Esc, outside click or swipe","editor.auto_close":"Close automatically after inactivity","editor.keep_alive":"Keep cards loaded while closed (faster reopen)","editor.test_popup":"Test popup","editor.add_card":"Add card","editor.edit_card":"Edit card","editor.back":"Back","editor.empty":"This popup has no cards yet.","editor.undo":"Undo","editor.card_deleted":"Card deleted","editor.card_cut":"Card cut","editor.popup_id_invalid":'Use lowercase letters, digits, "_" and "-" only.',"state_card.name":"More-info state","state_card.description":"State header and the big control of a native more-info dialog.","controls_card.name":"More-info controls","controls_card.description":"Row of more-info chips: selects, toggles, numbers and actions.","controls.empty":"Add controls in the editor.","controls.entity":"Entity","controls.control":"Main control","controls.control.auto":"Automatic (like Home Assistant)","controls.control.none":"None","controls.control.toggle":"Toggle","controls.control.brightness":"Brightness slider","controls.control.fan_speed":"Fan speed","controls.control.position":"Cover position","controls.control.tilt":"Cover tilt","controls.control.cover_toggle":"Cover toggle","controls.control.cover_buttons":"Cover buttons","controls.control.valve_position":"Valve position","controls.control.valve_toggle":"Valve toggle","controls.control.valve_buttons":"Valve buttons","controls.control.lock":"Lock","controls.control.alarm_modes":"Alarm modes","controls.control.temperature":"Thermostat","controls.control.climate_humidity":"Climate humidity","controls.control.humidity":"Humidifier","controls.control.water_heater":"Water heater","controls.control.vacuum_status":"Vacuum status","controls.control.lawn_mower_status":"Lawn mower status","controls.control.media_player":"Media player","controls.control.remote":"Remote (clickpad and buttons)","controls.control.more_info":"Native more-info content","controls.control.script":"Script (run / cancel)","controls.control.press":"Press button","controls.control.trigger":"Trigger (momentary switch)","controls.control.push":"Push button (stateless)","controls.show_state":"Show state","controls.show_cancel":"Show Cancel","controls.show_cancel_helper":"Cancel button under a running script (trigger and push controls).","controls.show_last_changed":"Show last changed","controls.state_override":"State text","controls.state_override_helper":"Replaces the state text, and the button text of the trigger, push, press and script controls.","controls.appearance":"Appearance","controls.appearance.plain":"Plain (like more-info)","controls.appearance.card":"Card","controls.controls":"Controls","controls.type":"Type","controls.type_helper":"Automatic if empty: select for select entities or attributes, toggle, number or action.","controls.type.select":"Select","controls.type.toggle":"Toggle","controls.type.number":"Number","controls.type.button":"Button (icon)","controls.type.action":"Action","controls.attribute":"Attribute","controls.attribute_helper":"Options shown in the select (effect, preset mode, fan speed\u2026).","controls.attribute.state":"State (on / off)","controls.attribute.effect":"Effect","controls.attribute.preset_mode":"Preset mode","controls.attribute.fan_mode":"Fan mode","controls.attribute.swing_mode":"Swing mode","controls.attribute.swing_horizontal_mode":"Horizontal swing mode","controls.attribute.hvac_mode":"HVAC mode","controls.attribute.fan_speed":"Fan speed (vacuum)","controls.attribute.mode":"Mode","controls.attribute.direction":"Direction","controls.attribute.oscillating":"Oscillating","controls.attribute.operation_mode":"Operation mode","controls.attribute.away_mode":"Away mode","controls.attribute.source":"Source","controls.attribute.sound_mode":"Sound mode","controls.name":"Name","controls.icon":"Icon","controls.icon_off":"Icon when off","controls.icon_helper":"Replaces the entity icon of the toggle, trigger and push button (for the toggle, the on icon).","controls.color":"Color","controls.color_helper":"Color of the control while active (any CSS color or a theme color).","controls.color_off":"Color when off","controls.button_layout":"Push button shape","controls.button_layout_helper":"Only for the push button control.","controls.button_layout.vertical":"Vertical (like the toggle)","controls.button_layout.horizontal":"Horizontal","controls.button_layout.square":"Square","controls.button_layout.circle":"Circle","controls.remote":"Remote","controls.remote_helper":"Media players: automatic finds the remote of the device, none hides it. Pick a remote, or the media player whose remote to use (for universal or group media players).","controls.remote.auto":"Automatic","controls.remote.none":"None","controls.remote_keys_section":"Remote keys","controls.remote_profile":"Key preset","controls.remote_profile_helper":"What the keys send. Automatic picks the preset of the remote's integration.","controls.remote_profile.auto":"Automatic","controls.remote_profile.auto_detected":"Automatic ({preset})","controls.remote_profile.auto_missing":"Automatic: no preset for {integration}","controls.remote_profile.none":"None (keys from YAML)","controls.remote_profile.apple_tv":"Apple TV","controls.remote_profile.samsungtv":"Samsung Smart TV","controls.remote_profile.androidtv_remote":"Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast with Google TV)","controls.remote_profile.androidtv":"Android Debug Bridge (Fire TV, Android TV)","controls.remote_profile.roku":"Roku","controls.remote_profile.webostv":"LG webOS TV","controls.remote_device":"Remote device","controls.remote_device_helper":"Device every command goes to: a Harmony hub device, or the device of Broadlink learned commands.","controls.remote_keys":"Keys set in YAML","controls.audio_entity":"Audio entity","controls.audio_entity_helper":"Remote view: media player that takes the volume and mute (an AVR or sound system). Empty: the remote sends them.","controls.remote_view":"Media player opens on","controls.remote_view.now_playing":"Now playing","controls.remote_view.remote":"Remote","controls.haptics":"Haptic feedback","controls.haptics_helper":"Vibration of the remote keys and gestures.","controls.seek_color":"Seek slider color","controls.seek_color_helper":"Remote view: the theme color, the dominant color of the cover, or type a color.","controls.seek_color.theme":"Theme","controls.seek_color.art":"Cover art","controls.options":"Options","controls.options_helper":"Optional: which options to show and in which order.","controls.value":"Secondary text","controls.value_helper":"Defaults to the entity state.","controls.tap_action":"Tap action","controls.show_arrow":"Show arrow","controls.show_arrow_helper":"The \u203A chevron of chips that open another view.","controls.perform_action":"Custom action","controls.perform_action_helper":"domain.action that receives the value instead of the entity's own action, e.g. script.turn_on.","controls.data_key":"Value field","controls.data_key_helper":"Field of the custom action that receives the value, e.g. effect.","controls.min":"Minimum","controls.min_helper":"Replaces the minimum of the entity.","controls.max":"Maximum","controls.max_helper":"Replaces the maximum of the entity.","controls.step":"Step","controls.visibility":"Visibility","controls.visibility_helper":"Shown only when these conditions are met: the same list as a card's Visibility tab, in YAML.","controls.item_visibility_helper":"The control shows only when these conditions are met, like a card with its Visibility tab.","controls.step_helper":"Replaces the step of the entity.","controls.item_color_helper":"Icon color (any CSS color or a theme color); for a toggle, only while it is on.","controls.item_icon_helper":"Replaces the icon of the entity or attribute.","controls.wrap":"Wrap on phones","controls.wrap_helper":"Chips go to new rows instead of scrolling sideways (Home Assistant scrolls).","remote.view.now_playing":"Now playing","remote.view.remote":"Remote","remote.clickpad":"Clickpad","remote.home":"TV","remote.home_screen":"Home","remote.no_preset":"{integration} has no key preset. Choose a key preset in the card options, or set the keys in YAML (remote_keys).","remote.no_keys":"The clickpad has no keys. Set them in YAML (remote_keys), or choose a key preset.","remote.missing_device":"{integration} needs the device to control: set the remote device (remote_device).","remote.not_found":"No remote found for this entity."};var S9={"card.name":"Popup more-info","card.description":"Un contenedor que se muestra como el popup more-info nativo, con una rejilla de tarjetas como una secci\xF3n.","card.cards_count":"{count} tarjetas","card.cards_count_one":"1 tarjeta","card.hidden_hint":"Oculta en el dashboard \xB7 se abre con #{id}","card.library_hint":"Se abre con #{id} desde cualquier dashboard","card.scope_dashboard":"Este dashboard","card.overrides_library":"Reemplaza al de la biblioteca","card.duplicate_id":"ID repetido","card.missing_elements":"A esta versi\xF3n de Home Assistant le faltan elementos que el popup necesita. Revisa la consola del navegador.","card.unsupported_version":"More-info popup card requiere Home Assistant {version} o superior.","dialog.entity_controls":"Controles de la entidad","dialog.edit_popup":"Editar popup","editor.tab.cards":"Tarjetas","editor.tab.popup":"Popup","editor.section.general":"General","editor.section.appearance":"Apariencia","editor.section.zones":"Zonas","editor.section.behavior":"Comportamiento","editor.popup_id":"ID del popup","editor.popup_id_helper":"\xC1brelo con una acci\xF3n Navegar a #{id}","editor.scope":"D\xF3nde funciona","editor.scope_helper":"Si varios popups sirven para una entidad, gana el m\xE1s cercano: el de la vista, el del dashboard y, al final, el de todos los dashboards.","editor.scope_library_helper":"Este dashboard es la biblioteca de popups: los suyos se abren desde cualquier dashboard.","editor.scope.view":"En esta vista","editor.scope.dashboard":"En todo este dashboard","editor.scope.library":"En todos los dashboards","editor.library_title":"Popups para todos los dashboards","editor.library_add_text":"Van en su propio dashboard, \xAB{title}\xBB ({url}). A\xF1ade este ah\xED y despu\xE9s cancela o elimina esta tarjeta: guardada aqu\xED no sirve para los dem\xE1s dashboards.","editor.library_yaml":"Van en su propio dashboard, \xAB{title}\xBB ({url}), que est\xE1 en YAML: copia el c\xF3digo de esta tarjeta en su archivo.","editor.library_add":"A\xF1adir a la biblioteca","editor.library_added":"A\xF1adido a \xAB{title}\xBB: ya se abre desde cualquier dashboard. Cancela o elimina esta tarjeta, que lo reemplazar\xEDa aqu\xED.","editor.library_repeated":"\xAB{title}\xBB ya tiene un popup con el ID {id}. Ed\xEDtalo ah\xED, o cambia este ID para a\xF1adir tambi\xE9n este.","editor.library_generated":"Home Assistant genera la biblioteca autom\xE1ticamente. Toma el control de ese dashboard para a\xF1adir popups.","editor.library_error":"No se a\xF1adi\xF3 a la biblioteca: {error}","editor.library_dashboard":"Popups more-info","editor.entity":"Entidad","editor.entity_helper":"Opcional. Habilita los botones de historial, ajustes y men\xFA de la cabecera nativa.","editor.name":"T\xEDtulo","editor.icon":"Icono","editor.breadcrumb":"Ruta","editor.breadcrumb_helper":"Texto sobre el t\xEDtulo. Escribe el tuyo o elige una opci\xF3n.","editor.breadcrumb.auto":"\xC1rea y dispositivo (autom\xE1tico)","editor.breadcrumb.none":"Ninguna","editor.mode":"Presentaci\xF3n","editor.mode.auto":"Autom\xE1tica (como Home Assistant)","editor.mode.dialog":"Di\xE1logo centrado","editor.mode.bottom_sheet":"Hoja inferior deslizante","editor.mode.top_sheet":"Hoja superior (cae desde arriba)","editor.width":"Ancho","editor.width.small":"Peque\xF1o","editor.width.medium":"Mediano (por defecto)","editor.width.large":"Grande","editor.width.full":"Ancho completo","editor.width.custom":"Personalizado","editor.custom_width":"Ancho personalizado","editor.height":"Alto","editor.height.native":"Como el more-info nativo","editor.height.auto":"Ajustar al contenido","editor.height.custom":"Personalizado","editor.min_height":"Alto m\xEDnimo","editor.max_height":"Alto m\xE1ximo","editor.length_helper":"Longitud CSS, por ejemplo 720px, 80vh o 90%","editor.column_span":"Ancho de la rejilla (secciones)","editor.column_span_helper":"1 = 12 columnas como una secci\xF3n del dashboard; 2 = 24 columnas.","editor.layout":"Distribuci\xF3n","editor.layout.single":"Una zona","editor.layout.zones":"Cabecera, centro y pie","editor.layout_helper":"Con tres zonas la cabecera y el pie quedan fijos y el centro ocupa el alto libre (y hace scroll).","editor.zone.header":"Cabecera","editor.zone.header_hint":"Fija arriba","editor.zone.main":"Centro","editor.zone.main_hint":"Ocupa el alto libre y hace scroll","editor.zone.footer":"Pie","editor.zone.footer_hint":"Fijo abajo","editor.vertical_align":"Alineaci\xF3n vertical","editor.vertical_align.top":"Arriba","editor.vertical_align.center":"Centro","editor.vertical_align.bottom":"Abajo","editor.horizontal_align":"Alineaci\xF3n horizontal","editor.horizontal_align.left":"Izquierda","editor.horizontal_align.center":"Centro","editor.horizontal_align.right":"Derecha","editor.horizontal_align_helper":"Para filas m\xE1s estrechas que la rejilla (tarjetas con menos columnas en Dise\xF1o).","editor.card_borders":"Mostrar bordes de las tarjetas","editor.show_header_actions":"Mostrar historial, ajustes y men\xFA","editor.replace_more_info":"Reemplazar el more-info de la entidad","editor.replace_more_info_helper":"Al abrir la entidad, o cualquier entidad que coincida abajo, desde cualquier tarjeta se muestra este popup.","editor.match":"Tambi\xE9n para estas entidades (popup plantilla)","editor.match_integration":"Integraci\xF3n","editor.match_domain":"Dominio","editor.entity_glob":"Patr\xF3n de ID de entidad","editor.entity_glob_helper":"Por ejemplo light.wled_* (* coincide con cualquier texto). La entidad debe cumplir todos los filtros que pongas, desde la integraci\xF3n hasta este.","editor.match_entities":"Entidades","editor.match_entities_helper":"Siempre incluidas, digan lo que digan los filtros.","editor.match_label":"Etiqueta","editor.match_area":"\xC1rea","editor.match_exclude":"Excepto estas entidades","editor.match_exclude_glob":"Excepto patrones de ID de entidad","editor.match_exclude_glob_helper":"Separados por comas.","editor.no_match":"Ninguna entidad cumple los filtros de este popup.","editor.sample":"Entidad de ejemplo","editor.sample_helper":"Las tarjetas de abajo se muestran con ella. El popup sirve para {count} entidades y se abre con la que toques.","editor.sample_helper_one":"Las tarjetas de abajo se muestran con ella. Por ahora no coincide ninguna otra entidad.","editor.sample_note":"{name} es solo el ejemplo: la tarjeta usa la entidad que se abra.","editor.fixed_note":"Esta tarjeta siempre muestra {name}.","editor.follow_entity":"Usar la entidad que se abra","editor.this_entity":"La entidad que se abra","editor.this_entity_example":"Por ejemplo {name}","editor.nested_more_info":"Entidades abiertas desde dentro del popup","editor.nested_more_info.inline":"Dentro de este popup, con su propio popup si lo tienen","editor.nested_more_info.native":"Dentro de este popup, siempre con los controles de Home Assistant","editor.nested_more_info.dialog":"Abrir un di\xE1logo aparte","editor.dismissable":"Cerrar con Esc, clic fuera o deslizando","editor.auto_close":"Cerrar autom\xE1ticamente tras inactividad","editor.keep_alive":"Mantener las tarjetas cargadas al cerrar (reapertura m\xE1s r\xE1pida)","editor.test_popup":"Probar popup","editor.add_card":"A\xF1adir tarjeta","editor.edit_card":"Editar tarjeta","editor.back":"Volver","editor.empty":"Este popup a\xFAn no tiene tarjetas.","editor.undo":"Deshacer","editor.card_deleted":"Tarjeta eliminada","editor.card_cut":"Tarjeta cortada","editor.popup_id_invalid":'Usa solo min\xFAsculas, n\xFAmeros, "_" y "-".',"state_card.name":"Estado more-info","state_card.description":"Cabecera de estado y control grande de un more-info nativo.","controls_card.name":"Controles more-info","controls_card.description":"Fila de chips del more-info: selectores, interruptores, n\xFAmeros y acciones.","controls.empty":"A\xF1ade controles en el editor.","controls.entity":"Entidad","controls.control":"Control principal","controls.control.auto":"Autom\xE1tico (como Home Assistant)","controls.control.none":"Ninguno","controls.control.toggle":"Interruptor","controls.control.brightness":"Control de brillo","controls.control.fan_speed":"Velocidad del ventilador","controls.control.position":"Posici\xF3n de la persiana","controls.control.tilt":"Inclinaci\xF3n de la persiana","controls.control.cover_toggle":"Interruptor de persiana","controls.control.cover_buttons":"Botones de persiana","controls.control.valve_position":"Posici\xF3n de la v\xE1lvula","controls.control.valve_toggle":"Interruptor de v\xE1lvula","controls.control.valve_buttons":"Botones de v\xE1lvula","controls.control.lock":"Cerradura","controls.control.alarm_modes":"Modos de alarma","controls.control.temperature":"Termostato","controls.control.climate_humidity":"Humedad del clima","controls.control.humidity":"Humidificador","controls.control.water_heater":"Calentador de agua","controls.control.vacuum_status":"Estado de la aspiradora","controls.control.lawn_mower_status":"Estado del cortac\xE9sped","controls.control.media_player":"Reproductor multimedia","controls.control.remote":"Control remoto (clickpad y botones)","controls.control.more_info":"Contenido nativo de more-info","controls.control.script":"Script (ejecutar / cancelar)","controls.control.press":"Bot\xF3n de pulsar","controls.control.trigger":"Disparador (interruptor moment\xE1neo)","controls.control.push":"Pulsador (sin estado)","controls.show_state":"Mostrar estado","controls.show_cancel":"Mostrar Cancelar","controls.show_cancel_helper":"Bot\xF3n Cancelar bajo un script en ejecuci\xF3n (controles disparador y pulsador).","controls.show_last_changed":"Mostrar \xFAltimo cambio","controls.state_override":"Texto del estado","controls.state_override_helper":"Reemplaza el texto del estado y el texto del bot\xF3n de los controles trigger, push, press y script.","controls.appearance":"Apariencia","controls.appearance.plain":"Sin marco (como more-info)","controls.appearance.card":"Tarjeta","controls.controls":"Controles","controls.type":"Tipo","controls.type_helper":"Autom\xE1tico si se deja vac\xEDo: selector para entidades select o atributos, interruptor, n\xFAmero o acci\xF3n.","controls.type.select":"Selector","controls.type.toggle":"Interruptor","controls.type.number":"N\xFAmero","controls.type.button":"Bot\xF3n (icono)","controls.type.action":"Acci\xF3n","controls.attribute":"Atributo","controls.attribute_helper":"Opciones del selector (efecto, modo predefinido, velocidad\u2026).","controls.attribute.state":"Estado (encendido / apagado)","controls.attribute.effect":"Efecto","controls.attribute.preset_mode":"Modo predefinido","controls.attribute.fan_mode":"Modo del ventilador","controls.attribute.swing_mode":"Oscilaci\xF3n","controls.attribute.swing_horizontal_mode":"Oscilaci\xF3n horizontal","controls.attribute.hvac_mode":"Modo HVAC","controls.attribute.fan_speed":"Potencia de succi\xF3n (aspiradora)","controls.attribute.mode":"Modo","controls.attribute.direction":"Direcci\xF3n","controls.attribute.oscillating":"Oscilaci\xF3n (s\xED / no)","controls.attribute.operation_mode":"Modo de funcionamiento","controls.attribute.away_mode":"Modo ausente","controls.attribute.source":"Fuente","controls.attribute.sound_mode":"Modo de sonido","controls.name":"Nombre","controls.icon":"Icono","controls.icon_off":"Icono apagado","controls.icon_helper":"Reemplaza el icono de la entidad en el interruptor, el disparador y el pulsador (en el interruptor, el icono de encendido).","controls.color":"Color","controls.color_helper":"Color del control mientras est\xE1 activo (cualquier color CSS o del tema).","controls.color_off":"Color apagado","controls.button_layout":"Forma del pulsador","controls.button_layout_helper":"Solo para el control de pulsador.","controls.button_layout.vertical":"Vertical (como el interruptor)","controls.button_layout.horizontal":"Horizontal","controls.button_layout.square":"Cuadrado","controls.button_layout.circle":"Circular","controls.remote":"Control remoto","controls.remote_helper":"Reproductores: autom\xE1tico busca el control remoto del dispositivo, ninguno lo oculta. Elige un remote, o el reproductor cuyo control remoto usar (para reproductores universal o de grupo).","controls.remote.auto":"Autom\xE1tico","controls.remote.none":"Ninguno","controls.audio_entity":"Entidad de audio","controls.audio_entity_helper":"Vista Remoto: reproductor que recibe el volumen y el silencio (un AVR o sistema de sonido). Vac\xEDo: los env\xEDa el control remoto.","controls.remote_keys_section":"Teclas del control remoto","controls.remote_profile":"Preset de teclas","controls.remote_profile_helper":"Qu\xE9 env\xEDan las teclas. Autom\xE1tico usa el preset de la integraci\xF3n del control remoto.","controls.remote_profile.auto":"Autom\xE1tico","controls.remote_profile.auto_detected":"Autom\xE1tico ({preset})","controls.remote_profile.auto_missing":"Autom\xE1tico: sin preset para {integration}","controls.remote_profile.none":"Ninguno (teclas en YAML)","controls.remote_profile.apple_tv":"Apple TV","controls.remote_profile.samsungtv":"Samsung Smart TV","controls.remote_profile.androidtv_remote":"Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast con Google TV)","controls.remote_profile.androidtv":"Android Debug Bridge (Fire TV, Android TV)","controls.remote_profile.roku":"Roku","controls.remote_profile.webostv":"LG webOS TV","controls.remote_device":"Dispositivo del control","controls.remote_device_helper":"Dispositivo al que va cada comando: un dispositivo del hub Harmony, o el de los comandos aprendidos de Broadlink.","controls.remote_keys":"Teclas definidas en YAML","controls.remote_view":"El reproductor abre en","controls.remote_view.now_playing":"Reproduciendo","controls.remote_view.remote":"Remoto","controls.haptics":"Respuesta h\xE1ptica","controls.haptics_helper":"Vibraci\xF3n de las teclas y gestos del remoto.","controls.seek_color":"Color del slider de avance","controls.seek_color_helper":"Vista Remoto: el color del tema, el color dominante de la car\xE1tula, o escribe un color.","controls.seek_color.theme":"Tema","controls.seek_color.art":"Car\xE1tula","controls.options":"Opciones","controls.options_helper":"Opcional: qu\xE9 opciones mostrar y en qu\xE9 orden.","controls.value":"Texto secundario","controls.value_helper":"Por defecto, el estado de la entidad.","controls.tap_action":"Acci\xF3n al pulsar","controls.show_arrow":"Mostrar flecha","controls.show_arrow_helper":"La flecha \u203A de los chips que abren otra vista.","controls.perform_action":"Acci\xF3n personalizada","controls.perform_action_helper":"domain.action que recibe el valor en lugar de la acci\xF3n propia de la entidad, p. ej. script.turn_on.","controls.data_key":"Campo del valor","controls.data_key_helper":"Campo de la acci\xF3n personalizada que recibe el valor, p. ej. effect.","controls.min":"M\xEDnimo","controls.min_helper":"Reemplaza el m\xEDnimo de la entidad.","controls.max":"M\xE1ximo","controls.max_helper":"Reemplaza el m\xE1ximo de la entidad.","controls.step":"Paso","controls.visibility":"Visibilidad","controls.visibility_helper":"Se muestra solo cuando se cumplen estas condiciones: la misma lista que la pesta\xF1a Visibilidad de una tarjeta, en YAML.","controls.item_visibility_helper":"El control se muestra solo cuando se cumplen estas condiciones, igual que una tarjeta con su pesta\xF1a Visibilidad.","controls.step_helper":"Reemplaza el paso de la entidad.","controls.item_color_helper":"Color del \xEDcono (cualquier color CSS o del tema); en un toggle, solo mientras est\xE1 encendido.","controls.item_icon_helper":"Reemplaza el \xEDcono de la entidad o del atributo.","controls.wrap":"Saltar de l\xEDnea en m\xF3vil","controls.wrap_helper":"Los chips bajan de l\xEDnea en lugar de desplazarse de lado (Home Assistant los desplaza).","remote.view.now_playing":"Reproduciendo","remote.view.remote":"Remoto","remote.clickpad":"Clickpad","remote.home":"TV","remote.home_screen":"Inicio","remote.no_preset":"{integration} no tiene preset de teclas. Elige un preset en las opciones de la card, o define las teclas en YAML (remote_keys).","remote.no_keys":"El clickpad no tiene teclas. Def\xEDnelas en YAML (remote_keys) o elige un preset de teclas.","remote.missing_device":"{integration} necesita el dispositivo a controlar: define el dispositivo del control (remote_device).","remote.not_found":"No se encontr\xF3 un control remoto para esta entidad."};var f9={en:n3,es:S9},l=(L,V,C)=>{let H=L?.language??(typeof document<"u"&&document.documentElement.lang||"en"),e=H.split("-")[0],t=f9[H]?.[V]??f9[e]?.[V]??n3[V];if(C)for(let[r,o]of Object.entries(C))t=t.replace(`{${r}}`,String(o));return t};var{I:it}=I4;var qH={},g9=(L,V=qH)=>L._$AH=V;var d3=q1(class extends g1{constructor(){super(...arguments),this.key=d}render(L,V){return this.key=L,V}update(L,[V,C]){return V!==this.key&&(g9(L),this.key=V),C}});var d5=(L,V)=>{O(L,"hass-action",{config:{tap_action:{action:"navigate",navigation_path:V}},action:"tap"})};var o1="this",b9=new Set(["entity","entity_id"]),O9=new Set(["entities","entity_id"]),YH=100,jH=10,XH=5,_9=new Map,w9=L=>{let V=_9.get(L);if(!V){let C=L.split("").map(H=>H==="*"?".*":H==="?"?".":H.replace(/[.+^${}()|[\]\\]/g,"\\$&")).join("");V=new RegExp(`^${C}$`),_9.set(L,V)}return V},$1=L=>L===void 0?[]:Array.isArray(L)?L:[L],JH=(L,V)=>$1(L.exclude).some(C=>w9(C).test(V)),CV=(L,V,C)=>{let H=C?.entities?.[V],e=H?.device_id?C?.devices?.[H.device_id]:void 0,t=[],r=(n,A=1)=>t.push({passes:n,weight:A});L.integration!==void 0&&r(H?.platform===L.integration),L.domain!==void 0&&r(V.split(".")[0]===L.domain),L.entity_glob!==void 0&&r(w9(L.entity_glob).test(V));let o=$1(L.area);if(o.length){let n=H?.area_id||e?.area_id;r(!!n&&o.includes(n))}let i=$1(L.label);return i.length&&r([...H?.labels??[],...e?.labels??[]].some(n=>i.includes(n)),XH),t},s3=(L,V,C)=>{if(!L.replace_more_info)return-1;if(L.entity===V)return YH;let H=L.match;if(!H||JH(H,V))return-1;if(H.entities?.includes(V))return jH;let e=CV(H,V,C);return e.length&&e.every(t=>t.passes)?e.reduce((t,r)=>t+r.weight,0):-1},k9=(L,V)=>Object.keys(V.states).filter(C=>s3(L,C,V)>0),A5=(L,V,C,H)=>L===C&&b9.has(V)?H:Array.isArray(L)?L.map(e=>e===C&&O9.has(V)?H:A5(e,"",C,H)):L&&typeof L=="object"?Object.fromEntries(Object.entries(L).map(([e,t])=>[e,A5(t,e,C,H)])):L,y1=(L,V,C="")=>L===V?b9.has(C):Array.isArray(L)?L.some(H=>H===V&&O9.has(C)||y1(H,V)):!!(L&&typeof L=="object"&&Object.entries(L).some(([H,e])=>y1(e,V,H))),C2=(L,V)=>A5(L,"",o1,V),s5=(L,V)=>A5(L,"",V,o1),y9=(L,V)=>V?C2(L,V):L,b1=(L,V)=>{let C=V??L.entity,H=e=>e?.cards?{...e,cards:y9(e.cards,C)}:e;return{...L,entity:C,cards:y9(L.cards,C),header:H(L.header),footer:H(L.footer)}},A3=L=>/[*?]/.test(L),T9=L=>L.split(",").map(V=>V.trim()).filter(Boolean),P9=(L,V)=>{let C={...L};L.label!==void 0&&(C.label=$1(L.label)),L.area!==void 0&&(C.area=$1(L.area));let H=$1(L.exclude);if(V!==void 0){let e=T9(V),t=H.slice(0,H.length-e.length),r=e.every((o,i)=>H[t.length+i]===o);if(H.length>=e.length&&r&&!t.some(o=>A3(o)))return{...C,exclude:t,exclude_glob:V}}if(L.exclude!==void 0){C.exclude=H.filter(t=>!A3(t));let e=H.filter(A3);e.length&&(C.exclude_glob=e.join(", "))}return C},E9=L=>{if(!L||typeof L!="object")return;let{exclude_glob:V,...C}=L;V&&(C.exclude=[...$1(C.exclude),...T9(V)]);let H=Object.entries(C).filter(([,e])=>e!=null&&e!==""&&!(Array.isArray(e)&&!e.length));return H.length?Object.fromEntries(H):void 0};var HV=new Set(["primary","accent","red","pink","purple","deep-purple","indigo","blue","light-blue","cyan","teal","green","light-green","lime","yellow","amber","orange","deep-orange","brown","light-grey","grey","dark-grey","blue-grey","black","white","disabled"]),f2=L=>HV.has(L)?`var(--${L}-color)`:L,VV=["off","unavailable","unknown","idle","standby","closed","locked","disarmed","docked","not_home"],LV=L=>!VV.includes(L.state),B9=(L,V,C)=>{let H={},e=x(L.entity_id),t=L.state.toLowerCase().replace(/[^a-z0-9]+/g,"_"),r=L.attributes.device_class,o=(i,n)=>{if(!i)return;let A=f2(i),[s,u]=n?["on","active"]:["off","inactive"];H[`--state-${u}-color`]=A,H[`--state-${e}-${u}-color`]=A,H[`--state-${e}-${s}-color`]=A,LV(L)===n&&(H[`--state-${e}-${t}-color`]=A,r&&(H[`--state-${e}-${r}-${t}-color`]=A))};return o(V,!0),o(C,!1),H};var l3="more-info-popup-visibility-probe",p3=class extends HTMLElement{setConfig(){}getCardSize(){return 0}};customElements.get(l3)||customElements.define(l3,p3);var eV=8e3,H2=class{constructor(V,C,H){this._onChange=H;this.ready=this._create(V,C)}_onChange;_card;_visible=!0;_hass;_stopped=!1;ready;get visible(){return this._visible}set hass(V){this._hass=V,this._card&&V&&(this._card.hass=V)}stop(){this._stopped=!0,this._card?.remove(),this._card=void 0}async _create(V,C){try{let H=await window.loadCardHelpers?.();if(!H?.createCardElement||this._stopped)return;let e=H.createCardElement({type:"conditional",conditions:V,card:{type:`custom:${l3}`}});if(!await Promise.race([customElements.whenDefined(e.localName).then(()=>!0),new Promise(r=>setTimeout(()=>r(!1),eV))])||this._stopped||e.localName!=="hui-conditional-card")return;e.addEventListener("card-visibility-changed",r=>{r.stopPropagation(),this._update()}),this._card=e,this._hass&&(e.hass=this._hass),C.appendChild(e),await e.updateComplete,this._update()}catch(H){console.warn("[more-info-popup-card] Visibility not available",H)}}_update(){let V=!this._card?.hidden;V!==this._visible&&(this._visible=V,this._onChange(V))}},R9=(L,V)=>{if(!L||!V)return L;let C=V.map(t=>({key:JSON.stringify(t),condition:t,used:!1})),H=L.map(t=>{let r=JSON.stringify(t),o=C.find(i=>!i.used&&i.key===r);return o?(o.used=!0,o.condition):t});return H.length===V.length&&H.every((t,r)=>t===V[r])?V:H};var c3=L=>V=>(V.attributes[L]??[]).map(String),m3=L=>V=>{let C=V.attributes[L];return C==null?void 0:String(C)},A1=(L,V,C,H)=>({options:c3(L),value:m3(V),service:e=>[x(e.entity_id),C],data:e=>({[V]:e}),icon:H}),tV=(L,V,C,H)=>({optionIcons:{true:C,false:H},options:()=>["true","false"],value:e=>e.attributes[L]==null?void 0:String(!!e.attributes[L]),service:e=>[x(e.entity_id),V],data:e=>({[L]:e==="true"}),icon:C}),g2={effect:{...A1("effect_list","effect","turn_on",z7)},preset_mode:A1("preset_modes","preset_mode","set_preset_mode",K1),fan_mode:A1("fan_modes","fan_mode","set_fan_mode",a2),swing_mode:A1("swing_modes","swing_mode","set_swing_mode",R2),swing_horizontal_mode:A1("swing_horizontal_modes","swing_horizontal_mode","set_swing_horizontal_mode",R2),hvac_mode:{options:c3("hvac_modes"),value:L=>L.state,service:()=>["climate","set_hvac_mode"],data:L=>({hvac_mode:L}),icon:v4,formatAsState:!0},fan_speed:{...A1("fan_speed_list","fan_speed","set_fan_speed",a2),attributeIcons:!1},mode:A1("available_modes","mode","set_mode",K1),direction:{options:()=>["forward","reverse"],value:m3("direction"),service:()=>["fan","set_direction"],data:L=>({direction:L}),icon:l4},oscillating:tV("oscillating","oscillate",R2,R7),operation_mode:A1("operation_list","operation_mode","set_operation_mode",f4),away_mode:{options:()=>["on","off"],value:m3("away_mode"),service:()=>["water_heater","set_away_mode"],data:L=>({away_mode:L==="on"}),icon:W5,optionIcons:{on:W5,off:P7}},source:{...A1("source_list","source","select_source",L4),attributeIcons:!1},sound_mode:{...A1("sound_mode_list","sound_mode","select_sound_mode",o4),attributeIcons:!1}},l5={options:c3("options"),value:L=>L.state,service:L=>[x(L.entity_id),"select_option"],data:L=>({option:L}),icon:K1,formatAsState:!0},F9={options:()=>["off","on"],value:L=>L.state,service:L=>[x(L.entity_id),"toggle"],data:()=>({}),icon:T1,formatAsState:!0},V2=["select","input_select"],$9=["number","input_number"],D9=["switch","input_boolean","light","fan","siren","automation","script","group","media_player","humidifier","climate","water_heater","remote","valve","cover","lock"];var p5=(L,V)=>["navigate","more-info"].includes((L.tap_action??{action:V?"more-info":"none"}).action),N9={button:"button.press",input_button:"input_button.press",scene:"scene.turn_on",script:"script.turn_on"},I9=["off","closed","locked","unavailable","unknown","idle","standby","paused","docked"],z9=600,v1=L=>{if(L.type)return L.type;if(L.attribute)return"select";let V=L.entity?x(L.entity):"";return V2.includes(V)?"select":$9.includes(V)?"number":D9.includes(V)?"toggle":"action"},W9=L=>L?.map(V=>typeof V=="string"?{value:V}:{...V,value:String(V.value)}),v3=L=>{let[V,C]=L.split(".",2);return[V,C]};var D1=async(L,V)=>{if(V.every(r1))return!0;try{(await window.loadCardHelpers?.())?.importMoreInfoControl?.(L)}catch(H){console.warn("[more-info-popup-card] Could not load",L,H)}return(await Promise.all(V.map(H=>Y(H,8e3)))).every(Boolean)},m5=["light",["ha-more-info-control-select-container","ha-control-select-menu"]];var G9=L=>[...L.cards,...L.header?.cards??[],...L.footer?.cards??[]],rV=L=>y1(G9(L),o1),U9=(L,V)=>{let C=L.states[V]?.state;return C!==void 0&&C!=="unavailable"},c5=(L,V)=>{let C=L.entity&&V.states[L.entity]?[L.entity]:[],H=L.match?k9(L,V).filter(e=>e!==L.entity):[];return[...C,...H.filter(e=>U9(V,e)),...H.filter(e=>!U9(V,e))]},L2=(L,V,C)=>{let H=c5(L,V);return C&&H.includes(C)?C:H[0]??L.entity},x3=(L,V)=>{let C=G9(L);return c5(L,V).filter(H=>!y1(C,H))},h3=(L,V,C)=>{if(!L.match&&!rV(L))return;let H=x3(L,V);return C&&H.includes(C)?C:H[0]},oV=["tile","button","entity","custom:more-info-state-card"],v5=(L,V)=>typeof L.entity=="string"&&(oV.includes(L.type)||x(L.entity)===x(V))?{...L,entity:o1}:L,e1,u3=new Set,K9=()=>e1,u5=L=>{e1!==L&&(e1=L,u3.forEach(V=>V()))},Q9=L=>(u3.add(L),()=>u3.delete(L)),x5=L=>e1?C2(L,e1):L,e2=(L,V)=>e1&&y1(L,o1)?s5(V(C2(L,e1)),e1):V(L),Z3=L=>{if(!e1)return{entity:{}};let V=L?.states[e1];return{entity:{extra_options:[{id:o1,primary:l(L,"editor.this_entity"),secondary:l(L,"editor.this_entity_example",{name:V?N(V):e1}),entity_id:e1}]}}};var j9=["ha-icon-button-group","ha-icon-button-toggle","light-color-rgb-picker","light-color-temp-picker","ha-more-info-light-favorite-colors"],iV={cover:["ha-icon-button-group","ha-icon-button-toggle","ha-state-control-cover-position","ha-state-control-cover-tilt-position","ha-state-control-cover-toggle","ha-state-control-cover-buttons","ha-more-info-cover-favorite-positions"],valve:["ha-icon-button-group","ha-icon-button-toggle","ha-state-control-valve-position","ha-state-control-valve-toggle","ha-state-control-valve-buttons","ha-more-info-valve-favorite-positions"],lock:["ha-control-button","ha-control-button-group","ha-state-icon"],alarm_control_panel:["ha-control-button","ha-state-icon"],siren:["ha-button","more-info-siren"],vacuum:["ha-control-button","ha-control-button-group","ha-battery-icon","ha-icon-next","ha-more-info-control-select-container","more-info-vacuum"],lawn_mower:["ha-control-button","ha-control-button-group","ha-battery-icon"]},t2={toggle:{tag:"ha-state-control-toggle",load:"switch"},brightness:{tag:"ha-state-control-light-brightness",load:"light",extraTags:j9},fan_speed:{tag:"ha-state-control-fan-speed",load:"fan",extraTags:["ha-outlined-icon-button"]},position:{tag:"ha-state-control-cover-position",load:"cover"},tilt:{tag:"ha-state-control-cover-tilt-position",load:"cover"},cover_toggle:{tag:"ha-state-control-cover-toggle",load:"cover"},cover_buttons:{tag:"ha-state-control-cover-buttons",load:"cover"},valve_position:{tag:"ha-state-control-valve-position",load:"valve"},valve_toggle:{tag:"ha-state-control-valve-toggle",load:"valve"},valve_buttons:{tag:"ha-state-control-valve-buttons",load:"valve"},lock:{tag:"ha-state-control-lock-toggle",load:"lock"},alarm_modes:{tag:"ha-state-control-alarm_control_panel-modes",load:"alarm_control_panel"},temperature:{tag:"ha-state-control-climate-temperature",load:"climate"},climate_humidity:{tag:"ha-state-control-climate-humidity",load:"climate"},humidity:{tag:"ha-state-control-humidifier-humidity",load:"humidifier"},water_heater:{tag:"ha-state-control-water_heater-temperature",load:"water_heater"},vacuum_status:{tag:"ha-state-control-vacuum-status",load:"vacuum"},lawn_mower_status:{tag:"ha-state-control-lawn_mower-status",load:"lawn_mower"},media_player:{tag:"more-info-media_player",load:"media_player"},remote:{tag:"more-info-popup-remote-control",load:"media_player",extraTags:["ha-state-icon"],inline:!0},script:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0},more_info:{tag:"more-info-content",load:"",extraTags:["state-card-content"]},press:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button"],inline:!0},trigger:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0},push:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0}},q9=["alarm_control_panel","cover","climate","conversation","fan","humidifier","input_boolean","lawn_mower","light","lock","siren","script","switch","timer","vacuum","valve","water_heater","weather","media_player"],MV=["camera","configurator"],aV=["camera","conversation","counter","date","datetime","group","image","input_datetime","input_number","input_select","input_text","number","person","remote","scene","select","sun","text","time","timer","update","weather"],nV=L=>{let V=x(L.entity_id);if(V==="group"){let C=new Set((L.attributes.entity_id??[]).map(x)),[H]=C;return C.size===1&&H!=="group"&&q9.includes(H)}return q9.includes(V)},X9=L=>!nV(L)&&!MV.includes(x(L.entity_id)),J9=["hs","xy","rgb","rgbw","rgbww"],dV=[...J9,"color_temp","brightness","white"],h5=(L,V)=>L.attributes.supported_color_modes?.some(C=>V.includes(C))??!1,S3=L=>h5(L,dV),C6=L=>h5(L,J9),H6=L=>h5(L,["color_temp"]),V6=L=>h5(L,["white"]),P=(L,V)=>((L.attributes.supported_features??0)&V)!==0,Y9=(L,V)=>((L.attributes.supported_features??0)&3)===3&&!P(L,V),f3=L=>{let V=x(L.entity_id);switch(V){case"light":return S3(L)?"brightness":"toggle";case"switch":case"input_boolean":case"siren":return"toggle";case"fan":return P(L,1)?"fan_speed":"toggle";case"cover":return P(L,4)?"position":P(L,128)?"tilt":Y9(L,120)?"cover_toggle":"cover_buttons";case"valve":return P(L,4)?"valve_position":Y9(L,8)?"valve_toggle":"valve_buttons";case"lock":return"lock";case"alarm_control_panel":return"alarm_modes";case"climate":return"temperature";case"humidifier":return"humidity";case"water_heater":return"water_heater";case"vacuum":return"vacuum_status";case"lawn_mower":return"lawn_mower_status";case"media_player":return"media_player";case"script":case"button":case"input_button":case"automation":return"trigger";default:return aV.includes(V)?"more_info":void 0}},AV=["climate","humidifier","water_heater","media_player"],O1=(L,V)=>{let C=L??"auto";if(C!=="none")return C!=="auto"?C:V?f3(V):void 0},N1=(L,V)=>!AV.includes(x(L))&&V!=="more_info"&&V!=="remote",Z5=(L,V)=>{let C=O1(L.control,V),H=C?t2[C]:void 0,e=L.show_state??N1(L.entity,C),t=x(L.entity),r=[];if(H){r.push([H.load||t,[H.tag,...H.extraTags??[]]]);let o=t==="light"?j9:iV[t];o&&r.push([t,o])}return e&&L.show_last_changed!==!1&&r.push(["switch",["ha-more-info-state-header"]]),r},sV=["entity","control","remote","remote_view","show_state","show_last_changed"],L6=(L,V)=>!L||sV.some(C=>L[C]!==V[C]);var r6=(L,V)=>{let C={...L};for(let[H,e]of Object.entries(V))C[H]===e&&delete C[H];return C},e6=(L,V)=>({...L.entity?{show_state:N1(L.entity,O1(L.control,V?.states[L.entity]))}:{},show_last_changed:!0,show_cancel:!0,remote:"auto",remote_profile:"auto",remote_view:"now_playing",haptics:!0,seek_color:"theme"}),o6={fill:(L,V)=>({...e6(L,V),...L}),strip:(L,V)=>r6(L,e6(L,V))},t6=(L,V,C)=>({...L,controls:(L.controls??[]).map(H=>C(H,{show_arrow:p5(H,!!(H.entity&&V?.states[H.entity]))}))}),g3={fill:(L,V)=>t6(L,V,(C,H)=>({...H,...C})),strip:(L,V)=>t6(L,V,r6)};var i6=["up","down","left","right","select","back","home","play_pause","volume_up","volume_down","mute","power","power_on","power_off"],lV=["up","down","left","right"],pV={id:"apple_tv",via:"remote",keys:{up:"up",down:"down",left:"left",right:"right",select:"select",back:"menu",home:"home",play_pause:"play_pause",volume_up:"volume_up",volume_down:"volume_down",power_on:"turn_on",power_off:"turn_off"},holdable:[...lV,"select","back","home"],homeIcon:"tv"},mV={id:"samsungtv",via:"remote",keys:{up:"KEY_UP",down:"KEY_DOWN",left:"KEY_LEFT",right:"KEY_RIGHT",select:"KEY_ENTER",back:"KEY_RETURN",home:"KEY_HOME",volume_up:"KEY_VOLUP",volume_down:"KEY_VOLDOWN",mute:"KEY_MUTE"},holdable:[],homeIcon:"home"},cV={id:"androidtv_remote",via:"remote",keys:{up:"DPAD_UP",down:"DPAD_DOWN",left:"DPAD_LEFT",right:"DPAD_RIGHT",select:"DPAD_CENTER",back:"BACK",home:"HOME",play_pause:"MEDIA_PLAY_PAUSE",volume_up:"VOLUME_UP",volume_down:"VOLUME_DOWN",mute:"VOLUME_MUTE",power:"POWER"},holdable:["select","back","home"],homeIcon:"home"},vV={id:"androidtv",via:"remote",keys:{up:"UP",down:"DOWN",left:"LEFT",right:"RIGHT",select:"CENTER",back:"BACK",home:"HOME",play_pause:"input keyevent 85",volume_up:"VOLUME_UP",volume_down:"VOLUME_DOWN",mute:"MUTE",power_on:"WAKEUP",power_off:"SLEEP"},holdable:[],homeIcon:"home"},uV={id:"roku",via:"remote",keys:{up:"up",down:"down",left:"left",right:"right",select:"select",back:"back",home:"home",play_pause:"play",volume_up:"volume_up",volume_down:"volume_down",mute:"volume_mute",power_on:"poweron",power_off:"poweroff"},holdable:[],homeIcon:"home"},w1=L=>({perform_action:"webostv.button",data:{button:L}}),xV={id:"webostv",via:"media_player",keys:{up:w1("UP"),down:w1("DOWN"),left:w1("LEFT"),right:w1("RIGHT"),select:w1("ENTER"),back:w1("BACK"),home:w1("HOME"),mute:w1("MUTE")},holdable:[],homeIcon:"home"},r2=Object.fromEntries([pV,mV,cV,vV,uV,xV].map(L=>[L.id,L])),M6=Object.keys(r2),u1=(L,V)=>V?L.entities?.[V]?.platform??void 0:void 0,_3=(L,V)=>r2[u1(L,V)??""],y3=(L,V,C)=>{let H=L.entities?.[V];if(H?.device_id)return Object.values(L.entities).find(e=>e.device_id===H.device_id&&e.platform===H.platform&&x(e.entity_id)===C&&L.states[e.entity_id]!==void 0)?.entity_id},a6=(L,V)=>{if(_3(L,V)?.via==="remote")return y3(L,V,"remote")},hV=(L,V)=>L.states[V]!==void 0&&_3(L,V)?.via==="media_player",n6=L=>Object.keys(L.states).filter(V=>{let C=x(V);return C==="remote"?!0:C==="media_player"&&(!!a6(L,V)||hV(L,V))}).sort(),S5=(L,V)=>y3(L,V,"media_player"),ZV=(L,V,C)=>{if(!(!L||C==="none"))return C&&C!=="auto"?x(C)==="media_player"?y3(L,C,"remote"):C:a6(L,V)},_2=(L,V,C)=>{if(!L||C.remote==="none")return;let H=C.remote,t=(H&&H!=="auto"&&x(H)==="media_player"?H:void 0)??(H&&H!=="auto"?void 0:V),r=ZV(L,V,H);if(r)return{remote:r,device:t??V};if(!t||!L.states[t])return;let o=C.remote_profile,i=o&&o!=="auto"&&o!=="none"?r2[o]:o==="none"?void 0:_3(L,t),n=Object.keys(C.remote_keys??{}).length>0;return i?.via==="media_player"||n?{device:t}:void 0};var x1={PAUSE:1,SEEK:2,VOLUME_SET:4,VOLUME_MUTE:8,TURN_ON:128,TURN_OFF:256,VOLUME_STEP:1024,PLAY:16384},w3=["harmony","broadlink"],A6=(L,V)=>((Number(L?.attributes.supported_features)||0)&V)===V,y2=L=>typeof L=="object"&&L!==null&&!Array.isArray(L),d6=L=>typeof L=="string"&&L.length>0||Array.isArray(L)&&L.length>0&&L.every(V=>typeof V=="string"),b3=(L,V)=>({domain:"media_player",service:V,data:{},target:{entity_id:L}}),o2=L=>L.domain==="remote"&&L.service==="send_command",s6=L=>{let V=L.target?.entity_id??L.data.entity_id;return typeof V=="string"?V:void 0},O3=class{constructor(V,C,H){this._hass=V;this._ctx=C;this.profile=H;this._remotePlatform=u1(V,C.remote),this._devicePlatform=u1(V,C.device)}_hass;_ctx;profile;_remotePlatform;_devicePlatform;get _media(){return this._ctx.mediaPlayer??this._ctx.device}state(V){return V?this._hass.states[V]:void 0}_sendCommand(V,C=this._ctx.options.remote_device){if(this._ctx.remote)return{domain:"remote",service:"send_command",data:{command:V,...C?{device:C}:{}},target:{entity_id:this._ctx.remote}}}_action(V,C={},H){let[e,t]=V.split(".",2);if(!e||!t)return;let r=H;if(!r&&C.entity_id===void 0){let o=this._ctx.device??this._media;e==="remote"&&this._ctx.remote?r={entity_id:this._ctx.remote}:o&&(e==="media_player"||e===this._devicePlatform||e===this._remotePlatform)&&(r={entity_id:o})}return{domain:e,service:t,data:{...C},...r?{target:r}:{}}}_preset(V){return typeof V=="string"?this._sendCommand(V):this._action(V.perform_action,V.data)}user(V){if(d6(V))return this._sendCommand(V);if(!y2(V))return;if(d6(V.command))return this._sendCommand(V.command,typeof V.device=="string"?V.device:this._ctx.options.remote_device);let C=V.perform_action??V.service;if(typeof C=="string")return this._action(C,y2(V.data)?V.data:void 0,y2(V.target)?V.target:void 0)}_holdOf(V,C,H){let e=y2(H)?H.hold:void 0;if(e!==!1)return e===!0?o2(C)?"hold_secs":void 0:e!==void 0?this.user(e):o2(C)&&this.profile?.holdable.includes(V)?"hold_secs":void 0}own(V){let C=this._ctx.options.remote_keys?.[V];if(C===!1)return!1;if(C!=null){let H=this.user(C);return H?{call:H,hold:this._holdOf(V,H,C)}:void 0}return this.preset(V)}preset(V){let C=this.profile?.keys[V],H=C===void 0?void 0:this._preset(C);return H?{call:H,hold:this._holdOf(V,H,void 0)}:void 0}override(V){let C=this._ctx.options.remote_keys?.[V];if(C===!1)return!1;if(C==null)return;let H=this.user(C);return H?{call:H,hold:this._holdOf(V,H,C)}:void 0}media(V,C,H=this._media){return H&&A6(this.state(H),C)?{call:b3(H,V)}:void 0}},k3=(L,V)=>{let C=V.options.remote_profile;if(C==="none")return{};if(C&&C!=="auto"){let t=r2[C];return t?{profile:t}:{unsupported:C}}let H=u1(L,V.remote)??(V.remote?void 0:u1(L,V.device));if(!H)return{};let e=r2[H];return e&&e.via==="remote"==!!V.remote?{profile:e}:{unsupported:H}},I1=(...L)=>{for(let V of L){let C=V();if(C===!1)return;if(C)return C}},l6=(L,V)=>{let{profile:C,unsupported:H}=k3(L,V),e=new O3(L,V,C),t={},r=V.audioEntity,o=r??V.mediaPlayer??V.device,i=o&&A6(e.state(o),x1.VOLUME_MUTE)?o:void 0,n=V.options.remote_keys??{};for(let S of["up","down","left","right","select","back","home"])t[S]=I1(()=>e.own(S));t.play_pause=I1(()=>e.own("play_pause"),()=>e.media("media_play_pause",x1.PLAY|x1.PAUSE));for(let S of["volume_up","volume_down"])t[S]=I1(()=>e.override(S),()=>r?{call:b3(r,S)}:void 0,()=>e.preset(S),()=>e.media(S,x1.VOLUME_STEP)??e.media(S,x1.VOLUME_SET));let A=e.override("mute");t.mute=I1(()=>A,()=>i?{call:{...b3(i,"volume_mute"),data:{is_volume_muted:!e.state(i)?.attributes.is_volume_muted}}}:void 0,()=>e.preset("mute"));let s=I1(()=>e.own("power"));t.power=s,t.power_on=I1(()=>e.override("power_on"),()=>e.override("power"),()=>e.media("turn_on",x1.TURN_ON),()=>e.preset("power_on"),()=>e.preset("power")),t.power_off=I1(()=>e.override("power_off"),()=>e.override("power"),()=>e.media("turn_off",x1.TURN_OFF),()=>e.preset("power_off"),()=>e.preset("power"));let u=u1(L,V.remote),v=[V.options.remote_device,...Object.values(n).map(S=>y2(S)?S.device:void 0)],g=Object.values(t).flatMap(S=>S&&o2(S.call)?[S.call.data.command].flat():[]),$=u&&w3.includes(u)&&!v.some(Boolean)&&(u==="harmony"||g.some(S=>!String(S).startsWith("b64:")))?u:void 0;return{profile:C,unsupported:H,keys:t,homeIcon:C?.homeIcon??"home",muteEntity:A===void 0?i:void 0,missingDevice:$,unknownKeys:Object.keys(n).filter(S=>!i6.includes(S))}},T3=L=>["up","down","left","right","select"].some(V=>L.keys[V]),b2=(L,V)=>{let C=`component.${V}.title`,H=L.localize(C);if(H&&H!==C)return H;let e=V.replace(/_/g," ");return e.charAt(0).toUpperCase()+e.slice(1)};var X=()=>{},P3=L=>l(X(),`controls.${L}`),z1=(L,V,C=!1)=>({select:{mode:"dropdown",custom_value:C,options:L.map(H=>({value:H,label:l(X(),`${V}.${H}`)||H}))}}),m6={name:"appearance",selector:z1(["plain","card"],"controls.appearance")},SV=L=>P3(L.name)||L.name,fV=L=>({select:{mode:"dropdown",custom_value:!0,options:[...["auto","none"].map(V=>({value:V,label:l(X(),`controls.remote.${V}`)})),...(L?n6(L):[]).map(V=>({value:V,label:`${N(L.states[V])} (${V})`}))]}}),c6=(L,V,C)=>{let H=L.entity;if(!(!V||!H)){if(x(H)==="remote")return C==="remote"?{remote:H,device:S5(V,H)}:void 0;if(!(C!=="media_player"&&C!=="remote"))return _2(V,H,{...L,remote:C==="remote"&&L.remote==="none"?"auto":L.remote})}},gV=(L,V)=>{let C=V.entity?L?.states[V.entity]:void 0,H=L&&C?c6(V,L,O1(V.control,C)):void 0,e=L&&H?k3(L,{...H,options:{remote_profile:"auto"}}):{};return{select:{mode:"dropdown",options:[{value:"auto",label:e.profile?l(X(),"controls.remote_profile.auto_detected",{preset:l(X(),`controls.remote_profile.${e.profile.id}`)}):L&&e.unsupported?l(X(),"controls.remote_profile.auto_missing",{integration:b2(L,e.unsupported)}):l(X(),"controls.remote_profile.auto")},...M6.map(r=>({value:r,label:l(X(),`controls.remote_profile.${r}`)})),{value:"none",label:l(X(),"controls.remote_profile.none")}]}}},_V=["toggle","trigger","push"],p6=[void 0,"media_player","remote","more_info"],yV=["trigger","push","press","script"],bV=(L,V)=>{let C=L.entity,H=C?V?.states[C]:void 0;if(!C||!H)return;let e=O1(L.control,H),t=x(C),r=L.show_state??N1(C,e),o=t==="media_player",i=c6(L,V,e),n=e==="remote"||e==="media_player"&&!!i,A=V?u1(V,i?.remote):void 0,s=[["show_last_changed",r],["show_cancel",t==="script"&&(e==="trigger"||e==="push")],["state_override",r||yV.includes(e)],["icon",_V.includes(e)],["icon_off",e==="toggle"],["color",!p6.includes(e)],["color_off",!p6.includes(e)],["button_layout",e==="push"],["remote",o&&(e==="media_player"||e==="remote")],["remote_profile",!!i],["remote_device",!!i&&(w3.includes(A??"")||L.remote_profile==="none"||!!L.remote_device)],["remote_keys",!!i&&Object.keys(L.remote_keys??{}).length>0],["remote_view",e==="media_player"&&n],["audio_entity",n],["haptics",n],["seek_color",n]];return new Set(["entity","control","show_state","appearance",...s.filter(([,u])=>u).map(([u])=>u)])},v6=(L,V)=>V?L.flatMap(C=>{if(C.type==="grid"&&C.schema){let H=v6(C.schema,V);return H.length?[{...C,schema:H}]:[]}return V.has(C.name)?[C]:[]}):L,u6=()=>({schema:(L,V={})=>v6(OV(L,V),bV(V,L)),computeLabel:SV,computeHelper:L=>l(X(),`controls.${L.name}_helper`)||void 0}),OV=(L,V)=>[{name:"entity",required:!0,selector:Z3(L)},{name:"control",selector:z1(["auto","none",...Object.keys(t2)],"controls.control")},{name:"",type:"grid",schema:[{name:"show_state",selector:{boolean:{}}},{name:"show_last_changed",selector:{boolean:{}}},{name:"show_cancel",selector:{boolean:{}}}]},{name:"state_override",selector:{text:{}}},{name:"",type:"grid",schema:[{name:"icon",selector:{icon:{}}},{name:"icon_off",selector:{icon:{}}},{name:"color",selector:{ui_color:{}}},{name:"color_off",selector:{ui_color:{}}}]},{name:"button_layout",selector:z1(["vertical","horizontal","square","circle"],"controls.button_layout")},{name:"remote",selector:fV(L)},{name:"remote_profile",selector:gV(L,V)},{name:"remote_device",selector:{text:{}}},{name:"remote_keys",type:"constant",value:Object.keys(V.remote_keys??{}).join(", ")},{name:"audio_entity",selector:{entity:{domain:"media_player"}}},{name:"",type:"grid",schema:[{name:"remote_view",selector:z1(["now_playing","remote"],"controls.remote_view")},{name:"haptics",selector:{boolean:{}}}]},{name:"seek_color",selector:z1(["theme","art"],"controls.seek_color",!0)},m6],Q=(L,V,C=!1)=>({label:P3(L),description:l(X(),`controls.${L}_helper`)||void 0,required:C,selector:V}),x6=L=>({type:Q("type",z1(["select","toggle","number","action","button"],"controls.type")),entity:Q("entity",Z3(L)),attribute:Q("attribute",z1(["state",...Object.keys(g2)],"controls.attribute",!0)),name:Q("name",{text:{}}),icon:Q("icon",{icon:{}}),color:Q("color",{ui_color:{}}),options:Q("options",{select:{multiple:!0,custom_value:!0,options:[]}}),value:Q("value",{text:{}}),tap_action:Q("tap_action",{ui_action:{}}),show_arrow:Q("show_arrow",{boolean:{}}),perform_action:Q("perform_action",{text:{}}),data_key:Q("data_key",{text:{}}),min:Q("min",{number:{mode:"box",step:"any"}}),max:Q("max",{number:{mode:"box",step:"any"}}),step:Q("step",{number:{mode:"box",step:"any"}}),visibility:Q("visibility",{object:{}})}),wV={select:["attribute","options","perform_action","data_key"],toggle:["perform_action"],number:["attribute","min","max","step","perform_action","data_key"],action:["value","tap_action","show_arrow"],button:["tap_action","perform_action"]},kV=L=>{let V=wV[v1(L)].filter(C=>C!=="data_key"||!!L.perform_action);return[...Object.keys(x6()).filter(C=>["type","entity","name","icon","color","visibility"].includes(C)||V.includes(C))]},h6=(L,{visibility:V=!0,hass:C}={})=>{let H=x6(C);return kV(L).filter(t=>V||t!=="visibility").map(t=>{let r=H[t];return{name:t,required:r.required,selector:r.selector}})},E3=L=>P3(L)||L,B3=L=>l(X(),`controls.item_${L}_helper`)||l(X(),`controls.${L}_helper`)||void 0,Z6=()=>[{name:"",type:"grid",schema:[m6,{name:"wrap",selector:{boolean:{}}}]}],S6=L=>{if(L.controls?.some(V=>V.options?.some(C=>typeof C!="string")))throw new Error("Options with names or icons can only be edited in YAML")};var f6="hui-card-visibility-editor",g6,_6,y6,b6,O6,J,R3,F3,$3,D3,s1=class extends(O6=E,b6=[_({attribute:!1})],y6=[h()],_6=[h()],g6=[h()],O6){constructor(){super(...arguments);c(this,R3,a(J,8,this)),a(J,11,this);c(this,F3,a(J,12,this)),a(J,15,this);c(this,$3,a(J,16,this)),a(J,19,this);c(this,D3,a(J,20,this,!!customElements.get(f6))),a(J,23,this);m(this,"_conditions",new Map)}connectedCallback(){super.connectedCallback(),this._nativeVisibility||customElements.whenDefined(f6).then(()=>{this._nativeVisibility=!0})}setConfig(C){S6(C),this._config=C,this._editing!==void 0&&this._editing>=(C.controls?.length??0)&&(this._editing=void 0)}get _filled(){return e2({...this._config,controls:this._config.controls??[]},C=>g3.fill(C,this.hass))}_save(C){this._config=C,O(this,"config-changed",{config:e2(C,H=>g3.strip(H,this.hass))})}_setItems(C){this._save({...this._config,controls:C})}_title(C){let H=C.entity?this.hass?.states[C.entity]:void 0;return!C.name&&C.entity===o1?l(this.hass,"editor.this_entity"):C.name||(H?N(H):C.entity)||this._typeLabel(C)}_typeLabel(C){let H=v1(C);return l(this.hass,`controls.type.${H}`)||H}_description(C){let H=[this._typeLabel(C)];return C.attribute&&C.attribute!=="state"&&H.push(l(this.hass,`controls.attribute.${C.attribute}`)||C.attribute),C.visibility?.length&&H.push(l(this.hass,"controls.visibility")),H.join(" \xB7 ")}_moved(C){C.stopPropagation();let{oldIndex:H,newIndex:e}=C.detail,t=[...this._config.controls],[r]=t.splice(H,1);t.splice(e,0,r),this._setItems(t)}_add(){let C=[...this._config.controls??[],{}];this._setItems(C),this._editing=C.length-1}_delete(C){let H=[...this._config.controls];H.splice(C,1),this._setItems(H)}_optionsChanged(C){C.stopPropagation(),this._save({...this._filled,...C.detail.value})}_renderList(){let C=this.hass,H=this._filled;return M`
-      <label>${l(C,"controls.controls")}</label>
-      <div class="items-container">
-        <ha-sortable
-          handle-selector=".handle"
-          draggable-selector=".item"
-          @item-moved=${this._moved}
-        >
-          <ha-list-base>
-            ${H.controls.map((e,t)=>M`
-                <ha-list-item-base class="item">
-                  <ha-svg-icon
-                    class="handle"
-                    .path=${G7}
-                    slot="start"
-                  ></ha-svg-icon>
-                  <div slot="headline" class="label">${this._title(e)}</div>
-                  <div slot="supporting-text" class="description">
-                    ${this._description(e)}
-                  </div>
-                  <ha-icon-button
-                    slot="end"
-                    .label=${C.localize("ui.common.edit")}
-                    .path=${M4}
-                    @click=${()=>{this._editing=t}}
-                  ></ha-icon-button>
-                  <ha-icon-button
-                    slot="end"
-                    .label=${C.localize("ui.common.delete")}
-                    .path=${I2}
-                    @click=${()=>this._delete(t)}
-                  ></ha-icon-button>
-                </ha-list-item-base>
-              `)}
-          </ha-list-base>
-        </ha-sortable>
-        <ha-button appearance="filled" @click=${this._add}>
-          ${C.localize("ui.common.add")}
-        </ha-button>
-      </div>
-      <ha-form
-        .hass=${C}
-        .data=${H}
-        .schema=${Z6()}
-        .computeLabel=${e=>E3(e.name)}
-        .computeHelper=${e=>B3(e.name)}
-        @value-changed=${this._optionsChanged}
-      ></ha-form>
-    `}_itemChanged(C){C.stopPropagation();let H=this._editing,e=[...this._filled.controls];e[H]=C.detail.value,this._setItems(e)}_visibilityChanged(C){C.stopPropagation();let H=[...this._filled.controls];H[this._editing]=C.detail.value,this._conditions.set(this._editing,C.detail.value.visibility),this._setItems(H)}_visibilityConfig(C,H){let e=R9(H.visibility,this._conditions.get(C));return this._conditions.set(C,e),e===H.visibility?H:{...H,visibility:e}}_renderItem(C){let H=this.hass,e=this._filled.controls[C]??{},t=H.localize("ui.common.back");return M`
-      <div class="header">
-        <ha-icon-button-prev
-          .label=${t}
-          @click=${()=>{this._editing=void 0}}
-        ></ha-icon-button-prev>
-        <span class="title">${this._title(e)}</span>
-      </div>
-      <ha-form
-        .hass=${H}
-        .data=${e}
-        .schema=${h6(e,{visibility:!this._nativeVisibility,hass:H})}
-        .computeLabel=${r=>E3(r.name)}
-        .computeHelper=${r=>B3(r.name)}
-        @value-changed=${this._itemChanged}
-      ></ha-form>
-      ${this._nativeVisibility?M`
-              <div class="section">
-                <div class="section-title">
-                  ${l(H,"controls.visibility")}
-                </div>
-                <p class="section-helper">
-                  ${l(H,"controls.item_visibility_helper")}
-                </p>
-                <hui-card-visibility-editor
-                  .hass=${H}
-                  .config=${this._visibilityConfig(C,e)}
-                  .entityId=${x5(e).entity}
-                  @value-changed=${this._visibilityChanged}
-                ></hui-card-visibility-editor>
-              </div>
-            `:d}
-    `}render(){return!this._config||!this.hass?d:this._editing!==void 0?this._renderItem(this._editing):this._renderList()}};J=U(O6),R3=new WeakMap,F3=new WeakMap,$3=new WeakMap,D3=new WeakMap,p(J,4,"hass",b6,s1,R3),p(J,4,"_config",y6,s1,F3),p(J,4,"_editing",_6,s1,$3),p(J,4,"_nativeVisibility",g6,s1,D3),D(J,s1),m(s1,"styles",k`
-    label {
-      margin-bottom: 8px;
-      display: block;
-    }
-    .items-container {
-      margin-bottom: var(--ha-space-6, 24px);
-    }
-    ha-list-base {
-      --ha-list-gap: var(--ha-space-2);
-      --ha-list-padding: var(--ha-space-2) 0;
-    }
-    ha-list-item-base {
-      border: 1px solid var(--divider-color);
-      border-radius: var(--ha-border-radius-md);
-      --ha-row-item-gap: 0;
-      --ha-row-item-padding-block: 0;
-      --ha-row-item-padding-inline: var(--ha-space-3) var(--ha-space-1);
-    }
-    ha-list-item-base::part(start),
-    ha-list-item-base::part(end) {
-      color: var(--ha-color-text-secondary);
-    }
-    .handle {
-      cursor: move;
-      padding: 8px;
-      margin-inline-start: -8px;
-    }
-    ha-list-item-base .label,
-    ha-list-item-base .description {
-      text-overflow: ellipsis;
-      overflow: hidden;
-      white-space: nowrap;
-    }
-    .header {
-      display: flex;
-      align-items: center;
-      gap: var(--ha-space-1, 4px);
-      margin-bottom: var(--ha-space-2, 8px);
-    }
-    .section {
-      margin-top: var(--ha-space-6, 24px);
-    }
-    .section-title {
-      font-size: var(--ha-font-size-l, 16px);
-      font-weight: var(--ha-font-weight-medium, 500);
-    }
-    .section-helper {
-      margin: var(--ha-space-1, 4px) 0 var(--ha-space-3, 12px);
-      color: var(--secondary-text-color);
-      font-size: var(--ha-font-size-s, 12px);
-    }
-    .header .title {
-      font-size: var(--ha-font-size-l, 18px);
-      font-weight: var(--ha-font-weight-medium, 500);
-    }
-  `);var w6=(L,V,C)=>{var e,t,r,o,i,n;class H extends(r=E,t=[_({attribute:!1})],e=[h()],r){constructor(){super(...arguments);c(this,i,a(o,8,this)),a(o,11,this);c(this,n,a(o,12,this)),a(o,15,this);m(this,"_form",V());m(this,"_schema")}get _currentSchema(){let{schema:u}=this._form;if(typeof u!="function")return u;let v=u(this.hass,x5(this._config)),g=JSON.stringify(v);return this._schema?.key!==g&&(this._schema={key:g,value:v}),this._schema.value}setConfig(u){this._form.assertConfig?.(u),this._config=u}render(){return this._config?M`
-        <ha-form
-          .hass=${this.hass}
-          .data=${e2(this._config,u=>C.fill(u,this.hass))}
-          .schema=${this._currentSchema}
-          .computeLabel=${this._form.computeLabel}
-          .computeHelper=${this._form.computeHelper}
-          @value-changed=${this._valueChanged}
-        ></ha-form>
-      `:d}_valueChanged(u){u.stopPropagation(),O(this,"config-changed",{config:e2(u.detail.value,v=>C.strip(v,this.hass))})}}o=U(r),i=new WeakMap,n=new WeakMap,p(o,4,"hass",t,H,i),p(o,4,"_config",e,H,n),D(o,H),customElements.get(L)||customElements.define(L,H)};var N3="more-info-state-card-editor",f5="more-info-controls-card-editor";w6(N3,u6,o6);customElements.get(f5)||customElements.define(f5,s1);var g5=k`
-  ha-card.plain {
-    background: none;
-    border: none;
-    box-shadow: none;
-    border-radius: 0;
-    --ha-card-background: transparent;
-  }
-`,k6=k`
-  .chip {
-    --mdc-icon-size: 20px;
-    position: relative;
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 10px;
-    /* No width rules: the native container sizes its slotted chips. */
-    height: var(--control-select-menu-height, 48px);
-    padding: var(--control-select-menu-padding, 6px 10px);
-    border: none;
-    border-radius: var(
-      --control-select-menu-border-radius,
-      var(--ha-border-radius-lg)
-    );
-    background: none;
-    color: var(--control-select-menu-text-color, var(--primary-text-color));
-    font-family: inherit;
-    font-size: var(--ha-font-size-m);
-    font-weight: var(--ha-font-weight-normal);
-    line-height: 1.4;
-    letter-spacing: 0.25px;
-    text-align: start;
-    cursor: pointer;
-    overflow: hidden;
-    box-sizing: border-box;
-    -webkit-tap-highlight-color: transparent;
-    z-index: 0;
-    transition: box-shadow 180ms ease-in-out;
-  }
-  .chip::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-color: var(
-      --control-select-menu-background-color,
-      var(--disabled-color)
-    );
-    opacity: var(--control-select-menu-background-opacity, 0.2);
-    transition:
-      background-color 180ms ease-in-out,
-      opacity 180ms ease-in-out;
-  }
-  button.chip:hover::before {
-    background-color: var(--ha-color-on-neutral-quiet);
-  }
-  .chip:focus-visible,
-  .chip:focus-within:has(:focus-visible) {
-    outline: none;
-    box-shadow: 0 0 0 2px
-      var(--control-select-menu-focus-color, var(--secondary-text-color));
-  }
-  .chip[disabled] {
-    cursor: not-allowed;
-    color: var(--disabled-color);
-  }
-  .chip .icon {
-    display: flex;
-    flex: none;
-    --mdc-icon-size: 20px;
-  }
-  .chip .content {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: center;
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .chip .content p {
-    margin: 0;
-    width: 100%;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .chip .label {
-    font-size: var(--ha-font-size-s);
-    letter-spacing: 0.4px;
-  }
-  .chip .value {
-    font-size: var(--ha-font-size-m);
-  }
-`;var h1="more-info-controls-card",T6,P6,E6,B6,R6,F6,$6,I,I3,z3,W3,U3,G3,K3,i1=class extends($6=E,F6=[_({attribute:!1})],R6=[h()],B6=[h()],E6=[_({attribute:!1})],P6=[h()],T6=[h()],$6){constructor(){super(...arguments);c(this,I3,a(I,8,this)),a(I,11,this);c(this,z3,a(I,12,this)),a(I,15,this);c(this,W3,a(I,16,this,!1)),a(I,19,this);c(this,U3,a(I,20,this,!1)),a(I,23,this);c(this,G3,a(I,24,this,new Set)),a(I,27,this);m(this,"_watchers",new Map);m(this,"_probes");c(this,K3,a(I,28,this,{})),a(I,31,this);m(this,"_timers",{})}static getConfigElement(){return document.createElement(f5)}static getStubConfig(C,H){let e=H.find(i=>i.startsWith("light.")&&C.states[i]?.attributes.effect_list),t=H.find(i=>V2.includes(x(i))),r=H.find(i=>i.startsWith("switch.")),o=[];return e&&o.push({entity:e,attribute:"effect"}),t&&o.push({entity:t}),r&&o.push({entity:r}),!o.length&&H[0]&&o.push({entity:H[0]}),{type:`custom:${h1}`,controls:o}}setConfig(C){if(!Array.isArray(C?.controls))throw new Error('"controls" must be a list');C.controls.forEach((H,e)=>{if(!H||typeof H!="object")throw new Error(`Control ${e+1} is invalid`);let t=v1(H);if(t!=="action"&&t!=="button"&&!H.entity)throw new Error(`Control ${e+1} needs an "entity"`);if(H.attribute&&H.attribute!=="state"&&!g2[H.attribute]&&!H.options)throw new Error(`Control ${e+1}: unknown attribute "${H.attribute}"; add "options" and "perform_action"`)}),this._config=C,this._syncWatchers()}_syncWatchers(){let C=new Map;this._config?.controls.forEach((H,e)=>{Array.isArray(H.visibility)&&H.visibility.length&&C.set(e,H.visibility)});for(let[H,{key:e,watcher:t}]of this._watchers){let r=C.get(H);(!r||JSON.stringify(r)!==e)&&(t.stop(),this._watchers.delete(H))}this._probes||(this._probes=document.createElement("div"),this._probes.hidden=!0);for(let[H,e]of C){if(this._watchers.has(H))continue;let t=new H2(e,this._probes,()=>this._updateHidden());t.hass=this.hass,this._watchers.set(H,{key:JSON.stringify(e),watcher:t})}this._updateHidden()}_updateHidden(){let C=new Set;for(let[e,{watcher:t}]of this._watchers)t.visible||C.add(e);C.size===this._hiddenItems.size&&[...C].every(e=>this._hiddenItems.has(e))||(this._hiddenItems=C)}willUpdate(C){if(C.has("hass"))for(let{watcher:H}of this._watchers.values())H.hass=this.hass}firstUpdated(){this._probes&&this.renderRoot.appendChild(this._probes)}connectedCallback(){super.connectedCallback();let[C,H]=m5;if(H.every(r1)){this._ready=!0;return}D1(C,[...H]).then(()=>{this._ready=!0})}disconnectedCallback(){super.disconnectedCallback(),Object.values(this._timers).forEach(clearTimeout),this._timers={}}getCardSize(){return 1}getGridOptions(){return{columns:12,rows:"auto",min_columns:6}}_stateObj(C){return C.entity?this.hass?.states[C.entity]:void 0}_selectSpec(C,H){if(C.attribute)return C.attribute==="state"?F9:g2[C.attribute]??{options:()=>[],value:e=>e.attributes[C.attribute]==null?void 0:String(e.attributes[C.attribute]),service:()=>["",""],data:e=>({[C.data_key??C.attribute]:e}),icon:l5.icon};if(V2.includes(x(H.entity_id)))return l5;if(C.options&&C.perform_action)return{options:()=>[],value:()=>{},service:()=>["",""],data:e=>({[C.data_key??"value"]:e}),icon:l5.icon,attributeIcons:!1}}_call(C,H,e,t){let[r,o]=C.perform_action?v3(C.perform_action):H;if(!r||!o)return;let i={...C.entity?{entity_id:C.entity}:{},...C.perform_action&&C.data_key?{[C.data_key]:t}:e,...C.data};this.hass.callService(r,o,i)}_label(C,H){return C.name?C.name:H?C.attribute&&C.attribute!=="state"?this.hass.formatEntityAttributeName(H,C.attribute):N(H):""}_icon(C,H,e,t,r=!0){let o=R({color:C.color&&r?f2(C.color):void 0});return C.icon?M`<ha-icon
-        slot=${t??d}
-        style=${o}
-        .icon=${C.icon}
-      ></ha-icon>`:e?M`<ha-svg-icon
-        slot=${t??d}
-        style=${o}
-        .path=${e}
-      ></ha-svg-icon>`:M`<ha-state-icon
-      slot=${t??d}
-      style=${o}
-      .hass=${this.hass}
-      .stateObj=${H}
-    ></ha-state-icon>`}_renderSelect(C,H){let e=this.hass,t=this._selectSpec(C,H);if(!t)return d;let r=W9(C.options),o=r?r.map(v=>v.value):t.options(H),i=C.attribute&&C.attribute!=="state"?C.attribute:void 0,n=v=>{let g=r?.find($=>$.value===v);return g?.name?g.name:t.formatAsState||!i?e.formatEntityState(H,v):e.formatEntityAttributeValue(H,i,v==="true"?!0:v==="false"?!1:v)},A=o.map(v=>{let g=r?.find(S=>S.value===v)?.icon,$=g?void 0:t.optionIcons?.[v];return{value:v,label:n(v),...g?{icon:g}:{},...$?{iconPath:$}:{}}}),s=v=>i&&!t.formatAsState?M`<ha-attribute-icon
-            slot="icon"
-            .hass=${e}
-            .stateObj=${H}
-            .attribute=${i}
-            .attributeValue=${v}
-          ></ha-attribute-icon>`:M`<ha-state-icon
-            slot="icon"
-            .hass=${e}
-            .stateObj=${H}
-            .stateValue=${v}
-          ></ha-state-icon>`,u=!i&&V2.includes(x(H.entity_id));return M`
-      <ha-control-select-menu
-        .label=${this._label(C,H)}
-        .value=${t.value(H)}
-        .options=${A}
-        .renderIcon=${C.icon||t.attributeIcons===!1?void 0:s}
-        .disabled=${H.state==="unavailable"}
-        @wa-select=${v=>{let g=v.detail?.item?.value;g===void 0||g===t.value(H)||this._call(C,t.service(H),t.data(g),g)}}
-      >
-        ${this._icon(C,u?H:void 0,u?void 0:t.icon,"icon")}
-      </ha-control-select-menu>
-    `}_renderToggle(C,H){let e=x(H.entity_id),t=!I9.includes(H.state),r=H.state==="unavailable",o=()=>{C.perform_action?this._call(C,["",""],{},void 0):e==="lock"?this.hass.callService("lock",t?"lock":"unlock",{entity_id:H.entity_id}):e==="cover"||e==="valve"?this.hass.callService(e,"toggle",{entity_id:H.entity_id}):this.hass.callService("homeassistant","toggle",{entity_id:H.entity_id})};return M`
-      <button
-        class=${b({chip:!0,toggle:!0,active:t})}
-        role="switch"
-        aria-checked=${String(t)}
-        ?disabled=${r}
-        @click=${o}
-      >
-        <div class="icon">
-          ${this._icon(C,H,void 0,void 0,t)}
-        </div>
-        <div class="content">
-          <p class="label">${this._label(C,H)}</p>
-          <p class="value">${this.hass.formatEntityState(H)}</p>
-        </div>
-      </button>
-    `}_renderNumber(C,H,e){let t=this.hass,r=H.attributes,o=C.min??Number(r.min??0),i=C.max??Number(r.max??100),n=C.step??Number(r.step??1),A=this._pending[e]??Number(C.attribute?r[C.attribute]:H.state),s=Number.isFinite(A),u=H.state==="unavailable"||!s,v=(String(n).split(".")[1]??"").length,g=s&&(this._pending[e]!==void 0||C.attribute)?`${A.toFixed(v)}${r.unit_of_measurement?` ${r.unit_of_measurement}`:""}`:t.formatEntityState(H),$=S=>{let W=Math.min(i,Math.max(o,Number((A+S*n).toFixed(v))));W!==A&&(this._pending={...this._pending,[e]:W},clearTimeout(this._timers[e]),this._timers[e]=setTimeout(()=>{let G=x(H.entity_id);this._call(C,[G,"set_value"],{value:W},W);let a1={...this._pending};delete a1[e],this._pending=a1},z9))};return M`
-      <div
-        class="chip number"
-        ?disabled=${u}
-        role="group"
-        aria-label=${this._label(C,H)}
-      >
-        <ha-icon-button
-          .label=${t.localize("ui.card.counter.actions.decrement")||"\u2212"}
-          .path=${r4}
-          .disabled=${u||A<=o}
-          @click=${()=>$(-1)}
-        ></ha-icon-button>
-        <div class="content center">
-          <p class="label">${this._label(C,H)}</p>
-          <p class="value">${g}</p>
-        </div>
-        <ha-icon-button
-          .label=${t.localize("ui.card.counter.actions.increment")||"+"}
-          .path=${A4}
-          .disabled=${u||A>=i}
-          @click=${()=>$(1)}
-        ></ha-icon-button>
-      </div>
-    `}_runAction(C,H){if(H.action!=="none"){if(H.action==="more-info"){let e=H.entity??C.entity;e&&O(this,"hass-more-info",{entityId:e});return}O(this,"hass-action",{config:{entity:C.entity,tap_action:H},action:"tap"})}}_renderButton(C,H){let e=C.entity?x(C.entity):"",t=()=>{if(C.tap_action){this._runAction(C,C.tap_action);return}let r=C.perform_action??N9[e]??(C.entity?"homeassistant.toggle":void 0);if(!r)return;let[o,i]=v3(r);this.hass.callService(o,i,{...C.entity?{entity_id:C.entity}:{},...C.data})};return M`
-      <ha-control-button
-        .label=${this._label(C,H)}
-        .disabled=${H?.state==="unavailable"}
-        @click=${t}
-      >
-        ${this._icon(C,H,void 0)}
-      </ha-control-button>
-    `}_renderAction(C,H){let e=C.tap_action??{action:H?"more-info":"none"},t=C.show_arrow??p5(C,!!H),r=C.value??(H?this.hass.formatEntityState(H):"");return M`
-      <button class="chip action" @click=${()=>this._runAction(C,e)}>
-        <div class="icon">${this._icon(C,H,void 0)}</div>
-        <div class="content">
-          <p class="label">${this._label(C,H)}</p>
-          ${r?M`<p class="value">${r}</p>`:d}
-        </div>
-        ${t?M`<div class="icon">
-                <ha-icon-next></ha-icon-next>
-              </div>`:d}
-      </button>
-    `}_renderItem(C,H){let e=this._stateObj(C),t=v1(C);if(t==="action")return this._renderAction(C,e);if(t==="button")return this._renderButton(C,e);if(!e)return M`<div class="chip" disabled>
-        <div class="content">
-          <p class="label">${C.name??C.entity}</p>
-          <p class="value">
-            ${this.hass.localize("state.default.unavailable")}
-          </p>
-        </div>
-      </div>`;switch(t){case"select":return this._renderSelect(C,e);case"toggle":return this._renderToggle(C,e);case"number":return this._renderNumber(C,e,H);default:return d}}_renderWrapped(C){let H=C.length;return M`
-      <div class="wrap-controls">
-        <div
-          class=${b({"wrap-scroll":!0,[`items-${H}`]:!0,multiline:H>=4})}
-        >
-          ${C}
-        </div>
-      </div>
-    `}render(){if(!this._config||!this.hass)return d;let C=this._config.appearance??"plain",H=this._config.controls.map((r,o)=>({item:r,index:o})).filter(({index:r})=>this.preview||!this._hiddenItems.has(r)),e=H.filter(({item:r})=>v1(r)==="button"),t=H.filter(({item:r})=>v1(r)!=="button");return!H.length&&this._config.controls.length?d:M`
-      <ha-card class=${C}>
-        ${this._ready?H.length?M`
-                  ${e.length?M`<div class="buttons">
-                          <ha-control-button-group>
-                            ${e.map(({item:r,index:o})=>this._renderItem(r,o))}
-                          </ha-control-button-group>
-                        </div>`:d}
-                  ${t.length?this._config.wrap?this._renderWrapped(t.map(({item:r,index:o})=>this._renderItem(r,o))):M`<ha-more-info-control-select-container>
-                            ${t.map(({item:r,index:o})=>this._renderItem(r,o))}
-                          </ha-more-info-control-select-container>`:d}
-                `:M`<p class="empty">
-                  ${l(this.hass,"controls.empty")}
-                </p>`:d}
-      </ha-card>
-    `}};I=U($6),I3=new WeakMap,z3=new WeakMap,W3=new WeakMap,U3=new WeakMap,G3=new WeakMap,K3=new WeakMap,p(I,4,"hass",F6,i1,I3),p(I,4,"_config",R6,i1,z3),p(I,4,"_ready",B6,i1,W3),p(I,4,"preview",E6,i1,U3),p(I,4,"_hiddenItems",P6,i1,G3),p(I,4,"_pending",T6,i1,K3),D(I,i1),m(i1,"styles",[g5,k6,k`
-      ha-card.card {
-        padding: var(--ha-space-4);
-      }
-      .chip.toggle.active .icon {
-        color: var(--state-active-color, var(--primary-color));
-      }
-      .chip.number {
-        gap: 0;
-        padding: 0 2px;
-        cursor: default;
-      }
-      .chip.number ha-icon-button {
-        --ha-icon-button-size: 40px;
-        --mdc-icon-size: 20px;
-        flex: none;
-      }
-      .chip .content.center {
-        align-items: center;
-        text-align: center;
-      }
-      .chip.number[disabled] {
-        color: var(--disabled-color);
-      }
-      /* ha-more-info-control-select-container, large-screen rules */
-      .wrap-controls {
-        display: flex;
-        flex-direction: row;
-        justify-content: center;
-      }
-      .wrap-scroll {
-        display: flex;
-        flex-direction: row;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: var(--ha-space-3);
-        width: 100%;
-        max-width: 450px;
-        margin: auto;
-      }
-      .wrap-scroll > * {
-        min-width: 120px;
-        max-width: 160px;
-        flex: none;
-      }
-      .wrap-scroll.items-4 {
-        max-width: 300px;
-      }
-      .wrap-scroll.items-3 > * {
-        max-width: 140px;
-      }
-      .wrap-scroll.multiline > * {
-        width: 140px;
-      }
-      /* more-info-vacuum.ts command buttons */
-      .buttons {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: var(--ha-space-3);
-      }
-      .buttons:not(:last-child) {
-        margin-bottom: var(--ha-space-6);
-      }
-      ha-control-button-group {
-        --control-button-group-thickness: 48px;
-        justify-content: center;
-      }
-      ha-control-button-group ha-control-button {
-        flex: 0 0 auto;
-        width: var(--control-button-group-thickness);
-        --control-button-border-radius: var(--ha-border-radius-lg);
-      }
-      .empty {
-        margin: 0;
-        text-align: center;
-        color: var(--secondary-text-color);
-      }
-    `]);customElements.get(h1)||customElements.define(h1,i1);var D6=new Map,TV=L=>new Promise(V=>setTimeout(V,L)),PV=async L=>{if(!await Y("ha-icon"))return;let V=document.createElement("ha-icon");V.style.cssText="position:fixed;visibility:hidden;pointer-events:none",V.icon=L,document.body.append(V);try{for(let C=0;C<50;C++){await V.updateComplete;let H=V.shadowRoot?.querySelector("ha-svg-icon");if(H?.path)return H.path;await TV(100)}return}finally{V.remove()}},Q3=L=>{let V=D6.get(L);return V||(V=PV(L),D6.set(L,V)),V};var N6="more-info-popup-trigger-control",EV=["automation","script"],q3=(L,V)=>{let[C,H]=V?["on","active"]:["off","inactive"],e=EV.includes(L)?`var(--state-${H}-color)`:V?"var(--primary-color)":"var(--disabled-color)";return`var(--state-${L}-${C}-color, var(--state-${L}-${H}-color, ${e}))`},J6=["queued","parallel"],BV=L=>L.state==="off"||L.attributes.mode==="restart"||L.state==="on"&&J6.includes(L.attributes.mode)&&L.attributes.current<L.attributes.max,RV=1100,FV=350,$V=1500,I6=L=>new Promise(V=>setTimeout(V,L)),z6,W6,U6,G6,K6,Q6,q6,Y6,j6,X6,T,Y3,j3,X3,J3,C0,H0,V0,L0,e0,j=class extends(X6=E,j6=[_({attribute:!1})],Y6=[_({attribute:!1})],q6=[_({attribute:!1})],Q6=[_({attribute:!1})],K6=[_({attribute:!1})],G6=[_({attribute:!1})],U6=[_({attribute:!1})],W6=[h()],z6=[h()],X6){constructor(){super(...arguments);c(this,Y3,a(T,8,this)),a(T,11,this);c(this,j3,a(T,12,this)),a(T,15,this);c(this,X3,a(T,16,this)),a(T,19,this);c(this,J3,a(T,20,this)),a(T,23,this);c(this,C0,a(T,24,this,"switch")),a(T,27,this);c(this,H0,a(T,28,this,"vertical")),a(T,31,this);c(this,V0,a(T,32,this,!0)),a(T,35,this);c(this,L0,a(T,36,this,"idle")),a(T,39,this);c(this,e0,a(T,40,this,{})),a(T,43,this);m(this,"_timer")}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._timer),this._phase="idle"}get _domain(){return x(this.stateObj.entity_id)}get _scriptFields(){let C=t5(this.stateObj.entity_id);return this.hass.services?.script?.[C]}_requiredFilled(){let C=this._scriptFields?.fields??{},H=this._scriptData.data;return Object.entries(C).every(([e,t])=>!t.required||H?.[e]!==void 0)}_call(){let C=this.hass,H=this.stateObj.entity_id;switch(this._domain){case"script":return C.callService("script","turn_on",{entity_id:H,...this._scriptData.data?{variables:this._scriptData.data}:{}});case"automation":return C.callService("automation","trigger",{entity_id:H,skip_condition:!0});default:return C.callService(this._domain==="input_button"?"input_button":"button","press",{entity_id:H})}}async _fire(C){if(C.stopPropagation(),!this._canFire)return;clearTimeout(this._timer),O(window,"haptic","light"),this._phase="firing";let H=Promise.race([this._call(),I6($V)]),e=!0;try{await Promise.all([H,I6(FV)])}catch{e=!1,O(window,"haptic","failure")}this._phase=e?"done":"error",this._timer=setTimeout(()=>{this._phase="idle"},RV)}_keyDown(C){(C.key==="Enter"||C.key===" ")&&(C.preventDefault(),this._fire(C))}get _unavailable(){return this.stateObj.state==="unavailable"}get _running(){return this._domain==="script"&&this.stateObj.state==="on"}get _canFire(){return this._unavailable||this._phase==="firing"?!1:this._domain!=="script"?!0:BV(this.stateObj)&&this._requiredFilled()}get _label(){if(this.label)return this.label;let C=this.hass;switch(this._domain){case"script":return C.localize("ui.card.script.run");case"automation":return C.localize("ui.card.automation.trigger");default:return C.localize("ui.card.button.press")}}_handleIcon(){let C=this._phase==="done"?F2:this._phase==="error"?E7:void 0;return M`
+`;var Y3={"card.name":"More-info popup","card.description":"A container shown as a native more-info popup, with a sections-style grid of cards inside.","card.cards_count":"{count} cards","card.cards_count_one":"1 card","card.hidden_hint":"Hidden on the dashboard \xB7 opens with #{id}","card.library_hint":"Opens with #{id} from any dashboard","card.scope_dashboard":"This dashboard","card.overrides_library":"Replaces the library's","card.duplicate_id":"Repeated ID","card.missing_elements":"This Home Assistant version is missing elements the popup needs. Check the browser console.","card.unsupported_version":"More-info popup card requires Home Assistant {version} or newer.","dialog.entity_controls":"Entity controls","dialog.edit_popup":"Edit popup","editor.tab.cards":"Cards","editor.tab.popup":"Popup","editor.section.general":"General","editor.section.appearance":"Appearance","editor.section.zones":"Zones","editor.section.behavior":"Behavior","editor.popup_id":"Popup ID","editor.popup_id_helper":"Open it with a Navigate action to #{id}","editor.scope":"Where it works","editor.scope_helper":"If several popups fit an entity, the closest one wins: the view, then the dashboard, then every dashboard.","editor.scope_library_helper":"This dashboard is the popup library: its popups open from any dashboard.","editor.scope.view":"On this view","editor.scope.dashboard":"On this whole dashboard","editor.scope.library":"On every dashboard","editor.library_title":"Popups for every dashboard","editor.library_add_text":"They live in their own dashboard, \u201C{title}\u201D ({url}). Add this one there, then cancel or delete this card: saved here, it does not reach the other dashboards.","editor.library_yaml":"They live in their own dashboard, \u201C{title}\u201D ({url}), which is in YAML: copy this card's code to its file.","editor.library_add":"Add to library","editor.library_added":"Added to \u201C{title}\u201D: it opens from any dashboard now. Cancel or delete this card, which would replace it here.","editor.library_repeated":"\u201C{title}\u201D already has a popup with the ID {id}. Edit it there, or change this ID to add this one too.","editor.library_generated":"The library is generated by Home Assistant. Take control of that dashboard to add popups.","editor.library_error":"Not added to the library: {error}","editor.library_dashboard":"More-info popups","editor.entity":"Entity","editor.entity_helper":"Optional. Enables the history, settings and menu buttons of the native header.","editor.name":"Title","editor.icon":"Icon","editor.breadcrumb":"Breadcrumb","editor.breadcrumb_helper":"Text above the title. Type your own text or pick an option.","editor.breadcrumb.auto":"Area and device (automatic)","editor.breadcrumb.none":"None","editor.mode":"Presentation","editor.mode.auto":"Automatic (like Home Assistant)","editor.mode.dialog":"Centered dialog","editor.mode.bottom_sheet":"Bottom sheet","editor.mode.top_sheet":"Top sheet (drops from the top)","editor.width":"Width","editor.width.small":"Small","editor.width.medium":"Medium (default)","editor.width.large":"Large","editor.width.full":"Full width","editor.width.custom":"Custom","editor.custom_width":"Custom width","editor.height":"Height","editor.height.native":"Like the native more-info","editor.height.auto":"Fit content","editor.height.custom":"Custom","editor.min_height":"Minimum height","editor.max_height":"Maximum height","editor.length_helper":"CSS length, for example 720px, 80vh or 90%","editor.column_span":"Grid width (sections)","editor.column_span_helper":"1 = 12 columns like a dashboard section; 2 = 24 columns.","editor.layout":"Layout","editor.layout.single":"One zone","editor.layout.zones":"Header, main and footer","editor.layout_helper":"With three zones the header and footer stay pinned and the main zone takes the free height (and scrolls).","editor.zone.header":"Header","editor.zone.header_hint":"Pinned at the top","editor.zone.main":"Main","editor.zone.main_hint":"Takes the free height and scrolls","editor.zone.footer":"Footer","editor.zone.footer_hint":"Pinned at the bottom","editor.vertical_align":"Vertical alignment","editor.vertical_align.top":"Top","editor.vertical_align.center":"Center","editor.vertical_align.bottom":"Bottom","editor.horizontal_align":"Horizontal alignment","editor.horizontal_align.left":"Left","editor.horizontal_align.center":"Center","editor.horizontal_align.right":"Right","editor.horizontal_align_helper":"For rows narrower than the grid (cards with fewer columns in Layout).","editor.card_borders":"Show card borders","editor.show_header_actions":"Show history, settings and menu","editor.replace_more_info":"Replace the entity's more-info","editor.replace_more_info_helper":"Opening the entity, or any entity matched below, from any card shows this popup instead.","editor.match":"Also for these entities (template popup)","editor.match_integration":"Integration","editor.match_domain":"Domain","editor.entity_glob":"Entity ID pattern","editor.entity_glob_helper":"For example light.wled_* (* matches any text). An entity must pass all the filters you set, from the integration to this one.","editor.match_entities":"Entities","editor.match_entities_helper":"Always included, whatever the filters say.","editor.match_label":"Label","editor.match_area":"Area","editor.match_exclude":"Except these entities","editor.match_exclude_glob":"Except entity ID patterns","editor.match_exclude_glob_helper":"Separated by commas.","editor.no_match":"No entity passes the filters of this popup.","editor.sample":"Example entity","editor.sample_helper":"The cards below are shown with it. The popup is for {count} entities and opens with the one you tap.","editor.sample_helper_one":"The cards below are shown with it. No other entity matches for now.","editor.sample_note":"{name} is only the example: the card uses the entity that is opened.","editor.fixed_note":"This card always shows {name}.","editor.follow_entity":"Use the entity that is opened","editor.this_entity":"The entity that is opened","editor.this_entity_example":"For example {name}","editor.nested_more_info":"Entities opened from inside the popup","editor.nested_more_info.inline":"Inside this popup, with their own popup if they have one","editor.nested_more_info.native":"Inside this popup, always with Home Assistant's controls","editor.nested_more_info.dialog":"Open a separate dialog","editor.dismissable":"Close with Esc, outside click or swipe","editor.auto_close":"Close automatically after inactivity","editor.keep_alive":"Keep cards loaded while closed (faster reopen)","editor.test_popup":"Test popup","editor.add_card":"Add card","editor.edit_card":"Edit card","editor.back":"Back","editor.empty":"This popup has no cards yet.","editor.undo":"Undo","editor.card_deleted":"Card deleted","editor.card_cut":"Card cut","editor.popup_id_invalid":'Use lowercase letters, digits, "_" and "-" only.',"native.state":"State and main control","native.start_title":"Start from the native more-info","native.start_text":"Adds the cards that make up Home Assistant's dialog for {name}. You can then edit, move or remove any of them.","native.start_pick":"Choose an entity to add the cards that make up its Home Assistant dialog. You can then edit, move or remove any of them.","native.opened_entity":"the entity that is opened","native.add":"Add native controls","native.add_all":"Add all","native.ignore":"Ignore","native.missing_text":"The native more-info of {name} also has these controls:","native.block_text":"The native more-info is one block here: its controls can't be moved or removed one by one.","native.split":"Split into parts","native.split_done":"The native more-info is now separate cards","native.added":"Added: {parts}","native.suggested":"Suggested for {name}, as in its native more-info:","native.suggestion":"Native more-info, editable","state_card.name":"More-info state","state_card.description":"State header and the big control of a native more-info dialog.","controls_card.name":"More-info controls","controls_card.description":"Row of more-info chips: selects, toggles, numbers and actions.","controls.empty":"Add controls in the editor.","controls.none_supported":"The entity has none of these controls.","controls.unsupported":"Not on this entity","controls.entity":"Entity","controls.control":"Main control","controls.control.auto":"Automatic (like Home Assistant)","controls.control_helper":"Automatic is the main control, without the modes and presets below it: those are in a More-info controls card. Native more-info content is everything, as one block that can't be edited.","controls.control.none":"None","controls.control.toggle":"Toggle","controls.control.brightness":"Brightness slider","controls.control.fan_speed":"Fan speed","controls.control.position":"Cover position","controls.control.tilt":"Cover tilt","controls.control.cover_toggle":"Cover toggle","controls.control.cover_buttons":"Cover buttons","controls.control.valve_position":"Valve position","controls.control.valve_toggle":"Valve toggle","controls.control.valve_buttons":"Valve buttons","controls.control.lock":"Lock","controls.control.alarm_modes":"Alarm modes","controls.control.temperature":"Thermostat","controls.control.climate_humidity":"Climate humidity","controls.control.humidity":"Humidifier","controls.control.water_heater":"Water heater","controls.control.vacuum_status":"Vacuum status","controls.control.lawn_mower_status":"Lawn mower status","controls.control.media_player":"Media player","controls.control.remote":"Remote (clickpad and buttons)","controls.control.more_info":"Native more-info content","controls.control.state_row":"State row (like a sensor's more-info)","controls.control.history":"History","controls.control.logbook":"Activity","controls.control.script":"Script (run / cancel)","controls.control.press":"Press button","controls.control.trigger":"Trigger (momentary switch)","controls.control.push":"Push button (stateless)","controls.show_state":"Show state","controls.show_clean_areas":"Show cleaning by area","controls.show_clean_areas_helper":"Turn it off when a controls card has it next to the fan speed.","controls.show_cancel":"Show Cancel","controls.show_cancel_helper":"Cancel button under a running script (trigger and push controls).","controls.show_last_changed":"Show last changed","controls.state_override":"State text","controls.state_override_helper":"Replaces the state text, and the button text of the trigger, push, press and script controls.","controls.appearance":"Appearance","controls.appearance.plain":"Plain (like more-info)","controls.appearance.card":"Card","controls.controls":"Controls","controls.type":"Type","controls.type_helper":"Automatic if empty: select for select entities or attributes, toggle, number or action.","controls.type.select":"Select","controls.type.toggle":"Toggle","controls.type.number":"Number","controls.type.button":"Button (icon)","controls.type.action":"Action","controls.attribute":"Attribute","controls.attribute_helper":"Options shown in the select (effect, preset mode, fan speed\u2026).","controls.attribute.state":"State (on / off)","controls.attribute.clean_area":"Cleaning by area (vacuum)","controls.attribute.effect":"Effect","controls.attribute.preset_mode":"Preset mode","controls.attribute.fan_mode":"Fan mode","controls.attribute.swing_mode":"Swing mode","controls.attribute.swing_horizontal_mode":"Horizontal swing mode","controls.attribute.hvac_mode":"HVAC mode","controls.attribute.fan_speed":"Fan speed (vacuum)","controls.attribute.mode":"Mode","controls.attribute.direction":"Direction","controls.attribute.oscillating":"Oscillating","controls.attribute.operation_mode":"Operation mode","controls.attribute.away_mode":"Away mode","controls.attribute.source":"Source","controls.attribute.sound_mode":"Sound mode","controls.name":"Name","controls.icon":"Icon","controls.icon_off":"Icon when off","controls.icon_helper":"Replaces the entity icon of the toggle, trigger and push button (for the toggle, the on icon).","controls.color":"Color","controls.color_helper":"Color of the control while active (any CSS color or a theme color).","controls.color_off":"Color when off","controls.button_layout":"Push button shape","controls.button_layout_helper":"Only for the push button control.","controls.button_layout.vertical":"Vertical (like the toggle)","controls.button_layout.horizontal":"Horizontal","controls.button_layout.square":"Square","controls.button_layout.circle":"Circle","controls.remote":"Remote","controls.remote_helper":"Media players: automatic finds the remote of the device, none hides it. Pick a remote, or the media player whose remote to use (for universal or group media players).","controls.remote.auto":"Automatic","controls.remote.none":"None","controls.remote_keys_section":"Remote keys","controls.remote_profile":"Key preset","controls.remote_profile_helper":"What the keys send. Automatic picks the preset of the remote's integration.","controls.remote_profile.auto":"Automatic","controls.remote_profile.auto_detected":"Automatic ({preset})","controls.remote_profile.auto_missing":"Automatic: no preset for {integration}","controls.remote_profile.none":"None (keys from YAML)","controls.remote_profile.apple_tv":"Apple TV","controls.remote_profile.samsungtv":"Samsung Smart TV","controls.remote_profile.androidtv_remote":"Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast with Google TV)","controls.remote_profile.androidtv":"Android Debug Bridge (Fire TV, Android TV)","controls.remote_profile.roku":"Roku","controls.remote_profile.webostv":"LG webOS TV","controls.remote_device":"Remote device","controls.remote_device_helper":"Device every command goes to: a Harmony hub device, or the device of Broadlink learned commands.","controls.remote_keys":"Keys set in YAML","controls.audio_entity":"Audio entity","controls.audio_entity_helper":"Remote view: media player that takes the volume and mute (an AVR or sound system). Empty: the remote sends them.","controls.remote_view":"Media player opens on","controls.remote_view.now_playing":"Now playing","controls.remote_view.remote":"Remote","controls.haptics":"Haptic feedback","controls.haptics_helper":"Vibration of the remote keys and gestures.","controls.seek_color":"Seek slider color","controls.seek_color_helper":"Remote view: the theme color, the dominant color of the cover, or type a color.","controls.seek_color.theme":"Theme","controls.seek_color.art":"Cover art","controls.options":"Options","controls.options_helper":"Optional: which options to show and in which order.","controls.value":"Secondary text","controls.value_helper":"Defaults to the entity state.","controls.tap_action":"Tap action","controls.show_arrow":"Show arrow","controls.show_arrow_helper":"The \u203A chevron of chips that open another view.","controls.perform_action":"Custom action","controls.perform_action_helper":"domain.action that receives the value instead of the entity's own action, e.g. script.turn_on.","controls.data_key":"Value field","controls.data_key_helper":"Field of the custom action that receives the value, e.g. effect.","controls.min":"Minimum","controls.min_helper":"Replaces the minimum of the entity.","controls.max":"Maximum","controls.max_helper":"Replaces the maximum of the entity.","controls.step":"Step","controls.visibility":"Visibility","controls.visibility_helper":"Shown only when these conditions are met: the same list as a card's Visibility tab, in YAML.","controls.item_visibility_helper":"The control shows only when these conditions are met, like a card with its Visibility tab.","controls.step_helper":"Replaces the step of the entity.","controls.item_color_helper":"Icon color (any CSS color or a theme color); for a toggle, only while it is on.","controls.item_icon_helper":"Replaces the icon of the entity or attribute.","controls.wrap":"Wrap on phones","controls.wrap_helper":"Chips go to new rows instead of scrolling sideways (Home Assistant scrolls).","remote.view.now_playing":"Now playing","remote.view.remote":"Remote","remote.clickpad":"Clickpad","remote.home":"TV","remote.home_screen":"Home","remote.no_preset":"{integration} has no key preset. Choose a key preset in the card options, or set the keys in YAML (remote_keys).","remote.no_keys":"The clickpad has no keys. Set them in YAML (remote_keys), or choose a key preset.","remote.missing_device":"{integration} needs the device to control: set the remote device (remote_device).","remote.not_found":"No remote found for this entity."};var p6={"card.name":"Popup more-info","card.description":"Un contenedor que se muestra como el popup more-info nativo, con una rejilla de tarjetas como una secci\xF3n.","card.cards_count":"{count} tarjetas","card.cards_count_one":"1 tarjeta","card.hidden_hint":"Oculta en el dashboard \xB7 se abre con #{id}","card.library_hint":"Se abre con #{id} desde cualquier dashboard","card.scope_dashboard":"Este dashboard","card.overrides_library":"Reemplaza al de la biblioteca","card.duplicate_id":"ID repetido","card.missing_elements":"A esta versi\xF3n de Home Assistant le faltan elementos que el popup necesita. Revisa la consola del navegador.","card.unsupported_version":"More-info popup card requiere Home Assistant {version} o superior.","dialog.entity_controls":"Controles de la entidad","dialog.edit_popup":"Editar popup","editor.tab.cards":"Tarjetas","editor.tab.popup":"Popup","editor.section.general":"General","editor.section.appearance":"Apariencia","editor.section.zones":"Zonas","editor.section.behavior":"Comportamiento","editor.popup_id":"ID del popup","editor.popup_id_helper":"\xC1brelo con una acci\xF3n Navegar a #{id}","editor.scope":"D\xF3nde funciona","editor.scope_helper":"Si varios popups sirven para una entidad, gana el m\xE1s cercano: el de la vista, el del dashboard y, al final, el de todos los dashboards.","editor.scope_library_helper":"Este dashboard es la biblioteca de popups: los suyos se abren desde cualquier dashboard.","editor.scope.view":"En esta vista","editor.scope.dashboard":"En todo este dashboard","editor.scope.library":"En todos los dashboards","editor.library_title":"Popups para todos los dashboards","editor.library_add_text":"Van en su propio dashboard, \xAB{title}\xBB ({url}). A\xF1ade este ah\xED y despu\xE9s cancela o elimina esta tarjeta: guardada aqu\xED no sirve para los dem\xE1s dashboards.","editor.library_yaml":"Van en su propio dashboard, \xAB{title}\xBB ({url}), que est\xE1 en YAML: copia el c\xF3digo de esta tarjeta en su archivo.","editor.library_add":"A\xF1adir a la biblioteca","editor.library_added":"A\xF1adido a \xAB{title}\xBB: ya se abre desde cualquier dashboard. Cancela o elimina esta tarjeta, que lo reemplazar\xEDa aqu\xED.","editor.library_repeated":"\xAB{title}\xBB ya tiene un popup con el ID {id}. Ed\xEDtalo ah\xED, o cambia este ID para a\xF1adir tambi\xE9n este.","editor.library_generated":"Home Assistant genera la biblioteca autom\xE1ticamente. Toma el control de ese dashboard para a\xF1adir popups.","editor.library_error":"No se a\xF1adi\xF3 a la biblioteca: {error}","editor.library_dashboard":"Popups more-info","editor.entity":"Entidad","editor.entity_helper":"Opcional. Habilita los botones de historial, ajustes y men\xFA de la cabecera nativa.","editor.name":"T\xEDtulo","editor.icon":"Icono","editor.breadcrumb":"Ruta","editor.breadcrumb_helper":"Texto sobre el t\xEDtulo. Escribe el tuyo o elige una opci\xF3n.","editor.breadcrumb.auto":"\xC1rea y dispositivo (autom\xE1tico)","editor.breadcrumb.none":"Ninguna","editor.mode":"Presentaci\xF3n","editor.mode.auto":"Autom\xE1tica (como Home Assistant)","editor.mode.dialog":"Di\xE1logo centrado","editor.mode.bottom_sheet":"Hoja inferior deslizante","editor.mode.top_sheet":"Hoja superior (cae desde arriba)","editor.width":"Ancho","editor.width.small":"Peque\xF1o","editor.width.medium":"Mediano (por defecto)","editor.width.large":"Grande","editor.width.full":"Ancho completo","editor.width.custom":"Personalizado","editor.custom_width":"Ancho personalizado","editor.height":"Alto","editor.height.native":"Como el more-info nativo","editor.height.auto":"Ajustar al contenido","editor.height.custom":"Personalizado","editor.min_height":"Alto m\xEDnimo","editor.max_height":"Alto m\xE1ximo","editor.length_helper":"Longitud CSS, por ejemplo 720px, 80vh o 90%","editor.column_span":"Ancho de la rejilla (secciones)","editor.column_span_helper":"1 = 12 columnas como una secci\xF3n del dashboard; 2 = 24 columnas.","editor.layout":"Distribuci\xF3n","editor.layout.single":"Una zona","editor.layout.zones":"Cabecera, centro y pie","editor.layout_helper":"Con tres zonas la cabecera y el pie quedan fijos y el centro ocupa el alto libre (y hace scroll).","editor.zone.header":"Cabecera","editor.zone.header_hint":"Fija arriba","editor.zone.main":"Centro","editor.zone.main_hint":"Ocupa el alto libre y hace scroll","editor.zone.footer":"Pie","editor.zone.footer_hint":"Fijo abajo","editor.vertical_align":"Alineaci\xF3n vertical","editor.vertical_align.top":"Arriba","editor.vertical_align.center":"Centro","editor.vertical_align.bottom":"Abajo","editor.horizontal_align":"Alineaci\xF3n horizontal","editor.horizontal_align.left":"Izquierda","editor.horizontal_align.center":"Centro","editor.horizontal_align.right":"Derecha","editor.horizontal_align_helper":"Para filas m\xE1s estrechas que la rejilla (tarjetas con menos columnas en Dise\xF1o).","editor.card_borders":"Mostrar bordes de las tarjetas","editor.show_header_actions":"Mostrar historial, ajustes y men\xFA","editor.replace_more_info":"Reemplazar el more-info de la entidad","editor.replace_more_info_helper":"Al abrir la entidad, o cualquier entidad que coincida abajo, desde cualquier tarjeta se muestra este popup.","editor.match":"Tambi\xE9n para estas entidades (popup plantilla)","editor.match_integration":"Integraci\xF3n","editor.match_domain":"Dominio","editor.entity_glob":"Patr\xF3n de ID de entidad","editor.entity_glob_helper":"Por ejemplo light.wled_* (* coincide con cualquier texto). La entidad debe cumplir todos los filtros que pongas, desde la integraci\xF3n hasta este.","editor.match_entities":"Entidades","editor.match_entities_helper":"Siempre incluidas, digan lo que digan los filtros.","editor.match_label":"Etiqueta","editor.match_area":"\xC1rea","editor.match_exclude":"Excepto estas entidades","editor.match_exclude_glob":"Excepto patrones de ID de entidad","editor.match_exclude_glob_helper":"Separados por comas.","editor.no_match":"Ninguna entidad cumple los filtros de este popup.","editor.sample":"Entidad de ejemplo","editor.sample_helper":"Las tarjetas de abajo se muestran con ella. El popup sirve para {count} entidades y se abre con la que toques.","editor.sample_helper_one":"Las tarjetas de abajo se muestran con ella. Por ahora no coincide ninguna otra entidad.","editor.sample_note":"{name} es solo el ejemplo: la tarjeta usa la entidad que se abra.","editor.fixed_note":"Esta tarjeta siempre muestra {name}.","editor.follow_entity":"Usar la entidad que se abra","editor.this_entity":"La entidad que se abra","editor.this_entity_example":"Por ejemplo {name}","editor.nested_more_info":"Entidades abiertas desde dentro del popup","editor.nested_more_info.inline":"Dentro de este popup, con su propio popup si lo tienen","editor.nested_more_info.native":"Dentro de este popup, siempre con los controles de Home Assistant","editor.nested_more_info.dialog":"Abrir un di\xE1logo aparte","editor.dismissable":"Cerrar con Esc, clic fuera o deslizando","editor.auto_close":"Cerrar autom\xE1ticamente tras inactividad","editor.keep_alive":"Mantener las tarjetas cargadas al cerrar (reapertura m\xE1s r\xE1pida)","editor.test_popup":"Probar popup","editor.add_card":"A\xF1adir tarjeta","editor.edit_card":"Editar tarjeta","editor.back":"Volver","editor.empty":"Este popup a\xFAn no tiene tarjetas.","editor.undo":"Deshacer","editor.card_deleted":"Tarjeta eliminada","editor.card_cut":"Tarjeta cortada","editor.popup_id_invalid":'Usa solo min\xFAsculas, n\xFAmeros, "_" y "-".',"native.state":"Estado y control principal","native.start_title":"Partir del more-info nativo","native.start_text":"A\xF1ade las tarjetas que forman el di\xE1logo de Home Assistant de {name}. Despu\xE9s puedes editar, mover o quitar cualquiera.","native.start_pick":"Elige una entidad para a\xF1adir las tarjetas que forman su di\xE1logo de Home Assistant. Despu\xE9s puedes editar, mover o quitar cualquiera.","native.opened_entity":"la entidad que se abra","native.add":"A\xF1adir controles nativos","native.add_all":"A\xF1adir todos","native.ignore":"Ignorar","native.missing_text":"El more-info nativo de {name} tiene adem\xE1s estos controles:","native.block_text":"Aqu\xED el more-info nativo es un solo bloque: sus controles no se pueden mover ni quitar uno por uno.","native.split":"Separar en partes","native.split_done":"El more-info nativo qued\xF3 en tarjetas separadas","native.added":"A\xF1adido: {parts}","native.suggested":"Sugerencias para {name}, como en su more-info nativo:","native.suggestion":"More-info nativo, editable","state_card.name":"Estado more-info","state_card.description":"Cabecera de estado y control grande de un more-info nativo.","controls_card.name":"Controles more-info","controls_card.description":"Fila de chips del more-info: selectores, interruptores, n\xFAmeros y acciones.","controls.empty":"A\xF1ade controles en el editor.","controls.none_supported":"La entidad no tiene ninguno de estos controles.","controls.unsupported":"No est\xE1 en esta entidad","controls.entity":"Entidad","controls.control":"Control principal","controls.control.auto":"Autom\xE1tico (como Home Assistant)","controls.control_helper":"Autom\xE1tico es el control principal, sin los modos y presets que van debajo: esos est\xE1n en una tarjeta Controles more-info. El contenido nativo de more-info trae todo, en un solo bloque que no se puede editar.","controls.control.none":"Ninguno","controls.control.toggle":"Interruptor","controls.control.brightness":"Control de brillo","controls.control.fan_speed":"Velocidad del ventilador","controls.control.position":"Posici\xF3n de la persiana","controls.control.tilt":"Inclinaci\xF3n de la persiana","controls.control.cover_toggle":"Interruptor de persiana","controls.control.cover_buttons":"Botones de persiana","controls.control.valve_position":"Posici\xF3n de la v\xE1lvula","controls.control.valve_toggle":"Interruptor de v\xE1lvula","controls.control.valve_buttons":"Botones de v\xE1lvula","controls.control.lock":"Cerradura","controls.control.alarm_modes":"Modos de alarma","controls.control.temperature":"Termostato","controls.control.climate_humidity":"Humedad del clima","controls.control.humidity":"Humidificador","controls.control.water_heater":"Calentador de agua","controls.control.vacuum_status":"Estado de la aspiradora","controls.control.lawn_mower_status":"Estado del cortac\xE9sped","controls.control.media_player":"Reproductor multimedia","controls.control.remote":"Control remoto (clickpad y botones)","controls.control.more_info":"Contenido nativo de more-info","controls.control.state_row":"Fila de estado (como el more-info de un sensor)","controls.control.history":"Historial","controls.control.logbook":"Actividad","controls.control.script":"Script (ejecutar / cancelar)","controls.control.press":"Bot\xF3n de pulsar","controls.control.trigger":"Disparador (interruptor moment\xE1neo)","controls.control.push":"Pulsador (sin estado)","controls.show_state":"Mostrar estado","controls.show_clean_areas":"Mostrar limpieza por \xE1rea","controls.show_clean_areas_helper":"Desact\xEDvalo si una tarjeta de controles la tiene junto a la potencia.","controls.show_cancel":"Mostrar Cancelar","controls.show_cancel_helper":"Bot\xF3n Cancelar bajo un script en ejecuci\xF3n (controles disparador y pulsador).","controls.show_last_changed":"Mostrar \xFAltimo cambio","controls.state_override":"Texto del estado","controls.state_override_helper":"Reemplaza el texto del estado y el texto del bot\xF3n de los controles trigger, push, press y script.","controls.appearance":"Apariencia","controls.appearance.plain":"Sin marco (como more-info)","controls.appearance.card":"Tarjeta","controls.controls":"Controles","controls.type":"Tipo","controls.type_helper":"Autom\xE1tico si se deja vac\xEDo: selector para entidades select o atributos, interruptor, n\xFAmero o acci\xF3n.","controls.type.select":"Selector","controls.type.toggle":"Interruptor","controls.type.number":"N\xFAmero","controls.type.button":"Bot\xF3n (icono)","controls.type.action":"Acci\xF3n","controls.attribute":"Atributo","controls.attribute_helper":"Opciones del selector (efecto, modo predefinido, velocidad\u2026).","controls.attribute.state":"Estado (encendido / apagado)","controls.attribute.clean_area":"Limpieza por \xE1rea (aspiradora)","controls.attribute.effect":"Efecto","controls.attribute.preset_mode":"Modo predefinido","controls.attribute.fan_mode":"Modo del ventilador","controls.attribute.swing_mode":"Oscilaci\xF3n","controls.attribute.swing_horizontal_mode":"Oscilaci\xF3n horizontal","controls.attribute.hvac_mode":"Modo HVAC","controls.attribute.fan_speed":"Potencia de succi\xF3n (aspiradora)","controls.attribute.mode":"Modo","controls.attribute.direction":"Direcci\xF3n","controls.attribute.oscillating":"Oscilaci\xF3n (s\xED / no)","controls.attribute.operation_mode":"Modo de funcionamiento","controls.attribute.away_mode":"Modo ausente","controls.attribute.source":"Fuente","controls.attribute.sound_mode":"Modo de sonido","controls.name":"Nombre","controls.icon":"Icono","controls.icon_off":"Icono apagado","controls.icon_helper":"Reemplaza el icono de la entidad en el interruptor, el disparador y el pulsador (en el interruptor, el icono de encendido).","controls.color":"Color","controls.color_helper":"Color del control mientras est\xE1 activo (cualquier color CSS o del tema).","controls.color_off":"Color apagado","controls.button_layout":"Forma del pulsador","controls.button_layout_helper":"Solo para el control de pulsador.","controls.button_layout.vertical":"Vertical (como el interruptor)","controls.button_layout.horizontal":"Horizontal","controls.button_layout.square":"Cuadrado","controls.button_layout.circle":"Circular","controls.remote":"Control remoto","controls.remote_helper":"Reproductores: autom\xE1tico busca el control remoto del dispositivo, ninguno lo oculta. Elige un remote, o el reproductor cuyo control remoto usar (para reproductores universal o de grupo).","controls.remote.auto":"Autom\xE1tico","controls.remote.none":"Ninguno","controls.audio_entity":"Entidad de audio","controls.audio_entity_helper":"Vista Remoto: reproductor que recibe el volumen y el silencio (un AVR o sistema de sonido). Vac\xEDo: los env\xEDa el control remoto.","controls.remote_keys_section":"Teclas del control remoto","controls.remote_profile":"Preset de teclas","controls.remote_profile_helper":"Qu\xE9 env\xEDan las teclas. Autom\xE1tico usa el preset de la integraci\xF3n del control remoto.","controls.remote_profile.auto":"Autom\xE1tico","controls.remote_profile.auto_detected":"Autom\xE1tico ({preset})","controls.remote_profile.auto_missing":"Autom\xE1tico: sin preset para {integration}","controls.remote_profile.none":"Ninguno (teclas en YAML)","controls.remote_profile.apple_tv":"Apple TV","controls.remote_profile.samsungtv":"Samsung Smart TV","controls.remote_profile.androidtv_remote":"Android TV Remote (NVIDIA Shield, Google TV Streamer, Chromecast con Google TV)","controls.remote_profile.androidtv":"Android Debug Bridge (Fire TV, Android TV)","controls.remote_profile.roku":"Roku","controls.remote_profile.webostv":"LG webOS TV","controls.remote_device":"Dispositivo del control","controls.remote_device_helper":"Dispositivo al que va cada comando: un dispositivo del hub Harmony, o el de los comandos aprendidos de Broadlink.","controls.remote_keys":"Teclas definidas en YAML","controls.remote_view":"El reproductor abre en","controls.remote_view.now_playing":"Reproduciendo","controls.remote_view.remote":"Remoto","controls.haptics":"Respuesta h\xE1ptica","controls.haptics_helper":"Vibraci\xF3n de las teclas y gestos del remoto.","controls.seek_color":"Color del slider de avance","controls.seek_color_helper":"Vista Remoto: el color del tema, el color dominante de la car\xE1tula, o escribe un color.","controls.seek_color.theme":"Tema","controls.seek_color.art":"Car\xE1tula","controls.options":"Opciones","controls.options_helper":"Opcional: qu\xE9 opciones mostrar y en qu\xE9 orden.","controls.value":"Texto secundario","controls.value_helper":"Por defecto, el estado de la entidad.","controls.tap_action":"Acci\xF3n al pulsar","controls.show_arrow":"Mostrar flecha","controls.show_arrow_helper":"La flecha \u203A de los chips que abren otra vista.","controls.perform_action":"Acci\xF3n personalizada","controls.perform_action_helper":"domain.action que recibe el valor en lugar de la acci\xF3n propia de la entidad, p. ej. script.turn_on.","controls.data_key":"Campo del valor","controls.data_key_helper":"Campo de la acci\xF3n personalizada que recibe el valor, p. ej. effect.","controls.min":"M\xEDnimo","controls.min_helper":"Reemplaza el m\xEDnimo de la entidad.","controls.max":"M\xE1ximo","controls.max_helper":"Reemplaza el m\xE1ximo de la entidad.","controls.step":"Paso","controls.visibility":"Visibilidad","controls.visibility_helper":"Se muestra solo cuando se cumplen estas condiciones: la misma lista que la pesta\xF1a Visibilidad de una tarjeta, en YAML.","controls.item_visibility_helper":"El control se muestra solo cuando se cumplen estas condiciones, igual que una tarjeta con su pesta\xF1a Visibilidad.","controls.step_helper":"Reemplaza el paso de la entidad.","controls.item_color_helper":"Color del \xEDcono (cualquier color CSS o del tema); en un toggle, solo mientras est\xE1 encendido.","controls.item_icon_helper":"Reemplaza el \xEDcono de la entidad o del atributo.","controls.wrap":"Saltar de l\xEDnea en m\xF3vil","controls.wrap_helper":"Los chips bajan de l\xEDnea en lugar de desplazarse de lado (Home Assistant los desplaza).","remote.view.now_playing":"Reproduciendo","remote.view.remote":"Remoto","remote.clickpad":"Clickpad","remote.home":"TV","remote.home_screen":"Inicio","remote.no_preset":"{integration} no tiene preset de teclas. Elige un preset en las opciones de la card, o define las teclas en YAML (remote_keys).","remote.no_keys":"El clickpad no tiene teclas. Def\xEDnelas en YAML (remote_keys) o elige un preset de teclas.","remote.missing_device":"{integration} necesita el dispositivo a controlar: define el dispositivo del control (remote_device).","remote.not_found":"No se encontr\xF3 un control remoto para esta entidad."};var m6={en:Y3,es:p6},l=(e,V,C)=>{let H=e?.language??(typeof document<"u"&&document.documentElement.lang||"en"),L=H.split("-")[0],t=m6[H]?.[V]??m6[L]?.[V]??Y3[V];if(C)for(let[r,o]of Object.entries(C))t=t.replace(`{${r}}`,String(o));return t};var{I:Yr}=B9;var se={},c6=(e,V=se)=>e._$AH=V;var j3=n2(class extends R1{constructor(){super(...arguments),this.key=s}render(e,V){return this.key=e,V}update(e,[V,C]){return V!==this.key&&(c6(e),this.key=V),C}});var F5=(e,V)=>{k(e,"hass-action",{config:{tap_action:{action:"navigate",navigation_path:V}},action:"tap"})};var G="this",x6=new Set(["entity","entity_id"]),h6=new Set(["entities","entity_id"]),Ae=100,le=10,pe=5,v6=new Map,Z6=e=>{let V=v6.get(e);if(!V){let C=e.split("").map(H=>H==="*"?".*":H==="?"?".":H.replace(/[.+^${}()|[\]\\]/g,"\\$&")).join("");V=new RegExp(`^${C}$`),v6.set(e,V)}return V},Q1=e=>e===void 0?[]:Array.isArray(e)?e:[e],me=(e,V)=>Q1(e.exclude).some(C=>Z6(C).test(V)),ce=(e,V,C)=>{let H=C?.entities?.[V],L=H?.device_id?C?.devices?.[H.device_id]:void 0,t=[],r=(a,d=1)=>t.push({passes:a,weight:d});e.integration!==void 0&&r(H?.platform===e.integration),e.domain!==void 0&&r(V.split(".")[0]===e.domain),e.entity_glob!==void 0&&r(Z6(e.entity_glob).test(V));let o=Q1(e.area);if(o.length){let a=H?.area_id||L?.area_id;r(!!a&&o.includes(a))}let i=Q1(e.label);return i.length&&r([...H?.labels??[],...L?.labels??[]].some(a=>i.includes(a)),pe),t},J3=(e,V,C)=>{if(!e.replace_more_info)return-1;if(e.entity===V)return Ae;let H=e.match;if(!H||me(H,V))return-1;if(H.entities?.includes(V))return le;let L=ce(H,V,C);return L.length&&L.every(t=>t.passes)?L.reduce((t,r)=>t+r.weight,0):-1},S6=(e,V)=>Object.keys(V.states).filter(C=>J3(e,C,V)>0),D5=(e,V,C,H)=>e===C&&x6.has(V)?H:Array.isArray(e)?e.map(L=>L===C&&h6.has(V)?H:D5(L,"",C,H)):e&&typeof e=="object"?Object.fromEntries(Object.entries(e).map(([L,t])=>[L,D5(t,L,C,H)])):e,n1=(e,V,C="")=>e===V?x6.has(C):Array.isArray(e)?e.some(H=>H===V&&h6.has(C)||n1(H,V)):!!(e&&typeof e=="object"&&Object.entries(e).some(([H,L])=>n1(L,V,H))),p2=(e,V)=>D5(e,"",G,V),N5=(e,V)=>D5(e,"",V,G),u6=(e,V)=>V?p2(e,V):e,$1=(e,V)=>{let C=V??e.entity,H=L=>L?.cards?{...L,cards:u6(L.cards,C)}:L;return{...e,entity:C,cards:u6(e.cards,C),header:H(e.header),footer:H(e.footer)}},X3=e=>/[*?]/.test(e),f6=e=>e.split(",").map(V=>V.trim()).filter(Boolean),g6=(e,V)=>{let C={...e};e.label!==void 0&&(C.label=Q1(e.label)),e.area!==void 0&&(C.area=Q1(e.area));let H=Q1(e.exclude);if(V!==void 0){let L=f6(V),t=H.slice(0,H.length-L.length),r=L.every((o,i)=>H[t.length+i]===o);if(H.length>=L.length&&r&&!t.some(o=>X3(o)))return{...C,exclude:t,exclude_glob:V}}if(e.exclude!==void 0){C.exclude=H.filter(t=>!X3(t));let L=H.filter(X3);L.length&&(C.exclude_glob=L.join(", "))}return C},_6=e=>{if(!e||typeof e!="object")return;let{exclude_glob:V,...C}=e;V&&(C.exclude=[...Q1(C.exclude),...f6(V)]);let H=Object.entries(C).filter(([,L])=>L!=null&&L!==""&&!(Array.isArray(L)&&!L.length));return H.length?Object.fromEntries(H):void 0};var e1="more-info-state-card",C1="more-info-controls-card";var y6={OSCILLATE:2,DIRECTION:4},ve=4,ue=16384,I5=(e,V)=>C=>u(C.entity_id)===e&&((C.attributes.supported_features??0)&V)!==0,b6=(e,V)=>C=>{let H=L=>{let t=e.indexOf(L);return t<0?e.length:t};return V(C).sort((L,t)=>H(L)-H(t))},xe=["auto","heat_cool","heat","cool","dry","fan_only","off"],he={cool:i9,dry:c5,fan_only:o2,auto:A9,heat:z4,off:E1,heat_cool:M9},Ze=["electric","gas","heat_pump","eco","performance","high_demand","off"],z5=e=>V=>(V.attributes[e]??[]).map(String),C0=e=>V=>{let C=V.attributes[e];return C==null?void 0:String(C)},O1=(e,V,C,H)=>({options:z5(e),value:C0(V),service:L=>[u(L.entity_id),C],data:L=>({[V]:L}),icon:H}),Se=(e,V,C,H,L)=>({optionIcons:{true:C,false:H},supported:L,options:()=>["true","false"],value:t=>String(!!t.attributes[e]),service:t=>[u(t.entity_id),V],data:t=>({[e]:t==="true"}),icon:C}),m2={effect:{...O1("effect_list","effect","turn_on",E4)},preset_mode:O1("preset_modes","preset_mode","set_preset_mode",M2),fan_mode:O1("fan_modes","fan_mode","set_fan_mode",o2),swing_mode:O1("swing_modes","swing_mode","set_swing_mode",o5),swing_horizontal_mode:O1("swing_horizontal_modes","swing_horizontal_mode","set_swing_horizontal_mode",o5),hvac_mode:{options:b6(xe,z5("hvac_modes")),value:e=>e.state,service:()=>["climate","set_hvac_mode"],data:e=>({hvac_mode:e}),icon:s9,optionIcons:he,formatAsState:!0,labelKey:"ui.card.climate.mode"},fan_speed:{...O1("fan_speed_list","fan_speed","set_fan_speed",o2),attributeIcons:!1},mode:{...O1("available_modes","mode","set_mode",M2),labelKey:"ui.card.humidifier.mode"},direction:{options:()=>["forward","reverse"],value:C0("direction"),service:()=>["fan","set_direction"],data:e=>({direction:e}),icon:o9,supported:I5("fan",y6.DIRECTION)},oscillating:Se("oscillating","oscillate",o5,y4,I5("fan",y6.OSCILLATE)),operation_mode:{options:b6(Ze,z5("operation_list")),value:e=>e.state,service:()=>["water_heater","set_operation_mode"],data:e=>({operation_mode:e}),icon:u9,formatAsState:!0,attributeIcons:!0,labelKey:"ui.card.water_heater.mode"},away_mode:{options:()=>["on","off"],value:C0("away_mode"),service:()=>["water_heater","set_away_mode"],data:e=>({away_mode:e==="on"}),icon:_3,optionIcons:{on:S4,off:_3},supported:I5("water_heater",ve)},source:{...O1("source_list","source","select_source",Y4),attributeIcons:!1},sound_mode:{...O1("sound_mode_list","sound_mode","select_sound_mode",C9),attributeIcons:!1}},W5=(e,V,C)=>{if(C===H1)return u(V.entity_id)==="humidifier"?e.localize("ui.card.humidifier.state"):$(V);if(C===d1)return e.localize("ui.dialogs.more_info_control.vacuum.cleaning");let H=m2[C]?.labelKey;return H&&e.localize(H)||e.formatEntityAttributeName(V,C)},U5={options:z5("options"),value:e=>e.state,service:e=>[u(e.entity_id),"select_option"],data:e=>({option:e}),icon:M2,formatAsState:!0},H1="state",O6={options:()=>["off","on"],value:e=>e.state,service:e=>[u(e.entity_id),"toggle"],data:()=>({}),icon:E1,formatAsState:!0,attributeIcons:!1},d1="clean_area",q1=I5("vacuum",ue),Y1=(e,V)=>{if(V===d1)return q1(e);let C=m2[V];return C?C.supported?C.supported(e):C.options(e).length>0:!0},c2=["select","input_select"],w6=["number","input_number"],k6=["switch","input_boolean","light","fan","siren","automation","script","group","media_player","humidifier","climate","water_heater","remote","valve","cover","lock"],T6=e=>{let V=[...Object.keys(m2),d1];return e?V.filter(C=>Y1(e,C)):V};var j1=async(e,V)=>{if(V.every(p1))return!0;try{(await window.loadCardHelpers?.())?.importMoreInfoControl?.(e)}catch(H){console.warn("[more-info-popup-card] Could not load",e,H)}return(await Promise.all(V.map(H=>V1(H,8e3)))).every(Boolean)},fe=["light",["ha-more-info-control-select-container","ha-control-select-menu"]],G5=e=>{let V=Array.isArray(e.controls)&&e.controls.some(C=>C?.attribute===d1);return[fe,...V?[["vacuum",["more-info-vacuum","ha-icon-next"]]]:[]]};var r1={OPEN:1,CLOSE:2,SET_POSITION:4,STOP:8,OPEN_TILT:16,CLOSE_TILT:32,STOP_TILT:64,SET_TILT_POSITION:128},F1={OPEN:1,CLOSE:2,SET_POSITION:4,STOP:8},P6=1,K5={TONES:4,VOLUME_SET:8,DURATION:16},L1={PAUSE:4,STOP:8,RETURN_HOME:16,STATUS:128,LOCATE:512,CLEAN_SPOT:1024,STATE:4096,START:8192,CLEAN_AREA:16384},X1={START_MOWING:1,PAUSE:2,DOCK:4,STOP:8},ge=(e,...V)=>V.every(C=>F(e,C)),E6=e=>{let V=F(e,F1.SET_POSITION),C=F(e,F1.OPEN|F1.CLOSE|F1.STOP),H=ge(e,F1.OPEN,F1.CLOSE)&&!F(e,F1.STOP)&&!V;return{position:V,buttons:H?"toggle":C?"buttons":void 0,switchMode:V&&C}},_e=e=>e==null||Array.isArray(e)&&e.length>0,R6=(e,V)=>!!V&&F(e,F1.SET_POSITION)&&_e(V.options?.valve?.favorite_positions),B6=e=>{let V=e.state;if(V==="unavailable"||V==="unknown"||V==="off")return!1;switch(u(e.entity_id)){case"alarm_control_panel":return V!=="disarmed";case"cover":case"valve":return V!=="closed";case"lawn_mower":return!["docked","paused","idle"].includes(V);case"lock":return V!=="locked";case"vacuum":return!["idle","docked","paused"].includes(V);default:return!0}},H0=e=>{if(e.state==="unavailable")return"var(--state-unavailable-color)";let V=u(e.entity_id),C=e.attributes.device_class,H=e.state.toLowerCase().replace(/[^a-z0-9]+/g,"_"),L=B6(e)?"active":"inactive";return[...C?[`--state-${V}-${C}-${H}-color`]:[],`--state-${V}-${H}-color`,`--state-${V}-${L}-color`,`--state-${L}-color`].reduceRight((r,o)=>`var(${o}${r?`, ${r}`:""})`,"")},$6=(e,V)=>{let C=B6(V)?V.attributes.current_position:void 0;return C&&C!==100?e.formatEntityAttributeValue(V,"current_position",Math.round(C)):""},ye=e=>["opening","unlocking","locking"].includes(e.state),F6=e=>e.state!=="unavailable"&&(e.attributes.assumed_state===!0||e.state!=="open"&&!ye(e)),V0=["triggered","arming","pending"],D6=e=>["cleaning","on"].includes(e.state),N6=e=>!["docked","off","idle"].includes(e.state),I6=e=>e.state!=="unavailable"&&e.state!=="returning",z6=e=>e.state!=="unavailable"&&!["docked","idle"].includes(e.state),W6=e=>e.state!=="unavailable"&&e.state!=="docked",U6=(e,V)=>{let C=e.entities[V]?.device_id;if(!C)return;let H=Object.values(e.entities).filter(o=>o.device_id===C),L=["sensor","binary_sensor"],t=H.map(o=>e.states[o.entity_id]).filter(o=>o?.attributes.device_class==="battery"&&L.includes(u(o.entity_id))).sort((o,i)=>L.indexOf(u(o.entity_id))-L.indexOf(u(i.entity_id)))[0];if(!t||u(t.entity_id)!=="binary_sensor"&&isNaN(Number(t.state)))return;let r=H.map(o=>e.states[o.entity_id]).find(o=>o?.attributes.device_class==="battery_charging");return{battery:t,charging:r}},G6=e=>["cs","de","fi","fr","sk","sv"].includes(e.locale?.language??e.language)?" ":"",K6=async(e,V)=>{let C=await window.loadCardHelpers?.();if(!C?.showEnterCodeDialog)throw new Error("The code dialog is not available");return C.showEnterCodeDialog(e,V)},e0=async(e,V,C,H,L)=>{let t;if(C.attributes.code_format&&!H?.options?.lock?.default_code){let r=await K6(e,{codeFormat:"text",codePattern:C.attributes.code_format,title:V.localize(`ui.card.lock.${L}`),submitText:V.localize(`ui.card.lock.${L}`)});if(r==null)throw new Error("Code dialog closed");t=r}await V.callService("lock",L,{entity_id:C.entity_id,code:t})},Q6=async(e,V,C,H)=>{let L;if(C.attributes.code_format&&!H?.options?.alarm_control_panel?.default_code){let t=await K6(e,{codeFormat:C.attributes.code_format,title:V.localize("ui.card.alarm_control_panel.disarm"),submitText:V.localize("ui.card.alarm_control_panel.disarm")});if(t==null)throw new Error("Code dialog closed");L=t}await V.callService("alarm_control_panel","alarm_disarm",{entity_id:C.entity_id,code:L})};var L0=e=>F(e,r1.OPEN|r1.CLOSE|r1.STOP|r1.SET_POSITION),Y6=e=>F(e,r1.OPEN_TILT|r1.CLOSE_TILT|r1.STOP_TILT|r1.SET_TILT_POSITION),j6=e=>L0(e)&&Y6(e),t0=e=>Y6(e)&&!L0(e)?"tilt":"position",q5=(e,V)=>F(e,V==="tilt"?r1.SET_TILT_POSITION:r1.SET_POSITION),be={position:{open:"open_cover",close:"close_cover",stop:"stop_cover",set:"set_cover_position"},tilt:{open:"open_cover_tilt",close:"close_cover_tilt",stop:"stop_cover_tilt",set:"set_cover_tilt_position"}},X6=(e,V)=>[be[V.mode][V.action],{entity_id:e.entity_id,...V.action==="set"?{[V.mode==="tilt"?"tilt_position":"position"]:V.value}:{}}],Oe=({state:e})=>{if(!(e==="unknown"||e==="unavailable"))return e==="closed"||e==="opening"?0:100},q6=(e,V)=>{let{current_position:C,current_tilt_position:H}=e.attributes,L=V==="tilt"?H:C;return L!=null||q5(e,V)||V==="tilt"&&L0(e)?L??void 0:Oe(e)},we=(e,V)=>{if(V.action==="set")return V.value;let{open_tilt_position:C,closed_tilt_positions:H}=e.attributes;return V.action==="open"?V.mode==="tilt"?C??100:100:V.mode==="tilt"?(H??[0])[0]:0},Q5=class{constructor(V){this._changed=V}_changed;mode="position";drag;request;_entityId;_stateObj;_startValue;_moving=!1;update(V,C){this._entityId!==V.entity_id?(this._entityId=V.entity_id,this._stateObj=V,this.mode=t0(V),this.request=void 0,this.drag=void 0):this._stateObj!==V&&(this._stateObj=V,this._stateChanged(V)),C&&(this.mode=C)}setMode(V){this.mode=V,this._changed()}setDrag(V){this.drag=V,this._changed()}clear(){this._setRequest(void 0),this._changed()}sent(V,C){if(V.action==="stop"){this.request?.mode===V.mode&&this.clear();return}let H=we(C,V),L=this._rounded(C,V.mode);this._setRequest(L===H?void 0:{mode:V.mode,value:H}),this._startValue=L,this._changed()}_rounded(V,C){let H=q6(V,C);return H===void 0?void 0:Math.round(H)}_stateChanged(V){if(!this.request)return;let C=this._rounded(V,this.request.mode);C===this.request.value?this._setRequest(void 0):["opening","closing"].includes(V.state)?this._moving=!0:(this._moving||C!==void 0&&C!==this._startValue)&&this._setRequest(void 0)}_setRequest(V){this.request=V,this._moving=!1}header(V,C){let{mode:H,drag:L,request:t}=this,r=(p,h)=>V.localize(`ui.dialogs.more_info_control.cover.${p}`,h),o=(p,h)=>V.formatEntityAttributeValue(C,p==="tilt"?"current_tilt_position":"current_position",Math.round(h)),i=V.formatEntityState(C),a=C.attributes,d=Math.round((H==="tilt"?a.current_tilt_position:a.current_position)??0),A={stateOverride:d?`${i} \xB7 ${o(H,d)}`:i,stateAccent:!1};if(L&&!L.swipe){let p=q6(C,H);return{stateOverride:o(H,L.value),changedTextOverride:p===void 0?r("currently_unknown"):r("currently",{value:o(H,p)}),stateAccent:!0}}return L?.swipe?L.swipe.passedHalfway?{stateOverride:r(L.swipe.action==="close"?"closes_on_release":"opens_on_release"),stateAccent:!0}:A:t?{...A,changedTextOverride:q5(C,t.mode)?r("requested",{value:o(t.mode,t.value)}):r(t.value?"requested_open":"requested_closed")}:A}};var C8=["ha-icon-button-group","ha-icon-button-toggle","light-color-rgb-picker","light-color-temp-picker","ha-more-info-light-favorite-colors"],ke=["ha-icon-button-group","ha-icon-button-toggle","ha-state-control-climate-temperature","ha-state-control-climate-humidity"],Te={cover:["ha-icon-button-group","ha-icon-button-toggle","ha-state-control-cover","ha-more-info-cover-buttons","ha-more-info-cover-favorite-positions"],valve:["ha-icon-button-group","ha-icon-button-toggle","ha-state-control-valve-position","ha-state-control-valve-toggle","ha-state-control-valve-buttons","ha-more-info-valve-favorite-positions"],climate:ke,lock:["ha-control-button","ha-control-button-group","ha-state-icon"],alarm_control_panel:["ha-control-button","ha-state-icon"],siren:["ha-button","more-info-siren"],vacuum:["ha-control-button","ha-control-button-group","ha-battery-icon","ha-icon-next","ha-more-info-control-select-container","more-info-vacuum"],lawn_mower:["ha-control-button","ha-control-button-group","ha-battery-icon"]},v2={toggle:{tag:"ha-state-control-toggle",load:"switch"},brightness:{tag:"ha-state-control-light-brightness",load:"light",extraTags:C8},fan_speed:{tag:"ha-state-control-fan-speed",load:"fan",extraTags:["ha-outlined-icon-button"]},position:{tag:"ha-state-control-cover",load:"cover"},tilt:{tag:"ha-state-control-cover",load:"cover"},cover_toggle:{tag:"ha-state-control-cover",load:"cover"},cover_buttons:{tag:"ha-more-info-cover-buttons",load:"cover"},valve_position:{tag:"ha-state-control-valve-position",load:"valve"},valve_toggle:{tag:"ha-state-control-valve-toggle",load:"valve"},valve_buttons:{tag:"ha-state-control-valve-buttons",load:"valve"},lock:{tag:"ha-state-control-lock-toggle",load:"lock"},alarm_modes:{tag:"ha-state-control-alarm_control_panel-modes",load:"alarm_control_panel"},temperature:{tag:"ha-state-control-climate-temperature",load:"climate"},climate_humidity:{tag:"ha-state-control-climate-humidity",load:"climate"},humidity:{tag:"ha-state-control-humidifier-humidity",load:"humidifier"},water_heater:{tag:"ha-state-control-water_heater-temperature",load:"water_heater"},vacuum_status:{tag:"ha-state-control-vacuum-status",load:"vacuum"},lawn_mower_status:{tag:"ha-state-control-lawn_mower-status",load:"lawn_mower"},media_player:{tag:"more-info-media_player",load:"media_player"},remote:{tag:"more-info-popup-remote-control",load:"media_player",extraTags:["ha-state-icon"],inline:!0},script:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0},more_info:{tag:"more-info-content",load:"",extraTags:["state-card-content"]},state_row:{tag:"state-card-content",load:"dialog"},history:{tag:"ha-more-info-history",load:"dialog"},logbook:{tag:"ha-more-info-logbook",load:"dialog"},press:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button"],inline:!0},trigger:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0},push:{tag:"ha-control-button-group",load:"script",extraTags:["ha-control-button","ha-markdown","ha-service-control"],inline:!0}},J6=["alarm_control_panel","cover","climate","conversation","fan","humidifier","input_boolean","lawn_mower","light","lock","siren","script","switch","timer","vacuum","valve","water_heater","weather","media_player"],r0=e=>I3.includes(u(e.entity_id)),Pe=["camera","configurator"],Ee=["camera","conversation","counter","date","datetime","group","image","input_datetime","input_number","input_select","input_text","number","person","remote","scene","select","sun","text","time","timer","update","weather"],Re=["camera","update"],H8=e=>{let V=u(e.entity_id);if(V==="group"){let C=new Set((e.attributes.entity_id??[]).map(u)),[H]=C;return C.size===1&&H!=="group"&&J6.includes(H)}return J6.includes(V)},V8=e=>!H8(e)&&!Pe.includes(u(e.entity_id)),D1=e=>e==="state_row"||e==="history"||e==="logbook",e8=(e,V)=>D1(e)?!1:e!=="more_info"||!V?!0:H8(V)||Re.includes(u(V.entity_id)),L8=["hs","xy","rgb","rgbw","rgbww"],Be=[...L8,"color_temp","brightness","white"],Y5=(e,V)=>e.attributes.supported_color_modes?.some(C=>V.includes(C))??!1,z2=e=>Y5(e,Be),t8=e=>Y5(e,L8),r8=e=>Y5(e,["color_temp"]),o8=e=>Y5(e,["white"]),F=(e,V)=>((e.attributes.supported_features??0)&V)!==0,$e=(e,V)=>((e.attributes.supported_features??0)&3)===3&&!F(e,V),J1=e=>{let V=u(e.entity_id);switch(V){case"light":return z2(e)?"brightness":"toggle";case"switch":case"input_boolean":case"siren":return"toggle";case"fan":return F(e,1)?"fan_speed":"toggle";case"cover":return t0(e);case"valve":return F(e,4)?"valve_position":$e(e,8)?"valve_toggle":"valve_buttons";case"lock":return"lock";case"alarm_control_panel":return"alarm_modes";case"climate":return"temperature";case"humidifier":return"humidity";case"water_heater":return"water_heater";case"vacuum":return"vacuum_status";case"lawn_mower":return"lawn_mower_status";case"media_player":return"media_player";case"script":case"button":case"input_button":case"automation":return"trigger";default:return Ee.includes(V)?"more_info":void 0}},Fe=["climate","humidifier","water_heater","media_player"],m1=(e,V)=>{let C=e??"auto";if(C!=="none")return C!=="auto"?C:V?J1(V):void 0},C2=(e,V)=>!Fe.includes(u(e))&&V!=="more_info"&&V!=="remote"&&!D1(V),j5=(e,V)=>{let C=m1(e.control,V),H=C?v2[C]:void 0,L=e.show_state??C2(e.entity,C),t=u(e.entity),r=[];if(H){r.push([H.load||t,[H.tag,...H.extraTags??[]]]);let o=D1(C)?void 0:t==="light"?C8:Te[t];o&&r.push([t,o])}return L&&e.show_last_changed!==!1&&r.push(["switch",["ha-more-info-state-header"]]),r},De=["entity","control","remote","remote_view","show_state","show_last_changed"],i8=(e,V)=>!e||De.some(C=>e[C]!==V[C]);var X5=1e3,M8="custom:",a8=new Map,Ne=e=>{let V=`hui-${e.type}-card`;if(p1(V))return Promise.resolve(!0);let C=a8.get(V);return C||(C=(async()=>{let H=await window.loadCardHelpers?.();try{H?.createCardElement?.(e)}catch{}return V1(V)})(),a8.set(V,C)),C},Ie=(e,V)=>{let C=e.type;if(typeof C!="string"||!C)return[];if(!C.startsWith(M8))return[Ne(e)];let H=C.slice(M8.length);if(H===e1){let L=e;return typeof L.entity!="string"?[]:j5(L,V.states[L.entity]).map(([t,r])=>j1(t,[...r]))}return H===C1?G5(e).map(([L,t])=>j1(L,[...t])):[V1(H).then(L=>L&&ze(H,e,V))]},ze=async(e,V,C)=>{let H=customElements.get(e);if(typeof H?.preload!="function")return!0;try{await H.preload(V,C)}catch{}return!0},o0=async(e,V)=>{if(!V)return;let C=q(J(e)).flatMap(H=>{try{return Ie(H,V)}catch{return[]}});await Promise.allSettled(C)},J5=(e,V,C)=>{let H;return Promise.race([o0(e,V),new Promise(L=>{H=setTimeout(L,C)})]).finally(()=>clearTimeout(H))};var We=(e,V)=>{let C=V.entity?K3(e,V.entity):[],H=V.name??C[C.length-1]??"",L=[];return V.breadcrumb==="auto"?L=C.slice(0,-1):V.breadcrumb!=="none"&&V.breadcrumb&&(L=[V.breadcrumb]),[...L,H]},Ue=(e,V)=>{let C=V.children[V.children.length-1];switch(V.view){case"details":return e.localize("ui.dialogs.more_info_control.details");case"related":return e.localize("ui.dialogs.more_info_control.related");case"add_to":return e.localize("ui.dialogs.more_info_control.add_to.item");case"settings":return C?.viewTitle||e.localize("ui.dialogs.more_info_control.settings");default:return C?.viewTitle}},C3=(e,V,C)=>{let H=C.entityId&&C.entityId!==V.entity?K3(e,C.entityId):We(e,V),L=C.view==="root"&&!C.children.length?void 0:Ue(e,C),t=L?H:H.slice(0,-1);return{title:L??H[H.length-1]??"",breadcrumb:t.filter(Boolean),breadcrumbClickable:!!C.entityId&&A2(e)&&(C.view!=="root"||V.breadcrumb==="auto")}},H3=(e,V,C,H,L)=>{let t=C6(e)?" \u25C2 ":" \u25B8 ",r=V.breadcrumb.join(t);return M`
+    <span slot=${C} class="title" @click=${H}>
+      ${V.breadcrumb.length?V.breadcrumbClickable&&L?M`<button class="breadcrumb" @click=${L}>
+                ${r}
+              </button>`:M`<p class="breadcrumb">${r}</p>`:s}
+      <p class="main">${V.title}</p>
+    </span>
+  `};var n8=e=>{if(!(!e||e.length<2))try{return decodeURIComponent(e.slice(1))}catch{return}},Ge=e=>`${e.pathname}${e.search}`,W2=e=>{e.history.replaceState(e.history.state,"",Ge(e.location))},d8=(e,V=500)=>new Promise(C=>{let H=!1,L=()=>{H||(H=!0,e.removeEventListener("popstate",t),clearTimeout(r),e.location.hash&&W2(e),C())},t=()=>L(),r=setTimeout(L,V);e.addEventListener("popstate",t),e.history.back()});var s8,i0=()=>s8,M0=e=>{s8=e};var Ke={view:3,dashboard:2,library:1},Qe=1500,qe=5e3,Ye=100,A8=Symbol.for("more-info-popup-card.registry"),a0=class{constructor(V=window){this._win=V}_win;_hosts=new Set;_installed=!1;_consuming=!1;_checkScheduled=!1;_changeScheduled=!1;_hash;_hashTimer;_sources;_released=new WeakSet;useSources(V){this._install(),this._sources=V}register(V){this._install(),this._hosts.add(V),V.popupRemote&&this.changed(),this.checkLocation()}unregister(V){this._hosts.delete(V),V.popupRemote&&this.changed()}changed(){this._changeScheduled||(this._changeScheduled=!0,queueMicrotask(()=>{this._changeScheduled=!1;for(let V of this._hosts)V.popupRemote||V.popupsChanged?.()}))}_available(){this._sources?.syncDashboard();let V=this._sources?.libraryActive??!0;return[...this._hosts].filter(C=>C.isConnected&&C.popupConfig&&C.popupEnabled!==!1&&(V||C.popupLevel!=="library"))}_best(V){let C;for(let H of this._available()){let L=V(H);if(L<=0)continue;let t=[Ke[H.popupLevel??"view"],L,H.popupRemote?0:1],r=C?.rank??[],o=t.findIndex((i,a)=>i!==r[a]);(!C||o===-1||t[o]>r[o])&&(C={host:H,rank:t})}return C?.host}get(V){if(V)return this._best(C=>C.popupConfig.popup_id===V?1:0)}findByEntity(V){return this._best(C=>J3(C.popupConfig,V,C.hass??this._hass()))}withId(V,C){return[...this._hosts].filter(H=>H.isConnected&&H.popupConfig?.popup_id===V&&(H.popupLevel??"view")===C)}isTaken(V){return[...this._hosts].some(C=>C.isConnected&&!C.popupIsPreview&&C.popupConfig?.popup_id===V)}get _libraryPending(){return!!(this._sources&&!this._sources.libraryLoaded&&this._sources.libraryActive)}_libraryLoaded(){return Promise.race([this._sources?.libraryReady,new Promise(V=>setTimeout(V,Qe))])}_hass(){return this._win.document?.querySelector("home-assistant")?.hass}open(V,C){let H=this.get(V);return!H&&this._libraryPending?(this._libraryLoaded().then(()=>this.get(V)?.openPopup(C)),!1):(H?.openPopup(C),!!H)}close(V){let C=i0();C&&(!V||C.popupId===V)&&C.close()}toggle(V,C){i0()?.popupId===V?this.close(V):this.open(V,{entity:C})}_install(){this._installed||(this._installed=!0,this._win.addEventListener("location-changed",this._onLocationChanged),this._win.addEventListener("popstate",this._onPopState),this._win.addEventListener("ll-custom",this._onCustomAction),this._win.addEventListener("hass-more-info",this._onMoreInfo,{capture:!0}))}checkLocation(){this._checkScheduled||(this._checkScheduled=!0,queueMicrotask(()=>{this._checkScheduled=!1;let V=this._hostForHash();V&&!this._consuming&&(W2(this._win),V.openPopup())}))}_hostForHash(){let V=n8(this._win.location.hash);if(!V){this._hash=void 0;return}this._hash?.id!==V&&(this._hash={id:V,until:Date.now()+qe});let C=this.get(V),H=Date.now()<this._hash.until;if(C&&!(H&&this._viewPending(C,V)))return this._hash=void 0,C;H&&(clearTimeout(this._hashTimer),this._hashTimer=setTimeout(()=>this.checkLocation(),Ye))}_viewPending(V,C){return!V.popupRemote||!this._sources?!1:![...this._hosts].some(L=>!L.popupRemote&&L.isConnected&&L.popupConfig?.popup_id===C)&&this._sources.viewDefines(C)}_onLocationChanged=V=>{if(this._consuming)return;let C=this._hostForHash();if(!C)return;let L=!!!V.detail?.replace&&this._win.history.state?.from===this._win.location.pathname;this._consuming=!0,(L?d8(this._win):Promise.resolve(W2(this._win))).then(()=>{this._consuming=!1,C.openPopup()})};_onPopState=()=>{if(this._consuming)return;let V=this._hostForHash();V&&(W2(this._win),V.openPopup())};_onCustomAction=V=>{let H=V.detail?.more_info_popup;H&&(typeof H=="string"?this.open(H):H.open?this.open(H.open,{entity:H.entity}):H.toggle?this.toggle(H.toggle,H.entity):H.close!==void 0&&this.close(H.close||void 0))};_onMoreInfo=V=>{let C=V.detail;if(!C?.entityId||this._released.has(V)||V.composedPath().some(t=>t.localName===x1))return;let L=this.findByEntity(C.entityId);L?(V.stopImmediatePropagation(),this._openFor(L,C)):this._libraryPending&&(V.stopImmediatePropagation(),this._openOrRelease(V,C))};_openFor(V,C){let H=C.view??C.tab;V.openPopup({view:H&&H!=="info"?H:void 0,entity:C.entityId})}async _openOrRelease(V,C){let H=V.composedPath()[0]??this._win;await this._libraryLoaded();let L=this.findByEntity(C.entityId);if(L){this._openFor(L,C);return}let t=new CustomEvent(V.type,{bubbles:V.bubbles,cancelable:V.cancelable,composed:V.composed,detail:C});this._released.add(t),(H.isConnected===!1?this._win.document?.querySelector("home-assistant")??this._win:H).dispatchEvent(t)}},s1=()=>{let e=window;return e[A8]??=new a0(window),e[A8]};var V3=(e,V,C)=>{let H=!1,L=()=>{H=!0};window.addEventListener("show-child-view",L);let t=T5(e.shadowRoot,"more-info-vacuum","_handleCleanAreas",{stateObj:C,_i18n:{localize:V.localize}});window.removeEventListener("show-child-view",L),(H||!t)&&k(e,"hass-more-info",{entityId:C.entity_id})};var je=new Set(["primary","accent","red","pink","purple","deep-purple","indigo","blue","light-blue","cyan","teal","green","light-green","lime","yellow","amber","orange","deep-orange","brown","light-grey","grey","dark-grey","blue-grey","black","white","disabled"]),U2=e=>je.has(e)?`var(--${e}-color)`:e,Xe=["off","unavailable","unknown","idle","standby","closed","locked","disarmed","docked","not_home"],Je=e=>!Xe.includes(e.state),l8=(e,V,C)=>{let H={},L=u(e.entity_id),t=e.state.toLowerCase().replace(/[^a-z0-9]+/g,"_"),r=e.attributes.device_class,o=(i,a)=>{if(!i)return;let d=U2(i),[A,p]=a?["on","active"]:["off","inactive"];H[`--state-${p}-color`]=d,H[`--state-${L}-${p}-color`]=d,H[`--state-${L}-${A}-color`]=d,Je(e)===a&&(H[`--state-${L}-${t}-color`]=d,r&&(H[`--state-${L}-${r}-${t}-color`]=d))};return o(V,!0),o(C,!1),H};var p8=new Map,CL=e=>new Promise(V=>setTimeout(V,e)),HL=async e=>{if(!await V1("ha-icon"))return;let V=document.createElement("ha-icon");V.style.cssText="position:fixed;visibility:hidden;pointer-events:none",V.icon=e,document.body.append(V);try{for(let C=0;C<50;C++){await V.updateComplete;let H=V.shadowRoot?.querySelector("ha-svg-icon");if(H?.path)return H.path;await CL(100)}return}finally{V.remove()}},n0=e=>{let V=p8.get(e);return V||(V=HL(e),p8.set(e,V)),V};var m8="more-info-popup-trigger-control",VL=["automation","script"],d0=(e,V)=>{let[C,H]=V?["on","active"]:["off","inactive"],L=VL.includes(e)?`var(--state-${H}-color)`:V?"var(--primary-color)":"var(--disabled-color)";return`var(--state-${e}-${C}-color, var(--state-${e}-${H}-color, ${L}))`},b8=["queued","parallel"],eL=e=>e.state==="off"||e.attributes.mode==="restart"||e.state==="on"&&b8.includes(e.attributes.mode)&&e.attributes.current<e.attributes.max,LL=1100,tL=350,rL=1500,c8=e=>new Promise(V=>setTimeout(V,e)),v8,u8,x8,h8,Z8,S8,f8,g8,_8,y8,B,s0,A0,l0,p0,m0,c0,v0,u0,x0,t1=class extends(y8=D,_8=[y({attribute:!1})],g8=[y({attribute:!1})],f8=[y({attribute:!1})],S8=[y({attribute:!1})],Z8=[y({attribute:!1})],h8=[y({attribute:!1})],x8=[y({attribute:!1})],u8=[S()],v8=[S()],y8){constructor(){super(...arguments);v(this,s0,n(B,8,this)),n(B,11,this);v(this,A0,n(B,12,this)),n(B,15,this);v(this,l0,n(B,16,this)),n(B,19,this);v(this,p0,n(B,20,this)),n(B,23,this);v(this,m0,n(B,24,this,"switch")),n(B,27,this);v(this,c0,n(B,28,this,"vertical")),n(B,31,this);v(this,v0,n(B,32,this,!0)),n(B,35,this);v(this,u0,n(B,36,this,"idle")),n(B,39,this);v(this,x0,n(B,40,this,{})),n(B,43,this);c(this,"_timer")}disconnectedCallback(){super.disconnectedCallback(),clearTimeout(this._timer),this._phase="idle"}get _domain(){return u(this.stateObj.entity_id)}get _scriptFields(){let C=k5(this.stateObj.entity_id);return this.hass.services?.script?.[C]}_requiredFilled(){let C=this._scriptFields?.fields??{},H=this._scriptData.data;return Object.entries(C).every(([L,t])=>!t.required||H?.[L]!==void 0)}_call(){let C=this.hass,H=this.stateObj.entity_id;switch(this._domain){case"script":return C.callService("script","turn_on",{entity_id:H,...this._scriptData.data?{variables:this._scriptData.data}:{}});case"automation":return C.callService("automation","trigger",{entity_id:H,skip_condition:!0});default:return C.callService(this._domain==="input_button"?"input_button":"button","press",{entity_id:H})}}async _fire(C){if(C.stopPropagation(),!this._canFire)return;clearTimeout(this._timer),k(window,"haptic","light"),this._phase="firing";let H=Promise.race([this._call(),c8(rL)]),L=!0;try{await Promise.all([H,c8(tL)])}catch{L=!1,k(window,"haptic","failure")}this._phase=L?"done":"error",this._timer=setTimeout(()=>{this._phase="idle"},LL)}_keyDown(C){(C.key==="Enter"||C.key===" ")&&(C.preventDefault(),this._fire(C))}get _unavailable(){return this.stateObj.state==="unavailable"}get _running(){return this._domain==="script"&&this.stateObj.state==="on"}get _canFire(){return this._unavailable||this._phase==="firing"?!1:this._domain!=="script"?!0:eL(this.stateObj)&&this._requiredFilled()}get _label(){if(this.label)return this.label;let C=this.hass;switch(this._domain){case"script":return C.localize("ui.card.script.run");case"automation":return C.localize("ui.card.automation.trigger");default:return C.localize("ui.card.button.press")}}_handleIcon(){let C=this._phase==="done"?i5:this._phase==="error"?f4:void 0;return M`
       <ha-state-icon
-        class=${b({hidden:!!C})}
+        class=${O({hidden:!!C})}
         .hass=${this.hass}
         .stateObj=${this.stateObj}
         .icon=${this.icon}
       ></ha-state-icon>
-      ${C?M`<ha-svg-icon class="feedback" .path=${C}></ha-svg-icon>`:d}
-    `}get _caption(){return this._running&&this._phase==="idle"?this.hass.localize("ui.card.script.running_single"):this._label}render(){if(!this.hass||!this.stateObj)return d;let C=this._domain,H=this._phase!=="idle"||this._running,e=this.variant==="button";return M`
+      ${C?M`<ha-svg-icon class="feedback" .path=${C}></ha-svg-icon>`:s}
+    `}get _caption(){return this._running&&this._phase==="idle"?this.hass.localize("ui.card.script.running_single"):this._label}render(){if(!this.hass||!this.stateObj)return s;let C=this._domain,H=this._phase!=="idle"||this._running,L=this.variant==="button";return M`
       <div
-        class=${b({pad:!0,push:e,[this.layout]:e,up:H,running:this._running&&this._phase==="idle",error:this._phase==="error",disabled:this._unavailable||!H&&!this._canFire})}
+        class=${O({pad:!0,push:L,[this.layout]:L,up:H,running:this._running&&this._phase==="idle",error:this._phase==="error",disabled:this._unavailable||!H&&!this._canFire})}
         role="button"
         tabindex=${this._unavailable?-1:0}
         aria-label=${this._label}
         aria-disabled=${!this._canFire}
-        style=${R({"--on-color":q3(C,!0),"--off-color":q3(C,!1)})}
+        style=${I({"--on-color":d0(C,!0),"--off-color":d0(C,!1)})}
         @click=${this._fire}
         @keydown=${this._keyDown}
       >
         <div class="track"></div>
-        ${e?M`<div class="fill"></div>
+        ${L?M`<div class="fill"></div>
                 <div class="face">
                   <div class="icon">${this._handleIcon()}</div>
                   <span class="caption">${this._caption}</span>
                 </div>`:M`<div class="handle">${this._handleIcon()}</div>`}
       </div>
-      ${C==="script"?this._scriptExtras():d}
-      ${C==="automation"?this._automationBar():d}
-    `}_automationBar(){let C=this.stateObj,H=C.state==="on",e=t=>{t.stopPropagation(),this.hass.callService("automation",H?"turn_off":"turn_on",{entity_id:C.entity_id})};return M`
+      ${C==="script"?this._scriptExtras():s}
+      ${C==="automation"?this._automationBar():s}
+    `}_automationBar(){let C=this.stateObj,H=C.state==="on",L=t=>{t.stopPropagation(),this.hass.callService("automation",H?"turn_off":"turn_on",{entity_id:C.entity_id})};return M`
       <ha-control-button-group class="bar">
         <ha-control-button
-          class=${b({active:H})}
-          style=${R({"--color":q3("automation",!0)})}
+          class=${O({active:H})}
+          style=${I({"--color":d0("automation",!0)})}
           .label=${this.hass.localize(H?"ui.card.common.turn_off":"ui.card.common.turn_on")}
           .disabled=${this._unavailable}
-          @click=${e}
+          @click=${L}
         >
-          <ha-svg-icon .path=${T1}></ha-svg-icon>
+          <ha-svg-icon .path=${E1}></ha-svg-icon>
           <span class="label">${this.hass.formatEntityState(C)}</span>
         </ha-control-button>
       </ha-control-button-group>
-    `}_scriptExtras(){let C=this.hass,H=this.stateObj,e=this._scriptFields,t=e?.fields??{},r=H.attributes.current||0,o=J6.includes(H.attributes.mode)&&r>1,i=A=>{A.stopPropagation(),C.callService("script","turn_off",{entity_id:H.entity_id})},n=A=>{this._scriptData={...this._scriptData,...A.detail.value}};return M`
+    `}_scriptExtras(){let C=this.hass,H=this.stateObj,L=this._scriptFields,t=L?.fields??{},r=H.attributes.current||0,o=b8.includes(H.attributes.mode)&&r>1,i=d=>{d.stopPropagation(),C.callService("script","turn_off",{entity_id:H.entity_id})},a=d=>{this._scriptData={...this._scriptData,...d.detail.value}};return M`
       ${this.showCancel?M`<ha-control-button-group class="bar">
               <ha-control-button .disabled=${!r} @click=${i}>
-                <ha-svg-icon .path=${G1}></ha-svg-icon>
+                <ha-svg-icon .path=${i2}></ha-svg-icon>
                 ${C.localize(o?"ui.card.script.cancel_all":"ui.card.script.cancel")}
               </ha-control-button>
-            </ha-control-button-group>`:d}
-      ${e?.description?M`<ha-markdown
+            </ha-control-button-group>`:s}
+      ${L?.description?M`<ha-markdown
               breaks
-              .content=${e.description}
-            ></ha-markdown>`:d}
+              .content=${L.description}
+            ></ha-markdown>`:s}
       ${Object.keys(t).length?M`
               <div class="fields">
                 <ha-service-control
@@ -807,11 +377,11 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
                   .hass=${C}
                   .value=${{action:H.entity_id,...this._scriptData}}
                   .narrow=${window.matchMedia("(max-width: 870px)").matches}
-                  @value-changed=${n}
+                  @value-changed=${a}
                 ></ha-service-control>
               </div>
-            `:d}
-    `}};T=U(X6),Y3=new WeakMap,j3=new WeakMap,X3=new WeakMap,J3=new WeakMap,C0=new WeakMap,H0=new WeakMap,V0=new WeakMap,L0=new WeakMap,e0=new WeakMap,p(T,4,"hass",j6,j,Y3),p(T,4,"stateObj",Y6,j,j3),p(T,4,"icon",q6,j,X3),p(T,4,"label",Q6,j,J3),p(T,4,"variant",K6,j,C0),p(T,4,"layout",G6,j,H0),p(T,4,"showCancel",U6,j,V0),p(T,4,"_phase",W6,j,L0),p(T,4,"_scriptData",z6,j,e0),D(T,j),m(j,"styles",k`
+            `:s}
+    `}};B=Q(y8),s0=new WeakMap,A0=new WeakMap,l0=new WeakMap,p0=new WeakMap,m0=new WeakMap,c0=new WeakMap,v0=new WeakMap,u0=new WeakMap,x0=new WeakMap,m(B,4,"hass",_8,t1,s0),m(B,4,"stateObj",g8,t1,A0),m(B,4,"icon",f8,t1,l0),m(B,4,"label",S8,t1,p0),m(B,4,"variant",Z8,t1,m0),m(B,4,"layout",h8,t1,c0),m(B,4,"showCancel",x8,t1,v0),m(B,4,"_phase",u8,t1,u0),m(B,4,"_scriptData",v8,t1,x0),U(B,t1),c(t1,"styles",E`
     :host {
       display: flex;
       flex-direction: column;
@@ -1111,13 +681,13 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       --service-control-padding: 0;
       --service-control-items-border-top: none;
     }
-  `);customElements.get(N6)||customElements.define(N6,j);var DV=([L,V,C])=>(Math.max(L,V,C)+Math.min(L,V,C))/510,NV=([L,V,C])=>(Math.max(L,V,C)-Math.min(L,V,C))/255,IV=L=>{let V=new Map;for(let e=0;e+3<L.length;e+=4){if(L[e+3]<128)continue;let t=[L[e],L[e+1],L[e+2]],r=DV(t);if(r<.12||r>.9)continue;let o=t[0]>>5<<6|t[1]>>5<<3|t[2]>>5,i=V.get(o)??{count:0,r:0,g:0,b:0,s:0};i.count+=1,i.r+=t[0],i.g+=t[1],i.b+=t[2],i.s+=NV(t),V.set(o,i)}let C,H=0;for(let e of V.values()){let t=e.count*(.15+e.s/e.count);t>H&&(H=t,C=[Math.round(e.r/e.count),Math.round(e.g/e.count),Math.round(e.b/e.count)])}return C},C8=(L,V)=>{let[C,H,e]=zV(L),[t,r]=V?[.5,.75]:[.3,.55];return e>=t&&e<=r?L:WV([C,H,Math.min(r,Math.max(t,e))])},zV=([L,V,C])=>{let[H,e,t]=[L/255,V/255,C/255],r=Math.max(H,e,t),o=Math.min(H,e,t),i=(r+o)/2;if(r===o)return[0,0,i];let n=r-o,A=n/(1-Math.abs(2*i-1));return[r===H?((e-t)/n+(e<t?6:0))/6:r===e?((t-H)/n+2)/6:((H-e)/n+4)/6,A,i]},WV=([L,V,C])=>{let H=(1-Math.abs(2*C-1))*V,e=t=>{let r=(t+L*12)%12;return Math.round((C-H/2*Math.max(-1,Math.min(r-3,9-r,1)))*255)};return[e(0),e(8),e(4)]},H8=([L,V,C])=>`rgb(${L}, ${V}, ${C})`,O2=new Map,V8=L=>{let V=O2.get(L);return V||(V=new Promise(C=>{let H=new Image;H.decoding="async",H.onload=()=>{try{let e=document.createElement("canvas");e.width=24,e.height=24;let t=e.getContext("2d",{willReadFrequently:!0});if(!t)return C(void 0);t.drawImage(H,0,0,24,24),C(IV(t.getImageData(0,0,24,24).data))}catch{C(void 0)}},H.onerror=()=>C(void 0),H.src=L}),O2.size>20&&O2.delete(O2.keys().next().value),O2.set(L,V)),V};var b5={step:36,slop:10,holdMs:500,repeatMs:160,ringRatio:.62,flickSpeed:.7,flickSpeedStep:.5,flickMax:5},L8=100,e8=(L,V)=>Math.abs(L)>Math.abs(V)?L>0?"right":"left":V>0?"down":"up",_5=class{constructor(V,C={}){this._emit=V;this._opts={...b5,...C}}_emit;_opts;_start;_anchor;_still;_samples=[];_ring=!1;_moved=!1;_held=!1;_repeating=!1;_last;_holdTimer;_repeatTimer;get active(){return this._start!==void 0}get repeating(){return this._repeating}down(V,C,H,e){if(this.cancel(),this._start={x:V,y:C,t:e},this._anchor={x:V,y:C},this._samples=[{x:V,y:C,t:e}],Math.hypot(V,C)>H*this._opts.ringRatio){this._ring=!0,this._last=e8(V,C),this._emit({type:"step",direction:this._last,source:"ring"}),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.holdMs);return}this._holdTimer=setTimeout(()=>{this._held=!0,this._emit({type:"hold"})},this._opts.holdMs)}move(V,C,H){if(!this._start||this._ring||this._held)return;for(this._samples.push({x:V,y:C,t:H});this._samples.length>2&&H-this._samples[0].t>L8;)this._samples.shift();let{step:e,slop:t}=this._opts;if(!this._moved){if(Math.hypot(V-this._start.x,C-this._start.y)<t)return;this._moved=!0,clearTimeout(this._holdTimer)}let r=this._anchor;for(;;){let o=V-r.x,i=C-r.y;if(Math.max(Math.abs(o),Math.abs(i))<e)break;let n=e8(o,i);n==="left"||n==="right"?r.x+=Math.sign(o)*e:r.y+=Math.sign(i)*e,this._last=n,this._emit({type:"step",direction:n,source:"drag"})}this._last&&(!this._still||Math.hypot(V-this._still.x,C-this._still.y)>t)&&(this._still={x:V,y:C},this._stopRepeat(),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.holdMs))}up(V){if(!this._start)return;let{_moved:C,_held:H,_ring:e}=this,t=this._repeating,r=this._last,o=this._samples;if(this.cancel(),e||H)return;if(!C){this._emit({type:"tap"});return}if(t||!r)return;let i=o.find(a1=>V-a1.t<=L8),n=o[o.length-1];if(!i||i===n)return;let A=Math.max(n.t-i.t,1),s=r==="left"||r==="right",u=s?n.x-i.x:n.y-i.y,v=Math.abs(u)/A,{flickSpeed:g,flickSpeedStep:$,flickMax:S}=this._opts;if(v<g)return;let W=Math.min(S,1+Math.floor((v-g)/$)),G=s?u>0?"right":"left":u>0?"down":"up";this._emit({type:"flick",direction:G,count:W})}cancel(){clearTimeout(this._holdTimer),this._stopRepeat(),this._start=void 0,this._anchor=void 0,this._still=void 0,this._samples=[],this._ring=!1,this._moved=!1,this._held=!1,this._last=void 0}_repeat(){this._last&&(this._repeating=!0,this._emit({type:"step",direction:this._last,source:"repeat"}),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.repeatMs))}_stopRepeat(){clearTimeout(this._repeatTimer),this._repeating=!1}},w2=class{constructor(V,C=()=>{},H=8){this._send=V;this._onError=C;this._max=H}_send;_onError;_max;_queue=[];_busy=!1;get pending(){return this._queue.reduce((V,C)=>V+C.repeats,0)}push(V,{repeats:C=1,hold:H=!1,transient:e=!1}={}){let t=this._max-this.pending;if(t<=0)return;let r=Math.min(C,t),o=this._queue[this._queue.length-1];o&&o.command===V&&!o.hold&&!H&&o.transient===e?o.repeats+=r:this._queue.push({command:V,repeats:r,hold:H,transient:e}),this._next()}dropTransient(){this._queue=this._queue.filter(V=>!V.transient)}clear(){this._queue=[]}async _next(){if(this._busy)return;let V=this._queue.shift();if(V){this._busy=!0;try{await this._send(V)}catch(C){this._queue=[],this._onError(C)}finally{this._busy=!1}this._next()}}},UV={step:18,slop:10,holdMs:500,repeatMs:180},y5=class{constructor(V,C={}){this._emit=V;this._opts={...UV,...C}}_emit;_opts;_half;_startY=0;_anchorY=0;_stillY=0;_swiping=!1;_repeated=!1;_moving=null;_last;_timer;get active(){return this._half!==void 0}down(V,C){this.cancel(),this._half=V,this._startY=C,this._anchorY=C,this._timer=setTimeout(()=>this._repeat(V),this._opts.holdMs)}move(V){if(!this._half)return;let{step:C,slop:H,holdMs:e}=this._opts;if(!this._swiping){if(Math.abs(V-this._startY)<H)return;this._swiping=!0,this._anchorY=V,this._stillY=V,this._stop()}for(;Math.abs(V-this._anchorY)>=C;){let t=V<this._anchorY?"up":"down";this._anchorY+=t==="up"?-C:C,this._last=t,this._setMoving(t),this._emit({type:"step",direction:t,source:"swipe"})}if(this._last&&Math.abs(V-this._stillY)>H/2){this._stillY=V,this._stop();let t=this._last;this._setMoving(t),this._timer=setTimeout(()=>this._repeat(t),e)}}up(){if(!this._half)return;let V=!this._swiping&&!this._repeated?this._half:void 0;this.cancel(),V&&this._emit({type:"step",direction:V,source:"tap"})}cancel(){this._stop(),this._half=void 0,this._swiping=!1,this._repeated=!1,this._last=void 0,this._setMoving(null)}_repeat(V){this._repeated=!0,this._setMoving(V),this._emit({type:"step",direction:V,source:"repeat"}),this._timer=setTimeout(()=>this._repeat(V),this._opts.repeatMs)}_stop(){clearTimeout(this._timer),this._timer=void 0}_setMoving(V){V!==this._moving&&(this._moving=V,this._emit({type:"moving",direction:V}))}};var t8=(L,V,C)=>{let H=Number(L.media_position??0),e=L.media_position_updated_at;return!V||!e?H:H+(C-new Date(e).getTime())/1e3},k2=(L,V)=>{let C=Math.max(0,Math.floor(L)),H=o=>String(o).padStart(2,"0"),e=Math.floor(C/3600),t=Math.floor(C%3600/60),r=C%60;return V?`${H(e)}:${H(t)}:${H(r)}`:`${t}:${H(r)}`};var r8="more-info-popup-remote-control",o8=10,i8=["off","standby","unavailable","unknown"],GV=.05,KV={selection:6,light:10,medium:20,failure:[20,40,20]},QV={back:m1`<path d="M17 6 9 14l8 8" />`,tv:m1`<rect x="5" y="6" width="18" height="12.5" rx="1.5" /><path d="M11 22h6" />`,play_pause:m1`<path d="M6 9.5v9l7-4.5z" /><path d="M17 9.5v9M21 9.5v9" />`,plus:m1`<path d="M14 8v12M8 14h12" />`,minus:m1`<path d="M8 14h12" />`,mute:m1`<path d="M8 11h3.5L16 7v14l-4.5-4H8z" /><path d="M6 7l16 15" />`,power:m1`<path d="M14 5v8" /><path d="M9 8.2a8 8 0 1 0 10 0" />`,home:m1`<path d="M5.5 12.5 14 5.5l8.5 7" /><path d="M8 10.5V22h12V10.5" />`},O5=L=>M`<svg class="icon" viewBox="0 0 28 28" aria-hidden="true">
-    ${QV[L]}
-  </svg>`,qV={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"},w5=L=>{try{L.currentTarget.setPointerCapture(L.pointerId)}catch{}},M8=1.06,YV=1.1,a8,n8,d8,A8,s8,l8,p8,m8,c8,v8,u8,x8,h8,Z8,S8,f8,g8,Z,t0,r0,o0,i0,M0,a0,n0,d0,A0,s0,l0,p0,m0,c0,v0,u0,F=class extends(g8=E,f8=[_({attribute:!1})],S8=[_({attribute:!1})],Z8=[_({attribute:!1})],h8=[_({attribute:!1})],x8=[_({attribute:!1})],u8=[_({attribute:!1})],v8=[_({attribute:!1})],c8=[_({attribute:!1})],m8=[_({attribute:!1})],p8=[h()],l8=[h()],s8=[h()],A8=[h()],d8=[h()],n8=[h()],a8=[h()],g8){constructor(){super(...arguments);c(this,t0,a(Z,8,this)),a(Z,11,this);c(this,r0,a(Z,12,this)),a(Z,15,this);c(this,o0,a(Z,16,this)),a(Z,19,this);c(this,i0,a(Z,20,this,{})),a(Z,23,this);c(this,M0,a(Z,24,this)),a(Z,27,this);c(this,a0,a(Z,28,this)),a(Z,31,this);c(this,n0,a(Z,32,this,!0)),a(Z,35,this);c(this,d0,a(Z,36,this,!0)),a(Z,39,this);c(this,A0,a(Z,40,this,"theme")),a(Z,43,this);c(this,s0,a(Z,44,this)),a(Z,47,this);c(this,l0,a(Z,48,this)),a(Z,51,this);m(this,"_artUrl");m(this,"_ticker");c(this,p0,a(Z,52,this)),a(Z,55,this);c(this,m0,a(Z,56,this)),a(Z,59,this);c(this,c0,a(Z,60,this,!1)),a(Z,63,this);m(this,"_flashTimer");m(this,"_tapTimer");m(this,"_queue",new w2(C=>this._send(C),()=>this._haptic("failure")));m(this,"_audioQueue",new w2(C=>this._send(C),()=>this._haptic("failure")));m(this,"_tracker",new _5(C=>this._padEvent(C)));m(this,"_volume",new y5(C=>this._volumeEvent(C)));c(this,v0,a(Z,64,this,null)),a(Z,67,this);m(this,"_button");c(this,u0,a(Z,68,this)),a(Z,71,this);m(this,"_titles",!1);m(this,"_warned")}disconnectedCallback(){super.disconnectedCallback(),this._stopTicker(),this._tracker.cancel(),this._volume.cancel(),this._queue.clear(),this._audioQueue.clear(),this._releaseButton(),clearTimeout(this._flashTimer),clearTimeout(this._tapTimer)}willUpdate(){let C=this._mediaObj,H=this.seekColor==="art"&&C&&!this._off(C)?C.attributes.entity_picture:void 0;H!==this._artUrl&&(this._artUrl=H,this._artRgb=void 0,H&&V8(H).then(e=>{this._artUrl===H&&(this._artRgb=e)}))}updated(){let C=this._mediaObj,H=this.isConnected&&C?.state==="playing"&&this._seekable(C)&&this._seekDrag===void 0;H&&!this._ticker?this._ticker=setInterval(()=>this.requestUpdate(),1e3):H||this._stopTicker()}_stopTicker(){clearInterval(this._ticker),this._ticker=void 0}_off(C){return i8.includes(C.state)}_seekable(C){return((C.attributes.supported_features??0)&x1.SEEK)!==0&&Number(C.attributes.media_duration)>0&&!this._off(C)}get _remoteObj(){return this.remote?this.hass?.states[this.remote]:void 0}get _mediaObj(){return this.mediaPlayer?this.hass?.states[this.mediaPlayer]:void 0}get _keymap(){return l6(this.hass,{remote:this.remote,device:this.device??this.mediaPlayer,mediaPlayer:this.mediaPlayer,audioEntity:this.audioEntity,options:this.options??{}})}_unavailable(C){let H=this.hass?.states[C]?.state;return!H||H==="unavailable"}_keyDisabled(C,H=this._keymap){let e=H.keys[C];if(!e)return!0;let t=s6(e.call);return t!==void 0&&this._unavailable(t)}_padDisabled(C){return["up","down","left","right","select"].every(H=>this._keyDisabled(H,C))}_volumeDisabled(C=this._keymap){return this._keyDisabled("volume_up",C)&&this._keyDisabled("volume_down",C)}_dropTransient(){this._queue.dropTransient(),this._audioQueue.dropTransient()}_haptic(C){if(!this.haptics)return;O(window,"haptic",C);let H=navigator.userActivation?.hasBeenActive??!0;if(!this.hass?.auth?.external&&H)try{navigator.vibrate?.(KV[C])}catch{}}async _send({command:C,repeats:H,hold:e}){let t=this._keymap.keys[C];if(!t)return;let o=e&&t.hold&&t.hold!=="hold_secs"?t.hold:t.call,i=this.hass;if(o2(o)){await i.callService(o.domain,o.service,{...o.data,num_repeats:H,delay_secs:H>1?GV:0,...e&&t.hold==="hold_secs"?{hold_secs:1}:{}},o.target);return}for(let n=0;n<H;n+=1)await i.callService(o.domain,o.service,o.data,o.target)}_press(C,H={}){let e=this._keymap,t=e.keys[C];if(!t||this._keyDisabled(C,e))return;((C==="volume_up"||C==="volume_down")&&!o2(t.call)?this._audioQueue:this._queue).push(C,{...H,hold:!!(H.hold&&t.hold)})}_padEvent(C){switch(C.type){case"step":this._press(C.direction,{transient:C.source==="repeat"}),this._haptic(C.source==="ring"?"light":"selection"),C.source!=="drag"&&this._flashRing(C.direction);return;case"flick":this._press(C.direction,{repeats:C.count}),this._haptic("selection");return;case"tap":this._press("select"),this._haptic("light"),this._tap();return;case"hold":this._press("select",{hold:!0}),this._haptic("medium"),this._tap();return}}_flashRing(C){clearTimeout(this._flashTimer),this._flash=C,this._flashTimer=setTimeout(()=>{this._flash=void 0},180)}_tap(){clearTimeout(this._tapTimer),this._tapped=!0,this._tapTimer=setTimeout(()=>{this._tapped=!1},160)}_padPoint(C){let H=C.currentTarget.getBoundingClientRect();return{x:C.clientX-H.left-H.width/2,y:C.clientY-H.top-H.height/2,radius:H.width/2}}_padDown(C){if(this._padDisabled(this._keymap)||C.pointerType==="mouse"&&C.button!==0)return;C.preventDefault(),w5(C);let{x:H,y:e,radius:t}=this._padPoint(C);this._tracker.down(H,e,t,C.timeStamp),Math.hypot(H,e)<=t*b5.ringRatio&&(this._touch={x:H,y:e})}_padMove(C){if(!this._tracker.active)return;let{x:H,y:e}=this._padPoint(C);this._tracker.move(H,e,C.timeStamp),this._touch&&(this._touch={x:H,y:e})}_padUp(C){this._tracker.active&&(this._tracker.up(C.timeStamp),this._dropTransient(),this._touch=void 0)}_padCancel(){this._tracker.cancel(),this._dropTransient(),this._touch=void 0}_padKey(C){let H=qV[C.key];if(H){C.preventDefault(),this._press(H),this._flashRing(H);return}(C.key==="Enter"||C.key===" ")&&(C.preventDefault(),this._press("select"),this._tap())}_buttonDown(C,H){let e=this._keymap;if(this._keyDisabled(H.key,e)||C.pointerType==="mouse"&&C.button!==0)return;w5(C),this._releaseButton();let t={spec:H,fired:!1};this._button=t,e.keys[H.key]?.hold&&(t.timer=setTimeout(()=>{t.fired=!0,this._press(H.key,{hold:!0}),this._haptic("medium")},b5.holdMs))}_buttonUp(){let C=this._button;C&&(this._releaseButton(),C.fired||(this._press(C.spec.key),this._haptic("light")))}_releaseButton(){this._button&&clearTimeout(this._button.timer),this._button=void 0,this._dropTransient()}_buttonClick(C,H){C.detail===0&&this._press(H)}_remoteButton(C,H,e,t,r=""){let o=!C.keys[H.key];return M`
+  `);customElements.get(m8)||customElements.define(m8,t1);var oL=([e,V,C])=>(Math.max(e,V,C)+Math.min(e,V,C))/510,iL=([e,V,C])=>(Math.max(e,V,C)-Math.min(e,V,C))/255,ML=e=>{let V=new Map;for(let L=0;L+3<e.length;L+=4){if(e[L+3]<128)continue;let t=[e[L],e[L+1],e[L+2]],r=oL(t);if(r<.12||r>.9)continue;let o=t[0]>>5<<6|t[1]>>5<<3|t[2]>>5,i=V.get(o)??{count:0,r:0,g:0,b:0,s:0};i.count+=1,i.r+=t[0],i.g+=t[1],i.b+=t[2],i.s+=iL(t),V.set(o,i)}let C,H=0;for(let L of V.values()){let t=L.count*(.15+L.s/L.count);t>H&&(H=t,C=[Math.round(L.r/L.count),Math.round(L.g/L.count),Math.round(L.b/L.count)])}return C},O8=(e,V)=>{let[C,H,L]=aL(e),[t,r]=V?[.5,.75]:[.3,.55];return L>=t&&L<=r?e:nL([C,H,Math.min(r,Math.max(t,L))])},aL=([e,V,C])=>{let[H,L,t]=[e/255,V/255,C/255],r=Math.max(H,L,t),o=Math.min(H,L,t),i=(r+o)/2;if(r===o)return[0,0,i];let a=r-o,d=a/(1-Math.abs(2*i-1));return[r===H?((L-t)/a+(L<t?6:0))/6:r===L?((t-H)/a+2)/6:((H-L)/a+4)/6,d,i]},nL=([e,V,C])=>{let H=(1-Math.abs(2*C-1))*V,L=t=>{let r=(t+e*12)%12;return Math.round((C-H/2*Math.max(-1,Math.min(r-3,9-r,1)))*255)};return[L(0),L(8),L(4)]},w8=([e,V,C])=>`rgb(${e}, ${V}, ${C})`,G2=new Map,k8=e=>{let V=G2.get(e);return V||(V=new Promise(C=>{let H=new Image;H.decoding="async",H.onload=()=>{try{let L=document.createElement("canvas");L.width=24,L.height=24;let t=L.getContext("2d",{willReadFrequently:!0});if(!t)return C(void 0);t.drawImage(H,0,0,24,24),C(ML(t.getImageData(0,0,24,24).data))}catch{C(void 0)}},H.onerror=()=>C(void 0),H.src=e}),G2.size>20&&G2.delete(G2.keys().next().value),G2.set(e,V)),V};var t3={step:36,slop:10,holdMs:500,repeatMs:160,ringRatio:.62,flickSpeed:.7,flickSpeedStep:.5,flickMax:5},T8=100,P8=(e,V)=>Math.abs(e)>Math.abs(V)?e>0?"right":"left":V>0?"down":"up",e3=class{constructor(V,C={}){this._emit=V;this._opts={...t3,...C}}_emit;_opts;_start;_anchor;_still;_samples=[];_ring=!1;_moved=!1;_held=!1;_repeating=!1;_last;_holdTimer;_repeatTimer;get active(){return this._start!==void 0}get repeating(){return this._repeating}down(V,C,H,L){if(this.cancel(),this._start={x:V,y:C,t:L},this._anchor={x:V,y:C},this._samples=[{x:V,y:C,t:L}],Math.hypot(V,C)>H*this._opts.ringRatio){this._ring=!0,this._last=P8(V,C),this._emit({type:"step",direction:this._last,source:"ring"}),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.holdMs);return}this._holdTimer=setTimeout(()=>{this._held=!0,this._emit({type:"hold"})},this._opts.holdMs)}move(V,C,H){if(!this._start||this._ring||this._held)return;for(this._samples.push({x:V,y:C,t:H});this._samples.length>2&&H-this._samples[0].t>T8;)this._samples.shift();let{step:L,slop:t}=this._opts;if(!this._moved){if(Math.hypot(V-this._start.x,C-this._start.y)<t)return;this._moved=!0,clearTimeout(this._holdTimer)}let r=this._anchor;for(;;){let o=V-r.x,i=C-r.y;if(Math.max(Math.abs(o),Math.abs(i))<L)break;let a=P8(o,i);a==="left"||a==="right"?r.x+=Math.sign(o)*L:r.y+=Math.sign(i)*L,this._last=a,this._emit({type:"step",direction:a,source:"drag"})}this._last&&(!this._still||Math.hypot(V-this._still.x,C-this._still.y)>t)&&(this._still={x:V,y:C},this._stopRepeat(),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.holdMs))}up(V){if(!this._start)return;let{_moved:C,_held:H,_ring:L}=this,t=this._repeating,r=this._last,o=this._samples;if(this.cancel(),L||H)return;if(!C){this._emit({type:"tap"});return}if(t||!r)return;let i=o.find(N=>V-N.t<=T8),a=o[o.length-1];if(!i||i===a)return;let d=Math.max(a.t-i.t,1),A=r==="left"||r==="right",p=A?a.x-i.x:a.y-i.y,h=Math.abs(p)/d,{flickSpeed:f,flickSpeedStep:Z,flickMax:x}=this._opts;if(h<f)return;let T=Math.min(x,1+Math.floor((h-f)/Z)),P=A?p>0?"right":"left":p>0?"down":"up";this._emit({type:"flick",direction:P,count:T})}cancel(){clearTimeout(this._holdTimer),this._stopRepeat(),this._start=void 0,this._anchor=void 0,this._still=void 0,this._samples=[],this._ring=!1,this._moved=!1,this._held=!1,this._last=void 0}_repeat(){this._last&&(this._repeating=!0,this._emit({type:"step",direction:this._last,source:"repeat"}),this._repeatTimer=setTimeout(()=>this._repeat(),this._opts.repeatMs))}_stopRepeat(){clearTimeout(this._repeatTimer),this._repeating=!1}},K2=class{constructor(V,C=()=>{},H=8){this._send=V;this._onError=C;this._max=H}_send;_onError;_max;_queue=[];_busy=!1;get pending(){return this._queue.reduce((V,C)=>V+C.repeats,0)}push(V,{repeats:C=1,hold:H=!1,transient:L=!1}={}){let t=this._max-this.pending;if(t<=0)return;let r=Math.min(C,t),o=this._queue[this._queue.length-1];o&&o.command===V&&!o.hold&&!H&&o.transient===L?o.repeats+=r:this._queue.push({command:V,repeats:r,hold:H,transient:L}),this._next()}dropTransient(){this._queue=this._queue.filter(V=>!V.transient)}clear(){this._queue=[]}async _next(){if(this._busy)return;let V=this._queue.shift();if(V){this._busy=!0;try{await this._send(V)}catch(C){this._queue=[],this._onError(C)}finally{this._busy=!1}this._next()}}},dL={step:18,slop:10,holdMs:500,repeatMs:180},L3=class{constructor(V,C={}){this._emit=V;this._opts={...dL,...C}}_emit;_opts;_half;_startY=0;_anchorY=0;_stillY=0;_swiping=!1;_repeated=!1;_moving=null;_last;_timer;get active(){return this._half!==void 0}down(V,C){this.cancel(),this._half=V,this._startY=C,this._anchorY=C,this._timer=setTimeout(()=>this._repeat(V),this._opts.holdMs)}move(V){if(!this._half)return;let{step:C,slop:H,holdMs:L}=this._opts;if(!this._swiping){if(Math.abs(V-this._startY)<H)return;this._swiping=!0,this._anchorY=V,this._stillY=V,this._stop()}for(;Math.abs(V-this._anchorY)>=C;){let t=V<this._anchorY?"up":"down";this._anchorY+=t==="up"?-C:C,this._last=t,this._setMoving(t),this._emit({type:"step",direction:t,source:"swipe"})}if(this._last&&Math.abs(V-this._stillY)>H/2){this._stillY=V,this._stop();let t=this._last;this._setMoving(t),this._timer=setTimeout(()=>this._repeat(t),L)}}up(){if(!this._half)return;let V=!this._swiping&&!this._repeated?this._half:void 0;this.cancel(),V&&this._emit({type:"step",direction:V,source:"tap"})}cancel(){this._stop(),this._half=void 0,this._swiping=!1,this._repeated=!1,this._last=void 0,this._setMoving(null)}_repeat(V){this._repeated=!0,this._setMoving(V),this._emit({type:"step",direction:V,source:"repeat"}),this._timer=setTimeout(()=>this._repeat(V),this._opts.repeatMs)}_stop(){clearTimeout(this._timer),this._timer=void 0}_setMoving(V){V!==this._moving&&(this._moving=V,this._emit({type:"moving",direction:V}))}};var E8=(e,V,C)=>{let H=Number(e.media_position??0),L=e.media_position_updated_at;return!V||!L?H:H+(C-new Date(L).getTime())/1e3},Q2=(e,V)=>{let C=Math.max(0,Math.floor(e)),H=o=>String(o).padStart(2,"0"),L=Math.floor(C/3600),t=Math.floor(C%3600/60),r=C%60;return V?`${H(L)}:${H(t)}:${H(r)}`:`${t}:${H(r)}`};var R8=["up","down","left","right","select","back","home","play_pause","volume_up","volume_down","mute","power","power_on","power_off"],sL=["up","down","left","right"],AL={id:"apple_tv",via:"remote",keys:{up:"up",down:"down",left:"left",right:"right",select:"select",back:"menu",home:"home",play_pause:"play_pause",volume_up:"volume_up",volume_down:"volume_down",power_on:"turn_on",power_off:"turn_off"},holdable:[...sL,"select","back","home"],homeIcon:"tv"},lL={id:"samsungtv",via:"remote",keys:{up:"KEY_UP",down:"KEY_DOWN",left:"KEY_LEFT",right:"KEY_RIGHT",select:"KEY_ENTER",back:"KEY_RETURN",home:"KEY_HOME",volume_up:"KEY_VOLUP",volume_down:"KEY_VOLDOWN",mute:"KEY_MUTE"},holdable:[],homeIcon:"home"},pL={id:"androidtv_remote",via:"remote",keys:{up:"DPAD_UP",down:"DPAD_DOWN",left:"DPAD_LEFT",right:"DPAD_RIGHT",select:"DPAD_CENTER",back:"BACK",home:"HOME",play_pause:"MEDIA_PLAY_PAUSE",volume_up:"VOLUME_UP",volume_down:"VOLUME_DOWN",mute:"VOLUME_MUTE",power:"POWER"},holdable:["select","back","home"],homeIcon:"home"},mL={id:"androidtv",via:"remote",keys:{up:"UP",down:"DOWN",left:"LEFT",right:"RIGHT",select:"CENTER",back:"BACK",home:"HOME",play_pause:"input keyevent 85",volume_up:"VOLUME_UP",volume_down:"VOLUME_DOWN",mute:"MUTE",power_on:"WAKEUP",power_off:"SLEEP"},holdable:[],homeIcon:"home"},cL={id:"roku",via:"remote",keys:{up:"up",down:"down",left:"left",right:"right",select:"select",back:"back",home:"home",play_pause:"play",volume_up:"volume_up",volume_down:"volume_down",mute:"volume_mute",power_on:"poweron",power_off:"poweroff"},holdable:[],homeIcon:"home"},N1=e=>({perform_action:"webostv.button",data:{button:e}}),vL={id:"webostv",via:"media_player",keys:{up:N1("UP"),down:N1("DOWN"),left:N1("LEFT"),right:N1("RIGHT"),select:N1("ENTER"),back:N1("BACK"),home:N1("HOME"),mute:N1("MUTE")},holdable:[],homeIcon:"home"},u2=Object.fromEntries([AL,lL,pL,mL,cL,vL].map(e=>[e.id,e])),B8=Object.keys(u2),w1=(e,V)=>V?e.entities?.[V]?.platform??void 0:void 0,h0=(e,V)=>u2[w1(e,V)??""],Z0=(e,V,C)=>{let H=e.entities?.[V];if(H?.device_id)return Object.values(e.entities).find(L=>L.device_id===H.device_id&&L.platform===H.platform&&u(L.entity_id)===C&&e.states[L.entity_id]!==void 0)?.entity_id},$8=(e,V)=>{if(h0(e,V)?.via==="remote")return Z0(e,V,"remote")},uL=(e,V)=>e.states[V]!==void 0&&h0(e,V)?.via==="media_player",F8=e=>Object.keys(e.states).filter(V=>{let C=u(V);return C==="remote"?!0:C==="media_player"&&(!!$8(e,V)||uL(e,V))}).sort(),r3=(e,V)=>Z0(e,V,"media_player"),xL=(e,V,C)=>{if(!(!e||C==="none"))return C&&C!=="auto"?u(C)==="media_player"?Z0(e,C,"remote"):C:$8(e,V)},H2=(e,V,C)=>{if(!e||C.remote==="none")return;let H=C.remote,t=(H&&H!=="auto"&&u(H)==="media_player"?H:void 0)??(H&&H!=="auto"?void 0:V),r=xL(e,V,H);if(r)return{remote:r,device:t??V};if(!t||!e.states[t])return;let o=C.remote_profile,i=o&&o!=="auto"&&o!=="none"?u2[o]:o==="none"?void 0:h0(e,t),a=Object.keys(C.remote_keys??{}).length>0;return i?.via==="media_player"||a?{device:t}:void 0};var k1={PAUSE:1,SEEK:2,VOLUME_SET:4,VOLUME_MUTE:8,TURN_ON:128,TURN_OFF:256,VOLUME_STEP:1024,PLAY:16384},g0=["harmony","broadlink"],N8=(e,V)=>((Number(e?.attributes.supported_features)||0)&V)===V,q2=e=>typeof e=="object"&&e!==null&&!Array.isArray(e),D8=e=>typeof e=="string"&&e.length>0||Array.isArray(e)&&e.length>0&&e.every(V=>typeof V=="string"),S0=(e,V)=>({domain:"media_player",service:V,data:{},target:{entity_id:e}}),x2=e=>e.domain==="remote"&&e.service==="send_command",I8=e=>{let V=e.target?.entity_id??e.data.entity_id;return typeof V=="string"?V:void 0},f0=class{constructor(V,C,H){this._hass=V;this._ctx=C;this.profile=H;this._remotePlatform=w1(V,C.remote),this._devicePlatform=w1(V,C.device)}_hass;_ctx;profile;_remotePlatform;_devicePlatform;get _media(){return this._ctx.mediaPlayer??this._ctx.device}state(V){return V?this._hass.states[V]:void 0}_sendCommand(V,C=this._ctx.options.remote_device){if(this._ctx.remote)return{domain:"remote",service:"send_command",data:{command:V,...C?{device:C}:{}},target:{entity_id:this._ctx.remote}}}_action(V,C={},H){let[L,t]=V.split(".",2);if(!L||!t)return;let r=H;if(!r&&C.entity_id===void 0){let o=this._ctx.device??this._media;L==="remote"&&this._ctx.remote?r={entity_id:this._ctx.remote}:o&&(L==="media_player"||L===this._devicePlatform||L===this._remotePlatform)&&(r={entity_id:o})}return{domain:L,service:t,data:{...C},...r?{target:r}:{}}}_preset(V){return typeof V=="string"?this._sendCommand(V):this._action(V.perform_action,V.data)}user(V){if(D8(V))return this._sendCommand(V);if(!q2(V))return;if(D8(V.command))return this._sendCommand(V.command,typeof V.device=="string"?V.device:this._ctx.options.remote_device);let C=V.perform_action??V.service;if(typeof C=="string")return this._action(C,q2(V.data)?V.data:void 0,q2(V.target)?V.target:void 0)}_holdOf(V,C,H){let L=q2(H)?H.hold:void 0;if(L!==!1)return L===!0?x2(C)?"hold_secs":void 0:L!==void 0?this.user(L):x2(C)&&this.profile?.holdable.includes(V)?"hold_secs":void 0}own(V){let C=this._ctx.options.remote_keys?.[V];if(C===!1)return!1;if(C!=null){let H=this.user(C);return H?{call:H,hold:this._holdOf(V,H,C)}:void 0}return this.preset(V)}preset(V){let C=this.profile?.keys[V],H=C===void 0?void 0:this._preset(C);return H?{call:H,hold:this._holdOf(V,H,void 0)}:void 0}override(V){let C=this._ctx.options.remote_keys?.[V];if(C===!1)return!1;if(C==null)return;let H=this.user(C);return H?{call:H,hold:this._holdOf(V,H,C)}:void 0}media(V,C,H=this._media){return H&&N8(this.state(H),C)?{call:S0(H,V)}:void 0}},_0=(e,V)=>{let C=V.options.remote_profile;if(C==="none")return{};if(C&&C!=="auto"){let t=u2[C];return t?{profile:t}:{unsupported:C}}let H=w1(e,V.remote)??(V.remote?void 0:w1(e,V.device));if(!H)return{};let L=u2[H];return L&&L.via==="remote"==!!V.remote?{profile:L}:{unsupported:H}},V2=(...e)=>{for(let V of e){let C=V();if(C===!1)return;if(C)return C}},z8=(e,V)=>{let{profile:C,unsupported:H}=_0(e,V),L=new f0(e,V,C),t={},r=V.audioEntity,o=r??V.mediaPlayer??V.device,i=o&&N8(L.state(o),k1.VOLUME_MUTE)?o:void 0,a=V.options.remote_keys??{};for(let x of["up","down","left","right","select","back","home"])t[x]=V2(()=>L.own(x));t.play_pause=V2(()=>L.own("play_pause"),()=>L.media("media_play_pause",k1.PLAY|k1.PAUSE));for(let x of["volume_up","volume_down"])t[x]=V2(()=>L.override(x),()=>r?{call:S0(r,x)}:void 0,()=>L.preset(x),()=>L.media(x,k1.VOLUME_STEP)??L.media(x,k1.VOLUME_SET));let d=L.override("mute");t.mute=V2(()=>d,()=>i?{call:{...S0(i,"volume_mute"),data:{is_volume_muted:!L.state(i)?.attributes.is_volume_muted}}}:void 0,()=>L.preset("mute"));let A=V2(()=>L.own("power"));t.power=A,t.power_on=V2(()=>L.override("power_on"),()=>L.override("power"),()=>L.media("turn_on",k1.TURN_ON),()=>L.preset("power_on"),()=>L.preset("power")),t.power_off=V2(()=>L.override("power_off"),()=>L.override("power"),()=>L.media("turn_off",k1.TURN_OFF),()=>L.preset("power_off"),()=>L.preset("power"));let p=w1(e,V.remote),h=[V.options.remote_device,...Object.values(a).map(x=>q2(x)?x.device:void 0)],f=Object.values(t).flatMap(x=>x&&x2(x.call)?[x.call.data.command].flat():[]),Z=p&&g0.includes(p)&&!h.some(Boolean)&&(p==="harmony"||f.some(x=>!String(x).startsWith("b64:")))?p:void 0;return{profile:C,unsupported:H,keys:t,homeIcon:C?.homeIcon??"home",muteEntity:d===void 0?i:void 0,missingDevice:Z,unknownKeys:Object.keys(a).filter(x=>!R8.includes(x))}},y0=e=>["up","down","left","right","select"].some(V=>e.keys[V]),Y2=(e,V)=>{let C=`component.${V}.title`,H=e.localize(C);if(H&&H!==C)return H;let L=V.replace(/_/g," ");return L.charAt(0).toUpperCase()+L.slice(1)};var W8="more-info-popup-remote-control",U8=10,G8=["off","standby","unavailable","unknown"],hL=.05,ZL={selection:6,light:10,medium:20,failure:[20,40,20]},SL={back:g1`<path d="M17 6 9 14l8 8" />`,tv:g1`<rect x="5" y="6" width="18" height="12.5" rx="1.5" /><path d="M11 22h6" />`,play_pause:g1`<path d="M6 9.5v9l7-4.5z" /><path d="M17 9.5v9M21 9.5v9" />`,plus:g1`<path d="M14 8v12M8 14h12" />`,minus:g1`<path d="M8 14h12" />`,mute:g1`<path d="M8 11h3.5L16 7v14l-4.5-4H8z" /><path d="M6 7l16 15" />`,power:g1`<path d="M14 5v8" /><path d="M9 8.2a8 8 0 1 0 10 0" />`,home:g1`<path d="M5.5 12.5 14 5.5l8.5 7" /><path d="M8 10.5V22h12V10.5" />`},o3=e=>M`<svg class="icon" viewBox="0 0 28 28" aria-hidden="true">
+    ${SL[e]}
+  </svg>`,fL={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right"},i3=e=>{try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}},K8=1.06,gL=1.1,Q8,q8,Y8,j8,X8,J8,CC,HC,VC,eC,LC,tC,rC,oC,iC,MC,aC,g,b0,O0,w0,k0,T0,P0,E0,R0,B0,$0,F0,D0,N0,I0,z0,W0,z=class extends(aC=D,MC=[y({attribute:!1})],iC=[y({attribute:!1})],oC=[y({attribute:!1})],rC=[y({attribute:!1})],tC=[y({attribute:!1})],LC=[y({attribute:!1})],eC=[y({attribute:!1})],VC=[y({attribute:!1})],HC=[y({attribute:!1})],CC=[S()],J8=[S()],X8=[S()],j8=[S()],Y8=[S()],q8=[S()],Q8=[S()],aC){constructor(){super(...arguments);v(this,b0,n(g,8,this)),n(g,11,this);v(this,O0,n(g,12,this)),n(g,15,this);v(this,w0,n(g,16,this)),n(g,19,this);v(this,k0,n(g,20,this,{})),n(g,23,this);v(this,T0,n(g,24,this)),n(g,27,this);v(this,P0,n(g,28,this)),n(g,31,this);v(this,E0,n(g,32,this,!0)),n(g,35,this);v(this,R0,n(g,36,this,!0)),n(g,39,this);v(this,B0,n(g,40,this,"theme")),n(g,43,this);v(this,$0,n(g,44,this)),n(g,47,this);v(this,F0,n(g,48,this)),n(g,51,this);c(this,"_artUrl");c(this,"_ticker");v(this,D0,n(g,52,this)),n(g,55,this);v(this,N0,n(g,56,this)),n(g,59,this);v(this,I0,n(g,60,this,!1)),n(g,63,this);c(this,"_flashTimer");c(this,"_tapTimer");c(this,"_queue",new K2(C=>this._send(C),()=>this._haptic("failure")));c(this,"_audioQueue",new K2(C=>this._send(C),()=>this._haptic("failure")));c(this,"_tracker",new e3(C=>this._padEvent(C)));c(this,"_volume",new L3(C=>this._volumeEvent(C)));v(this,z0,n(g,64,this,null)),n(g,67,this);c(this,"_button");v(this,W0,n(g,68,this)),n(g,71,this);c(this,"_titles",!1);c(this,"_warned")}disconnectedCallback(){super.disconnectedCallback(),this._stopTicker(),this._tracker.cancel(),this._volume.cancel(),this._queue.clear(),this._audioQueue.clear(),this._releaseButton(),clearTimeout(this._flashTimer),clearTimeout(this._tapTimer)}willUpdate(){let C=this._mediaObj,H=this.seekColor==="art"&&C&&!this._off(C)?C.attributes.entity_picture:void 0;H!==this._artUrl&&(this._artUrl=H,this._artRgb=void 0,H&&k8(H).then(L=>{this._artUrl===H&&(this._artRgb=L)}))}updated(){let C=this._mediaObj,H=this.isConnected&&C?.state==="playing"&&this._seekable(C)&&this._seekDrag===void 0;H&&!this._ticker?this._ticker=setInterval(()=>this.requestUpdate(),1e3):H||this._stopTicker()}_stopTicker(){clearInterval(this._ticker),this._ticker=void 0}_off(C){return G8.includes(C.state)}_seekable(C){return((C.attributes.supported_features??0)&k1.SEEK)!==0&&Number(C.attributes.media_duration)>0&&!this._off(C)}get _remoteObj(){return this.remote?this.hass?.states[this.remote]:void 0}get _mediaObj(){return this.mediaPlayer?this.hass?.states[this.mediaPlayer]:void 0}get _keymap(){return z8(this.hass,{remote:this.remote,device:this.device??this.mediaPlayer,mediaPlayer:this.mediaPlayer,audioEntity:this.audioEntity,options:this.options??{}})}_unavailable(C){let H=this.hass?.states[C]?.state;return!H||H==="unavailable"}_keyDisabled(C,H=this._keymap){let L=H.keys[C];if(!L)return!0;let t=I8(L.call);return t!==void 0&&this._unavailable(t)}_padDisabled(C){return["up","down","left","right","select"].every(H=>this._keyDisabled(H,C))}_volumeDisabled(C=this._keymap){return this._keyDisabled("volume_up",C)&&this._keyDisabled("volume_down",C)}_dropTransient(){this._queue.dropTransient(),this._audioQueue.dropTransient()}_haptic(C){if(!this.haptics)return;k(window,"haptic",C);let H=navigator.userActivation?.hasBeenActive??!0;if(!this.hass?.auth?.external&&H)try{navigator.vibrate?.(ZL[C])}catch{}}async _send({command:C,repeats:H,hold:L}){let t=this._keymap.keys[C];if(!t)return;let o=L&&t.hold&&t.hold!=="hold_secs"?t.hold:t.call,i=this.hass;if(x2(o)){await i.callService(o.domain,o.service,{...o.data,num_repeats:H,delay_secs:H>1?hL:0,...L&&t.hold==="hold_secs"?{hold_secs:1}:{}},o.target);return}for(let a=0;a<H;a+=1)await i.callService(o.domain,o.service,o.data,o.target)}_press(C,H={}){let L=this._keymap,t=L.keys[C];if(!t||this._keyDisabled(C,L))return;((C==="volume_up"||C==="volume_down")&&!x2(t.call)?this._audioQueue:this._queue).push(C,{...H,hold:!!(H.hold&&t.hold)})}_padEvent(C){switch(C.type){case"step":this._press(C.direction,{transient:C.source==="repeat"}),this._haptic(C.source==="ring"?"light":"selection"),C.source!=="drag"&&this._flashRing(C.direction);return;case"flick":this._press(C.direction,{repeats:C.count}),this._haptic("selection");return;case"tap":this._press("select"),this._haptic("light"),this._tap();return;case"hold":this._press("select",{hold:!0}),this._haptic("medium"),this._tap();return}}_flashRing(C){clearTimeout(this._flashTimer),this._flash=C,this._flashTimer=setTimeout(()=>{this._flash=void 0},180)}_tap(){clearTimeout(this._tapTimer),this._tapped=!0,this._tapTimer=setTimeout(()=>{this._tapped=!1},160)}_padPoint(C){let H=C.currentTarget.getBoundingClientRect();return{x:C.clientX-H.left-H.width/2,y:C.clientY-H.top-H.height/2,radius:H.width/2}}_padDown(C){if(this._padDisabled(this._keymap)||C.pointerType==="mouse"&&C.button!==0)return;C.preventDefault(),i3(C);let{x:H,y:L,radius:t}=this._padPoint(C);this._tracker.down(H,L,t,C.timeStamp),Math.hypot(H,L)<=t*t3.ringRatio&&(this._touch={x:H,y:L})}_padMove(C){if(!this._tracker.active)return;let{x:H,y:L}=this._padPoint(C);this._tracker.move(H,L,C.timeStamp),this._touch&&(this._touch={x:H,y:L})}_padUp(C){this._tracker.active&&(this._tracker.up(C.timeStamp),this._dropTransient(),this._touch=void 0)}_padCancel(){this._tracker.cancel(),this._dropTransient(),this._touch=void 0}_padKey(C){let H=fL[C.key];if(H){C.preventDefault(),this._press(H),this._flashRing(H);return}(C.key==="Enter"||C.key===" ")&&(C.preventDefault(),this._press("select"),this._tap())}_buttonDown(C,H){let L=this._keymap;if(this._keyDisabled(H.key,L)||C.pointerType==="mouse"&&C.button!==0)return;i3(C),this._releaseButton();let t={spec:H,fired:!1};this._button=t,L.keys[H.key]?.hold&&(t.timer=setTimeout(()=>{t.fired=!0,this._press(H.key,{hold:!0}),this._haptic("medium")},t3.holdMs))}_buttonUp(){let C=this._button;C&&(this._releaseButton(),C.fired||(this._press(C.spec.key),this._haptic("light")))}_releaseButton(){this._button&&clearTimeout(this._button.timer),this._button=void 0,this._dropTransient()}_buttonClick(C,H){C.detail===0&&this._press(H)}_remoteButton(C,H,L,t,r=""){let o=!C.keys[H.key];return M`
       <button
-        class=${b({key:!0,[r]:!!r,hidden:o})}
+        class=${O({key:!0,[r]:!!r,hidden:o})}
         aria-label=${t}
-        aria-hidden=${o?"true":d}
+        aria-hidden=${o?"true":s}
         title=${t}
         .disabled=${this._keyDisabled(H.key,C)}
         @pointerdown=${i=>this._buttonDown(i,H)}
@@ -1127,22 +697,22 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         @click=${i=>this._buttonClick(i,H.key)}
         @contextmenu=${i=>i.preventDefault()}
       >
-        ${O5(e)}
+        ${o3(L)}
       </button>
-    `}_volumeEvent(C){if(C.type==="moving"){this._volumeMoving=C.direction;return}this._press(`volume_${C.direction}`,{transient:C.source==="repeat"}),this._haptic(C.source==="tap"?"light":"selection"),this._pulseVolume(C.direction)}_pulseVolume(C){if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;let H=this.renderRoot.querySelector(".volume");H?.querySelector(`.key.${C} .icon`)?.animate?.([{scale:"1"},{scale:"1.28"},{scale:"1"}],{duration:170,easing:"ease-out"}),this._volumeMoving&&H?.animate?.([{scale:`1 ${M8}`},{scale:`1 ${YV}`},{scale:`1 ${M8}`}],{duration:160,easing:"ease-out"})}_volumeDown(C){if(this._volumeDisabled()||C.pointerType==="mouse"&&C.button!==0)return;w5(C);let H=C.currentTarget.getBoundingClientRect(),e=C.clientY-H.top<H.height/2?"up":"down";this._volume.down(e,C.clientY),this._volumePressed=e}_volumeMove(C){this._volume.active&&(this._volume.move(C.clientY),this._volumeMoving&&(this._volumePressed=void 0))}_volumeUp(){this._volume.active&&(this._volume.up(),this._dropTransient(),this._volumePressed=void 0)}_volumeCancel(){this._volume.cancel(),this._dropTransient(),this._volumePressed=void 0}_volumePill(C){let H=this.hass,e=this._volumeMoving,t=!C.keys.volume_up&&!C.keys.volume_down,r=o=>{let i=H.localize(`ui.card.media_player.volume_${o}`);return M`
+    `}_volumeEvent(C){if(C.type==="moving"){this._volumeMoving=C.direction;return}this._press(`volume_${C.direction}`,{transient:C.source==="repeat"}),this._haptic(C.source==="tap"?"light":"selection"),this._pulseVolume(C.direction)}_pulseVolume(C){if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)return;let H=this.renderRoot.querySelector(".volume");H?.querySelector(`.key.${C} .icon`)?.animate?.([{scale:"1"},{scale:"1.28"},{scale:"1"}],{duration:170,easing:"ease-out"}),this._volumeMoving&&H?.animate?.([{scale:`1 ${K8}`},{scale:`1 ${gL}`},{scale:`1 ${K8}`}],{duration:160,easing:"ease-out"})}_volumeDown(C){if(this._volumeDisabled()||C.pointerType==="mouse"&&C.button!==0)return;i3(C);let H=C.currentTarget.getBoundingClientRect(),L=C.clientY-H.top<H.height/2?"up":"down";this._volume.down(L,C.clientY),this._volumePressed=L}_volumeMove(C){this._volume.active&&(this._volume.move(C.clientY),this._volumeMoving&&(this._volumePressed=void 0))}_volumeUp(){this._volume.active&&(this._volume.up(),this._dropTransient(),this._volumePressed=void 0)}_volumeCancel(){this._volume.cancel(),this._dropTransient(),this._volumePressed=void 0}_volumePill(C){let H=this.hass,L=this._volumeMoving,t=!C.keys.volume_up&&!C.keys.volume_down,r=o=>{let i=H.localize(`ui.card.media_player.volume_${o}`);return M`
         <button
-          class=${b({key:!0,[o]:!0,pressed:this._volumePressed===o,dim:e!==null&&e!==o})}
+          class=${O({key:!0,[o]:!0,pressed:this._volumePressed===o,dim:L!==null&&L!==o})}
           aria-label=${i}
           title=${i}
           .disabled=${this._keyDisabled(`volume_${o}`,C)}
-          @click=${n=>this._buttonClick(n,`volume_${o}`)}
+          @click=${a=>this._buttonClick(a,`volume_${o}`)}
         >
-          ${O5(o==="up"?"plus":"minus")}
+          ${o3(o==="up"?"plus":"minus")}
         </button>
       `};return M`
       <div
-        class=${b({volume:!0,hidden:t,[`moving-${e}`]:e!==null})}
-        aria-hidden=${t?"true":d}
+        class=${O({volume:!0,hidden:t,[`moving-${L}`]:L!==null})}
+        aria-hidden=${t?"true":s}
         @pointerdown=${this._volumeDown}
         @pointermove=${this._volumeMove}
         @pointerup=${this._volumeUp}
@@ -1152,20 +722,20 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       >
         ${r("up")} ${r("down")}
       </div>
-    `}_now(C){let H=this._keymap;this._keyDisabled(C,H)||(this._haptic("light"),this._send({command:C,repeats:1,hold:!1,transient:!1}).catch(()=>this._haptic("failure")))}_powerKey(C){let H=this._mediaObj;if(H)return this._off(H)?"power_on":"power_off";let{keys:e}=C;return e.power?"power":e.power_on&&e.power_off?this._remoteObj?.state==="off"?"power_on":"power_off":e.power_on?"power_on":e.power_off?"power_off":void 0}_powerButton(C,H){let e=this._powerKey(C),t=this.hass;if(!C.keys.power_on&&!C.keys.power_off&&!C.keys.power)return d;let r=t.localize("ui.card.media_player.power");return M`<button
+    `}_now(C){let H=this._keymap;this._keyDisabled(C,H)||(this._haptic("light"),this._send({command:C,repeats:1,hold:!1,transient:!1}).catch(()=>this._haptic("failure")))}_powerKey(C){let H=this._mediaObj;if(H)return this._off(H)?"power_on":"power_off";let{keys:L}=C;return L.power?"power":L.power_on&&L.power_off?this._remoteObj?.state==="off"?"power_on":"power_off":L.power_on?"power_on":L.power_off?"power_off":void 0}_powerButton(C,H){let L=this._powerKey(C),t=this.hass;if(!C.keys.power_on&&!C.keys.power_off&&!C.keys.power)return s;let r=t.localize("ui.card.media_player.power");return M`<button
       class="key ${H}"
       aria-label=${r}
       title=${r}
-      .disabled=${!e||this._keyDisabled(e,C)}
-      @click=${()=>e&&this._now(e)}
+      .disabled=${!L||this._keyDisabled(L,C)}
+      @click=${()=>L&&this._now(L)}
     >
-      ${O5("power")}
-    </button>`}_nowPlaying(C){let H=this._mediaObj;if(!this.showNowPlaying||!H)return d;let e=this.hass,t=H.attributes,r=i8.includes(H.state),o=r?N(H):t.media_title??e.localize("ui.card.media_player.nothing_playing"),i=r?e.formatEntityState(H):t.media_artist??t.media_series_name??t.app_name??e.formatEntityState(H),n=!r&&t.entity_picture;return M`
+      ${o3("power")}
+    </button>`}_nowPlaying(C){let H=this._mediaObj;if(!this.showNowPlaying||!H)return s;let L=this.hass,t=H.attributes,r=G8.includes(H.state),o=r?$(H):t.media_title??L.localize("ui.card.media_player.nothing_playing"),i=r?L.formatEntityState(H):t.media_artist??t.media_series_name??t.app_name??L.formatEntityState(H),a=!r&&t.entity_picture;return M`
       <div class="now-playing">
         <div class="row">
           <div class="art">
-            ${n?M`<img src=${n} alt="" />`:M`<ha-state-icon
-                    .hass=${e}
+            ${a?M`<img src=${a} alt="" />`:M`<ha-state-icon
+                    .hass=${L}
                     .stateObj=${H}
                   ></ha-state-icon>`}
           </div>
@@ -1177,10 +747,10 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         </div>
         ${this._seek(H)}
       </div>
-    `}get _seekColorCss(){let C=this.seekColor||"theme";return C==="theme"?"var(--primary-color)":C==="art"?this._artRgb?H8(C8(this._artRgb,!!this.hass?.themes?.darkMode)):"var(--primary-color)":f2(C)}_seekAt(C,H){let e=C.currentTarget.getBoundingClientRect(),t=(C.clientX-e.left)/e.width;return Math.min(1,Math.max(0,t))*H}_seekTo(C,H){this._haptic("light"),this.hass.callService("media_player","media_seek",{entity_id:C.entity_id,seek_position:Math.round(H)}).catch(()=>this._haptic("failure"))}_seek(C){if(!this._seekable(C))return d;let H=Number(C.attributes.media_duration),e=this._seekDrag??Math.min(H,t8(C.attributes,C.state==="playing",Date.now())),t=H>=3600,r=e/H*100,o=this.hass.localize("ui.card.media_player.track_position"),i=v=>{v.pointerType==="mouse"&&v.button!==0||(w5(v),this._seekDrag=this._seekAt(v,H))},n=v=>{this._seekDrag!==void 0&&(this._seekDrag=this._seekAt(v,H))},A=()=>{if(this._seekDrag===void 0)return;let v=this._seekDrag;this._seekDrag=void 0,this._seekTo(C,v)},s=()=>{this._seekDrag=void 0},u=v=>{let g=v.key==="ArrowRight"||v.key==="ArrowUp"?o8:v.key==="ArrowLeft"||v.key==="ArrowDown"?-o8:void 0;g!==void 0&&(v.preventDefault(),v.stopPropagation(),this._seekTo(C,Math.min(H,Math.max(0,e+g))))};return M`
+    `}get _seekColorCss(){let C=this.seekColor||"theme";return C==="theme"?"var(--primary-color)":C==="art"?this._artRgb?w8(O8(this._artRgb,!!this.hass?.themes?.darkMode)):"var(--primary-color)":U2(C)}_seekAt(C,H){let L=C.currentTarget.getBoundingClientRect(),t=(C.clientX-L.left)/L.width;return Math.min(1,Math.max(0,t))*H}_seekTo(C,H){this._haptic("light"),this.hass.callService("media_player","media_seek",{entity_id:C.entity_id,seek_position:Math.round(H)}).catch(()=>this._haptic("failure"))}_seek(C){if(!this._seekable(C))return s;let H=Number(C.attributes.media_duration),L=this._seekDrag??Math.min(H,E8(C.attributes,C.state==="playing",Date.now())),t=H>=3600,r=L/H*100,o=this.hass.localize("ui.card.media_player.track_position"),i=h=>{h.pointerType==="mouse"&&h.button!==0||(i3(h),this._seekDrag=this._seekAt(h,H))},a=h=>{this._seekDrag!==void 0&&(this._seekDrag=this._seekAt(h,H))},d=()=>{if(this._seekDrag===void 0)return;let h=this._seekDrag;this._seekDrag=void 0,this._seekTo(C,h)},A=()=>{this._seekDrag=void 0},p=h=>{let f=h.key==="ArrowRight"||h.key==="ArrowUp"?U8:h.key==="ArrowLeft"||h.key==="ArrowDown"?-U8:void 0;f!==void 0&&(h.preventDefault(),h.stopPropagation(),this._seekTo(C,Math.min(H,Math.max(0,L+f))))};return M`
       <div
-        class=${b({seek:!0,dragging:this._seekDrag!==void 0})}
-        style=${R({"--seek-color":this._seekColorCss})}
+        class=${O({seek:!0,dragging:this._seekDrag!==void 0})}
+        style=${I({"--seek-color":this._seekColorCss})}
       >
         <div
           class="seek-track"
@@ -1189,36 +759,36 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           aria-label=${o}
           aria-valuemin="0"
           aria-valuemax=${Math.round(H)}
-          aria-valuenow=${Math.round(e)}
-          aria-valuetext=${k2(e,t)}
+          aria-valuenow=${Math.round(L)}
+          aria-valuetext=${Q2(L,t)}
           @pointerdown=${i}
-          @pointermove=${n}
-          @pointerup=${A}
-          @pointercancel=${s}
-          @lostpointercapture=${A}
-          @keydown=${u}
+          @pointermove=${a}
+          @pointerup=${d}
+          @pointercancel=${A}
+          @lostpointercapture=${d}
+          @keydown=${p}
         >
           <div class="seek-bar"></div>
           <div
             class="seek-fill"
-            style=${R({width:`${r}%`})}
+            style=${I({width:`${r}%`})}
           ></div>
-          <div class="seek-thumb" style=${R({left:`${r}%`})}>
-            <span class="seek-bubble">${k2(e,t)}</span>
+          <div class="seek-thumb" style=${I({left:`${r}%`})}>
+            <span class="seek-bubble">${Q2(L,t)}</span>
           </div>
         </div>
         <div class="seek-times">
-          <span>${k2(e,t)}</span>
-          <span>${k2(H,t)}</span>
+          <span>${Q2(L,t)}</span>
+          <span>${Q2(H,t)}</span>
         </div>
       </div>
-    `}_notices(C){let H=this.hass,e=[];return(C.unsupported||C.missingDevice)&&!this._titles&&(this._titles=!0,H.loadBackendTranslation?.("title")?.then(()=>this.requestUpdate())),T3(C)||e.push(M`<ha-alert alert-type="info">
-          ${C.unsupported?l(H,"remote.no_preset",{integration:b2(H,C.unsupported)}):l(H,"remote.no_keys")}
-        </ha-alert>`),C.missingDevice&&e.push(M`<ha-alert alert-type="warning">
-          ${l(H,"remote.missing_device",{integration:b2(H,C.missingDevice)})}
-        </ha-alert>`),e}_clickpad(C){if(!T3(C))return d;let H=this._padDisabled(C);return M`
+    `}_notices(C){let H=this.hass,L=[];return(C.unsupported||C.missingDevice)&&!this._titles&&(this._titles=!0,H.loadBackendTranslation?.("title")?.then(()=>this.requestUpdate())),y0(C)||L.push(M`<ha-alert alert-type="info">
+          ${C.unsupported?l(H,"remote.no_preset",{integration:Y2(H,C.unsupported)}):l(H,"remote.no_keys")}
+        </ha-alert>`),C.missingDevice&&L.push(M`<ha-alert alert-type="warning">
+          ${l(H,"remote.missing_device",{integration:Y2(H,C.missingDevice)})}
+        </ha-alert>`),L}_clickpad(C){if(!y0(C))return s;let H=this._padDisabled(C);return M`
       <div
-        class=${b({pad:!0,disabled:H,[`flash-${this._flash}`]:!!this._flash,tapped:this._tapped})}
+        class=${O({pad:!0,disabled:H,[`flash-${this._flash}`]:!!this._flash,tapped:this._tapped})}
         role="button"
         tabindex=${H?-1:0}
         aria-label=${l(this.hass,"remote.clickpad")}
@@ -1229,43 +799,43 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         @pointercancel=${this._padCancel}
         @lostpointercapture=${this._padCancel}
         @keydown=${this._padKey}
-        @contextmenu=${e=>e.preventDefault()}
+        @contextmenu=${L=>L.preventDefault()}
       >
         <div class="glow"></div>
-        ${["up","down","left","right"].map(e=>M`<span
-              class=${b({tick:!0,[e]:!0,hidden:!C.keys[e]})}
+        ${["up","down","left","right"].map(L=>M`<span
+              class=${O({tick:!0,[L]:!0,hidden:!C.keys[L]})}
             ></span>`)}
         <div class="center"></div>
         ${this._touch?M`<div
                 class="touch"
-                style=${R({transform:`translate(${this._touch.x}px, ${this._touch.y}px)`})}
-              ></div>`:d}
+                style=${I({transform:`translate(${this._touch.x}px, ${this._touch.y}px)`})}
+              ></div>`:s}
       </div>
-    `}render(){if(!this.hass||!this.remote&&!this.device)return d;let C=this.hass,H=v=>l(C,v),e=this._keymap,t=e.unknownKeys.join(", ");t&&t!==this._warned&&(this._warned=t,console.warn(`Remote: unknown keys in remote_keys: ${t}`));let r=e.muteEntity?C.states[e.muteEntity]:void 0,o=!!r?.attributes.is_volume_muted,i=C.localize("ui.card.media_player.volume_mute"),n=e.homeIcon==="tv",A=!(this.showNowPlaying&&this._mediaObj),{keys:s}=e,u=s.back||s.home||s.play_pause||s.volume_up||s.volume_down||s.mute||A&&(s.power||s.power_on||s.power_off);return M`
-      ${this._nowPlaying(e)} ${this._notices(e)}
-      ${this._clickpad(e)}
+    `}render(){if(!this.hass||!this.remote&&!this.device)return s;let C=this.hass,H=h=>l(C,h),L=this._keymap,t=L.unknownKeys.join(", ");t&&t!==this._warned&&(this._warned=t,console.warn(`Remote: unknown keys in remote_keys: ${t}`));let r=L.muteEntity?C.states[L.muteEntity]:void 0,o=!!r?.attributes.is_volume_muted,i=C.localize("ui.card.media_player.volume_mute"),a=L.homeIcon==="tv",d=!(this.showNowPlaying&&this._mediaObj),{keys:A}=L,p=A.back||A.home||A.play_pause||A.volume_up||A.volume_down||A.mute||d&&(A.power||A.power_on||A.power_off);return M`
+      ${this._nowPlaying(L)} ${this._notices(L)}
+      ${this._clickpad(L)}
       <div
-        class=${b({keys:!0,"no-top":!s.back&&!s.home})}
-        ?hidden=${!u}
+        class=${O({keys:!0,"no-top":!A.back&&!A.home})}
+        ?hidden=${!p}
       >
-        ${this._remoteButton(e,{key:"back"},"back",C.localize("ui.common.back"),"back")}
-        ${this._remoteButton(e,{key:"home"},n?"tv":"home",H(n?"remote.home":"remote.home_screen"),"home")}
-        ${this._remoteButton(e,{key:"play_pause"},"play_pause",C.localize("ui.card.media_player.media_play_pause"),"play")}
-        ${this._volumePill(e)}
+        ${this._remoteButton(L,{key:"back"},"back",C.localize("ui.common.back"),"back")}
+        ${this._remoteButton(L,{key:"home"},a?"tv":"home",H(a?"remote.home":"remote.home_screen"),"home")}
+        ${this._remoteButton(L,{key:"play_pause"},"play_pause",C.localize("ui.card.media_player.media_play_pause"),"play")}
+        ${this._volumePill(L)}
         <button
-          class=${b({key:!0,mute:!0,hidden:!e.keys.mute,on:o})}
+          class=${O({key:!0,mute:!0,hidden:!L.keys.mute,on:o})}
           aria-label=${i}
-          aria-pressed=${r?o:d}
-          aria-hidden=${e.keys.mute?d:"true"}
+          aria-pressed=${r?o:s}
+          aria-hidden=${L.keys.mute?s:"true"}
           title=${i}
-          .disabled=${this._keyDisabled("mute",e)}
+          .disabled=${this._keyDisabled("mute",L)}
           @click=${()=>this._now("mute")}
         >
-          ${O5("mute")}
+          ${o3("mute")}
         </button>
-        ${A?this._powerButton(e,"power"):d}
+        ${d?this._powerButton(L,"power"):s}
       </div>
-    `}};Z=U(g8),t0=new WeakMap,r0=new WeakMap,o0=new WeakMap,i0=new WeakMap,M0=new WeakMap,a0=new WeakMap,n0=new WeakMap,d0=new WeakMap,A0=new WeakMap,s0=new WeakMap,l0=new WeakMap,p0=new WeakMap,m0=new WeakMap,c0=new WeakMap,v0=new WeakMap,u0=new WeakMap,p(Z,4,"hass",f8,F,t0),p(Z,4,"remote",S8,F,r0),p(Z,4,"device",Z8,F,o0),p(Z,4,"options",h8,F,i0),p(Z,4,"mediaPlayer",x8,F,M0),p(Z,4,"audioEntity",u8,F,a0),p(Z,4,"showNowPlaying",v8,F,n0),p(Z,4,"haptics",c8,F,d0),p(Z,4,"seekColor",m8,F,A0),p(Z,4,"_seekDrag",p8,F,s0),p(Z,4,"_artRgb",l8,F,l0),p(Z,4,"_flash",s8,F,p0),p(Z,4,"_touch",A8,F,m0),p(Z,4,"_tapped",d8,F,c0),p(Z,4,"_volumeMoving",n8,F,v0),p(Z,4,"_volumePressed",a8,F,u0),D(Z,F),m(F,"styles",k`
+    `}};g=Q(aC),b0=new WeakMap,O0=new WeakMap,w0=new WeakMap,k0=new WeakMap,T0=new WeakMap,P0=new WeakMap,E0=new WeakMap,R0=new WeakMap,B0=new WeakMap,$0=new WeakMap,F0=new WeakMap,D0=new WeakMap,N0=new WeakMap,I0=new WeakMap,z0=new WeakMap,W0=new WeakMap,m(g,4,"hass",MC,z,b0),m(g,4,"remote",iC,z,O0),m(g,4,"device",oC,z,w0),m(g,4,"options",rC,z,k0),m(g,4,"mediaPlayer",tC,z,T0),m(g,4,"audioEntity",LC,z,P0),m(g,4,"showNowPlaying",eC,z,E0),m(g,4,"haptics",VC,z,R0),m(g,4,"seekColor",HC,z,B0),m(g,4,"_seekDrag",CC,z,$0),m(g,4,"_artRgb",J8,z,F0),m(g,4,"_flash",X8,z,D0),m(g,4,"_touch",j8,z,N0),m(g,4,"_tapped",Y8,z,I0),m(g,4,"_volumeMoving",q8,z,z0),m(g,4,"_volumePressed",Q8,z,W0),U(g,z),c(z,"styles",E`
     :host {
       display: flex;
       flex-direction: column;
@@ -1731,7 +1301,252 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       border-radius: 0 0 calc(var(--remote-key-size) / 2)
         calc(var(--remote-key-size) / 2);
     }
-  `);customElements.get(r8)||customElements.define(r8,F);var C1={OPEN:1,CLOSE:2,SET_POSITION:4,STOP:8,OPEN_TILT:16,CLOSE_TILT:32,STOP_TILT:64,SET_TILT_POSITION:128},k1={OPEN:1,CLOSE:2,SET_POSITION:4,STOP:8},_8=1,k5={TONES:4,VOLUME_SET:8,DURATION:16},H1={PAUSE:4,STOP:8,RETURN_HOME:16,STATUS:128,LOCATE:512,CLEAN_SPOT:1024,STATE:4096,START:8192,CLEAN_AREA:16384},W1={START_MOWING:1,PAUSE:2,DOCK:4,STOP:8},y8=(L,...V)=>V.every(C=>P(L,C)),b8=L=>{let V=P(L,C1.SET_POSITION),C=P(L,C1.SET_TILT_POSITION),H=P(L,C1.OPEN|C1.CLOSE|C1.STOP),e=P(L,C1.OPEN_TILT|C1.CLOSE_TILT|C1.STOP_TILT),t=y8(L,C1.OPEN,C1.CLOSE)&&!P(L,C1.STOP)&&!e&&!V&&!C;return{position:V,tilt:C,buttons:t?"toggle":H||e?"buttons":void 0,switchMode:(V||C)&&(H||e)}},O8=L=>{let V=P(L,k1.SET_POSITION),C=P(L,k1.OPEN|k1.CLOSE|k1.STOP),H=y8(L,k1.OPEN,k1.CLOSE)&&!P(L,k1.STOP)&&!V;return{position:V,tilt:!1,buttons:H?"toggle":C?"buttons":void 0,switchMode:V&&C}},x0=L=>L==null||Array.isArray(L)&&L.length>0,w8=(L,V)=>{if(!V)return!1;let C=x(L.entity_id),H=V.options?.[C];return C==="valve"?P(L,k1.SET_POSITION)&&x0(H?.favorite_positions):P(L,C1.SET_POSITION)&&x0(H?.favorite_positions)||P(L,C1.SET_TILT_POSITION)&&x0(H?.favorite_tilt_positions)},k8=L=>{let V=L.state;if(V==="unavailable"||V==="unknown"||V==="off")return!1;switch(x(L.entity_id)){case"alarm_control_panel":return V!=="disarmed";case"cover":case"valve":return V!=="closed";case"lawn_mower":return!["docked","paused","idle"].includes(V);case"lock":return V!=="locked";case"vacuum":return!["idle","docked","paused"].includes(V);default:return!0}},h0=L=>{if(L.state==="unavailable")return"var(--state-unavailable-color)";let V=x(L.entity_id),C=L.attributes.device_class,H=L.state.toLowerCase().replace(/[^a-z0-9]+/g,"_"),e=k8(L)?"active":"inactive";return[...C?[`--state-${V}-${C}-${H}-color`]:[],`--state-${V}-${H}-color`,`--state-${V}-${e}-color`,`--state-${e}-color`].reduceRight((r,o)=>`var(${o}${r?`, ${r}`:""})`,"")},T8=(L,V)=>{let C=V.attributes,H=k8(V)?C.current_position??(x(V.entity_id)==="cover"?C.current_tilt_position:void 0):void 0;return H&&H!==100?L.formatEntityAttributeValue(V,"current_position",Math.round(H)):""},jV=L=>["opening","unlocking","locking"].includes(L.state),P8=L=>L.state!=="unavailable"&&(L.attributes.assumed_state===!0||L.state!=="open"&&!jV(L)),Z0=["triggered","arming","pending"],E8=L=>["cleaning","on"].includes(L.state),B8=L=>!["docked","off","idle"].includes(L.state),R8=L=>L.state!=="unavailable"&&L.state!=="returning",F8=L=>L.state!=="unavailable"&&!["docked","idle"].includes(L.state),$8=L=>L.state!=="unavailable"&&L.state!=="docked",D8=(L,V)=>{let C=L.entities[V]?.device_id;if(!C)return;let H=Object.values(L.entities).filter(o=>o.device_id===C),e=["sensor","binary_sensor"],t=H.map(o=>L.states[o.entity_id]).filter(o=>o?.attributes.device_class==="battery"&&e.includes(x(o.entity_id))).sort((o,i)=>e.indexOf(x(o.entity_id))-e.indexOf(x(i.entity_id)))[0];if(!t||x(t.entity_id)!=="binary_sensor"&&isNaN(Number(t.state)))return;let r=H.map(o=>L.states[o.entity_id]).find(o=>o?.attributes.device_class==="battery_charging");return{battery:t,charging:r}},N8=L=>["cs","de","fi","fr","sk","sv"].includes(L.locale?.language??L.language)?" ":"",I8=async(L,V)=>{let C=await window.loadCardHelpers?.();if(!C?.showEnterCodeDialog)throw new Error("The code dialog is not available");return C.showEnterCodeDialog(L,V)},S0=async(L,V,C,H,e)=>{let t;if(C.attributes.code_format&&!H?.options?.lock?.default_code){let r=await I8(L,{codeFormat:"text",codePattern:C.attributes.code_format,title:V.localize(`ui.card.lock.${e}`),submitText:V.localize(`ui.card.lock.${e}`)});if(r==null)throw new Error("Code dialog closed");t=r}await V.callService("lock",e,{entity_id:C.entity_id,code:t})},z8=async(L,V,C,H)=>{let e;if(C.attributes.code_format&&!H?.options?.alarm_control_panel?.default_code){let t=await I8(L,{codeFormat:C.attributes.code_format,title:V.localize("ui.card.alarm_control_panel.disarm"),submitText:V.localize("ui.card.alarm_control_panel.disarm")});if(t==null)throw new Error("Code dialog closed");e=t}await V.callService("alarm_control_panel","alarm_disarm",{entity_id:C.entity_id,code:e})};var Z1="more-info-state-card",T5="more-info-popup-fill",XV={temperature:["show-secondary","prevent-interaction-on-scroll"],climate_humidity:["show-current","prevent-interaction-on-scroll"],humidity:["show-secondary","prevent-interaction-on-scroll"],water_heater:["show-current","prevent-interaction-on-scroll"]},JV=16,CL=32,HL=6,VL=L=>Math.round(100/(L.attributes.percentage_step??1))+1,LL=["position","tilt","cover_toggle","cover_buttons","valve_position","valve_toggle","valve_buttons"],eL=5,tL=2,f0=()=>{},rL=["queued","parallel"],oL=L=>L.state==="off"||L.state==="on"&&rL.includes(L.attributes.mode)&&L.attributes.current<L.attributes.max,iL=(L,V)=>{let C=x(V.entity_id),H=V.attributes;if(C==="light"&&V.state==="on"&&H.brightness!=null)return L.formatEntityAttributeValue(V,"brightness");if(C==="fan"&&V.state==="on"&&H.percentage)return L.formatEntityAttributeValue(V,"percentage");if(C==="script"){let e=H.current||0;return e?H.mode==="parallel"&&e>1?L.localize("ui.card.script.running_parallel",{active:e}):L.localize("ui.card.script.running_single"):L.localize("ui.card.script.idle")}if((C==="button"||C==="input_button")&&V.state!=="unavailable")return L.localize("ui.card.button.press");if(C==="cover"||C==="valve"){let e=T8(L,V);return e?`${L.formatEntityState(V)} \xB7 ${e}`:void 0}if(C==="vacuum"&&P(V,H1.STATUS)&&H.status)return L.formatEntityAttributeValue(V,"status")},W8,U8,G8,K8,Q8,q8,Y8,j8,X8,J8,CC,w,g0,_0,y0,b0,O0,w0,k0,T0,P0,E0,q=class extends(CC=E,J8=[_({attribute:!1})],X8=[h()],j8=[h()],Y8=[h()],q8=[h()],Q8=[h()],K8=[h()],G8=[h()],U8=[h()],W8=[h()],CC){constructor(){super(...arguments);c(this,g0,a(w,8,this)),a(w,11,this);c(this,_0,a(w,12,this)),a(w,15,this);c(this,y0,a(w,16,this,!1)),a(w,19,this);c(this,b0,a(w,20,this,{})),a(w,23,this);c(this,O0,a(w,24,this,"brightness")),a(w,27,this);c(this,w0,a(w,28,this)),a(w,31,this);c(this,k0,a(w,32,this)),a(w,35,this);c(this,T0,a(w,36,this,"normal")),a(w,39,this);c(this,P0,a(w,40,this,"now_playing")),a(w,43,this);m(this,"_openTimeout");m(this,"_controlElement");m(this,"_controlTag");c(this,E0,a(w,44,this,{})),a(w,47,this);m(this,"_loadingKey");m(this,"_entryLoaded")}static getConfigElement(){return document.createElement(N3)}static getStubConfig(C,H){let e=H.find(t=>t.startsWith("light."))??H.find(t=>f3(C.states[t]))??H[0];return{type:`custom:${Z1}`,entity:e}}setConfig(C){if(!C?.entity)throw new Error('"entity" is required');if(C.control&&C.control!=="auto"&&C.control!=="none"&&!(C.control in t2))throw new Error(`Unknown control "${C.control}"`);let H=this._config;this._config=C,(H?.icon!==C.icon||H?.icon_off!==C.icon_off)&&this._loadIconPaths(C),L6(H,C)&&(this._ready=!1,this._loadingKey=void 0,this._scriptData={action:C.entity},this._lightControl="brightness",this._positionMode=void 0,this._setOpenState("normal"),this._entry=void 0,this._entryLoaded=void 0,this._remoteView=C.remote_view??"now_playing")}_loadIconPaths(C){let{icon:H,icon_off:e}=C;this._iconPaths={},!(!H&&!e)&&Promise.all([H?Q3(H):void 0,e?Q3(e):void 0]).then(([t,r])=>{this._config?.icon!==H||this._config?.icon_off!==e||(this._iconPaths={on:t,off:r})})}connectedCallback(){super.connectedCallback(),O(this,T5)}disconnectedCallback(){super.disconnectedCallback(),this._setOpenState("normal")}set popupFill(C){if(this.style.removeProperty("--popup-min-height"),C<=0)return;let H=this.getBoundingClientRect().height;this.style.setProperty("--popup-min-height",`${H+C}px`)}getCardSize(){return 7}getGridOptions(){return{columns:12,rows:"auto",min_columns:6}}get _stateObj(){return this._config&&this.hass?.states[this._config.entity]}get _controlName(){return O1(this._config?.control,this._stateObj)}willUpdate(){if(this._ready||!this._config||!this._stateObj)return;let C=Z5(this._config,this._stateObj),H=`${this._config.entity}:${JSON.stringify(C)}`;if(H!==this._loadingKey){if(this._loadingKey=H,C.every(([,e])=>e.every(r1))){this._ready=!0;return}Promise.all(C.map(([e,t])=>D1(e,[...t]))).then(()=>{this._loadingKey===H&&(this._ready=!0)})}}get _showState(){return this._config.show_state??N1(this._config.entity,this._controlName)}_control(C){let H=this._controlName;if(!H)return d;if(H==="script")return this._script(C);if(H==="press")return this._press(C);if(H==="trigger"||H==="push")return M`<more-info-popup-trigger-control
+  `);customElements.get(W8)||customElements.define(W8,z);var U0="more-info-popup-visibility-probe",G0=class extends HTMLElement{setConfig(){}getCardSize(){return 0}};customElements.get(U0)||customElements.define(U0,G0);var _L=8e3,h2=class{constructor(V,C,H){this._onChange=H;this.ready=this._create(V,C)}_onChange;_card;_visible=!0;_hass;_stopped=!1;ready;get visible(){return this._visible}set hass(V){this._hass=V,this._card&&V&&(this._card.hass=V)}stop(){this._stopped=!0,this._card?.remove(),this._card=void 0}async _create(V,C){try{let H=await window.loadCardHelpers?.();if(!H?.createCardElement||this._stopped)return;let L=H.createCardElement({type:"conditional",conditions:V,card:{type:`custom:${U0}`}});if(!await Promise.race([customElements.whenDefined(L.localName).then(()=>!0),new Promise(r=>setTimeout(()=>r(!1),_L))])||this._stopped||L.localName!=="hui-conditional-card")return;L.addEventListener("card-visibility-changed",r=>{r.stopPropagation(),this._update()}),this._card=L,this._hass&&(L.hass=this._hass),C.appendChild(L),await L.updateComplete,this._update()}catch(H){console.warn("[more-info-popup-card] Visibility not available",H)}}_update(){let V=!this._card?.hidden;V!==this._visible&&(this._visible=V,this._onChange(V))}},nC=(e,V)=>{if(!e||!V)return e;let C=V.map(t=>({key:JSON.stringify(t),condition:t,used:!1})),H=e.map(t=>{let r=JSON.stringify(t),o=C.find(i=>!i.used&&i.key===r);return o?(o.used=!0,o.condition):t});return H.length===V.length&&H.every((t,r)=>t===V[r])?V:H};var sC=e=>[...e.cards,...e.header?.cards??[],...e.footer?.cards??[]],yL=e=>n1(sC(e),G),dC=(e,V)=>{let C=e.states[V]?.state;return C!==void 0&&C!=="unavailable"},M3=(e,V)=>{let C=e.entity&&V.states[e.entity]?[e.entity]:[],H=e.match?S6(e,V).filter(L=>L!==e.entity):[];return[...C,...H.filter(L=>dC(V,L)),...H.filter(L=>!dC(V,L))]},Z2=(e,V,C)=>{let H=M3(e,V);return C&&H.includes(C)?C:H[0]??e.entity},Q0=(e,V)=>{let C=sC(e);return M3(e,V).filter(H=>!n1(C,H))},q0=(e,V,C)=>{if(!e.match&&!yL(e))return;let H=Q0(e,V);return C&&H.includes(C)?C:H[0]},bL=["tile","button","entity","custom:more-info-state-card"],a3=(e,V)=>typeof e.entity=="string"&&(bL.includes(e.type)||u(e.entity)===u(V))?{...e,entity:G}:e,A1,K0=new Set,AC=()=>A1,n3=e=>{A1!==e&&(A1=e,K0.forEach(V=>V()))},lC=e=>(K0.add(e),()=>K0.delete(e)),e2=e=>A1?p2(e,A1):e,S2=(e,V)=>A1&&n1(e,G)?N5(V(p2(e,A1)),A1):V(e),Y0=e=>{if(!A1)return{entity:{}};let V=e?.states[A1];return{entity:{extra_options:[{id:G,primary:l(e,"editor.this_entity"),secondary:l(e,"editor.this_entity_example",{name:V?$(V):A1}),entity_id:A1}]}}};var d3=(e,V)=>["navigate","more-info"].includes((e.tap_action??{action:V?"more-info":"none"}).action),pC={button:"button.press",input_button:"input_button.press",scene:"scene.turn_on",script:"script.turn_on"},mC=["off","closed","locked","unavailable","unknown","idle","standby","paused","docked"],cC=600,c1=e=>{if(e.type)return e.type;if(e.attribute)return"select";let V=e.entity?u(e.entity):"";return c2.includes(V)?"select":w6.includes(V)?"number":k6.includes(V)?"toggle":"action"},vC=e=>e?.map(V=>typeof V=="string"?{value:V}:{...V,value:String(V.value)}),j0=e=>{let[V,C]=e.split(".",2);return[V,C]};var hC=(e,V)=>{let C={...e};for(let[H,L]of Object.entries(V))C[H]===L&&delete C[H];return C},uC=(e,V)=>({...e.entity?{show_state:C2(e.entity,m1(e.control,V?.states[e.entity]))}:{},show_last_changed:!0,show_cancel:!0,show_clean_areas:!0,remote:"auto",remote_profile:"auto",remote_view:"now_playing",haptics:!0,seek_color:"theme"}),ZC={fill:(e,V)=>({...uC(e,V),...e}),strip:(e,V)=>hC(e,uC(e,V))},xC=(e,V,C)=>({...e,controls:(e.controls??[]).map(H=>C(H,{show_arrow:d3(H,!!(H.entity&&V?.states[H.entity]))}))}),X0={fill:(e,V)=>xC(e,V,(C,H)=>({...H,...C})),strip:(e,V)=>xC(e,V,hC)};var o1=()=>{},J0=e=>l(o1(),`controls.${e}`),L2=(e,V,C=!1)=>({select:{mode:"dropdown",custom_value:C,options:e.map(H=>({value:H,label:l(o1(),`${V}.${H}`)||H}))}}),fC={name:"appearance",selector:L2(["plain","card"],"controls.appearance")},OL=e=>J0(e.name)||e.name,wL=e=>({select:{mode:"dropdown",custom_value:!0,options:[...["auto","none"].map(V=>({value:V,label:l(o1(),`controls.remote.${V}`)})),...(e?F8(e):[]).map(V=>({value:V,label:`${$(e.states[V])} (${V})`}))]}}),gC=(e,V,C)=>{let H=e.entity;if(!(!V||!H)){if(u(H)==="remote")return C==="remote"?{remote:H,device:r3(V,H)}:void 0;if(!(C!=="media_player"&&C!=="remote"))return H2(V,H,{...e,remote:C==="remote"&&e.remote==="none"?"auto":e.remote})}},kL=(e,V)=>{let C=V.entity?e?.states[V.entity]:void 0,H=e&&C?gC(V,e,m1(V.control,C)):void 0,L=e&&H?_0(e,{...H,options:{remote_profile:"auto"}}):{};return{select:{mode:"dropdown",options:[{value:"auto",label:L.profile?l(o1(),"controls.remote_profile.auto_detected",{preset:l(o1(),`controls.remote_profile.${L.profile.id}`)}):e&&L.unsupported?l(o1(),"controls.remote_profile.auto_missing",{integration:Y2(e,L.unsupported)}):l(o1(),"controls.remote_profile.auto")},...B8.map(r=>({value:r,label:l(o1(),`controls.remote_profile.${r}`)})),{value:"none",label:l(o1(),"controls.remote_profile.none")}]}}},TL=["toggle","trigger","push"],SC=[void 0,"media_player","remote","more_info"],PL=["trigger","push","press","script"],EL=(e,V)=>{let C=e.entity,H=C?V?.states[C]:void 0;if(!C||!H)return;let L=m1(e.control,H),t=u(C),r=e.show_state??C2(C,L),o=t==="media_player",i=gC(e,V,L),a=L==="remote"||L==="media_player"&&!!i,d=V?w1(V,i?.remote):void 0,A=[["show_last_changed",r],["show_cancel",t==="script"&&(L==="trigger"||L==="push")],["show_clean_areas",L==="vacuum_status"&&q1(H)],["state_override",r||PL.includes(L)],["icon",TL.includes(L)],["icon_off",L==="toggle"],["color",!SC.includes(L)],["color_off",!SC.includes(L)],["button_layout",L==="push"],["remote",o&&(L==="media_player"||L==="remote")],["remote_profile",!!i],["remote_device",!!i&&(g0.includes(d??"")||e.remote_profile==="none"||!!e.remote_device)],["remote_keys",!!i&&Object.keys(e.remote_keys??{}).length>0],["remote_view",L==="media_player"&&a],["audio_entity",a],["haptics",a],["seek_color",a]];return new Set(["entity","control","show_state","appearance",...A.filter(([,p])=>p).map(([p])=>p)])},_C=(e,V)=>V?e.flatMap(C=>{if(C.type==="grid"&&C.schema){let H=_C(C.schema,V);return H.length?[{...C,schema:H}]:[]}return V.has(C.name)?[C]:[]}):e,yC=()=>({schema:(e,V={})=>_C(RL(e,V),EL(V,e)),computeLabel:OL,computeHelper:e=>l(o1(),`controls.${e.name}_helper`)||void 0}),RL=(e,V)=>[{name:"entity",required:!0,selector:Y0(e)},{name:"control",selector:L2(["auto","none",...Object.keys(v2).filter(C=>C!=="cover_toggle"||V.control===C)],"controls.control")},{name:"",type:"grid",schema:[{name:"show_state",selector:{boolean:{}}},{name:"show_last_changed",selector:{boolean:{}}},{name:"show_cancel",selector:{boolean:{}}},{name:"show_clean_areas",selector:{boolean:{}}}]},{name:"state_override",selector:{text:{}}},{name:"",type:"grid",schema:[{name:"icon",selector:{icon:{}}},{name:"icon_off",selector:{icon:{}}},{name:"color",selector:{ui_color:{}}},{name:"color_off",selector:{ui_color:{}}}]},{name:"button_layout",selector:L2(["vertical","horizontal","square","circle"],"controls.button_layout")},{name:"remote",selector:wL(e)},{name:"remote_profile",selector:kL(e,V)},{name:"remote_device",selector:{text:{}}},{name:"remote_keys",type:"constant",value:Object.keys(V.remote_keys??{}).join(", ")},{name:"audio_entity",selector:{entity:{domain:"media_player"}}},{name:"",type:"grid",schema:[{name:"remote_view",selector:L2(["now_playing","remote"],"controls.remote_view")},{name:"haptics",selector:{boolean:{}}}]},{name:"seek_color",selector:L2(["theme","art"],"controls.seek_color",!0)},fC],j=(e,V,C=!1)=>({label:J0(e),description:l(o1(),`controls.${e}_helper`)||void 0,required:C,selector:V}),BL=(e,V)=>{let{entity:C}=e2(e),H=C?V?.states[C]:void 0,L=[...!C||!H||u(C)==="humidifier"?[H1]:[],...T6(H)];return e.attribute&&!L.includes(e.attribute)?[...L,e.attribute]:L},bC=(e,V)=>{let{entity:C}=e2(e),H=C?V?.states[C]:void 0;return!!(H&&e.attribute&&e.attribute!==H1&&!e.options&&c1(e)==="select"&&!Y1(H,e.attribute))},OC=(e,V={})=>({type:j("type",L2(["select","toggle","number","action","button"],"controls.type")),entity:j("entity",Y0(e)),attribute:j("attribute",L2(BL(V,e),"controls.attribute",!0)),name:j("name",{text:{}}),icon:j("icon",{icon:{}}),color:j("color",{ui_color:{}}),options:j("options",{select:{multiple:!0,custom_value:!0,options:[]}}),value:j("value",{text:{}}),tap_action:j("tap_action",{ui_action:{}}),show_arrow:j("show_arrow",{boolean:{}}),perform_action:j("perform_action",{text:{}}),data_key:j("data_key",{text:{}}),min:j("min",{number:{mode:"box",step:"any"}}),max:j("max",{number:{mode:"box",step:"any"}}),step:j("step",{number:{mode:"box",step:"any"}}),visibility:j("visibility",{object:{}})}),$L={select:["attribute","options","perform_action","data_key"],toggle:["perform_action"],number:["attribute","min","max","step","perform_action","data_key"],action:["value","tap_action","show_arrow"],button:["tap_action","perform_action"]},FL=e=>{let V=$L[c1(e)].filter(C=>C!=="data_key"||!!e.perform_action);return[...Object.keys(OC()).filter(C=>["type","entity","name","icon","color","visibility"].includes(C)||V.includes(C))]},wC=(e,{visibility:V=!0,hass:C}={})=>{let H=OC(C,e);return FL(e).filter(t=>V||t!=="visibility").map(t=>{let r=H[t];return{name:t,required:r.required,selector:r.selector}})},C7=e=>J0(e)||e,H7=e=>l(o1(),`controls.item_${e}_helper`)||l(o1(),`controls.${e}_helper`)||void 0,kC=()=>[{name:"",type:"grid",schema:[fC,{name:"wrap",selector:{boolean:{}}}]}],TC=e=>{if(e.controls?.some(V=>V.options?.some(C=>typeof C!="string")))throw new Error("Options with names or icons can only be edited in YAML")};var PC="hui-card-visibility-editor",EC,RC,BC,$C,FC,i1,V7,e7,L7,t7,Z1=class extends(FC=D,$C=[y({attribute:!1})],BC=[S()],RC=[S()],EC=[S()],FC){constructor(){super(...arguments);v(this,V7,n(i1,8,this)),n(i1,11,this);v(this,e7,n(i1,12,this)),n(i1,15,this);v(this,L7,n(i1,16,this)),n(i1,19,this);v(this,t7,n(i1,20,this,!!customElements.get(PC))),n(i1,23,this);c(this,"_conditions",new Map)}connectedCallback(){super.connectedCallback(),this._nativeVisibility||customElements.whenDefined(PC).then(()=>{this._nativeVisibility=!0})}setConfig(C){TC(C),this._config=C,this._editing!==void 0&&this._editing>=(C.controls?.length??0)&&(this._editing=void 0)}get _filled(){return S2({...this._config,controls:this._config.controls??[]},C=>X0.fill(C,this.hass))}_save(C){this._config=C,k(this,"config-changed",{config:S2(C,H=>X0.strip(H,this.hass))})}_setItems(C){this._save({...this._config,controls:C})}_title(C){let H=C.entity?this.hass?.states[C.entity]:void 0;return!C.name&&C.entity===G?l(this.hass,"editor.this_entity"):C.name||(H?$(H):C.entity)||this._typeLabel(C)}_typeLabel(C){let H=c1(C);return l(this.hass,`controls.type.${H}`)||H}_description(C){let H=[this._typeLabel(C)];return C.attribute&&C.attribute!=="state"&&H.push(l(this.hass,`controls.attribute.${C.attribute}`)||C.attribute),bC(C,this.hass)&&H.push(l(this.hass,"controls.unsupported")),C.visibility?.length&&H.push(l(this.hass,"controls.visibility")),H.join(" \xB7 ")}_moved(C){C.stopPropagation();let{oldIndex:H,newIndex:L}=C.detail,t=[...this._config.controls],[r]=t.splice(H,1);t.splice(L,0,r),this._setItems(t)}_add(){let C=[...this._config.controls??[],{}];this._setItems(C),this._editing=C.length-1}_delete(C){let H=[...this._config.controls];H.splice(C,1),this._setItems(H)}_optionsChanged(C){C.stopPropagation(),this._save({...this._filled,...C.detail.value})}_renderList(){let C=this.hass,H=this._filled;return M`
+      <label>${l(C,"controls.controls")}</label>
+      <div class="items-container">
+        <ha-sortable
+          handle-selector=".handle"
+          draggable-selector=".item"
+          @item-moved=${this._moved}
+        >
+          <ha-list-base>
+            ${H.controls.map((L,t)=>M`
+                <ha-list-item-base class="item">
+                  <ha-svg-icon
+                    class="handle"
+                    .path=${$4}
+                    slot="start"
+                  ></ha-svg-icon>
+                  <div slot="headline" class="label">${this._title(L)}</div>
+                  <div slot="supporting-text" class="description">
+                    ${this._description(L)}
+                  </div>
+                  <ha-icon-button
+                    slot="end"
+                    .label=${C.localize("ui.common.edit")}
+                    .path=${V9}
+                    @click=${()=>{this._editing=t}}
+                  ></ha-icon-button>
+                  <ha-icon-button
+                    slot="end"
+                    .label=${C.localize("ui.common.delete")}
+                    .path=${d5}
+                    @click=${()=>this._delete(t)}
+                  ></ha-icon-button>
+                </ha-list-item-base>
+              `)}
+          </ha-list-base>
+        </ha-sortable>
+        <ha-button appearance="filled" @click=${this._add}>
+          ${C.localize("ui.common.add")}
+        </ha-button>
+      </div>
+      <ha-form
+        .hass=${C}
+        .data=${H}
+        .schema=${kC()}
+        .computeLabel=${L=>C7(L.name)}
+        .computeHelper=${L=>H7(L.name)}
+        @value-changed=${this._optionsChanged}
+      ></ha-form>
+    `}_itemChanged(C){C.stopPropagation();let H=this._editing,L=[...this._filled.controls];L[H]=C.detail.value,this._setItems(L)}_visibilityChanged(C){C.stopPropagation();let H=[...this._filled.controls];H[this._editing]=C.detail.value,this._conditions.set(this._editing,C.detail.value.visibility),this._setItems(H)}_visibilityConfig(C,H){let L=nC(H.visibility,this._conditions.get(C));return this._conditions.set(C,L),L===H.visibility?H:{...H,visibility:L}}_renderItem(C){let H=this.hass,L=this._filled.controls[C]??{},t=H.localize("ui.common.back");return M`
+      <div class="header">
+        <ha-icon-button-prev
+          .label=${t}
+          @click=${()=>{this._editing=void 0}}
+        ></ha-icon-button-prev>
+        <span class="title">${this._title(L)}</span>
+      </div>
+      <ha-form
+        .hass=${H}
+        .data=${L}
+        .schema=${wC(L,{visibility:!this._nativeVisibility,hass:H})}
+        .computeLabel=${r=>C7(r.name)}
+        .computeHelper=${r=>H7(r.name)}
+        @value-changed=${this._itemChanged}
+      ></ha-form>
+      ${this._nativeVisibility?M`
+              <div class="section">
+                <div class="section-title">
+                  ${l(H,"controls.visibility")}
+                </div>
+                <p class="section-helper">
+                  ${l(H,"controls.item_visibility_helper")}
+                </p>
+                <hui-card-visibility-editor
+                  .hass=${H}
+                  .config=${this._visibilityConfig(C,L)}
+                  .entityId=${e2(L).entity}
+                  @value-changed=${this._visibilityChanged}
+                ></hui-card-visibility-editor>
+              </div>
+            `:s}
+    `}render(){return!this._config||!this.hass?s:this._editing!==void 0?this._renderItem(this._editing):this._renderList()}};i1=Q(FC),V7=new WeakMap,e7=new WeakMap,L7=new WeakMap,t7=new WeakMap,m(i1,4,"hass",$C,Z1,V7),m(i1,4,"_config",BC,Z1,e7),m(i1,4,"_editing",RC,Z1,L7),m(i1,4,"_nativeVisibility",EC,Z1,t7),U(i1,Z1),c(Z1,"styles",E`
+    label {
+      margin-bottom: 8px;
+      display: block;
+    }
+    .items-container {
+      margin-bottom: var(--ha-space-6, 24px);
+    }
+    ha-list-base {
+      --ha-list-gap: var(--ha-space-2);
+      --ha-list-padding: var(--ha-space-2) 0;
+    }
+    ha-list-item-base {
+      border: 1px solid var(--divider-color);
+      border-radius: var(--ha-border-radius-md);
+      --ha-row-item-gap: 0;
+      --ha-row-item-padding-block: 0;
+      --ha-row-item-padding-inline: var(--ha-space-3) var(--ha-space-1);
+    }
+    ha-list-item-base::part(start),
+    ha-list-item-base::part(end) {
+      color: var(--ha-color-text-secondary);
+    }
+    .handle {
+      cursor: move;
+      padding: 8px;
+      margin-inline-start: -8px;
+    }
+    ha-list-item-base .label,
+    ha-list-item-base .description {
+      text-overflow: ellipsis;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: var(--ha-space-1, 4px);
+      margin-bottom: var(--ha-space-2, 8px);
+    }
+    .section {
+      margin-top: var(--ha-space-6, 24px);
+    }
+    .section-title {
+      font-size: var(--ha-font-size-l, 16px);
+      font-weight: var(--ha-font-weight-medium, 500);
+    }
+    .section-helper {
+      margin: var(--ha-space-1, 4px) 0 var(--ha-space-3, 12px);
+      color: var(--secondary-text-color);
+      font-size: var(--ha-font-size-s, 12px);
+    }
+    .header .title {
+      font-size: var(--ha-font-size-l, 18px);
+      font-weight: var(--ha-font-weight-medium, 500);
+    }
+  `);var DC=(e,V,C)=>{var L,t,r,o,i,a;class H extends(r=D,t=[y({attribute:!1})],L=[S()],r){constructor(){super(...arguments);v(this,i,n(o,8,this)),n(o,11,this);v(this,a,n(o,12,this)),n(o,15,this);c(this,"_form",V());c(this,"_schema")}get _currentSchema(){let{schema:p}=this._form;if(typeof p!="function")return p;let h=p(this.hass,e2(this._config)),f=JSON.stringify(h);return this._schema?.key!==f&&(this._schema={key:f,value:h}),this._schema.value}setConfig(p){this._form.assertConfig?.(p),this._config=p}render(){return this._config?M`
+        <ha-form
+          .hass=${this.hass}
+          .data=${S2(this._config,p=>C.fill(p,this.hass))}
+          .schema=${this._currentSchema}
+          .computeLabel=${this._form.computeLabel}
+          .computeHelper=${this._form.computeHelper}
+          @value-changed=${this._valueChanged}
+        ></ha-form>
+      `:s}_valueChanged(p){p.stopPropagation(),k(this,"config-changed",{config:S2(p.detail.value,h=>C.strip(h,this.hass))})}}o=Q(r),i=new WeakMap,a=new WeakMap,m(o,4,"hass",t,H,i),m(o,4,"_config",L,H,a),U(o,H),customElements.get(e)||customElements.define(e,H)};var r7="more-info-state-card-editor",s3="more-info-controls-card-editor";DC(r7,yC,ZC);customElements.get(s3)||customElements.define(s3,Z1);var A3=E`
+  ha-card.plain {
+    background: none;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    --ha-card-background: transparent;
+  }
+`,NC=E`
+  .chip {
+    --mdc-icon-size: 20px;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    /* No width rules: the native container sizes its slotted chips. */
+    height: var(--control-select-menu-height, 48px);
+    padding: var(--control-select-menu-padding, 6px 10px);
+    border: none;
+    border-radius: var(
+      --control-select-menu-border-radius,
+      var(--ha-border-radius-lg)
+    );
+    background: none;
+    color: var(--control-select-menu-text-color, var(--primary-text-color));
+    font-family: inherit;
+    font-size: var(--ha-font-size-m);
+    font-weight: var(--ha-font-weight-normal);
+    line-height: normal;
+    letter-spacing: 0.25px;
+    text-align: start;
+    cursor: pointer;
+    overflow: hidden;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    z-index: 0;
+    transition: box-shadow 180ms ease-in-out;
+  }
+  .chip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    /* Over the text and under the icons, which softens the text like in the
+       native chips. */
+    pointer-events: none;
+    background-color: var(
+      --control-select-menu-background-color,
+      var(--disabled-color)
+    );
+    opacity: var(--control-select-menu-background-opacity, 0.2);
+    transition:
+      background-color 180ms ease-in-out,
+      opacity 180ms ease-in-out;
+  }
+  button.chip:hover::before {
+    background-color: var(--ha-color-on-neutral-quiet);
+  }
+  .chip:focus-visible,
+  .chip:focus-within:has(:focus-visible) {
+    outline: none;
+    box-shadow: 0 0 0 2px
+      var(--control-select-menu-focus-color, var(--secondary-text-color));
+  }
+  .chip[disabled] {
+    cursor: not-allowed;
+    color: var(--disabled-color);
+  }
+  /* The one native chip with another line height. */
+  .chip.clean-area {
+    line-height: 1.4;
+  }
+  .chip .icon {
+    display: flex;
+    flex: none;
+    --mdc-icon-size: 20px;
+  }
+  .chip .content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .chip .content p {
+    margin: 0;
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .chip .label {
+    font-size: var(--ha-font-size-s);
+    letter-spacing: 0.4px;
+  }
+  .chip .value {
+    font-size: var(--ha-font-size-m);
+  }
+`;var l3="more-info-popup-fill",DL={temperature:["show-secondary","prevent-interaction-on-scroll"],climate_humidity:["show-current","prevent-interaction-on-scroll"],humidity:["show-secondary","prevent-interaction-on-scroll"],water_heater:["show-current","prevent-interaction-on-scroll"]},NL=16,IL=32,zL=6,WL=e=>Math.round(100/(e.attributes.percentage_step??1))+1,IC={climate:["current_temperature","current_humidity"],humidifier:["current_humidity"],water_heater:["current_temperature"]},UL=["alarm_control_panel","climate","fan","humidifier","light","lock","water_heater"],GL=4,KL=["position","tilt","cover_toggle","cover_buttons"],QL=["valve_position","valve_toggle","valve_buttons"],qL=5,YL=2,o7=()=>{},jL=["queued","parallel"],XL=e=>e.state==="off"||e.state==="on"&&jL.includes(e.attributes.mode)&&e.attributes.current<e.attributes.max,JL=(e,V)=>{let C=u(V.entity_id),H=V.attributes;if(C==="light"&&V.state==="on"&&H.brightness!=null)return e.formatEntityAttributeValue(V,"brightness");if(C==="fan"&&V.state==="on"&&H.percentage)return e.formatEntityAttributeValue(V,"percentage");if(C==="script"){let L=H.current||0;return L?H.mode==="parallel"&&L>1?e.localize("ui.card.script.running_parallel",{active:L}):e.localize("ui.card.script.running_single"):e.localize("ui.card.script.idle")}if((C==="button"||C==="input_button")&&V.state!=="unavailable")return e.localize("ui.card.button.press");if(C==="valve"){let L=$6(e,V);return L?`${e.formatEntityState(V)} \xB7 ${L}`:void 0}if(C==="vacuum"&&F(V,L1.STATUS)&&H.status)return e.formatEntityAttributeValue(V,"status")},zC,WC,UC,GC,KC,QC,qC,YC,jC,XC,JC,CH,w,i7,M7,a7,n7,d7,s7,A7,l7,p7,m7,c7,X=class extends(CH=D,JC=[y({attribute:!1})],XC=[S()],jC=[S()],YC=[S()],qC=[S()],QC=[S()],KC=[S()],GC=[S()],UC=[S()],WC=[S()],zC=[S()],CH){constructor(){super(...arguments);v(this,i7,n(w,8,this)),n(w,11,this);v(this,M7,n(w,12,this)),n(w,15,this);v(this,a7,n(w,16,this,!1)),n(w,19,this);v(this,n7,n(w,20,this,{})),n(w,23,this);v(this,d7,n(w,24,this,"brightness")),n(w,27,this);v(this,s7,n(w,28,this,"temperature")),n(w,31,this);v(this,A7,n(w,32,this)),n(w,35,this);v(this,l7,n(w,36,this)),n(w,39,this);v(this,p7,n(w,40,this,"normal")),n(w,43,this);v(this,m7,n(w,44,this,"now_playing")),n(w,47,this);c(this,"_openTimeout");c(this,"_controlElement");c(this,"_controlKey");c(this,"_cover",new Q5(()=>this.requestUpdate()));v(this,c7,n(w,48,this,{})),n(w,51,this);c(this,"_loadingKey");c(this,"_entryLoaded")}static getConfigElement(){return document.createElement(r7)}static getStubConfig(C,H){let L=H.find(t=>t.startsWith("light."))??H.find(t=>J1(C.states[t]))??H[0];return{type:`custom:${e1}`,entity:L}}setConfig(C){if(!C?.entity)throw new Error('"entity" is required');if(C.control&&C.control!=="auto"&&C.control!=="none"&&!(C.control in v2))throw new Error(`Unknown control "${C.control}"`);let H=this._config;this._config=C,(H?.icon!==C.icon||H?.icon_off!==C.icon_off)&&this._loadIconPaths(C),i8(H,C)&&(this._ready=!1,this._loadingKey=void 0,this._scriptData={action:C.entity},this._lightControl="brightness",this._climateControl="temperature",this._positionMode=void 0,this._setOpenState("normal"),this._entry=void 0,this._entryLoaded=void 0,this._remoteView=C.remote_view??"now_playing")}_loadIconPaths(C){let{icon:H,icon_off:L}=C;this._iconPaths={},!(!H&&!L)&&Promise.all([H?n0(H):void 0,L?n0(L):void 0]).then(([t,r])=>{this._config?.icon!==H||this._config?.icon_off!==L||(this._iconPaths={on:t,off:r})})}connectedCallback(){super.connectedCallback(),k(this,l3)}disconnectedCallback(){super.disconnectedCallback(),this._setOpenState("normal")}get popupFills(){return e8(this._controlName,this._stateObj)}set popupFill(C){if(this.style.removeProperty("--popup-min-height"),C<=0)return;let H=this.getBoundingClientRect().height;this.style.setProperty("--popup-min-height",`${H+C}px`)}getCardSize(){return 7}getGridOptions(){return{columns:12,rows:"auto",min_columns:6}}get _stateObj(){return this._config&&this.hass?.states[this._config.entity]}get _controlName(){return m1(this._config?.control,this._stateObj)}willUpdate(){let C=this._stateObj;if(C&&u(C.entity_id)==="cover"){let t=this._config.control;this._cover.update(C,t==="position"||t==="tilt"?t:void 0)}if(this._ready||!this._config||!this._stateObj)return;let H=j5(this._config,this._stateObj),L=`${this._config.entity}:${JSON.stringify(H)}`;if(L!==this._loadingKey){if(this._loadingKey=L,H.every(([,t])=>t.every(p1))){this._ready=!0;return}Promise.all(H.map(([t,r])=>j1(t,[...r]))).then(()=>{this._loadingKey===L&&(this._ready=!0)})}}get _showState(){return this._config.show_state??C2(this._config.entity,this._controlName)}_control(C){let H=this._controlName;if(!H)return s;if(H==="script")return this._script(C);if(H==="press")return this._press(C);if(H==="trigger"||H==="push")return M`<more-info-popup-trigger-control
         .hass=${this.hass}
         .stateObj=${C}
         .variant=${H==="push"?"button":"switch"}
@@ -1739,118 +1554,181 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         .label=${this._config.state_override}
         .layout=${this._config.button_layout??"vertical"}
         .showCancel=${this._config.show_cancel!==!1}
-      ></more-info-popup-trigger-control>`;if(H==="more_info")return this._moreInfo(C);if(H==="remote")return this._remote(C);let e=x(C.entity_id);if(this._positionComposite(C))return this._positionControls(C);let{tag:t}=t2[H];if(this._controlTag!==t){this._controlTag=t,this._controlElement=document.createElement(t);for(let i of XV[H]??[])this._controlElement.setAttribute(i,"");H==="lock"&&this._controlElement.addEventListener("lock-service-called",()=>this._setOpenState("normal"))}let r=this._controlElement;if(r.stateObj=C,r.hass=this.hass,H==="media_player")return this._mediaPlayer(C,r);let o=e==="fan";return H==="toggle"&&(this._iconPaths.on||this._iconPaths.off)?(r.iconPathOn=this._iconPaths.on??this._iconPaths.off,r.iconPathOff=this._iconPaths.off??this._iconPaths.on):H==="toggle"&&(r.iconPathOn=o?a2:e==="light"?C4:e==="siren"?Z4:void 0,r.iconPathOff=o?Q7:e==="light"?J7:e==="siren"?S4:void 0),e==="light"&&(H==="toggle"||H==="brightness")?this._light(C,r):e==="siren"&&H==="toggle"?this._siren(C,r):e==="lock"&&H==="lock"?this._lock(C,r):e==="alarm_control_panel"&&H==="alarm_modes"?Z0.includes(C.state)?this._statusIcon(C,"alarm"):r:e==="vacuum"&&H==="vacuum_status"?M`${r}${this._vacuumCommands(C)}`:e==="lawn_mower"&&H==="lawn_mower_status"?M`${r}${this._mowerCommands(C)}`:H==="fan_speed"&&o&&VL(C)>HL&&P(C,CL|JV)?M`${r}${this._fanPowerButton(C)}`:r}_light(C,H){let e=this.hass,t=S3(C),r=C6(C),o=H6(C),i=V6(C);if(!t&&!r&&!o)return H;let n=C.state==="unavailable",A=this._lightControl,s=S=>W=>{W.stopPropagation(),this._lightControl=S},u=(S,W={})=>e.callService("light",S,{entity_id:C.entity_id,...W});(r||o)&&this._loadEntry();let v=this._entry,g=v?.options?.light?.favorite_colors,$=!!(v&&(g==null||g.length>0));return M`
-      ${t?d:H}
-      ${t&&A==="brightness"?H:r&&A==="color"?M`<light-color-rgb-picker
-                .hass=${e}
+      ></more-info-popup-trigger-control>`;if(H==="more_info")return this._moreInfo(C);if(H==="state_row")return M`<state-card-content
+        in-dialog
+        .hass=${this.hass}
+        .stateObj=${C}
+      ></state-card-content>`;if(H==="history")return M`<ha-more-info-history
+        .hass=${this.hass}
+        .entityId=${C.entity_id}
+      ></ha-more-info-history>`;if(H==="logbook")return M`<ha-more-info-logbook
+        .hass=${this.hass}
+        .entityId=${C.entity_id}
+      ></ha-more-info-logbook>`;if(H==="remote")return this._remote(C);let L=u(C.entity_id);if(L==="cover"&&KL.includes(H))return this._coverControls(C);if(this._isValveComposite(C))return this._valveControls(C);let{tag:t}=v2[H],r=this._showsCurrent(C),o=`${t}:${r}`;if(this._controlKey!==o){this._controlKey=o,this._controlElement=document.createElement(t);for(let d of DL[H]??[])r&&d.startsWith("show-")||this._controlElement.setAttribute(d,"");H==="lock"&&this._controlElement.addEventListener("lock-service-called",()=>this._setOpenState("normal"))}let i=this._controlElement;if(i.stateObj=C,i.hass=this.hass,H==="media_player")return this._mediaPlayer(C,i);if(r&&L==="climate")return this._climate(C,i);let a=L==="fan";return H==="toggle"&&(this._iconPaths.on||this._iconPaths.off)?(i.iconPathOn=this._iconPaths.on??this._iconPaths.off,i.iconPathOff=this._iconPaths.off??this._iconPaths.on):H==="toggle"&&(i.iconPathOn=a?o2:L==="light"?K4:L==="siren"?c9:void 0,i.iconPathOff=a?D4:L==="light"?G4:L==="siren"?v9:void 0),L==="light"&&(H==="toggle"||H==="brightness")?this._light(C,i):L==="siren"&&H==="toggle"?this._siren(C,i):L==="lock"&&H==="lock"?this._lock(C,i):L==="alarm_control_panel"&&H==="alarm_modes"?V0.includes(C.state)?this._statusIcon(C,"alarm"):i:L==="vacuum"&&H==="vacuum_status"?M`${i}${this._vacuumCommands(C)}`:L==="lawn_mower"&&H==="lawn_mower_status"?M`${i}${this._mowerCommands(C)}`:H==="fan_speed"&&a&&WL(C)>zL&&F(C,IL|NL)?M`${i}${this._fanPowerButton(C)}`:i}_showsCurrent(C){return(this._config.control??"auto")==="auto"&&u(C.entity_id)in IC}_current(C){if(!this._showsCurrent(C))return s;let H=this.hass;return M`
+      <div class="current">
+        ${IC[u(C.entity_id)].filter(L=>C.attributes[L]!=null).map(L=>M`
+            <div>
+              <p class="label">
+                ${H.formatEntityAttributeName(C,L)}
+              </p>
+              <p class="value">
+                ${H.formatEntityAttributeValue(C,L)}
+              </p>
+            </div>
+          `)}
+      </div>
+    `}_climate(C,H){if(!F(C,GL))return H;let L=this.hass,t=this._climateControl,r=(o,i)=>M`
+      <ha-icon-button-toggle
+        .selected=${t===o}
+        .disabled=${C.state==="unavailable"}
+        .label=${L.localize(`ui.dialogs.more_info_control.climate.${o}`)}
+        @click=${a=>{a.stopPropagation(),this._climateControl=o}}
+      >
+        <ha-svg-icon .path=${i}></ha-svg-icon>
+      </ha-icon-button-toggle>
+    `;return M`
+      ${t==="humidity"?M`<ha-state-control-climate-humidity
+              prevent-interaction-on-scroll
+              .hass=${L}
+              .stateObj=${C}
+            ></ha-state-control-climate-humidity>`:H}
+      <ha-icon-button-group>
+        ${r("temperature",d9)}
+        ${r("humidity",c5)}
+      </ha-icon-button-group>
+    `}_light(C,H){let L=this.hass,t=z2(C),r=t8(C),o=r8(C),i=o8(C);if(!t&&!r&&!o)return H;let a=C.state==="unavailable",d=this._lightControl,A=x=>T=>{T.stopPropagation(),this._lightControl=x},p=(x,T={})=>L.callService("light",x,{entity_id:C.entity_id,...T});(r||o)&&this._loadEntry();let h=this._entry,f=h?.options?.light?.favorite_colors,Z=!!(h&&(f==null||f.length>0));return M`
+      ${t?s:H}
+      ${t&&d==="brightness"?H:r&&d==="color"?M`<light-color-rgb-picker
+                .hass=${L}
                 .stateObj=${C}
-              ></light-color-rgb-picker>`:o&&A==="color_temp"?M`<light-color-temp-picker
-                  .hass=${e}
+              ></light-color-rgb-picker>`:o&&d==="color_temp"?M`<light-color-temp-picker
+                  .hass=${L}
                   .stateObj=${C}
-                ></light-color-temp-picker>`:d}
+                ></light-color-temp-picker>`:s}
       <ha-icon-button-group>
         ${t?M`<ha-icon-button
-                .disabled=${n}
-                .label=${e.localize("ui.dialogs.more_info_control.light.toggle")}
-                @click=${S=>{S.stopPropagation(),u(C.state==="on"?"turn_off":"turn_on")}}
+                .disabled=${a}
+                .label=${L.localize("ui.dialogs.more_info_control.light.toggle")}
+                @click=${x=>{x.stopPropagation(),p(C.state==="on"?"turn_off":"turn_on")}}
               >
-                <ha-svg-icon .path=${T1}></ha-svg-icon>
-              </ha-icon-button>`:d}
+                <ha-svg-icon .path=${E1}></ha-svg-icon>
+              </ha-icon-button>`:s}
         ${r||o?M`<div class="separator"></div>
                 <ha-icon-button-toggle
-                  .selected=${A==="brightness"}
-                  .disabled=${n}
-                  .label=${e.formatEntityAttributeName(C,"brightness")}
-                  @click=${s("brightness")}
+                  .selected=${d==="brightness"}
+                  .disabled=${a}
+                  .label=${L.formatEntityAttributeName(C,"brightness")}
+                  @click=${A("brightness")}
                 >
-                  <ha-svg-icon .path=${F7}></ha-svg-icon>
-                </ha-icon-button-toggle>`:d}
+                  <ha-svg-icon .path=${O4}></ha-svg-icon>
+                </ha-icon-button-toggle>`:s}
         ${r?M`<ha-icon-button-toggle
                 border-only
-                .selected=${A==="color"}
-                .disabled=${n}
-                .label=${e.localize("ui.dialogs.more_info_control.light.color")}
-                @click=${s("color")}
+                .selected=${d==="color"}
+                .disabled=${a}
+                .label=${L.localize("ui.dialogs.more_info_control.light.color")}
+                @click=${A("color")}
               >
                 <span class="wheel color"></span>
-              </ha-icon-button-toggle>`:d}
+              </ha-icon-button-toggle>`:s}
         ${o?M`<ha-icon-button-toggle
                 border-only
-                .selected=${A==="color_temp"}
-                .disabled=${n}
-                .label=${e.localize("ui.dialogs.more_info_control.light.color_temp")}
-                @click=${s("color_temp")}
+                .selected=${d==="color_temp"}
+                .disabled=${a}
+                .label=${L.localize("ui.dialogs.more_info_control.light.color_temp")}
+                @click=${A("color_temp")}
               >
                 <span class="wheel color-temp"></span>
-              </ha-icon-button-toggle>`:d}
+              </ha-icon-button-toggle>`:s}
         ${i?M`<div class="separator"></div>
                 <ha-icon-button
-                  .disabled=${n}
-                  .label=${e.localize("ui.dialogs.more_info_control.light.set_white")}
-                  @click=${S=>{S.stopPropagation(),u("turn_on",{white:!0})}}
+                  .disabled=${a}
+                  .label=${L.localize("ui.dialogs.more_info_control.light.set_white")}
+                  @click=${x=>{x.stopPropagation(),p("turn_on",{white:!0})}}
                 >
-                  <ha-svg-icon .path=${q7}></ha-svg-icon>
-                </ha-icon-button>`:d}
+                  <ha-svg-icon .path=${N4}></ha-svg-icon>
+                </ha-icon-button>`:s}
       </ha-icon-button-group>
-      ${$?M`<ha-more-info-light-favorite-colors
-              .hass=${e}
+      ${Z?M`<ha-more-info-light-favorite-colors
+              .hass=${L}
               .stateObj=${C}
-              .entry=${v}
-            ></ha-more-info-light-favorite-colors>`:d}
-    `}_positionComposite(C){let H=x(C.entity_id);return(H==="cover"||H==="valve")&&(this._config.control??"auto")==="auto"&&LL.includes(this._controlName)}_positionControls(C){let H=this.hass,e=x(C.entity_id),t=e==="cover"?b8(C):O8(C),r=this._positionMode??(t.position||t.tilt?"position":"button"),o=A=>s=>{s.stopPropagation(),this._positionMode=A},i=e==="cover",n=d;return r==="position"?n=M`
-        ${t.position?i?M`<ha-state-control-cover-position
-                  .hass=${H}
-                  .stateObj=${C}
-                ></ha-state-control-cover-position>`:M`<ha-state-control-valve-position
-                  .hass=${H}
-                  .stateObj=${C}
-                ></ha-state-control-valve-position>`:d}
-        ${t.tilt?M`<ha-state-control-cover-tilt-position
-                .hass=${H}
-                .stateObj=${C}
-              ></ha-state-control-cover-tilt-position>`:d}
-      `:t.buttons==="toggle"?n=i?M`<ha-state-control-cover-toggle
-            .hass=${H}
-            .stateObj=${C}
-          ></ha-state-control-cover-toggle>`:M`<ha-state-control-valve-toggle
-            .hass=${H}
-            .stateObj=${C}
-          ></ha-state-control-valve-toggle>`:t.buttons==="buttons"&&(n=i?M`<ha-state-control-cover-buttons
-            .hass=${H}
-            .stateObj=${C}
-          ></ha-state-control-cover-buttons>`:M`<ha-state-control-valve-buttons
-            .hass=${H}
-            .stateObj=${C}
-          ></ha-state-control-valve-buttons>`),M`
-      <div class="main-control">${n}</div>
-      ${t.switchMode?M`<ha-icon-button-group>
+              .entry=${h}
+            ></ha-more-info-light-favorite-colors>`:s}
+    `}get _isAuto(){return(this._config.control??"auto")==="auto"}_coverControls(C){let H=this.hass,L=this._controlName,t=this._cover,{mode:r}=t,o=M`
+      <ha-state-control-cover
+        .stateObj=${C}
+        .mode=${r}
+        .request=${t.request}
+      ></ha-state-control-cover>
+    `,i=M`
+      <ha-more-info-cover-buttons
+        .stateObj=${C}
+        .mode=${r}
+      ></ha-more-info-cover-buttons>
+    `,a=(d,A,p)=>M`
+      <ha-icon-button-toggle
+        .label=${H.localize(`ui.card.cover.${p}`)}
+        .selected=${r===d}
+        .path=${A}
+        @click=${h=>{h.stopPropagation(),t.setMode(d)}}
+      ></ha-icon-button-toggle>
+    `;return this._isAuto&&this._loadEntry(),M`
+      <div
+        class="cover"
+        @cover-command=${this._coverCommand}
+        @cover-drag-changed=${d=>{d.stopPropagation(),t.setDrag(d.detail.drag)}}
+      >
+        ${this._isAuto?M`
+                <div class="main-control">
+                  ${o}
+                  ${j6(C)?M`<ha-icon-button-group>
+                          ${a("position",b4,"position")}
+                          ${a("tilt",_4,"tilt_position")}
+                        </ha-icon-button-group>`:s}
+                </div>
+                ${i}
+                ${this._entry&&q5(C,r)?M`<ha-more-info-cover-favorite-positions
+                        .stateObj=${C}
+                        .entry=${this._entry}
+                        .editMode=${!1}
+                        .mode=${r}
+                      ></ha-more-info-cover-favorite-positions>`:s}
+              `:L==="cover_buttons"?i:o}
+      </div>
+    `}_coverCommand(C){C.stopPropagation();let H=this._stateObj,[L,t]=X6(H,C.detail);this.hass.callService("cover",L,t).catch(()=>this._cover.clear()),this._cover.sent(C.detail,H)}_isValveComposite(C){return u(C.entity_id)==="valve"&&this._isAuto&&QL.includes(this._controlName)}_valveControls(C){let H=this.hass,L=E6(C),t=this._positionMode??(L.position?"position":"button"),r=i=>a=>{a.stopPropagation(),this._positionMode=i},o=s;return t==="position"?o=M`<ha-state-control-valve-position
+        .hass=${H}
+        .stateObj=${C}
+      ></ha-state-control-valve-position>`:L.buttons==="toggle"?o=M`<ha-state-control-valve-toggle
+        .hass=${H}
+        .stateObj=${C}
+      ></ha-state-control-valve-toggle>`:L.buttons==="buttons"&&(o=M`<ha-state-control-valve-buttons
+        .hass=${H}
+        .stateObj=${C}
+      ></ha-state-control-valve-buttons>`),M`
+      <div class="main-control">${o}</div>
+      ${L.switchMode?M`<ha-icon-button-group>
               <ha-icon-button-toggle
-                .label=${H.localize(`ui.dialogs.more_info_control.${e}.switch_mode.position`)}
-                .selected=${r==="position"}
-                .path=${t4}
-                @click=${o("position")}
+                .label=${H.localize("ui.dialogs.more_info_control.valve.switch_mode.position")}
+                .selected=${t==="position"}
+                .path=${X4}
+                @click=${r("position")}
               ></ha-icon-button-toggle>
               <ha-icon-button-toggle
-                .label=${H.localize(`ui.dialogs.more_info_control.${e}.switch_mode.button`)}
-                .selected=${r==="button"}
-                .path=${p4}
-                @click=${o("button")}
+                .label=${H.localize("ui.dialogs.more_info_control.valve.switch_mode.button")}
+                .selected=${t==="button"}
+                .path=${a9}
+                @click=${r("button")}
               ></ha-icon-button-toggle>
-            </ha-icon-button-group>`:d}
-    `}_favoritePositions(C){return this._loadEntry(),w8(C,this._entry)?x(C.entity_id)==="cover"?M`<ha-more-info-cover-favorite-positions
-          .hass=${this.hass}
-          .stateObj=${C}
-          .entry=${this._entry}
-          .editMode=${!1}
-        ></ha-more-info-cover-favorite-positions>`:M`<ha-more-info-valve-favorite-positions
-          .hass=${this.hass}
-          .stateObj=${C}
-          .entry=${this._entry}
-          .editMode=${!1}
-        ></ha-more-info-valve-favorite-positions>`:d}_statusIcon(C,H){return M`
+            </ha-icon-button-group>`:s}
+    `}_favoritePositions(C){return this._loadEntry(),R6(C,this._entry)?M`<ha-more-info-valve-favorite-positions
+      .hass=${this.hass}
+      .stateObj=${C}
+      .entry=${this._entry}
+      .editMode=${!1}
+    ></ha-more-info-valve-favorite-positions>`:s}_statusIcon(C,H){return M`
       <div
         class="status ${H}"
-        style=${R({"--state-color":h0(C)})}
+        style=${I({"--state-color":H0(C)})}
       >
         <div class="icon">
           <ha-state-icon
@@ -1859,29 +1737,29 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           ></ha-state-icon>
         </div>
       </div>
-    `}_setOpenState(C,H){clearTimeout(this._openTimeout),this._openState=C,H&&(this._openTimeout=setTimeout(()=>{this._openState="normal"},H*1e3))}_lock(C,H){let e=this.hass;this._loadEntry();let t=r=>{if(r.stopPropagation(),this._openState!=="confirm"){this._setOpenState("confirm",eL);return}S0(this,e,C,this._entry,"open").catch(f0),this._setOpenState("done",tL)};return M`
+    `}_setOpenState(C,H){clearTimeout(this._openTimeout),this._openState=C,H&&(this._openTimeout=setTimeout(()=>{this._openState="normal"},H*1e3))}_lock(C,H){let L=this.hass;this._loadEntry();let t=r=>{if(r.stopPropagation(),this._openState!=="confirm"){this._setOpenState("confirm",qL);return}e0(this,L,C,this._entry,"open").catch(o7),this._setOpenState("done",YL)};return M`
       ${C.state==="jammed"?this._statusIcon(C,"lock"):H}
-      ${P(C,_8)?M`<div class="buttons">
+      ${F(C,P6)?M`<div class="buttons">
               ${this._openState==="done"?M`<p class="open-done">
-                      <ha-svg-icon .path=${F2}></ha-svg-icon>
-                      ${e.localize("ui.card.lock.open_door_done")}
+                      <ha-svg-icon .path=${i5}></ha-svg-icon>
+                      ${L.localize("ui.card.lock.open_door_done")}
                     </p>`:M`<ha-control-button
-                      .disabled=${!P8(C)}
+                      .disabled=${!F6(C)}
                       class="open-button ${this._openState}"
-                      style=${R({"--state-color":h0(C)})}
+                      style=${I({"--state-color":H0(C)})}
                       @click=${t}
                     >
-                      ${this._openState==="confirm"?e.localize("ui.card.lock.open_door_confirm"):e.localize("ui.card.lock.open_door")}
+                      ${this._openState==="confirm"?L.localize("ui.card.lock.open_door_confirm"):L.localize("ui.card.lock.open_door")}
                     </ha-control-button>`}
-            </div>`:d}
-    `}_siren(C,H){let e=P(C,k5.TONES)&&C.attributes.available_tones||P(C,k5.VOLUME_SET|k5.DURATION);return M`
+            </div>`:s}
+    `}_siren(C,H){let L=F(C,K5.TONES)&&C.attributes.available_tones||F(C,K5.VOLUME_SET|K5.DURATION);return M`
       ${H}
-      ${e?M`<ha-button appearance="plain" size="s" @click=${r=>{r.stopPropagation(),i3(this.shadowRoot,"more-info-siren","_showAdvancedControlsDialog",{stateObj:C})}}>
+      ${L?M`<ha-button appearance="plain" size="s" @click=${r=>{r.stopPropagation(),T5(this.shadowRoot,"more-info-siren","_showAdvancedControlsDialog",{stateObj:C})}}>
               ${this.hass.localize("ui.components.siren.more_controls")}
-            </ha-button>`:d}
-    `}_commandButton(C,H,e,t){return M`<ha-control-button
+            </ha-button>`:s}
+    `}_commandButton(C,H,L,t){return M`<ha-control-button
       .label=${C}
-      .disabled=${e}
+      .disabled=${L}
       @click=${r=>{r.stopPropagation(),t()}}
     >
       <ha-svg-icon .path=${H}></ha-svg-icon>
@@ -1889,15 +1767,15 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           <ha-control-button-group class="commands">
             ${C}
           </ha-control-button-group>
-        </div>`:d}_vacuumCommands(C){let H=this.hass,e=C.state==="unavailable",t=u=>P(C,u),r=u=>()=>H.callService("vacuum",u,{entity_id:C.entity_id}),o=u=>H.localize(`ui.dialogs.more_info_control.vacuum.${u}`),i=E8(C),n=!t(H1.STATE)&&!t(H1.START),A=i&&t(H1.PAUSE),s=[];return(t(H1.START)||t(H1.PAUSE))&&s.push(this._commandButton(o(n?"start_pause":A?"pause":"start"),n?d4:A?G5:U2,e,n&&t(H1.PAUSE)?r("start_pause"):r(i?"pause":"start"))),t(H1.STOP)&&s.push(this._commandButton(o("stop"),G1,e||!B8(C),r("stop"))),t(H1.RETURN_HOME)&&s.push(this._commandButton(o("return_home"),U5,e||!R8(C),r("return_to_base"))),t(H1.LOCATE)&&s.push(this._commandButton(o("locate"),e4,e,r("locate"))),t(H1.CLEAN_SPOT)&&s.push(this._commandButton(o("clean_spot"),m4,e,r("clean_spot"))),this._commands(s)}_mowerCommands(C){let H=this.hass,e=C.state==="unavailable",t=A=>P(C,A),r=A=>()=>H.callService("lawn_mower",A,{entity_id:C.entity_id}),o=A=>H.localize(`ui.dialogs.more_info_control.lawn_mower.${A}`),i=C.state==="mowing"&&t(W1.PAUSE),n=[];return(t(W1.START_MOWING)||t(W1.PAUSE))&&n.push(this._commandButton(o(i?"pause":"start_mowing"),i?G5:U2,e||!i&&(!t(W1.START_MOWING)||C.state==="mowing"),r(i?"pause":"start_mowing"))),t(W1.STOP)&&n.push(this._commandButton(o("stop"),G1,e||!F8(C),r("stop"))),t(W1.DOCK)&&n.push(this._commandButton(o("dock"),U5,e||!$8(C),r("dock"))),this._commands(n)}_cleanAreas(C){let H=this.hass,e=t=>{t.stopPropagation();let r=!1,o=()=>{r=!0};window.addEventListener("show-child-view",o);let i=i3(this.shadowRoot,"more-info-vacuum","_handleCleanAreas",{stateObj:C,_i18n:{localize:H.localize}});window.removeEventListener("show-child-view",o),(r||!i)&&O(this,"hass-more-info",{entityId:C.entity_id})};return M`
+        </div>`:s}_vacuumCommands(C){let H=this.hass,L=C.state==="unavailable",t=p=>F(C,p),r=p=>()=>H.callService("vacuum",p,{entity_id:C.entity_id}),o=p=>H.localize(`ui.dialogs.more_info_control.vacuum.${p}`),i=D6(C),a=!t(L1.STATE)&&!t(L1.START),d=i&&t(L1.PAUSE),A=[];return(t(L1.START)||t(L1.PAUSE))&&A.push(this._commandButton(o(a?"start_pause":d?"pause":"start"),a?t9:d?b3:l5,L,a&&t(L1.PAUSE)?r("start_pause"):r(i?"pause":"start"))),t(L1.STOP)&&A.push(this._commandButton(o("stop"),i2,L||!N6(C),r("stop"))),t(L1.RETURN_HOME)&&A.push(this._commandButton(o("return_home"),y3,L||!I6(C),r("return_to_base"))),t(L1.LOCATE)&&A.push(this._commandButton(o("locate"),j4,L,r("locate"))),t(L1.CLEAN_SPOT)&&A.push(this._commandButton(o("clean_spot"),n9,L,r("clean_spot"))),this._commands(A)}_mowerCommands(C){let H=this.hass,L=C.state==="unavailable",t=d=>F(C,d),r=d=>()=>H.callService("lawn_mower",d,{entity_id:C.entity_id}),o=d=>H.localize(`ui.dialogs.more_info_control.lawn_mower.${d}`),i=C.state==="mowing"&&t(X1.PAUSE),a=[];return(t(X1.START_MOWING)||t(X1.PAUSE))&&a.push(this._commandButton(o(i?"pause":"start_mowing"),i?b3:l5,L||!i&&(!t(X1.START_MOWING)||C.state==="mowing"),r(i?"pause":"start_mowing"))),t(X1.STOP)&&a.push(this._commandButton(o("stop"),i2,L||!z6(C),r("stop"))),t(X1.DOCK)&&a.push(this._commandButton(o("dock"),y3,L||!W6(C),r("dock"))),this._commands(a)}_cleanAreas(C){let H=this.hass,L=t=>{t.stopPropagation(),V3(this,H,C)};return M`
       <ha-more-info-control-select-container>
         <button
           class="clean-areas-button"
           ?disabled=${C.state==="unavailable"}
-          @click=${e}
+          @click=${L}
         >
           <div class="icon">
-            <ha-svg-icon .path=${c4}></ha-svg-icon>
+            <ha-svg-icon .path=${m5}></ha-svg-icon>
           </div>
           <div class="content">
             <p class="label">
@@ -1910,36 +1788,36 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           <div class="icon"><ha-icon-next></ha-icon-next></div>
         </button>
       </ha-more-info-control-select-container>
-    `}_afterControls(C){let H=this._controlName;if(!H)return d;let e=this.hass,t=x(C.entity_id);if(this._positionComposite(C))return this._favoritePositions(C);if(t==="lock"&&H==="lock"&&C.state==="jammed"){let r=o=>i=>{i.stopPropagation(),S0(this,e,C,this._entry,o).catch(f0)};return M`
+    `}_afterControls(C){let H=this._controlName;if(!H)return s;let L=this.hass,t=u(C.entity_id);if(this._isValveComposite(C))return this._favoritePositions(C);if(t==="lock"&&H==="lock"&&C.state==="jammed"){let r=o=>i=>{i.stopPropagation(),e0(this,L,C,this._entry,o).catch(o7)};return M`
         <ha-control-button-group class="jammed">
           <ha-control-button @click=${r("unlock")}>
-            ${e.localize("ui.card.lock.unlock")}
+            ${L.localize("ui.card.lock.unlock")}
           </ha-control-button>
           <ha-control-button @click=${r("lock")}>
-            ${e.localize("ui.card.lock.lock")}
+            ${L.localize("ui.card.lock.lock")}
           </ha-control-button>
         </ha-control-button-group>
-      `}return t==="alarm_control_panel"&&H==="alarm_modes"&&Z0.includes(C.state)?(this._loadEntry(),M`
-        <ha-control-button class="disarm" @click=${o=>{o.stopPropagation(),z8(this,e,C,this._entry).catch(f0)}}>
-          ${e.localize("ui.card.alarm_control_panel.disarm")}
+      `}return t==="alarm_control_panel"&&H==="alarm_modes"&&V0.includes(C.state)?(this._loadEntry(),M`
+        <ha-control-button class="disarm" @click=${o=>{o.stopPropagation(),Q6(this,L,C,this._entry).catch(o7)}}>
+          ${L.localize("ui.card.alarm_control_panel.disarm")}
         </ha-control-button>
-      `):t==="vacuum"&&H==="vacuum_status"&&P(C,H1.CLEAN_AREA)?this._cleanAreas(C):d}_battery(C){let H=x(C.entity_id);if(H!=="vacuum"&&H!=="lawn_mower")return d;let e=this.hass,t=D8(e,C.entity_id);if(!t)return d;let{battery:r,charging:o}=t;return M`
+      `):t==="vacuum"&&H==="vacuum_status"&&this._config.show_clean_areas!==!1&&q1(C)?this._cleanAreas(C):s}_battery(C){let H=u(C.entity_id);if(H!=="vacuum"&&H!=="lawn_mower")return s;let L=this.hass,t=U6(L,C.entity_id);if(!t)return s;let{battery:r,charging:o}=t;return M`
       <span class="battery" slot="after-time">
-        ${x(r.entity_id)==="binary_sensor"?d:M`<span
-                >${Number(r.state).toFixed()}${N8(e)}%</span
+        ${u(r.entity_id)==="binary_sensor"?s:M`<span
+                >${Number(r.state).toFixed()}${G6(L)}%</span
               >`}
         <ha-battery-icon
-          .hass=${e}
+          .hass=${L}
           .batteryStateObj=${r}
           .batteryChargingStateObj=${o}
         ></ha-battery-icon>
       </span>
-    `}_moreInfo(C){this._loadEntry();let H=X9(C);return M`
+    `}_moreInfo(C){this._loadEntry();let H=V8(C);return M`
       ${H?M`<state-card-content
               in-dialog
               .hass=${this.hass}
               .stateObj=${C}
-            ></state-card-content>`:d}
+            ></state-card-content>`:s}
       <more-info-content
         ?full-height=${!H}
         .hass=${this.hass}
@@ -1947,7 +1825,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         .entry=${this._entry}
         .editMode=${!1}
       ></more-info-content>
-    `}_loadEntry(){let C=this._config.entity;this._entryLoaded!==C&&(this._entryLoaded=C,this.hass.callWS({type:"config/entity_registry/get",entity_id:C}).then(H=>{this._entryLoaded===C&&(this._entry=H)},()=>{this._entryLoaded===C&&(this._entry=null)}))}_remoteEntities(C){let H=this.hass,e=C.entity_id;if(x(e)==="remote"){let o=S5(H,e);return{remote:e,device:o,mediaPlayer:o}}let t=this._config,r=_2(H,e,{...t,remote:t.remote==="none"?"auto":t.remote});return r?{...r,mediaPlayer:e}:void 0}_remoteControl(C){let H=this._config;return M`<more-info-popup-remote-control
+    `}_loadEntry(){let C=this._config.entity;this._entryLoaded!==C&&(this._entryLoaded=C,this.hass.callWS({type:"config/entity_registry/get",entity_id:C}).then(H=>{this._entryLoaded===C&&(this._entry=H)},()=>{this._entryLoaded===C&&(this._entry=null)}))}_remoteEntities(C){let H=this.hass,L=C.entity_id;if(u(L)==="remote"){let o=r3(H,L);return{remote:L,device:o,mediaPlayer:o}}let t=this._config,r=H2(H,L,{...t,remote:t.remote==="none"?"auto":t.remote});return r?{...r,mediaPlayer:L}:void 0}_remoteControl(C){let H=this._config;return M`<more-info-popup-remote-control
       .hass=${this.hass}
       .remote=${C.remote}
       .device=${C.device}
@@ -1958,19 +1836,19 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       .seekColor=${H.seek_color??"theme"}
     ></more-info-popup-remote-control>`}_remote(C){let H=this._remoteEntities(C);return!H||(H.remote?!this.hass.states[H.remote]:!H.device)?M`<ha-alert alert-type="info">
         ${l(this.hass,"remote.not_found")}
-      </ha-alert>`:this._remoteControl(H)}_mediaPlayer(C,H){let e=this.hass,t=_2(e,C.entity_id,this._config);if(!t||t.remote&&!e.states[t.remote])return H;let r=this._remoteView,o=i=>{i!==r&&(this._config.haptics!==!1&&O(window,"haptic","selection"),this._remoteView=i)};return M`
+      </ha-alert>`:this._remoteControl(H)}_mediaPlayer(C,H){let L=this.hass,t=H2(L,C.entity_id,this._config);if(!t||t.remote&&!L.states[t.remote])return H;let r=this._remoteView,o=i=>{i!==r&&(this._config.haptics!==!1&&k(window,"haptic","selection"),this._remoteView=i)};return M`
       <div class="remote-views" role="tablist">
         ${["now_playing","remote"].map(i=>M`
             <button
               role="tab"
-              class=${b({selected:i===r})}
+              class=${O({selected:i===r})}
               aria-selected=${i===r}
               @click=${()=>o(i)}
             >
               <ha-svg-icon
-                .path=${i==="remote"?s4:n4}
+                .path=${i==="remote"?r9:L9}
               ></ha-svg-icon>
-              ${l(e,`remote.view.${i}`)}
+              ${l(L,`remote.view.${i}`)}
             </button>
           `)}
       </div>
@@ -1981,17 +1859,17 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           .disabled=${C.state==="unavailable"}
           @click=${H}
         >
-          <ha-svg-icon .path=${T1}></ha-svg-icon>
+          <ha-svg-icon .path=${E1}></ha-svg-icon>
         </ha-outlined-icon-button>
       </div>
-    `}_script(C){let H=this.hass,e=t5(C.entity_id),t=H.services?.script?.[e],r=t?.fields??{},o=Object.keys(r).length>0,i=C.attributes.current||0,n=C.attributes.mode,A=n==="queued",s=n==="parallel",u=A&&i>1,v=this._scriptData.data,g=Object.entries(r).every(([B,i2])=>!i2.required||v?.[B]!==void 0),S=!Object.values(r).some(B=>B.required)||g&&oL(C)||n==="restart",W=B=>{B.stopPropagation(),H.callService("script",e,this._scriptData.data)},G=B=>{B.stopPropagation(),H.callService("script","turn_off",{entity_id:C.entity_id})},a1=B=>{this._scriptData={...this._scriptData,...B.detail.value}};return M`
+    `}_script(C){let H=this.hass,L=k5(C.entity_id),t=H.services?.script?.[L],r=t?.fields??{},o=Object.keys(r).length>0,i=C.attributes.current||0,a=C.attributes.mode,d=a==="queued",A=a==="parallel",p=d&&i>1,h=this._scriptData.data,f=Object.entries(r).every(([R,y2])=>!y2.required||h?.[R]!==void 0),x=!Object.values(r).some(R=>R.required)||f&&XL(C)||a==="restart",T=R=>{R.stopPropagation(),H.callService("script",L,this._scriptData.data)},P=R=>{R.stopPropagation(),H.callService("script","turn_off",{entity_id:C.entity_id})},N=R=>{this._scriptData={...this._scriptData,...R.detail.value}};return M`
       <div class="script">
         ${t?.description?M`<ha-markdown
                 breaks
                 .content=${t.description}
-              ></ha-markdown>`:d}
-        <div class="queue ${u?"has-queue":""}">
-          ${u?H.localize("ui.card.script.running_queued",{queued:i-1}):""}
+              ></ha-markdown>`:s}
+        <div class="queue ${p?"has-queue":""}">
+          ${p?H.localize("ui.card.script.running_queued",{queued:i-1}):""}
         </div>
         ${o?M`
                 <div class="fields">
@@ -2004,75 +1882,81 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
                     .hass=${H}
                     .value=${this._scriptData}
                     .narrow=${window.matchMedia("(max-width: 870px)").matches}
-                    @value-changed=${a1}
+                    @value-changed=${N}
                   ></ha-service-control>
                 </div>
-              `:d}
+              `:s}
         <ha-control-button-group>
           <ha-control-button
             class="cancel-button"
             .disabled=${!i}
-            @click=${G}
+            @click=${P}
           >
-            <ha-svg-icon .path=${G1}></ha-svg-icon>
-            ${(A||s)&&i>1?H.localize("ui.card.script.cancel_all"):H.localize("ui.card.script.cancel")}
+            <ha-svg-icon .path=${i2}></ha-svg-icon>
+            ${(d||A)&&i>1?H.localize("ui.card.script.cancel_all"):H.localize("ui.card.script.cancel")}
           </ha-control-button>
           <ha-control-button
             class="run-button"
-            .disabled=${C.state==="unavailable"||!S}
-            @click=${W}
+            .disabled=${C.state==="unavailable"||!x}
+            @click=${T}
           >
-            <ha-svg-icon .path=${U2}></ha-svg-icon>
+            <ha-svg-icon .path=${l5}></ha-svg-icon>
             ${this._config.state_override||H.localize("ui.card.script.run")}
           </ha-control-button>
         </ha-control-button-group>
       </div>
-    `}_press(C){let H=x(C.entity_id),e=t=>{t.stopPropagation(),this.hass.callService(H==="input_button"?H:"button","press",{entity_id:C.entity_id})};return M`
+    `}_press(C){let H=u(C.entity_id),L=t=>{t.stopPropagation(),this.hass.callService(H==="input_button"?H:"button","press",{entity_id:C.entity_id})};return M`
       <ha-control-button-group class="press">
         <ha-control-button
           .disabled=${C.state==="unavailable"}
-          @click=${e}
+          @click=${L}
         >
-          <ha-svg-icon .path=${j7}></ha-svg-icon>
+          <ha-svg-icon .path=${W4}></ha-svg-icon>
           ${this._config.state_override||this.hass.localize("ui.card.button.press")}
         </ha-control-button>
       </ha-control-button-group>
-    `}_header(C){let H=this._config;if(!this._showState)return d;let e=H.state_override||iL(this.hass,C);return H.show_last_changed===!1?M`<p class="state">
-        ${e??this.hass.formatEntityState(C)}
+    `}_header(C){let H=this._config;if(!this._showState)return s;let L=u(C.entity_id)==="cover"?this._cover.header(this.hass,C):void 0,t=H.state_override||(L?.stateOverride??JL(this.hass,C));return H.show_last_changed===!1?M`<p
+        class=${O({state:!0,accent:!!L?.stateAccent})}
+      >
+        ${t??this.hass.formatEntityState(C)}
       </p>`:M`
       <ha-more-info-state-header
         .hass=${this.hass}
         .stateObj=${C}
-        .stateOverride=${e}
-        .changedOverride=${["script","automation"].includes(x(C.entity_id))?C.attributes.last_triggered||0:void 0}
+        .stateOverride=${t}
+        .changedTextOverride=${L?.changedTextOverride}
+        .stateAccent=${L?.stateAccent??!1}
+        .changedOverride=${["script","automation"].includes(u(C.entity_id))?C.attributes.last_triggered||0:void 0}
       >
         ${this._battery(C)}
       </ha-more-info-state-header>
-    `}render(){if(!this._config||!this.hass)return d;let C=this._stateObj,H=this._config.appearance??"plain";return C?M`
+    `}render(){if(!this._config||!this.hass)return s;let C=this._stateObj,H=this._config.appearance??"plain";if(!C)return M`<ha-card class=${H}>
+        <ha-alert alert-type="warning">
+          ${this.hass.localize("ui.panel.lovelace.warning.entity_not_found",{entity:this._config.entity})}
+        </ha-alert>
+      </ha-card>`;let L=this._controlName;return M`
       <ha-card
-        class=${H}
-        .label=${N(C)}
-        style=${R(B9(C,this._config.color,this._config.color_off))}
+        class=${O({[H]:!0,row:D1(L),"in-section":!!this.parentElement?.closest(".card"),"space-after":L!=="more_info"&&UL.includes(u(C.entity_id))})}
+        .label=${$(C)}
+        style=${I(l8(C,this._config.color,this._config.color_off))}
       >
         ${this._ready?M`
-                ${this._header(C)}
+                ${this._header(C)} ${this._current(C)}
                 <div
-                  class="controls ${this._controlName==="more_info"?"more-info":""}"
+                  class=${O({controls:!0,"more-info":L==="more_info",top:L==="script",row:D1(L),history:L==="history"||L==="logbook"})}
                 >
                   ${this._control(C)}
                 </div>
                 ${this._afterControls(C)}
-              `:d}
+              `:s}
       </ha-card>
-    `:M`<ha-card class=${H}>
-        <ha-alert alert-type="warning">
-          ${this.hass.localize("ui.panel.lovelace.warning.entity_not_found",{entity:this._config.entity})}
-        </ha-alert>
-      </ha-card>`}};w=U(CC),g0=new WeakMap,_0=new WeakMap,y0=new WeakMap,b0=new WeakMap,O0=new WeakMap,w0=new WeakMap,k0=new WeakMap,T0=new WeakMap,P0=new WeakMap,E0=new WeakMap,p(w,4,"hass",J8,q,g0),p(w,4,"_config",X8,q,_0),p(w,4,"_ready",j8,q,y0),p(w,4,"_scriptData",Y8,q,b0),p(w,4,"_lightControl",q8,q,O0),p(w,4,"_entry",Q8,q,w0),p(w,4,"_positionMode",K8,q,k0),p(w,4,"_openState",G8,q,T0),p(w,4,"_remoteView",U8,q,P0),p(w,4,"_iconPaths",W8,q,E0),D(w,q),m(q,"styles",[g5,k`
+    `}};w=Q(CH),i7=new WeakMap,M7=new WeakMap,a7=new WeakMap,n7=new WeakMap,d7=new WeakMap,s7=new WeakMap,A7=new WeakMap,l7=new WeakMap,p7=new WeakMap,m7=new WeakMap,c7=new WeakMap,m(w,4,"hass",JC,X,i7),m(w,4,"_config",XC,X,M7),m(w,4,"_ready",jC,X,a7),m(w,4,"_scriptData",YC,X,n7),m(w,4,"_lightControl",qC,X,d7),m(w,4,"_climateControl",QC,X,s7),m(w,4,"_entry",KC,X,A7),m(w,4,"_positionMode",GC,X,l7),m(w,4,"_openState",UC,X,p7),m(w,4,"_remoteView",WC,X,m7),m(w,4,"_iconPaths",zC,X,c7),U(w,X),c(X,"styles",[A3,E`
       :host {
         display: flex;
         flex-direction: column;
         min-height: var(--popup-min-height, auto);
+        /* As in the dialog; dashboard sections have another one. */
+        line-height: normal;
       }
       ha-card {
         display: flex;
@@ -2083,8 +1967,64 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       ha-card.plain {
         padding-bottom: var(--ha-space-4);
       }
+      /* State row, history and activity: the space between them. */
+      ha-card.plain.row {
+        padding-bottom: var(--ha-space-2);
+      }
+      /* With nothing after it in the popup (grid-align.ts): the space the
+         more-info of the entity has at the end. */
+      ha-card.plain.in-section {
+        padding-bottom: calc(
+          var(--ha-space-4) * (1 - var(--more-info-last-card, 0))
+        );
+      }
+      ha-card.plain.in-section.space-after {
+        padding-bottom: calc(
+          var(--ha-space-4) + var(--ha-space-2) * var(--more-info-last-card, 0)
+        );
+      }
+      ha-card.plain.in-section.row {
+        padding-bottom: calc(
+          var(--ha-space-2) + var(--ha-space-2) * var(--more-info-last-card, 0)
+        );
+      }
       ha-card.card {
         padding: var(--ha-space-6) var(--ha-space-4);
+      }
+      /* more-info-climate.ts, -humidifier.ts and -water_heater.ts */
+      .current {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        margin-bottom: var(--ha-space-10);
+      }
+      .current div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        flex: 1;
+      }
+      .current p {
+        margin: 0;
+        text-align: center;
+        color: var(--primary-text-color);
+      }
+      .current .label {
+        opacity: 0.8;
+        font-size: var(--ha-font-size-m);
+        line-height: var(--ha-line-height-condensed);
+        letter-spacing: 0.4px;
+        margin-bottom: var(--ha-space-1);
+      }
+      .current .value {
+        font-size: var(--ha-font-size-xl);
+        font-weight: var(--ha-font-weight-medium);
+        line-height: var(--ha-line-height-condensed);
+        direction: ltr;
       }
       /* more-info-control-style.ts */
       .controls {
@@ -2094,10 +2034,28 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         justify-content: center;
         flex: 1;
       }
+      /* more-info-script.ts is the one that isn't centered. */
+      .controls.top {
+        justify-content: flex-start;
+      }
       /* The native content lays itself out (more-info-content). */
       .controls.more-info {
         align-items: stretch;
         justify-content: flex-start;
+      }
+      /* ha-more-info-info.ts: they have their own horizontal padding, which
+         lines them up with the popup's content when they go over it. */
+      .controls.row {
+        display: block;
+      }
+      .controls.history {
+        margin-inline: calc(var(--more-info-popup-inset, 0px) * -1);
+      }
+      ha-card.card .controls.history {
+        margin-inline: calc(var(--ha-space-4) * -1);
+      }
+      .controls.row > * {
+        display: block;
       }
       more-info-content {
         position: relative;
@@ -2118,7 +2076,28 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       .controls:not(:last-child) {
         margin-bottom: var(--ha-space-6);
       }
-      /* more-info-cover.ts / more-info-valve.ts */
+      /* more-info-cover.ts */
+      .cover {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      .cover > *:not(:last-child) {
+        margin-bottom: var(--ha-space-6);
+      }
+      .cover .main-control {
+        flex-direction: column;
+        gap: var(--ha-space-4);
+        width: 100%;
+      }
+      .cover .main-control > * {
+        margin: 0;
+      }
+      ha-more-info-cover-buttons {
+        max-width: 360px;
+      }
+      /* more-info-valve.ts */
       .main-control {
         display: flex;
         flex-direction: row;
@@ -2450,29 +2429,25 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         font-size: 36px;
         line-height: var(--ha-line-height-condensed);
       }
-    `]);customElements.get(Z1)||customElements.define(Z1,q);var P5=1e3,HC="custom:",B0=(L,V=[])=>{for(let C of L)!C||typeof C!="object"||(V.push(C),Array.isArray(C.cards)&&B0(C.cards,V),C.card&&typeof C.card=="object"&&B0([C.card],V));return V},VC=new Map,ML=L=>{let V=`hui-${L.type}-card`;if(r1(V))return Promise.resolve(!0);let C=VC.get(V);return C||(C=(async()=>{let H=await window.loadCardHelpers?.();try{H?.createCardElement?.(L)}catch{}return Y(V)})(),VC.set(V,C)),C},aL=(L,V)=>{let C=L.type;if(typeof C!="string"||!C)return[];if(!C.startsWith(HC))return[ML(L)];let H=C.slice(HC.length);if(H===Z1){let e=L;return typeof e.entity!="string"?[]:Z5(e,V.states[e.entity]).map(([t,r])=>D1(t,[...r]))}if(H===h1){let[e,t]=m5;return[D1(e,[...t])]}return[Y(H).then(e=>e&&nL(H,L,V))]},nL=async(L,V,C)=>{let H=customElements.get(L);if(typeof H?.preload!="function")return!0;try{await H.preload(V,C)}catch{}return!0},R0=async(L,V)=>{if(!V)return;let C=B0(o5(L)).flatMap(H=>{try{return aL(H,V)}catch{return[]}});await Promise.allSettled(C)},E5=(L,V,C)=>{let H;return Promise.race([R0(L,V),new Promise(e=>{H=setTimeout(e,C)})]).finally(()=>clearTimeout(H))};var dL=(L,V)=>{let C=V.entity?o3(L,V.entity):[],H=V.name??C[C.length-1]??"",e=[];return V.breadcrumb==="auto"?e=C.slice(0,-1):V.breadcrumb!=="none"&&V.breadcrumb&&(e=[V.breadcrumb]),[...e,H]},AL=(L,V)=>{let C=V.children[V.children.length-1];switch(V.view){case"details":return L.localize("ui.dialogs.more_info_control.details");case"related":return L.localize("ui.dialogs.more_info_control.related");case"add_to":return L.localize("ui.dialogs.more_info_control.add_to.item");case"settings":return C?.viewTitle||L.localize("ui.dialogs.more_info_control.settings");default:return C?.viewTitle}},B5=(L,V,C)=>{let H=C.entityId&&C.entityId!==V.entity?o3(L,C.entityId):dL(L,V),e=C.view==="root"&&!C.children.length?void 0:AL(L,C),t=e?H:H.slice(0,-1);return{title:e??H[H.length-1]??"",breadcrumb:t.filter(Boolean),breadcrumbClickable:!!C.entityId&&X1(L)&&(C.view!=="root"||V.breadcrumb==="auto")}},R5=(L,V,C,H,e)=>{let t=r9(L)?" \u25C2 ":" \u25B8 ",r=V.breadcrumb.join(t);return M`
-    <span slot=${C} class="title" @click=${H}>
-      ${V.breadcrumb.length?V.breadcrumbClickable&&e?M`<button class="breadcrumb" @click=${e}>
-                ${r}
-              </button>`:M`<p class="breadcrumb">${r}</p>`:d}
-      <p class="main">${V.title}</p>
-    </span>
-  `};var LC=L=>{if(!(!L||L.length<2))try{return decodeURIComponent(L.slice(1))}catch{return}},sL=L=>`${L.pathname}${L.search}`,T2=L=>{L.history.replaceState(L.history.state,"",sL(L.location))},eC=(L,V=500)=>new Promise(C=>{let H=!1,e=()=>{H||(H=!0,L.removeEventListener("popstate",t),clearTimeout(r),L.location.hash&&T2(L),C())},t=()=>e(),r=setTimeout(e,V);L.addEventListener("popstate",t),L.history.back()});var tC,F0=()=>tC,$0=L=>{tC=L};var lL={view:3,dashboard:2,library:1},pL=1500,mL=5e3,cL=100,rC=Symbol.for("more-info-popup-card.registry"),D0=class{constructor(V=window){this._win=V}_win;_hosts=new Set;_installed=!1;_consuming=!1;_checkScheduled=!1;_changeScheduled=!1;_hash;_hashTimer;_sources;_released=new WeakSet;useSources(V){this._install(),this._sources=V}register(V){this._install(),this._hosts.add(V),V.popupRemote&&this.changed(),this.checkLocation()}unregister(V){this._hosts.delete(V),V.popupRemote&&this.changed()}changed(){this._changeScheduled||(this._changeScheduled=!0,queueMicrotask(()=>{this._changeScheduled=!1;for(let V of this._hosts)V.popupRemote||V.popupsChanged?.()}))}_available(){this._sources?.syncDashboard();let V=this._sources?.libraryActive??!0;return[...this._hosts].filter(C=>C.isConnected&&C.popupConfig&&C.popupEnabled!==!1&&(V||C.popupLevel!=="library"))}_best(V){let C;for(let H of this._available()){let e=V(H);if(e<=0)continue;let t=[lL[H.popupLevel??"view"],e,H.popupRemote?0:1],r=C?.rank??[],o=t.findIndex((i,n)=>i!==r[n]);(!C||o===-1||t[o]>r[o])&&(C={host:H,rank:t})}return C?.host}get(V){if(V)return this._best(C=>C.popupConfig.popup_id===V?1:0)}findByEntity(V){return this._best(C=>s3(C.popupConfig,V,C.hass??this._hass()))}withId(V,C){return[...this._hosts].filter(H=>H.isConnected&&H.popupConfig?.popup_id===V&&(H.popupLevel??"view")===C)}get _libraryPending(){return!!(this._sources&&!this._sources.libraryLoaded&&this._sources.libraryActive)}_libraryLoaded(){return Promise.race([this._sources?.libraryReady,new Promise(V=>setTimeout(V,pL))])}_hass(){return this._win.document?.querySelector("home-assistant")?.hass}open(V,C){let H=this.get(V);return!H&&this._libraryPending?(this._libraryLoaded().then(()=>this.get(V)?.openPopup(C)),!1):(H?.openPopup(C),!!H)}close(V){let C=F0();C&&(!V||C.popupId===V)&&C.close()}toggle(V,C){F0()?.popupId===V?this.close(V):this.open(V,{entity:C})}_install(){this._installed||(this._installed=!0,this._win.addEventListener("location-changed",this._onLocationChanged),this._win.addEventListener("popstate",this._onPopState),this._win.addEventListener("ll-custom",this._onCustomAction),this._win.addEventListener("hass-more-info",this._onMoreInfo,{capture:!0}))}checkLocation(){this._checkScheduled||(this._checkScheduled=!0,queueMicrotask(()=>{this._checkScheduled=!1;let V=this._hostForHash();V&&!this._consuming&&(T2(this._win),V.openPopup())}))}_hostForHash(){let V=LC(this._win.location.hash);if(!V){this._hash=void 0;return}this._hash?.id!==V&&(this._hash={id:V,until:Date.now()+mL});let C=this.get(V),H=Date.now()<this._hash.until;if(C&&!(H&&this._viewPending(C,V)))return this._hash=void 0,C;H&&(clearTimeout(this._hashTimer),this._hashTimer=setTimeout(()=>this.checkLocation(),cL))}_viewPending(V,C){return!V.popupRemote||!this._sources?!1:![...this._hosts].some(e=>!e.popupRemote&&e.isConnected&&e.popupConfig?.popup_id===C)&&this._sources.viewDefines(C)}_onLocationChanged=V=>{if(this._consuming)return;let C=this._hostForHash();if(!C)return;let e=!!!V.detail?.replace&&this._win.history.state?.from===this._win.location.pathname;this._consuming=!0,(e?eC(this._win):Promise.resolve(T2(this._win))).then(()=>{this._consuming=!1,C.openPopup()})};_onPopState=()=>{if(this._consuming)return;let V=this._hostForHash();V&&(T2(this._win),V.openPopup())};_onCustomAction=V=>{let H=V.detail?.more_info_popup;H&&(typeof H=="string"?this.open(H):H.open?this.open(H.open,{entity:H.entity}):H.toggle?this.toggle(H.toggle,H.entity):H.close!==void 0&&this.close(H.close||void 0))};_onMoreInfo=V=>{let C=V.detail;if(!C?.entityId||this._released.has(V)||V.composedPath().some(t=>t.localName===d1))return;let e=this.findByEntity(C.entityId);e?(V.stopImmediatePropagation(),this._openFor(e,C)):this._libraryPending&&(V.stopImmediatePropagation(),this._openOrRelease(V,C))};_openFor(V,C){let H=C.view??C.tab;V.openPopup({view:H&&H!=="info"?H:void 0,entity:C.entityId})}async _openOrRelease(V,C){let H=V.composedPath()[0]??this._win;await this._libraryLoaded();let e=this.findByEntity(C.entityId);if(e){this._openFor(e,C);return}let t=new CustomEvent(V.type,{bubbles:V.bubbles,cancelable:V.cancelable,composed:V.composed,detail:C});this._released.add(t),(H.isConnected===!1?this._win.document?.querySelector("home-assistant")??this._win:H).dispatchEvent(t)}},M1=()=>{let L=window;return L[rC]??=new D0(window),L[rC]};var oC=L=>L.uix??L.card_mod,N0=async(L,V,C,H,e)=>{let t=customElements.get("uix-node");if(t?.applyToElement)try{await t.applyToElement(L,V,C,H,!1,e)}catch(r){console.warn("[more-info-popup-card] UIX styling failed",r)}};var iC="var(--ha-bottom-sheet-border-radius, var(--ha-dialog-border-radius, var(--ha-border-radius-2xl)))",vL=`
+      p.state.accent {
+        color: var(--primary-color);
+      }
+    `]);customElements.get(e1)||customElements.define(e1,X);var HH=e=>e.uix??e.card_mod,v7=async(e,V,C,H,L)=>{let t=customElements.get("uix-node");if(t?.applyToElement)try{await t.applyToElement(e,V,C,H,!1,L)}catch(r){console.warn("[more-info-popup-card] UIX styling failed",r)}};var VH="var(--ha-bottom-sheet-border-radius, var(--ha-dialog-border-radius, var(--ha-border-radius-2xl)))",Ct=`
   wa-drawer::part(body) {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
-    border-bottom-left-radius: ${iC};
-    border-bottom-right-radius: ${iC};
+    border-bottom-left-radius: ${VH};
+    border-bottom-right-radius: ${VH};
   }
   .handle-wrapper {
     display: none;
   }
-`,MC=new WeakSet,aC=async L=>{if(MC.has(L))return!0;await L.updateComplete;let V=L.shadowRoot?.querySelector("wa-drawer");if(!V)return!1;V.placement="top";let C=new CSSStyleSheet;C.replaceSync(vL);let H=L.shadowRoot;return H.adoptedStyleSheets=[...H.adoptedStyleSheets,C],MC.add(L),!0},nC=L=>L.stopPropagation(),dC=(L,V,C)=>{if(L.stopPropagation(),V.hasAttribute("prevent-scrim-close"))return;let H=L.touches[0].clientY,e=L.timeStamp,t=0,r=i=>{t=Math.min(0,i.touches[0].clientY-H),t<0&&i.preventDefault(),V.style.setProperty("--dialog-transform",`translateY(${t}px)`)},o=i=>{document.removeEventListener("touchmove",r),document.removeEventListener("touchend",o),document.removeEventListener("touchcancel",o);let n=V.shadowRoot?.querySelector("wa-drawer")?.shadowRoot?.querySelector('[part="body"]')?.offsetHeight??0,A=t/Math.max(1,i.timeStamp-e);if(t<0&&(A<-.5||-t>n*.25)){C(),setTimeout(()=>V.style.removeProperty("--dialog-transform"),300);return}V.style.setProperty("--dialog-transition","transform 300ms ease-out"),V.style.removeProperty("--dialog-transform"),setTimeout(()=>V.style.removeProperty("--dialog-transition"),300)};document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",o),document.addEventListener("touchcancel",o)};var uL=24,xL=4,AC=["pointerdown","keydown","wheel","touchstart"],hL=L=>{let V=document;V.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?V.startViewTransition(L):L()},sC,lC,pC,mC,cC,vC,uC,xC,hC,ZC,SC,fC,gC,y,I0,z0,W0,U0,G0,K0,Q0,q0,Y0,j0,X0,J0,K=class extends(gC=E,fC=[_({attribute:!1})],SC=[_({type:Boolean,reflect:!0,attribute:"fixed-top"})],ZC=[h()],hC=[h()],xC=[h()],uC=[h()],vC=[h()],cC=[h()],mC=[h()],pC=[h()],lC=[h()],sC=[h()],gC){constructor(){super(...arguments);c(this,I0,a(y,8,this)),a(y,11,this);c(this,z0,a(y,12,this,!0)),a(y,15,this);c(this,W0,a(y,16,this)),a(y,19,this);c(this,U0,a(y,20,this,!1)),a(y,23,this);c(this,G0,a(y,24,this,[])),a(y,27,this);c(this,K0,a(y,28,this,{})),a(y,31,this);c(this,Q0,a(y,32,this,!1)),a(y,35,this);c(this,q0,a(y,36,this,!0)),a(y,39,this);c(this,Y0,a(y,40,this,!1)),a(y,43,this);c(this,j0,a(y,44,this,!1)),a(y,47,this);c(this,X0,a(y,48,this,!1)),a(y,51,this);m(this,"_keepAlive",new Map);m(this,"_idle");m(this,"_childViews",new WeakMap);m(this,"_childHeaders",new WeakMap);m(this,"_autoCloseTimer");m(this,"_resizeObserver");m(this,"_fillCards",new Set);m(this,"_next");m(this,"_enableEscape",()=>{this._escapeEnabled=!0});m(this,"_disableEscape",()=>{this._escapeEnabled=!1});m(this,"_closeFromEvent",C=>{C.stopPropagation(),this.closeDialog()});m(this,"_goBackFromEvent",()=>this._goBack());m(this,"_observedContent");c(this,J0,a(y,52,this,!1)),a(y,55,this);m(this,"_topSheet");m(this,"_topSwipe",C=>{let H=this.renderRoot.querySelector("ha-bottom-sheet");H&&dC(C,H,()=>this.closeDialog())});m(this,"_uixKey");m(this,"_uixSurface");m(this,"_goBack",()=>{let C=this._frame;if(C){if(C.children.length){this._replaceTop({...C,children:C.children.slice(0,-1)}),this._detailsYaml=!1;return}this._stack.length>1&&(this._detailsYaml=!1,this._stack=this._stack.slice(0,-1))}});m(this,"_enlarge",()=>{hL(()=>{this._fill=!this._fill})});m(this,"_breadcrumbClick",C=>{C.stopPropagation(),this._setView("related")});m(this,"_armAutoClose",()=>{this._clearAutoClose(!1);let C=this._config?.auto_close??0;if(!(C<=0)){for(let H of AC)this.addEventListener(H,this._armAutoClose,{passive:!0});this._autoCloseTimer=setTimeout(()=>this.closeDialog(),C*1e3)}});m(this,"_registerFillCard",C=>{C.stopPropagation(),this._fillCards.add(C.composedPath()[0]),this._updateFill()});m(this,"_updateScrollState",()=>{let C=this._observedContent;C&&(this._contentScrolled=C.scrollTop>uL,this._contentScrollable=C.scrollHeight-C.scrollTop-C.clientHeight>xL)})}get _config(){return this._params?.config}get _popup(){for(let C=this._stack.length-1;C>=0;C-=1){let H=this._stack[C].popup;if(H)return H}}get _frame(){return this._stack[this._stack.length-1]}showDialog(C){if(this._params&&!this._open){this._next=C;return}let{config:H,view:e,editPath:t}=C;this._idle=void 0,this._params=C,this._stack=[{entityId:H.entity,view:"root",children:[],popup:this._createBody(H,t)}],e&&H.entity&&this._canShowView(e)&&(this._stack=[...this._stack,{entityId:H.entity,view:e,children:[]}]),this._fill=!1,this._detailsYaml=!1,this._escapeEnabled=!0,this._open=!0,H.entity&&this._loadEntry(H.entity),$0({popupId:H.popup_id,close:()=>this.closeDialog()}),this._armAutoClose()}closeDialog(){return this._open=!1,!0}_dialogClosed(C){if(C.target!==C.currentTarget)return;let H=this._stack[0]?.popup;if(this._idle=H?.config.keep_alive?H.zones:void 0,this._params=void 0,this._stack=[],this._entries={},this._fill=!1,this._detailsYaml=!1,this._contentScrolled=!1,this._contentScrollable=!1,this._clearAutoClose(),this._uixKey=void 0,this._uixSurface=void 0,window.removeEventListener("dialog-closed",this._enableEscape),window.removeEventListener("show-dialog",this._disableEscape),$0(void 0),O(this,"dialog-closed",{dialog:this.localName}),this._next){let e=this._next;this._next=void 0,O(this,"show-dialog",{dialogTag:d1,dialogImport:()=>Promise.resolve(),dialogParams:e,addHistory:!0})}}_dialogOpened(C){C.target===C.currentTarget&&(window.addEventListener("dialog-closed",this._enableEscape),window.addEventListener("show-dialog",this._disableEscape))}connectedCallback(){super.connectedCallback(),this.addEventListener("close-dialog",this._closeFromEvent),this.addEventListener("close-child-view",this._goBackFromEvent),this.addEventListener(T5,this._registerFillCard)}disconnectedCallback(){super.disconnectedCallback(),this.removeEventListener("close-dialog",this._closeFromEvent),this.removeEventListener("close-child-view",this._goBackFromEvent),this.removeEventListener(T5,this._registerFillCard),this._resizeObserver?.disconnect(),this._clearAutoClose()}willUpdate(C){if(C.has("hass")){for(let{popup:H}of this._stack)H&&(H.zones.hass=this.hass);this._idle&&(this._idle.hass=this.hass)}}updated(C){super.updated(C);let H=this.renderRoot.querySelector(".body.zones .zone-main")??this.renderRoot.querySelector(".content");H&&H!==this._observedContent&&(this._observedContent=H,this._resizeObserver??=new ResizeObserver(()=>{this._updateFill(),this._updateScrollState()}),this._resizeObserver.disconnect(),this._resizeObserver.observe(H),H.firstElementChild&&this._resizeObserver.observe(H.firstElementChild),this._updateFill(),this._updateScrollState()),this._applyUix(),this._prepareTopSheet()}async _prepareTopSheet(){if(this._config?.mode!=="top_sheet")return;let C=this.renderRoot.querySelector("ha-bottom-sheet");!C||C===this._topSheet||(this._topSheet=C,this._topSheetReady=!1,C.querySelectorAll(":scope > *").forEach(H=>{H.addEventListener("touchstart",nC)}),this._topSheetReady=await aC(C))}_applyUix(){let C=this._config,H=this.renderRoot.querySelector("ha-adaptive-dialog, ha-dialog, ha-bottom-sheet");if(!C||!H)return;let e=oC(C),t=`${H.localName}:${C.popup_id}:${JSON.stringify(e??null)}`;if(t===this._uixKey&&H===this._uixSurface)return;this._uixKey=t,this._uixSurface=H;let r={config:C,params:{popup_id:C.popup_id}};N0(H,"more-info",void 0,r,"type-more-info-popup"),N0(H,"more-info-popup",e,r,"type-more-info-popup")}_createBody(C,H){let e=`${C.popup_id}:${C.entity??""}`,t=C.keep_alive?this._keepAlive.get(e):void 0;return t&&this._stack.some(({popup:r})=>r?.zones===t)&&(t=void 0),t||(t=new J1,C.keep_alive&&this._keepAlive.set(e,t)),{config:C,editPath:H,zones:t,sections:t.update(C,this.hass)}}async _loadEntry(C){if(C in this._entries)return;let H;try{H=await this.hass.callWS({type:"config/entity_registry/get",entity_id:C})}catch{H=null}this._entries={...this._entries,[C]:H}}_canShowView(C){return r1(a9[C])}_pushFrame(C){if(C.view!=="root"&&!this._canShowView(C.view)){O(this,"hass-more-info",{entityId:C.entityId??null,view:C.view});return}C.entityId&&this._loadEntry(C.entityId),this._detailsYaml=!1,this._stack=[...this._stack,C]}_setView(C){let H=this._frame;H&&this._pushFrame({entityId:H.entityId,view:C,children:[]})}_replaceTop(C){this._stack=[...this._stack.slice(0,-1),C]}_showChildView(C){C.stopPropagation();let H=this._frame;if(!H)return;let e=C.detail;e.viewImport?.(),e.viewHeaderImport?.(),this._replaceTop({...H,children:[...H.children,e]})}_handleMoreInfo(C){if(this._popup?.config.nested_more_info==="dialog")return;C.stopPropagation();let{entityId:H}=C.detail;if(!H)return;let e=C.detail.view??C.detail.tab??"info",t=this._frame;if(t&&t.entityId===H&&t.view!=="root"){t.view!==e&&this._setView(e);return}e==="info"&&this._openInside(H)||this._pushFrame({entityId:H,view:e==="details"?e:"info",children:[]})}_openInside(C){if(this._popup?.config.nested_more_info==="native")return!1;let H=M1().findByEntity(C);if(!H?.popupConfig)return!1;let e=b1(H.popupConfig,C);if(this._stack.some(({popup:r})=>r!==void 0&&r.config.popup_id===e.popup_id&&r.config.entity===C))return!1;let t=this._stack;return E5(e,this.hass,P5).then(()=>{!this._open||this._stack!==t||this._pushFrame({entityId:C,view:"root",children:[],popup:this._createBody(e,H.popupEditPath)})}),!0}_entryUpdated(C){let H=C.detail;H?.entity_id&&(this._entries={...this._entries,[H.entity_id]:H})}_handleMenu(C){let H=this._frame,e=H?.entityId,t=C.detail?.item?.value;if(t==="edit_popup"){let r=H?.popup?.editPath;r&&d5(this,r);return}if(e)switch(t){case"info":case"related":case"details":case"add_to":this._setView(t);break;case"device":{let r=r3(this.hass,e);r&&d5(this,`/config/devices/device/${r}`);break}case"edit":{let r=this.hass.states[e],o=r&&t9(r,this._entries[e]?.unique_id);o&&d5(this,o);break}default:break}}_clearAutoClose(C=!0){if(clearTimeout(this._autoCloseTimer),this._autoCloseTimer=void 0,C)for(let H of AC)this.removeEventListener(H,this._armAutoClose)}_updateFill(){for(let r of this._fillCards)r.isConnected||this._fillCards.delete(r);let[C,...H]=this._fillCards;for(let r of H)r.popupFill=0;if(!C)return;if(this._popup?.config.layout==="zones"){C.popupFill=0;return}C.popupFill=0;let e=this._observedContent,t=e?.firstElementChild;!e||!t||this._frame?.view!=="root"||(C.popupFill=Math.floor(e.clientHeight-t.offsetHeight))}render(){let C=this._config,H=this._frame;if(!C||!H||!this.hass)return d;let e=!C.dismissable||H.view==="settings"||!this._escapeEnabled,t=R(q4(C)),r=this._renderContent(H);if(C.mode==="bottom_sheet"||C.mode==="top_sheet"){let A=C.mode==="top_sheet";return d3(C.mode,M`
+`,eH=new WeakSet,LH=async e=>{if(eH.has(e))return!0;await e.updateComplete;let V=e.shadowRoot?.querySelector("wa-drawer");if(!V)return!1;V.placement="top";let C=new CSSStyleSheet;C.replaceSync(Ct);let H=e.shadowRoot;return H.adoptedStyleSheets=[...H.adoptedStyleSheets,C],eH.add(e),!0},tH=e=>e.stopPropagation(),rH=(e,V,C)=>{if(e.stopPropagation(),V.hasAttribute("prevent-scrim-close"))return;let H=e.touches[0].clientY,L=e.timeStamp,t=0,r=i=>{t=Math.min(0,i.touches[0].clientY-H),t<0&&i.preventDefault(),V.style.setProperty("--dialog-transform",`translateY(${t}px)`)},o=i=>{document.removeEventListener("touchmove",r),document.removeEventListener("touchend",o),document.removeEventListener("touchcancel",o);let a=V.shadowRoot?.querySelector("wa-drawer")?.shadowRoot?.querySelector('[part="body"]')?.offsetHeight??0,d=t/Math.max(1,i.timeStamp-L);if(t<0&&(d<-.5||-t>a*.25)){C(),setTimeout(()=>V.style.removeProperty("--dialog-transform"),300);return}V.style.setProperty("--dialog-transition","transform 300ms ease-out"),V.style.removeProperty("--dialog-transform"),setTimeout(()=>V.style.removeProperty("--dialog-transition"),300)};document.addEventListener("touchmove",r,{passive:!1}),document.addEventListener("touchend",o),document.addEventListener("touchcancel",o)};var Ht=24,Vt=4,oH=["pointerdown","keydown","wheel","touchstart"],et=e=>{let V=document;V.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches?V.startViewTransition(e):e()},iH,MH,aH,nH,dH,sH,AH,lH,pH,mH,cH,vH,uH,b,u7,x7,h7,Z7,S7,f7,g7,_7,y7,b7,O7,w7,Y=class extends(uH=D,vH=[y({attribute:!1})],cH=[y({type:Boolean,reflect:!0,attribute:"fixed-top"})],mH=[S()],pH=[S()],lH=[S()],AH=[S()],sH=[S()],dH=[S()],nH=[S()],aH=[S()],MH=[S()],iH=[S()],uH){constructor(){super(...arguments);v(this,u7,n(b,8,this)),n(b,11,this);v(this,x7,n(b,12,this,!0)),n(b,15,this);v(this,h7,n(b,16,this)),n(b,19,this);v(this,Z7,n(b,20,this,!1)),n(b,23,this);v(this,S7,n(b,24,this,[])),n(b,27,this);v(this,f7,n(b,28,this,{})),n(b,31,this);v(this,g7,n(b,32,this,!1)),n(b,35,this);v(this,_7,n(b,36,this,!0)),n(b,39,this);v(this,y7,n(b,40,this,!1)),n(b,43,this);v(this,b7,n(b,44,this,!1)),n(b,47,this);v(this,O7,n(b,48,this,!1)),n(b,51,this);c(this,"_keepAlive",new Map);c(this,"_idle");c(this,"_childViews",new WeakMap);c(this,"_childHeaders",new WeakMap);c(this,"_autoCloseTimer");c(this,"_resizeObserver");c(this,"_fillCards",new Set);c(this,"_next");c(this,"_enableEscape",()=>{this._escapeEnabled=!0});c(this,"_disableEscape",()=>{this._escapeEnabled=!1});c(this,"_closeFromEvent",C=>{C.stopPropagation(),this.closeDialog()});c(this,"_goBackFromEvent",()=>this._goBack());c(this,"_observedContent");v(this,w7,n(b,52,this,!1)),n(b,55,this);c(this,"_topSheet");c(this,"_topSwipe",C=>{let H=this.renderRoot.querySelector("ha-bottom-sheet");H&&rH(C,H,()=>this.closeDialog())});c(this,"_uixKey");c(this,"_uixSurface");c(this,"_goBack",()=>{let C=this._frame;if(C){if(C.children.length){this._replaceTop({...C,children:C.children.slice(0,-1)}),this._detailsYaml=!1;return}this._stack.length>1&&(this._detailsYaml=!1,this._stack=this._stack.slice(0,-1))}});c(this,"_enlarge",()=>{et(()=>{this._fill=!this._fill})});c(this,"_breadcrumbClick",C=>{C.stopPropagation(),this._setView("related")});c(this,"_armAutoClose",()=>{this._clearAutoClose(!1);let C=this._config?.auto_close??0;if(!(C<=0)){for(let H of oH)this.addEventListener(H,this._armAutoClose,{passive:!0});this._autoCloseTimer=setTimeout(()=>this.closeDialog(),C*1e3)}});c(this,"_registerFillCard",C=>{C.stopPropagation(),this._fillCards.add(C.composedPath()[0]),this._updateFill()});c(this,"_updateScrollState",()=>{let C=this._observedContent;C&&(this._contentScrolled=C.scrollTop>Ht,this._contentScrollable=C.scrollHeight-C.scrollTop-C.clientHeight>Vt)})}get _config(){return this._params?.config}get _popup(){for(let C=this._stack.length-1;C>=0;C-=1){let H=this._stack[C].popup;if(H)return H}}get _frame(){return this._stack[this._stack.length-1]}showDialog(C){if(this._params&&!this._open){this._next=C;return}let{config:H,view:L,editPath:t}=C;this._idle=void 0,this._params=C,this._stack=[{entityId:H.entity,view:"root",children:[],popup:this._createBody(H,t)}],L&&H.entity&&this._canShowView(L)&&(this._stack=[...this._stack,{entityId:H.entity,view:L,children:[]}]),this._fill=!1,this._detailsYaml=!1,this._escapeEnabled=!0,this._open=!0,H.entity&&this._loadEntry(H.entity),M0({popupId:H.popup_id,close:()=>this.closeDialog()}),this._armAutoClose()}closeDialog(){return this._open=!1,!0}_dialogClosed(C){if(C.target!==C.currentTarget)return;let H=this._stack[0]?.popup;if(this._idle=H?.config.keep_alive?H.zones:void 0,this._params=void 0,this._stack=[],this._entries={},this._fill=!1,this._detailsYaml=!1,this._contentScrolled=!1,this._contentScrollable=!1,this._clearAutoClose(),this._uixKey=void 0,this._uixSurface=void 0,window.removeEventListener("dialog-closed",this._enableEscape),window.removeEventListener("show-dialog",this._disableEscape),M0(void 0),k(this,"dialog-closed",{dialog:this.localName}),this._next){let L=this._next;this._next=void 0,k(this,"show-dialog",{dialogTag:x1,dialogImport:()=>Promise.resolve(),dialogParams:L,addHistory:!0})}}_dialogOpened(C){C.target===C.currentTarget&&(window.addEventListener("dialog-closed",this._enableEscape),window.addEventListener("show-dialog",this._disableEscape))}connectedCallback(){super.connectedCallback(),this.addEventListener("close-dialog",this._closeFromEvent),this.addEventListener("close-child-view",this._goBackFromEvent),this.addEventListener(l3,this._registerFillCard)}disconnectedCallback(){super.disconnectedCallback(),this.removeEventListener("close-dialog",this._closeFromEvent),this.removeEventListener("close-child-view",this._goBackFromEvent),this.removeEventListener(l3,this._registerFillCard),this._resizeObserver?.disconnect(),this._clearAutoClose()}willUpdate(C){if(C.has("hass")){for(let{popup:H}of this._stack)H&&(H.zones.hass=this.hass);this._idle&&(this._idle.hass=this.hass)}}updated(C){super.updated(C);let H=this.renderRoot.querySelector(".body.zones .zone-main")??this.renderRoot.querySelector(".content");H&&H!==this._observedContent&&(this._observedContent=H,this._resizeObserver??=new ResizeObserver(()=>{this._updateFill(),this._updateScrollState()}),this._resizeObserver.disconnect(),this._resizeObserver.observe(H),H.firstElementChild&&this._resizeObserver.observe(H.firstElementChild),this._updateFill(),this._updateScrollState()),this._applyUix(),this._prepareTopSheet()}async _prepareTopSheet(){if(this._config?.mode!=="top_sheet")return;let C=this.renderRoot.querySelector("ha-bottom-sheet");!C||C===this._topSheet||(this._topSheet=C,this._topSheetReady=!1,C.querySelectorAll(":scope > *").forEach(H=>{H.addEventListener("touchstart",tH)}),this._topSheetReady=await LH(C))}_applyUix(){let C=this._config,H=this.renderRoot.querySelector("ha-adaptive-dialog, ha-dialog, ha-bottom-sheet");if(!C||!H)return;let L=HH(C),t=`${H.localName}:${C.popup_id}:${JSON.stringify(L??null)}`;if(t===this._uixKey&&H===this._uixSurface)return;this._uixKey=t,this._uixSurface=H;let r={config:C,params:{popup_id:C.popup_id}};v7(H,"more-info",void 0,r,"type-more-info-popup"),v7(H,"more-info-popup",L,r,"type-more-info-popup")}_createBody(C,H){let L=`${C.popup_id}:${C.entity??""}`,t=C.keep_alive?this._keepAlive.get(L):void 0;return t&&this._stack.some(({popup:r})=>r?.zones===t)&&(t=void 0),t||(t=new l2,C.keep_alive&&this._keepAlive.set(L,t)),{config:C,editPath:H,zones:t,sections:t.update(C,this.hass)}}async _loadEntry(C){if(C in this._entries)return;let H;try{H=await this.hass.callWS({type:"config/entity_registry/get",entity_id:C})}catch{H=null}this._entries={...this._entries,[C]:H}}_canShowView(C){return p1(L6[C])}_pushFrame(C){if(C.view!=="root"&&!this._canShowView(C.view)){k(this,"hass-more-info",{entityId:C.entityId??null,view:C.view});return}C.entityId&&this._loadEntry(C.entityId),this._detailsYaml=!1,this._stack=[...this._stack,C]}_setView(C){let H=this._frame;H&&this._pushFrame({entityId:H.entityId,view:C,children:[]})}_replaceTop(C){this._stack=[...this._stack.slice(0,-1),C]}_showChildView(C){C.stopPropagation();let H=this._frame;if(!H)return;let L=C.detail;L.viewImport?.(),L.viewHeaderImport?.(),this._replaceTop({...H,children:[...H.children,L]})}_handleMoreInfo(C){if(this._popup?.config.nested_more_info==="dialog")return;C.stopPropagation();let{entityId:H}=C.detail;if(!H)return;let L=C.detail.view??C.detail.tab??"info",t=this._frame;if(t&&t.entityId===H&&t.view!=="root"){t.view!==L&&this._setView(L);return}L==="info"&&this._openInside(H)||this._pushFrame({entityId:H,view:L==="details"?L:"info",children:[]})}_openInside(C){if(this._popup?.config.nested_more_info==="native")return!1;let H=s1().findByEntity(C);if(!H?.popupConfig)return!1;let L=$1(H.popupConfig,C);if(this._stack.some(({popup:r})=>r!==void 0&&r.config.popup_id===L.popup_id&&r.config.entity===C))return!1;let t=this._stack;return J5(L,this.hass,X5).then(()=>{!this._open||this._stack!==t||this._pushFrame({entityId:C,view:"root",children:[],popup:this._createBody(L,H.popupEditPath)})}),!0}_entryUpdated(C){let H=C.detail;H?.entity_id&&(this._entries={...this._entries,[H.entity_id]:H})}_handleMenu(C){let H=this._frame,L=H?.entityId,t=C.detail?.item?.value;if(t==="edit_popup"){let r=H?.popup?.editPath;r&&F5(this,r);return}if(L)switch(t){case"info":case"related":case"details":case"add_to":this._setView(t);break;case"device":{let r=G3(this.hass,L);r&&F5(this,`/config/devices/device/${r}`);break}case"edit":{let r=this.hass.states[L],o=r&&J9(r,this._entries[L]?.unique_id);o&&F5(this,o);break}default:break}}_clearAutoClose(C=!0){if(clearTimeout(this._autoCloseTimer),this._autoCloseTimer=void 0,C)for(let H of oH)this.removeEventListener(H,this._armAutoClose)}_updateFill(){for(let t of this._fillCards)t.isConnected||this._fillCards.delete(t);let C=[...this._fillCards].find(t=>t.popupFills);for(let t of this._fillCards)t!==C&&(t.popupFill=0);if(!C)return;if(this._popup?.config.layout==="zones"){C.popupFill=0;return}C.popupFill=0;let H=this._observedContent,L=H?.firstElementChild;!H||!L||this._frame?.view!=="root"||(C.popupFill=Math.floor(H.clientHeight-L.offsetHeight))}render(){let C=this._config,H=this._frame;if(!C||!H||!this.hass)return s;let L=!C.dismissable||H.view==="settings"||!this._escapeEnabled,t=I(z9(C)),r=this._renderContent(H);if(C.mode==="bottom_sheet"||C.mode==="top_sheet"){let d=C.mode==="top_sheet";return j3(C.mode,M`
           <ha-bottom-sheet
-            class=${b({top:A})}
+            class=${O({top:d})}
             style=${t}
-            .open=${this._open&&(!A||this._topSheetReady)}
-            .preventScrimClose=${e}
+            .open=${this._open&&(!d||this._topSheetReady)}
+            .preventScrimClose=${L}
             flexcontent
             @opened=${this._dialogOpened}
             @closed=${this._dialogClosed}
@@ -2480,21 +2455,21 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
           >
             <ha-dialog-header
               slot="header"
-              @touchstart=${A?this._topSwipe:d}
+              @touchstart=${d?this._topSwipe:s}
             >
               ${this._renderNavigation(H,"navigationIcon")}
               ${this._renderTitle(C,H,"title")}
               ${this._renderActions(C,H,"actionItems")}
             </ha-dialog-header>
             ${r}
-            ${A?M`<div
+            ${d?M`<div
                     slot="footer"
                     class="top-sheet-handle"
                     aria-hidden="true"
                     @touchstart=${this._topSwipe}
-                  ></div>`:d}
+                  ></div>`:s}
           </ha-bottom-sheet>
-        `)}let o=C.mode==="dialog"?"ha-dialog":"ha-adaptive-dialog",i=this._fill?"full":e3(C),n=M`
+        `)}let o=C.mode==="dialog"?"ha-dialog":"ha-adaptive-dialog",i=this._fill?"full":N3(C),a=M`
       ${this._renderNavigation(H,"headerNavigationIcon")}
       ${this._renderTitle(C,H,"headerTitle")}
       ${this._renderActions(C,H,"headerActionItems")} ${r}
@@ -2503,32 +2478,32 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
             style=${t}
             .open=${this._open}
             .width=${i}
-            .preventScrimClose=${e}
+            .preventScrimClose=${L}
             flexcontent
             @opened=${this._dialogOpened}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
-            ${n}
+            ${a}
           </ha-dialog>
         `:M`
           <ha-adaptive-dialog
             style=${t}
             .open=${this._open}
             .width=${i}
-            .preventScrimClose=${e}
+            .preventScrimClose=${L}
             flexcontent
             @opened=${this._dialogOpened}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
-            ${n}
+            ${a}
           </ha-adaptive-dialog>
         `}_isDefaultView(C){return(C.view==="root"||C.view==="info")&&!C.children.length}_renderNavigation(C,H){return this._stack.length===1&&!C.children.length?M`
           <ha-icon-button
             slot=${H}
             .label=${this.hass.localize("ui.common.close")}
-            .path=${$2}
+            .path=${M5}
             @click=${this.closeDialog}
           ></ha-icon-button>
         `:M`
@@ -2537,116 +2512,116 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
             .label=${this.hass.localize("ui.dialogs.more_info_control.back_to_info")}
             @click=${this._goBack}
           ></ha-icon-button-prev>
-        `}_renderTitle(C,H,e){let t=B5(this.hass,this._popup?.config??C,H);return R5(this.hass,t,e,C.mode==="bottom_sheet"||C.mode==="top_sheet"?void 0:this._enlarge,this._breadcrumbClick)}_renderMenu(C,H){return M`
+        `}_renderTitle(C,H,L){let t=C3(this.hass,this._popup?.config??C,H);return H3(this.hass,t,L,C.mode==="bottom_sheet"||C.mode==="top_sheet"?void 0:this._enlarge,this._breadcrumbClick)}_renderMenu(C,H){return M`
       <ha-dropdown
         slot=${C}
         placement="bottom-end"
-        @closed=${e=>e.stopPropagation()}
-        @opened=${e=>e.stopPropagation()}
+        @closed=${L=>L.stopPropagation()}
+        @opened=${L=>L.stopPropagation()}
         @wa-select=${this._handleMenu}
       >
         <ha-icon-button
           slot="trigger"
           .label=${this.hass.localize("ui.common.menu")}
-          .path=${U7}
+          .path=${B4}
         ></ha-icon-button>
         ${H}
       </ha-dropdown>
     `}_renderEditItem(){return M`
       <ha-dropdown-item value="edit_popup">
-        <ha-svg-icon slot="icon" .path=${x4}>
+        <ha-svg-icon slot="icon" .path=${p9}>
         </ha-svg-icon>
         ${l(this.hass,"dialog.edit_popup")}
       </ha-dropdown-item>
-    `}_renderActions(C,H,e){let t=this._popup?.config??C,r=H.entityId,o=H.view==="root",i=o&&X1(this.hass)?H.popup?.editPath:void 0;if(!r)return i&&!H.children.length&&t.show_header_actions?this._renderMenu(e,this._renderEditItem()):d;if(!this._isDefaultView(H)){if(H.view==="details"&&!H.children.length)return M`
+    `}_renderActions(C,H,L){let t=this._popup?.config??C,r=H.entityId,o=H.view==="root",i=o&&A2(this.hass)?H.popup?.editPath:void 0;if(!r)return i&&!H.children.length&&t.show_header_actions?this._renderMenu(L,this._renderEditItem()):s;if(!this._isDefaultView(H)){if(H.view==="details"&&!H.children.length)return M`
           <ha-icon-button
-            slot=${e}
+            slot=${L}
             .label=${this.hass.localize("ui.dialogs.more_info_control.toggle_yaml_mode")}
-            .path=${D2}
+            .path=${a5}
             @click=${()=>{this._detailsYaml=!this._detailsYaml}}
           ></ha-icon-button>
-        `;let S=H.children[H.children.length-1];if(S?.viewHeaderTag){let W=this._childElement(S,S.viewHeaderTag,"header");return W.slot=e,Object.assign(W,{hass:this.hass,params:S.viewParams}),W}return d}if(o&&!t.show_header_actions)return d;let n=this.hass,A=X1(n),s=H9(n,r,!o)?M`
+        `;let x=H.children[H.children.length-1];if(x?.viewHeaderTag){let T=this._childElement(x,x.viewHeaderTag,"header");return T.slot=L,Object.assign(T,{hass:this.hass,params:x.viewParams}),T}return s}if(o&&!t.show_header_actions)return s;let a=this.hass,d=A2(a),A=q9(a,r,!o)?M`
           <ha-icon-button
-            slot=${e}
-            .label=${n.localize("ui.dialogs.more_info_control.history")}
-            .path=${$7}
+            slot=${L}
+            .label=${a.localize("ui.dialogs.more_info_control.history")}
+            .path=${w4}
             @click=${()=>this._setView("history")}
           ></ha-icon-button>
-        `:d;if(!A)return M`
-        ${s}
-        ${t3(n)?M`
+        `:s;if(!d)return M`
+        ${A}
+        ${U3(a)?M`
                 <ha-icon-button
-                  slot=${e}
-                  .label=${n.localize("ui.dialogs.more_info_control.add_to.item")}
-                  .path=${K5}
+                  slot=${L}
+                  .label=${a.localize("ui.dialogs.more_info_control.add_to.item")}
+                  .path=${O3}
                   @click=${()=>this._setView("add_to")}
                 ></ha-icon-button>
-              `:d}
-      `;let u=n.states[r],v=r3(n,r),g=L9(n,v),$=x(r);return M`
-      ${s}
+              `:s}
+      `;let p=a.states[r],h=G3(a,r),f=j9(a,h),Z=u(r);return M`
+      ${A}
       <ha-icon-button
-        slot=${e}
-        .label=${n.localize("ui.dialogs.more_info_control.settings")}
-        .path=${N2}
+        slot=${L}
+        .label=${a.localize("ui.dialogs.more_info_control.settings")}
+        .path=${n5}
         @click=${()=>this._setView("settings")}
       ></ha-icon-button>
-      ${this._renderMenu(e,M`
+      ${this._renderMenu(L,M`
           ${o?M`
                   <ha-dropdown-item value="info">
                     <ha-svg-icon
                       slot="icon"
-                      .path=${K1}
+                      .path=${M2}
                     ></ha-svg-icon>
-                    ${l(n,"dialog.entity_controls")}
+                    ${l(a,"dialog.entity_controls")}
                   </ha-dropdown-item>
                   <wa-divider></wa-divider>
-                `:d}
-          ${t3(n)?M`
+                `:s}
+          ${U3(a)?M`
                   <ha-dropdown-item value="add_to">
                     <ha-svg-icon
                       slot="icon"
-                      .path=${K5}
+                      .path=${O3}
                     ></ha-svg-icon>
-                    ${n.localize("ui.dialogs.more_info_control.add_to.item")}
+                    ${a.localize("ui.dialogs.more_info_control.add_to.item")}
                   </ha-dropdown-item>
                   <wa-divider></wa-divider>
-                `:d}
-          ${v?M`
+                `:s}
+          ${h?M`
                   <ha-dropdown-item value="device">
                     <ha-svg-icon
                       slot="icon"
-                      .path=${g==="service"?u4:W7}
+                      .path=${f==="service"?l9:R4}
                     ></ha-svg-icon>
-                    ${V9(n,g)}
+                    ${Y9(a,f)}
                   </ha-dropdown-item>
-                `:d}
-          ${e9(u)?M`
+                `:s}
+          ${X9(p)?M`
                   <ha-dropdown-item value="edit">
                     <ha-svg-icon
                       slot="icon"
-                      .path=${a4}
+                      .path=${e9}
                     ></ha-svg-icon>
-                    ${n.localize(`ui.dialogs.more_info_control.edit_domain.${$}`)||n.localize("ui.dialogs.more_info_control.edit")}
+                    ${a.localize(`ui.dialogs.more_info_control.edit_domain.${Z}`)||a.localize("ui.dialogs.more_info_control.edit")}
                   </ha-dropdown-item>
-                `:d}
+                `:s}
           <ha-dropdown-item value="related">
-            <ha-svg-icon slot="icon" .path=${H4}></ha-svg-icon>
-            ${n.localize("ui.dialogs.more_info_control.related")}
+            <ha-svg-icon slot="icon" .path=${Q4}></ha-svg-icon>
+            ${a.localize("ui.dialogs.more_info_control.related")}
           </ha-dropdown-item>
           <ha-dropdown-item value="details">
             <ha-svg-icon
               slot="icon"
-              .path=${W2}
+              .path=${A5}
             ></ha-svg-icon>
-            ${n.localize("ui.dialogs.more_info_control.details")}
+            ${a.localize("ui.dialogs.more_info_control.details")}
           </ha-dropdown-item>
-          ${i?M`<wa-divider></wa-divider>${this._renderEditItem()}`:d}
+          ${i?M`<wa-divider></wa-divider>${this._renderEditItem()}`:s}
         `)}
-    `}_childElement(C,H,e){let t=e==="view"?this._childViews:this._childHeaders,r=t.get(C);return r||(r=document.createElement(H),t.set(C,r)),r}_renderContent(C){let H=`${this._stack.length}:${C.entityId??""}:${C.view}`,e=C.view==="root"&&!C.children.length&&C.popup?.config.layout==="zones";return M`
+    `}_childElement(C,H,L){let t=L==="view"?this._childViews:this._childHeaders,r=t.get(C);return r||(r=document.createElement(H),t.set(C,r)),r}_renderContent(C){let H=`${this._stack.length}:${C.entityId??""}:${C.view}`,L=C.view==="root"&&!C.children.length&&C.popup?.config.layout==="zones";return M`
       <div
-        class=${b({"content-wrapper":!0,"settings-view":C.view==="settings"})}
+        class=${O({"content-wrapper":!0,"settings-view":C.view==="settings"})}
       >
-        ${d3(H,M`
+        ${j3(H,M`
             <div
               class="content ha-scrollbar"
               tabindex="-1"
@@ -2658,20 +2633,20 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
             </div>
           `)}
         <div
-          class=${b({"fade-top":!0,visible:this._contentScrolled&&!e})}
+          class=${O({"fade-top":!0,visible:this._contentScrolled&&!L})}
         ></div>
         <div
-          class=${b({"fade-bottom":!0,visible:this._contentScrollable&&!e})}
+          class=${O({"fade-bottom":!0,visible:this._contentScrollable&&!L})}
         ></div>
       </div>
-    `}_renderChild(C){let H=C.children[C.children.length-1];if(!H)return d;let e=this._childElement(H,H.viewTag,"view");return Object.assign(e,{hass:this.hass,entry:C.entityId?this._entries[C.entityId]:void 0,params:H.viewParams}),M`<div class="child-view">${e}</div>`}_renderFrame(C){let H=this.hass,e=C.entityId,t=e?this._entries[e]:void 0;if(C.view==="root")return M`
-        ${i5(C.popup.config,C.popup.sections,{hidden:C.children.length>0,onScroll:this._updateScrollState,fadeTop:this._contentScrolled,fadeBottom:this._contentScrollable})}
+    `}_renderChild(C){let H=C.children[C.children.length-1];if(!H)return s;let L=this._childElement(H,H.viewTag,"view");return Object.assign(L,{hass:this.hass,entry:C.entityId?this._entries[C.entityId]:void 0,params:H.viewParams}),M`<div class="child-view">${L}</div>`}_renderFrame(C){let H=this.hass,L=C.entityId,t=L?this._entries[L]:void 0;if(C.view==="root")return M`
+        ${E5(C.popup.config,C.popup.sections,{hidden:C.children.length>0,onScroll:this._updateScrollState,fadeTop:this._contentScrolled,fadeBottom:this._contentScrollable})}
         ${this._renderChild(C)}
-      `;if(!e)return d;if(C.view==="settings")return M`
+      `;if(!L)return s;if(C.view==="settings")return M`
         <div ?hidden=${C.children.length>0}>
           <ha-more-info-settings
             .hass=${H}
-            .entityId=${e}
+            .entityId=${L}
             .entry=${t}
           ></ha-more-info-settings>
         </div>
@@ -2679,34 +2654,34 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       `;if(C.children.length)return this._renderChild(C);switch(C.view){case"info":return M`
           <ha-more-info-info
             .hass=${H}
-            .entityId=${e}
+            .entityId=${L}
             .entry=${t}
             .editMode=${!1}
           ></ha-more-info-info>
         `;case"history":return M`
           <ha-more-info-history-and-logbook
             .hass=${H}
-            .entityId=${e}
+            .entityId=${L}
           ></ha-more-info-history-and-logbook>
         `;case"related":return M`
           <ha-more-info-related
             .hass=${H}
             .entry=${t}
-            .params=${{entityId:e}}
+            .params=${{entityId:L}}
           ></ha-more-info-related>
         `;case"add_to":return M`
           <ha-more-info-add-to
-            .entityId=${e}
+            .entityId=${L}
             @add-to-action-selected=${this._goBack}
           ></ha-more-info-add-to>
         `;case"details":return M`
           <ha-more-info-details
             .hass=${H}
             .entry=${t}
-            .params=${{entityId:e}}
+            .params=${{entityId:L}}
             .yamlMode=${this._detailsYaml}
           ></ha-more-info-details>
-        `;default:return d}}};y=U(gC),I0=new WeakMap,z0=new WeakMap,W0=new WeakMap,U0=new WeakMap,G0=new WeakMap,K0=new WeakMap,Q0=new WeakMap,q0=new WeakMap,Y0=new WeakMap,j0=new WeakMap,X0=new WeakMap,J0=new WeakMap,p(y,4,"hass",fC,K,I0),p(y,4,"fixedTop",SC,K,z0),p(y,4,"_params",ZC,K,W0),p(y,4,"_open",hC,K,U0),p(y,4,"_stack",xC,K,G0),p(y,4,"_entries",uC,K,K0),p(y,4,"_fill",vC,K,Q0),p(y,4,"_escapeEnabled",cC,K,q0),p(y,4,"_detailsYaml",mC,K,Y0),p(y,4,"_contentScrolled",pC,K,j0),p(y,4,"_contentScrollable",lC,K,X0),p(y,4,"_topSheetReady",sC,K,J0),D(y,K),m(K,"styles",[u9,x9,h9,Z9,a5,n5,M5,k`
+        `;default:return s}}};b=Q(uH),u7=new WeakMap,x7=new WeakMap,h7=new WeakMap,Z7=new WeakMap,S7=new WeakMap,f7=new WeakMap,g7=new WeakMap,_7=new WeakMap,y7=new WeakMap,b7=new WeakMap,O7=new WeakMap,w7=new WeakMap,m(b,4,"hass",vH,Y,u7),m(b,4,"fixedTop",cH,Y,x7),m(b,4,"_params",mH,Y,h7),m(b,4,"_open",pH,Y,Z7),m(b,4,"_stack",lH,Y,S7),m(b,4,"_entries",AH,Y,f7),m(b,4,"_fill",sH,Y,g7),m(b,4,"_escapeEnabled",dH,Y,_7),m(b,4,"_detailsYaml",nH,Y,y7),m(b,4,"_contentScrolled",aH,Y,b7),m(b,4,"_contentScrollable",MH,Y,O7),m(b,4,"_topSheetReady",iH,Y,w7),U(b,Y),c(Y,"styles",[d6,s6,A6,l6,B5,$5,R5,E`
       [hidden] {
         display: none !important;
       }
@@ -2759,55 +2734,162 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         border-radius: var(--ha-border-radius-md);
         background: var(--ha-bottom-sheet-handle-color, var(--divider-color));
       }
-    `]);customElements.get(d1)||customElements.define(d1,K);var P2=(L=document)=>L?.querySelector("home-assistant")??void 0,ZL=L=>L?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.querySelector("partial-panel-resolver")?.lastElementChild??void 0,C7=(L=P2())=>{let V=ZL(L);if(V?.localName!=="ha-panel-lovelace")return;let C=V.lovelace?.config,H=V.lovelace?.urlPath??V.panel?.url_path;return C&&H?{urlPath:H,config:C}:void 0},SL=["lovelace","home","light","climate","security","energy","maintenance"],_C=L=>{let V=L?.hass;return V?.panels?.[V.panelUrl??""]?.component_name},yC=(L=P2())=>_C(L)==="lovelace",bC=(L=P2())=>{let V=_C(L);return V!==void 0&&SL.includes(V)},F5=(L,V)=>{let C=L?.panels?.[V];return C?.component_name==="lovelace"&&C.config?.mode==="storage"},$5=(L,V)=>L?.panels?.[V],OC=(L,V)=>L.sendMessagePromise({type:"lovelace/config",url_path:V,force:!1}),wC=(L,V,C)=>L.subscribeEvents(H=>{H.data.url_path===V&&C()},"lovelace_updated"),kC=async(L,V,C,H)=>{await L.callWS({type:"lovelace/dashboards/create",url_path:V,title:C,icon:H,mode:"storage",show_in_sidebar:!1,require_admin:!1})},TC=async(L,V,C)=>{await L.callWS({type:"lovelace/config/save",url_path:V,config:C})},PC=async(L,V)=>{try{return await L.callWS({type:"lovelace/config",url_path:V,force:!1})}catch(C){if(C?.code==="config_not_found")return;throw C}};var V1="more-info-popups",E2=L=>L.split("/")[1]===V1,EC=L=>Array.isArray(L)?L:[],H7=L=>{let V=[],C=(H,e,t)=>{if(Array.isArray(H)){H.forEach(i=>C(i,e,t));return}if(!H||typeof H!="object")return;let r=H,o=[...t,...EC(r.visibility),...r.type==="conditional"?EC(r.conditions):[]];if(r.type===`custom:${v2}`){V.push({config:r,viewPath:e,visibility:o});return}Object.values(r).forEach(i=>{i&&typeof i=="object"&&C(i,e,o)})};return Array.isArray(L?.views)&&L.views.forEach((H,e)=>C(H,H?.path||String(e),[])),V},fL=(L,V,C)=>{if(L?.strategy)throw new Error("strategy");let[H,...e]=L?.views??[];if(!H)return{...L,views:[{title:C,type:"sections",sections:[{type:"grid",cards:[V]}]}]};if(H.strategy)throw new Error("strategy");let t;if(H.type==="sections"){let r=H.sections?.length?[...H.sections]:[{type:"grid",cards:[]}],o=r[r.length-1];r[r.length-1]={...o,cards:[...o.cards??[],V]},t={...H,sections:r}}else{let r=H.cards??[];t={...H,cards:[...r,V]}}return{...L,views:[t,...e]}},BC=async(L,V,C)=>{$5(L,V1)||await kC(L,V1,C,"mdi:dock-window");let H=await PC(L,V1);await TC(L,V1,fL(H,V,C))},D5=class{constructor(V,C){this._container=V;this._level=C}_container;_level;_cards=new Map;get cards(){return[...this._cards.values()]}update(V,C,H){let e=new Map;V.forEach(({config:t,viewPath:r,visibility:o})=>{let i=JSON.stringify([C,r,o,t]),n=i;for(let s=1;e.has(n);s+=1)n=`${i}#${s}`;let A=this._cards.get(n)??this._create(t);A&&(A.popupOrigin??={level:this._level,urlPath:C,viewPath:r,visibility:o},A.isConnected||(A.hass=H,this._container.append(A)),e.set(n,A))}),this._cards.forEach((t,r)=>{e.has(r)||t.remove()}),this._cards=e}_create(V){let C=document.createElement(u2);try{return C.setConfig(V),C}catch(H){console.warn(`[more-info-popup-card] Popup "${V.popup_id}" ignored:`,H);return}}},gL=3e3,_L=[0,300,800,1500,3e3,6e3],yL=(L,V)=>L.views?.find((C,H)=>V?C.path===V||String(H)===V:H===0),N5=class{constructor(V=window){this._win=V;this._container=this._win.document.createElement("div"),this._container.hidden=!0,this._container.style.display="none",this._container.setAttribute("data-more-info-popups",""),Object.defineProperty(this._container,"hass",{configurable:!0,set:C=>{for(let H of[...this._dashboard.cards,...this._library.cards])H.hass=C}}),this._dashboard=new D5(this._container,"dashboard"),this._library=new D5(this._container,"library"),this.libraryReady=new Promise(C=>{this._resolveLibrary=()=>{this.libraryLoaded=!0,C()}})}_win;_container;_dashboard;_library;_dashboardConfig;_mounted=!1;_warmUps=[];libraryLoaded=!1;libraryReady;_resolveLibrary;get libraryActive(){return bC(this._root)}viewDefines(V){if(!yC(this._root))return!1;let C=C7(this._root);if(!C)return!0;let[,H,e]=this._win.location.pathname.split("/");if(C.urlPath!==H)return!0;let t=yL(C.config,e);return H7(t&&{views:[t]}).some(({config:r})=>r.popup_id===V)}start(V){setTimeout(this._resolveLibrary,gL),V?V.then(({conn:C})=>this._watchLibrary(C)).catch(this._resolveLibrary):this._resolveLibrary(),this._win.addEventListener("location-changed",this._warmUp),this._win.addEventListener("popstate",this._warmUp),this._warmUp()}syncDashboard=()=>{let V=C7(this._root);return V?.config===this._dashboardConfig||(this._dashboardConfig=V?.config,this._update(this._dashboard,V&&V.urlPath!==V1?H7(V.config).filter(({config:C})=>C.scope==="dashboard"):[],V?.urlPath??"")),!!V};get _root(){return P2(this._win.document)}_warmUp=()=>{this._warmUps.forEach(clearTimeout),this._warmUps=_L.map(V=>setTimeout(this.syncDashboard,V))};_update(V,C,H){C.length&&this._mount(),V.update(C,H,this._root?.hass)}_mount(){let V=this._root;this._mounted||!V||(this._mounted=!0,(V.shadowRoot??V).append(this._container),V.provideHass?.(this._container))}async _watchLibrary(V){let C=async()=>{let H;try{H=await OC(V,V1)}catch(e){let{code:t}=e??{};if(t!=="config_not_found")return}this._update(this._library,H7(H),V1),await Promise.all(this._library.cards.map(e=>e.popupReady))};V.addEventListener("ready",C);try{await Promise.all([C(),wC(V,V1,C)])}finally{this._resolveLibrary()}}};var S1=(L,V,C)=>C.map(H=>({value:H,label:l(L,`editor.${V}.${H}`)})),RC=L=>L.sort((V,C)=>V.label.localeCompare(C.label)),bL=L=>RC([...new Set(Object.values(L.entities??{}).map(V=>V.platform).filter(V=>!!V))].map(V=>({value:V,label:L.localize(`component.${V}.title`)||V}))),OL=L=>RC([...new Set(Object.keys(L.states).map(V=>V.split(".")[0]))].map(V=>({value:V,label:L.localize(`component.${V}.title`)||V}))),wL=(L,V)=>({name:"match",type:"expandable",expanded:!0,iconPath:Y7,title:l(L,"editor.match"),schema:[{name:"",type:"grid",schema:[{name:"integration",selector:{select:{mode:"dropdown",custom_value:!0,options:bL(L)}}},{name:"domain",selector:{select:{mode:"dropdown",custom_value:!0,options:OL(L)}}}]},{name:"area",selector:{area:{multiple:!0}}},{name:"label",selector:{label:{multiple:!0}}},{name:"entity_glob",selector:{text:{}}},{name:"entities",selector:{entity:{multiple:!0}}},{name:"exclude",selector:{entity:{multiple:!0}}},...V?.exclude_glob!==void 0?[{name:"exclude_glob",selector:{text:{}}}]:[]]}),FC=(L,V,C=!1)=>[{name:"general",type:"expandable",flatten:!0,expanded:!0,iconPath:z2,title:l(L,"editor.section.general"),schema:[{name:"popup_id",required:!0,selector:{text:{prefix:"#"}}},{name:"entity",selector:{entity:{}}},{name:"",type:"grid",schema:[{name:"name",selector:{text:{}}},{name:"icon",selector:{icon:{}},context:{icon_entity:"entity"}}]},{name:"scope",disabled:C,selector:{select:{mode:"dropdown",options:S1(L,"scope",["view","dashboard","library"])}}}]},{name:"appearance",type:"expandable",flatten:!0,iconPath:i4,title:l(L,"editor.section.appearance"),schema:[{name:"mode",selector:{select:{mode:"dropdown",options:S1(L,"mode",["auto","dialog","bottom_sheet","top_sheet"])}}},{name:"breadcrumb",selector:{select:{mode:"dropdown",custom_value:!0,options:S1(L,"breadcrumb",["auto","none"])}}},{name:"",type:"grid",schema:[{name:"width",selector:{select:{mode:"dropdown",options:S1(L,"width",["small","medium","large","full","custom"])}}},...V.width==="custom"?[{name:"custom_width",selector:{text:{}}}]:[]]},{name:"",type:"grid",schema:[{name:"height",selector:{select:{mode:"dropdown",options:S1(L,"height",["native","auto","custom"])}}}]},...V.height==="custom"?[{name:"",type:"grid",schema:[{name:"min_height",selector:{text:{}}},{name:"max_height",selector:{text:{}}}]}]:[],{name:"column_span",selector:{number:{min:1,max:4,step:1,mode:"slider",slider_ticks:!0}}},{name:"layout",selector:{select:{mode:"list",options:S1(L,"layout",["single","zones"])}}},...V.layout==="zones"?[]:[$C(L)],{name:"card_borders",selector:{boolean:{}}},...V.entity||V.match?[{name:"show_header_actions",selector:{boolean:{}}}]:[]]},...V.layout==="zones"?[kL(L)]:[],{name:"behavior",type:"expandable",flatten:!0,iconPath:N2,title:l(L,"editor.section.behavior"),schema:[{name:"replace_more_info",selector:{boolean:{}}},...V.replace_more_info?[wL(L,V.match)]:[],{name:"nested_more_info",selector:{select:{mode:"list",options:S1(L,"nested_more_info",["inline","native","dialog"])}}},{name:"dismissable",selector:{boolean:{}}},{name:"auto_close",selector:{number:{min:0,max:3600,step:5,mode:"box",unit_of_measurement:"s"}}},{name:"keep_alive",selector:{boolean:{}}}]}],$C=(L,V=!1)=>({name:"",type:"grid",schema:[{name:"vertical_align",selector:{select:{mode:"dropdown",options:S1(L,"vertical_align",["top","center","bottom"])}}},{name:"horizontal_align",selector:{select:{mode:"dropdown",options:S1(L,"horizontal_align",["left","center","right"])}}},...V?[{name:"min_height",selector:{text:{}}}]:[]]}),kL=L=>{let V=C=>({name:C==="main"?"main_zone":C,type:"expandable",flatten:C==="main",title:`${l(L,`editor.zone.${C}`)} \xB7 ${l(L,`editor.zone.${C}_hint`)}`,schema:[$C(L,C!=="main")]});return{name:"zones",type:"expandable",flatten:!0,expanded:!0,iconPath:h4,title:l(L,"editor.section.zones"),schema:[V("header"),V("main"),V("footer")]}},TL={entity:"editor.entity_helper",breadcrumb:"editor.breadcrumb_helper",custom_width:"editor.length_helper",min_height:"editor.length_helper",max_height:"editor.length_helper",column_span:"editor.column_span_helper",layout:"editor.layout_helper",horizontal_align:"editor.horizontal_align_helper",replace_more_info:"editor.replace_more_info_helper",entity_glob:"editor.entity_glob_helper",entities:"editor.match_entities_helper",exclude_glob:"editor.match_exclude_glob_helper"},PL={popup_id:"editor.popup_id",entity:"editor.entity",name:"editor.name",icon:"editor.icon",scope:"editor.scope",breadcrumb:"editor.breadcrumb",mode:"editor.mode",width:"editor.width",custom_width:"editor.custom_width",height:"editor.height",min_height:"editor.min_height",max_height:"editor.max_height",column_span:"editor.column_span",layout:"editor.layout",vertical_align:"editor.vertical_align",horizontal_align:"editor.horizontal_align",card_borders:"editor.card_borders",show_header_actions:"editor.show_header_actions",replace_more_info:"editor.replace_more_info",integration:"editor.match_integration",domain:"editor.match_domain",entity_glob:"editor.entity_glob",entities:"editor.match_entities",label:"editor.match_label",area:"editor.match_area",exclude:"editor.match_exclude",exclude_glob:"editor.match_exclude_glob",nested_more_info:"editor.nested_more_info",dismissable:"editor.dismissable",auto_close:"editor.auto_close",keep_alive:"editor.keep_alive"},DC=L=>V=>{if(V.title)return V.title;let C=PL[V.name];return C?l(L,C):V.name},NC=(L,V,C=!1)=>H=>{if(H.name==="scope")return l(L,C?"editor.scope_library_helper":"editor.scope_helper");if(H.name==="popup_id")return l(L,"editor.popup_id_helper",{id:V.popup_id||"\u2026"});let e=TL[H.name];return e?l(L,e):void 0};var V7=L=>{let V={views:[{type:"sections",sections:L.sections}]};return{config:V,rawConfig:V,editMode:!0,urlPath:null,mode:"storage",locale:L.locale,enableFullEditMode:()=>{},setEditMode:()=>{},saveConfig:async C=>{let H=C.views?.[0]?.sections??[];L.onSave(L.sections.map((e,t)=>structuredClone(H[t]?.cards??[])))},deleteConfig:async()=>{},showToast:C=>L.onToast(C)}},L7=L=>["views",0,"sections",L],e7=(L,V)=>[...L7(L),"cards",V],t7=L=>{if(!Array.isArray(L))return;let V=L.filter(e=>typeof e!="string");if(V.length!==3)return;let[,C,H]=V;return typeof C=="number"&&typeof H=="number"?{section:C,card:H}:void 0},r7="dashboardCardClipboard",B2=()=>customElements.get("hui-section")?.elementProperties?.has("path")??!1,IC=()=>{if(!(!B2()||!customElements.get("hui-view")))return document.createElement("hui-view")};var i7=L=>{try{sessionStorage.setItem(r7,JSON.stringify(L))}catch{}},zC=()=>{try{let L=sessionStorage.getItem(r7),V=L?JSON.parse(L):void 0;return V?.type?V:void 0}catch{return}},EL=30,WC=[`custom:${Z1}`,`custom:${h1}`],Z7={vertical_align:"top",horizontal_align:"left"},BL=L=>{if(!L)return;let V={...L};for(let[C,H]of Object.entries(V))(H===""||H===void 0||H===Z7[C]||Array.isArray(H)&&!H.length)&&delete V[C];return Object.keys(V).length?V:void 0},RL=L=>L.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9_-]/g,"_").replace(/^[_-]+/,""),UC,GC,KC,QC,qC,YC,jC,XC,JC,CH,HH,VH,LH,eH,tH,f,M7,a7,n7,d7,A7,s7,l7,p7,m7,c7,v7,u7,x7,h7,z=class extends(tH=E,eH=[_({attribute:!1})],LH=[_({attribute:!1})],VH=[h()],HH=[h()],CH=[h()],JC=[h()],XC=[h()],jC=[h()],YC=[h()],qC=[h()],QC=[h()],KC=[h()],GC=[h()],UC=[h()],tH){constructor(){super(...arguments);c(this,M7,a(f,8,this)),a(f,11,this);c(this,a7,a(f,12,this)),a(f,15,this);c(this,n7,a(f,16,this)),a(f,19,this);c(this,d7,a(f,20,this)),a(f,23,this);c(this,A7,a(f,24,this,!1)),a(f,27,this);c(this,s7,a(f,28,this,!0)),a(f,31,this);c(this,l7,a(f,32,this,!0)),a(f,35,this);m(this,"_sections",new Map);m(this,"_sectionsKey");m(this,"_lovelace");c(this,p7,a(f,36,this)),a(f,39,this);m(this,"_candidates",[]);m(this,"_matchCount",0);m(this,"_sampleKey");c(this,m7,a(f,40,this,!1)),a(f,43,this);c(this,c7,a(f,44,this)),a(f,47,this);c(this,v7,a(f,48,this,!1)),a(f,51,this);c(this,u7,a(f,52,this)),a(f,55,this);c(this,x7,a(f,56,this)),a(f,59,this);m(this,"_actionHandler");m(this,"_undo",[]);c(this,h7,a(f,60,this)),a(f,63,this);m(this,"_noticeTimer");m(this,"_titlesRequested",!1);m(this,"_undoLast",()=>{let C=this._undo[this._undo.length-1];this._notice=void 0,C&&(this._undo=this._undo.slice(0,-1),this._setCards(C,!1))});m(this,"_toast",C=>{clearTimeout(this._noticeTimer),this._notice={message:C.message,undo:!!C.action&&this._undo.length>0},this._noticeTimer=setTimeout(()=>{this._notice=void 0},C.duration&&C.duration>0?C.duration:6e3)});m(this,"_interceptEdit",{capture:!0,handleEvent:C=>{let H=t7(C.detail?.path),e=H&&this._zoneAt(H.section);!H||!e||(C.stopPropagation(),C.type==="ll-duplicate-card"?this._duplicate(e,H.card):this._openEditor(e,H.card))}});m(this,"_interceptCreate",{capture:!0,handleEvent:C=>{C.stopPropagation();let H=C.currentTarget.dataset.zone;this._sub={kind:"add",zone:H??"main"}}});m(this,"_interceptCardAction",{capture:!0,handleEvent:C=>{if(!B2())return;let H=t7(C.detail?.path),e=H&&this._zoneAt(H.section);if(!H||!e||(C.stopPropagation(),this._runCardAction(C.type,C.detail)))return;let t=this._cards(e)[H.card];switch(C.type){case"ll-delete-card":this._removeCard(e,H.card,"editor.card_deleted");break;case"ll-copy-card":t&&i7(t);break;case"ll-cut-card":t&&i7(t),this._removeCard(e,H.card,"editor.card_cut");break;case"ll-paste-card":{let r=zC();if(!r)break;let o=[...this._cards(e)];o.splice(H.card+1,0,r),this._setCards({[e]:o});break}default:break}}});m(this,"_back",()=>{this._returnToCards()})}setConfig(C){Y1(C),this._config=structuredClone(C)}connectedCallback(){super.connectedCallback(),d9().then(()=>{this._ready=!0}),u5(this._sample)}disconnectedCallback(){super.disconnectedCallback(),u5(void 0)}willUpdate(C){this.hass&&!this._titlesRequested&&(this._titlesRequested=!0,this.hass.loadBackendTranslation?.("title")),(C.has("_config")||C.has("hass"))&&this._config&&this.hass&&(this._syncSample(),this._syncSections())}_syncSample(){let C=this.hass,H=this._config;if(this._sampleKey?.config===H&&this._sampleKey.entities===C.entities)return;this._sampleKey={config:H,entities:C.entities};let e=j1(H);this._candidates=H.match?x3(e,C):[],this._matchCount=H.match?c5(e,C).length:0,this._setSample(h3(e,C,this._sample))}_setSample(C){this._sample=C,u5(C)}_sampleChanged(C){C.stopPropagation();let H=C.detail.value;!H||!this._config||(this._setSample(h3(j1(this._config),this.hass,H)),this._syncSections())}_bind(C){return this._sample?C2(C,this._sample):C}_unbind(C){return this._sample?s5(C,this._sample):C}get _zones(){return this._config?S2(this._config):[]}_cards(C){return this._config?c9(this._config,C):[]}_zoneSectionConfig(C){return a3(this._config??{},this._cards(C))}_emit(C){this._config=C,O(this,"config-changed",{config:C})}_snapshot(){return Object.fromEntries(this._zones.map(C=>[C.id,structuredClone(C.cards)]))}_setCards(C,H=!0){if(!this._config)return;let e=this._config;for(let[t,r]of Object.entries(C))e=v9(e,t,r);JSON.stringify(e)!==JSON.stringify(this._config)&&(H&&(this._undo=[...this._undo,this._snapshot()].slice(-EL)),this._emit(e))}_syncSections(){let C=this._zones,H=C.map(i=>this._zoneSectionConfig(i.id));for(let i of C){this._sections.has(i.id)||this._sections.set(i.id,document.createElement("hui-section"));let n=this._sections.get(i.id);n.hass=this.hass,r5(n,i.horizontal_align)}let e=this._bind(H),t=JSON.stringify([H,e]);if(t===this._sectionsKey)return;this._sectionsKey=t;let r=i=>this._setCards(Object.fromEntries(C.map((n,A)=>[n.id,i[A]??[]]))),o=V7({sections:e,locale:this.hass.locale,onSave:i=>r(this._unbind(i)),onToast:this._toast});this._lovelace=V7({sections:H,locale:this.hass.locale,onSave:r,onToast:this._toast}),C.forEach((i,n)=>{let A=this._sections.get(i.id);A.viewIndex=0,A.index=n,A.path=L7(n),A.preview=!0,A.lovelace=o,A.config=e[n]})}_zoneAt(C){return this._zones[C]?.id}_cardActionHandler(){this._actionHandler??=IC();let C=this._actionHandler;if(!(!C||!this._lovelace))return C.hass=this.hass,C.lovelace=this._lovelace,C.index=0,C}_runCardAction(C,H){let e=this._cardActionHandler();return e?(e.dispatchEvent(new CustomEvent(C,{detail:H})),!0):!1}_removeCard(C,H,e){let t=[...this._cards(C)];t[H]&&(t.splice(H,1),this._setCards({[C]:t}),this._toast({message:l(this.hass,e),action:{text:l(this.hass,"editor.undo"),action:this._undoLast}}))}_sectionIndex(C){return this._zones.findIndex(H=>H.id===C)}_copyNative(C,H){if(B2()){let r=e7(this._sectionIndex(C),H);if(this._runCardAction("ll-copy-card",{path:r}))return;let o=this._cards(C)[H];o&&i7(o);return}let e=this._sections.get(C),t=e?.firstElementChild??e;t&&O(t,"ll-copy-card",{path:[0,e.index??0,H]})}_openEditor(C,H){this._guiMode=!0,this._guiModeAvailable=!0,this._sub={kind:"edit",zone:C,index:H}}_returnToCards(){this._sub=void 0,this.updateComplete.then(()=>this.renderRoot.querySelector(".cards-header")?.scrollIntoView({block:"start"}))}_duplicate(C,H){let e=[...this._cards(C)];e.splice(H+1,0,structuredClone(e[H])),this._setCards({[C]:e}),this._openEditor(C,H+1)}_delete(C,H){let e=[...this._cards(C)];e.splice(H,1),this._setCards({[C]:e}),this._returnToCards(),this._toast({message:l(this.hass,"editor.card_deleted"),action:{text:l(this.hass,"editor.undo"),action:this._undoLast}})}_cut(C,H){this._returnToCards(),!(B2()&&this._runCardAction("ll-cut-card",{path:e7(this._sectionIndex(C),H)}))&&(this._copyNative(C,H),this._removeCard(C,H,"editor.card_cut"))}_cardPicked(C){C.stopPropagation();let H=C.detail.config;if(!H?.type||this._sub?.kind!=="add")return;let e=this._sub.zone,t=JSON.stringify(H)===JSON.stringify(zC()),r=this._config?.match&&this._sample&&!t?v5(H,this._sample):H,o=[...this._cards(e),r];this._setCards({[e]:o}),this._openEditor(e,o.length-1)}_cardChanged(C){if(C.stopPropagation(),this._sub?.kind!=="edit")return;let{zone:H,index:e}=this._sub,t=[...this._cards(H)],{config:r}=C.detail;t[e]=this._editsSample(r)?this._unbind(r):r,this._guiModeAvailable=C.detail.guiModeAvailable??!0,this._setCards({[H]:t})}_guiModeChanged(C){C.stopPropagation();let{guiMode:H,guiModeAvailable:e}=C.detail,t=this._guiMode&&!H;this._guiMode=H,this._guiModeAvailable=e,t&&this._showSavedYaml(C.currentTarget)}async _showSavedYaml(C){if(this._sub?.kind!=="edit"||!this._sample)return;let H=this._cards(this._sub.zone)[this._sub.index],e=C.shadowRoot?.querySelector("ha-yaml-editor");await e?.updateComplete,H&&e?.setValue?.(H)}_toggleMode(){let C=this.renderRoot.querySelector("hui-card-element-editor");if(!C||this._sub?.kind!=="edit")return;let H=this._cards(this._sub.zone)[this._sub.index];this._guiMode=!C.GUImode,H&&(C.value=this._shownCard(H)),C.toggleMode()}_editsSample(C){return this._guiMode&&!WC.includes(C.type)}_shownCard(C){return this._editsSample(C)?this._bind(C):C}_valueChanged(C){if(C.stopPropagation(),!this._config)return;let H={...C.detail.value};this._wantsLibrary=!this._inLibrary&&H.scope==="library",H.scope==="library"&&(H.scope=this._config.scope),typeof H.popup_id=="string"&&(H.popup_id=RL(H.popup_id)),H.match&&"exclude_glob"in H.match&&(this._excludePatterns=H.match.exclude_glob??"");let e={...this._config,...H};H.scope||delete e.scope;for(let[r,o]of Object.entries(c1))e[r]===o&&delete e[r];for(let r of Object.keys(e))(e[r]===""||e[r]===void 0)&&delete e[r];e.width!=="custom"&&delete e.custom_width,e.height!=="custom"&&(delete e.min_height,delete e.max_height);let t=E9(e.match);t?e.match=t:delete e.match,e.replace_more_info||delete e.match,!e.entity&&!e.match&&delete e.show_header_actions;for(let r of["header","footer"]){let o=BL(e[r]);o?e[r]=o:delete e[r]}if(JSON.stringify(e)===JSON.stringify(this._config)){this.requestUpdate();return}this._emit(e)}get _inLibrary(){return E2(window.location.pathname)}async _addToLibrary(){let C=this.hass;this._libraryError=void 0,this._addingToLibrary=!0;try{let H=structuredClone(this._config);delete H.scope,await BC(C,Y1(H),l(C,"editor.library_dashboard")),this._addedToLibrary=H.popup_id}catch(H){let{message:e}=H??{};this._libraryError=e==="strategy"?l(C,"editor.library_generated"):l(C,"editor.library_error",{error:e??String(H)})}finally{this._addingToLibrary=!1}}_testPopup(){if(!this._config)return;let C;try{C=j1(Y1(this._config))}catch{return}C=b1(C,L2(C,this.hass,this._sample)),O(this,"show-dialog",{dialogTag:d1,dialogImport:()=>Promise.resolve(),dialogParams:{config:C},addHistory:!0})}render(){return!this.hass||!this._config?d:this._ready?this._sub?.kind==="add"?this._renderAdd():this._sub?.kind==="edit"&&this._cards(this._sub.zone)[this._sub.index]?this._renderEdit(this._sub.zone,this._sub.index):this._renderMain():M`<ha-spinner size="small"></ha-spinner>`}_renderMain(){let C=this.hass,H=this._config,e=this._inLibrary,t={...c1,...H,...e||this._wantsLibrary?{scope:"library"}:{},...H.match||this._excludePatterns!==void 0?{match:P9(H.match??{},this._excludePatterns)}:{},header:{...Z7,...H.header},footer:{...Z7,...H.footer}},[r,...o]=FC(C,t,e),i=n=>M`
+    `]);customElements.get(x1)||customElements.define(x1,Y);var hH={climate:{hvac_mode:0,preset_mode:16,fan_mode:8,swing_mode:32,swing_horizontal_mode:512},humidifier:{[H1]:0,mode:1},water_heater:{operation_mode:2,away_mode:4},fan:{preset_mode:8,direction:4,oscillating:2},light:{effect:4},vacuum:{fan_speed:32,[d1]:L1.CLEAN_AREA}},j2=[...new Set(Object.values(hH).flatMap(e=>Object.keys(e)))],Lt={"climate-hvac-modes":"hvac_mode","climate-preset-modes":"preset_mode","climate-fan-modes":"fan_mode","climate-swing-modes":"swing_mode","climate-swing-horizontal-modes":"swing_horizontal_mode","fan-preset-modes":"preset_mode","fan-direction":"direction","fan-oscillate":"oscillating","humidifier-toggle":H1,"humidifier-modes":"mode","water-heater-operation-modes":"operation_mode"},tt=["thermostat","humidifier","light","media-control","alarm-panel","weather-forecast","picture-entity"],rt="custom:more-info-wled-state-card",ot=["history-graph","statistics-graph","sensor"],C5=e=>e.kind==="chip"?`chip:${e.attribute}`:e.kind==="member"?`member:${e.entity}`:e.kind,f2=(e,V)=>V===e.entity||!!e.isThis&&V===G,xH=(e,V)=>n1(V,e.entity)||!!e.isThis&&n1(V,G),V5=(e,V)=>V.entities.flatMap(C=>e.states[C]?[e.states[C]]:[]),m3=e=>e?Object.entries(hH[u(e.entity_id)]??{}).filter(([V,C])=>(!C||F(e,C))&&(V===H1||Y1(e,V))).map(([V])=>V):[],ZH=e=>{if(!r0(e))return"state_row";let V=u(e.entity_id);return V==="script"?"script":V==="automation"?"more_info":J1(e)?void 0:"more_info"},e5=(e,V)=>{let C=V5(e,V),H=new Set(C.map(ZH)),L=H.size===1?[...H][0]:void 0,t=C.some(({entity_id:r})=>u(r)==="media_player"&&H2(e,r,{}));return{type:`custom:${e1}`,entity:V.entity,...L?{control:L}:{},...C.some(q1)?{show_clean_areas:!1}:{},...t?{remote:"none"}:{}}},SH=e=>m1(ZH(e),e)==="more_info",fH=(e,V)=>{let{attributes:C}=V,H=C.group_entities??C.entity_id;return Array.isArray(H)?H.filter(L=>e.states[L]&&!e.entities[L]?.hidden):[]},g2=(e,V)=>{let C=V5(e,V);if(!C.length)return[];let H=new Set(C.flatMap(m3)),[L]=C,t=V.entity!==G&&!SH(L)?fH(e,L):[],r=C.every(i=>!r0(i)),o=i=>r&&C.every(({entity_id:a})=>i(e,a));return[{kind:"state"},...j2.filter(i=>H.has(i)).map(i=>({kind:"chip",attribute:i})),...o(z3)?[{kind:"history"}]:[],...o(W3)?[{kind:"logbook"}]:[],...t.map(i=>({kind:"member",entity:i}))]},c3=(e,V,C)=>{switch(C.kind){case"state":return l(e,"native.state");case"chip":{let H=V5(e,V).find(L=>m3(L).includes(C.attribute));return H?W5(e,H,C.attribute):C.attribute}case"member":{let H=e.states[C.entity];return H?$(H):C.entity}default:return e.localize(`ui.dialogs.more_info_control.${C.kind}`)}},_2=e=>e.type===`custom:${e1}`,X2=e=>e.type===`custom:${C1}`&&Array.isArray(e.controls),gH=(e,V,C)=>_2(e)&&f2(C,e.entity)&&e.control==="more_info"&&g2(V,C).some(({kind:H})=>H==="chip"||H==="member")&&V5(V,C).some(H=>!SH(H)),_H=(e,V,C)=>q(J(e)).some(H=>gH(H,V,C)),J2=(e,V,C,H)=>{if(C.kind==="member")return!Array.isArray(e.cards)&&!e.card&&n1(e,C.entity);if(_2(e)){if(!f2(V,e.entity))return!1;let L=m1(e.control,V5(H,V)[0]);return D1(L)?C.kind===(L==="state_row"?"state":L):L==="more_info"?C.kind!=="history"&&C.kind!=="logbook":C.kind==="chip"?C.attribute===d1&&e.show_clean_areas!==!1&&(L==="vacuum_status"||V.entity===G):C.kind==="state"}return X2(e)?C.kind==="chip"&&e.controls.some(L=>f2(V,L?.entity)&&(L.attribute===C.attribute||!L.attribute&&C.attribute===H1)):C.kind==="history"?ot.includes(e.type)&&xH(V,e):C.kind==="logbook"?e.type==="logbook"&&xH(V,e):f2(V,e.entity)?e.type===rt?C.kind==="state"||C.attribute==="effect":C.kind==="state"?tt.includes(e.type):Array.isArray(e.features)&&e.features.some(L=>Lt[L?.type??""]===C.attribute):!1},t2=(e,V,C)=>{let H=q(J(e));return g2(V,C).filter(L=>!H.some(t=>J2(t,C,L,V)))},yH=e=>{let V=new Set(q(J(e)).filter(_2).map(C=>C.entity).filter(C=>typeof C=="string"));return V.size===1?[...V][0]:void 0},it=e=>j2.indexOf(e.attribute??H1),H5=(e,V,C)=>{let{entity:H}=V,L=[...e],t=[...C].sort((r,o)=>j2.indexOf(r)-j2.indexOf(o));for(let r of t){let o=j2.indexOf(r),i=-1,a=-1;L.forEach((d,A)=>{if(!f2(V,d?.entity))return;let p=it(d);p<0||(p<o?i=A:a<0&&(a=A))}),L.splice(i>=0?i+1:Math.max(a,0),0,{entity:H,attribute:r})}return L},Mt=(e,V,C)=>{let H=C.map(r=>{let o=e.entities[r],i=o?.device_id?e.devices[o.device_id]:void 0;return{name:e.formatEntityName?.(e.states[r],{type:"entity"}),device:o?.device_id??void 0,area:o?.area_id||i?.area_id||void 0}}),L=r=>new Set(H.map(o=>o[r])).size===1,t=[...L("device")?[]:[{type:"device"}],...!L("name")||L("device")?[{type:"entity"}]:[]];return V.map(r=>{let o=e.states[r],i=u(r),a=i==="cover"&&F(o,r1.SET_POSITION)?"cover-position":i==="light"&&z2(o)?"light-brightness":void 0;return{type:"tile",entity:r,name:t,state_content:L("area")?"state":["state","area_name"],...a?{features_position:"inline",features:[{type:a}]}:{},grid_options:{columns:12}}})},p3=(e,V,C)=>e.map(H=>{if(H===V)return C;if(!H||typeof H!="object")return H;let L=H;if(Array.isArray(H.cards)){let t=p3(H.cards,V,C);t.some((r,o)=>r!==H.cards[o])&&(L={...L,cards:t})}if(H.card&&typeof H.card=="object"){let[t]=p3([H.card],V,C);t!==H.card&&(L={...L,card:t})}return L}),v3=(e,V,C,H)=>{let{entity:L}=C,t=e,r=y1(e).map(({id:Z})=>Z).sort((Z,x)=>+(x==="main")-+(Z==="main")),o=(Z,x)=>{for(let T of r){let P=h1(t,T);if(q(P).includes(Z)){t=b1(t,T,p3(P,Z,x));return}}},i=(Z,x)=>{for(let T of r){let P=h1(t,T),N=P.findLastIndex(R=>q([R]).some(Z));if(!(N<0))return t=b1(t,T,P.toSpliced(N+1,0,...x)),!0}return!1},a=Z=>J2(Z,C,{kind:"state"},V),d=Z=>J2(Z,C,{kind:"history"},V)||J2(Z,C,{kind:"logbook"},V),A=Z=>X2(Z)&&Z.controls.some(x=>f2(C,x?.entity));if(H.some(({kind:Z})=>Z==="state")){let Z=e5(V,C);t=b1(t,"main",[Z,...h1(t,"main")])}let p=H.flatMap(Z=>Z.kind==="chip"?[Z.attribute]:[]);if(p.length){let Z=q(J(t)),x=h1(t,"main"),T=x[x.findIndex(a)+1],P=Z.find(A)??(x.some(a)&&T&&X2(T)&&(T.appearance??"plain")==="plain"?T:void 0);if(P&&X2(P))o(P,{...P,controls:H5(P.controls,C,p)});else{let N={type:`custom:${C1}`,controls:H5([],C,p)};i(a,[N])||(t=b1(t,"main",[N,...h1(t,"main")]))}if(p.includes(d1)){let N=q(J(t)).find(R=>_2(R)&&a(R));N&&N.show_clean_areas!==!1&&o(N,{...N,show_clean_areas:!1})}}let h=H.flatMap(Z=>Z.kind==="member"?[Z.entity]:[]),f=(Z,x)=>{i(Z,x)||(t=b1(t,"main",[...h1(t,"main"),...x]))};for(let Z of["history","logbook"])H.some(x=>x.kind===Z)&&f(x=>a(x)||Z==="logbook"&&d(x),[{type:`custom:${e1}`,entity:L,control:Z}]);if(h.length){let Z=fH(V,V.states[C.entities[0]]);f(x=>a(x)||A(x)||d(x)||x.type==="tile"&&Z.includes(x.entity),Mt(V,h,Z))}return t},bH=(e,V,C)=>{let H=e,L=q(J(e)).find(r=>gH(r,V,C));if(!L)return e;let t={...L};delete t.control;for(let{id:r}of y1(e)){let o=h1(H,r);q(o).includes(L)&&(H=b1(H,r,p3(o,L,{...t,...e5(V,C)})))}return v3(H,V,C,t2(H,V,C))},OH=(e,V)=>v3({cards:[]},e,V,g2(e,V)).cards??[],k7="block",T7=(e,V,C,H)=>{let L=q(J(e));if(!L.length){let i=g2(V,C);return i.length?{kind:"start",parts:i,hidden:!1}:void 0}if(_H(e,V,C))return{kind:"block",parts:[],hidden:H.has(k7)};let t=t2(e,V,C);if(!t.length)return;let o=L.some(i=>_2(i)&&J2(i,C,{kind:"state"},V))?t.filter(i=>i.kind==="chip"&&!H.has(C5(i))):[];return o.length?{kind:"missing",parts:o,hidden:!1}:{kind:"missing",parts:t,hidden:!0}},wH=(e,V,C,H)=>{if(_H(e,C,H))return{removed:[],added:[]};let L=new Set(t2(e,C,H).map(C5)),t=new Set(t2(V,C,H).map(C5));return{removed:[...t].filter(r=>!L.has(r)),added:[...L].filter(r=>!t.has(r))}},kH=(e,V,C,H)=>{let L=t2(V,C,H);if(_2(e))return L.some(({kind:r})=>r==="state")?e5(C,H):{...e,entity:H.entity};let t=L.flatMap(r=>r.kind==="chip"?[r.attribute]:[]);return X2(e)&&t.length?{...e,controls:H5([],H,t)}:e};var P7=e=>({entity:e,entities:[e]}),at=(e,V)=>{let C=e;for(let H=2;V(C);H+=1)C=`${e}_${H}`;return C},TH=(e,V,C)=>{let H=e.states[V];if(!H)return null;let L=D2($(H))||D2(V.split(".")[1]),t={type:`custom:${K1}`,popup_id:at(L||"popup",C),entity:V,replace_more_info:!0,cards:OH(e,P7(V))};return{label:l(e,"native.suggestion"),config:t}},PH=(e,V)=>{let C=e.states[V],H=C&&J1(C);return H&&H!=="more_info"?{config:e5(e,P7(V))}:null},EH=(e,V)=>{let C=m3(e.states[V]);return C.length?{config:{type:`custom:${C1}`,controls:H5([],P7(V),C)}}:null};var L5=(e=document)=>e?.querySelector("home-assistant")??void 0,nt=e=>e?.shadowRoot?.querySelector("home-assistant-main")?.shadowRoot?.querySelector("partial-panel-resolver")?.lastElementChild??void 0,E7=(e=L5())=>{let V=nt(e);if(V?.localName!=="ha-panel-lovelace")return;let C=V.lovelace?.config,H=V.lovelace?.urlPath??V.panel?.url_path;return C&&H?{urlPath:H,config:C}:void 0},dt=["lovelace","home","light","climate","security","energy","maintenance"],RH=e=>{let V=e?.hass;return V?.panels?.[V.panelUrl??""]?.component_name},BH=(e=L5())=>RH(e)==="lovelace",$H=(e=L5())=>{let V=RH(e);return V!==void 0&&dt.includes(V)},u3=(e,V)=>{let C=e?.panels?.[V];return C?.component_name==="lovelace"&&C.config?.mode==="storage"},x3=(e,V)=>e?.panels?.[V],FH=(e,V)=>e.sendMessagePromise({type:"lovelace/config",url_path:V,force:!1}),DH=(e,V,C)=>e.subscribeEvents(H=>{H.data.url_path===V&&C()},"lovelace_updated"),NH=async(e,V,C,H)=>{await e.callWS({type:"lovelace/dashboards/create",url_path:V,title:C,icon:H,mode:"storage",show_in_sidebar:!1,require_admin:!1})},IH=async(e,V,C)=>{await e.callWS({type:"lovelace/config/save",url_path:V,config:C})},zH=async(e,V)=>{try{return await e.callWS({type:"lovelace/config",url_path:V,force:!1})}catch(C){if(C?.code==="config_not_found")return;throw C}};var M1="more-info-popups",t5=e=>e.split("/")[1]===M1,WH=e=>Array.isArray(e)?e:[],R7=e=>{let V=[],C=(H,L,t)=>{if(Array.isArray(H)){H.forEach(i=>C(i,L,t));return}if(!H||typeof H!="object")return;let r=H,o=[...t,...WH(r.visibility),...r.type==="conditional"?WH(r.conditions):[]];if(r.type===`custom:${K1}`){V.push({config:r,viewPath:L,visibility:o});return}Object.values(r).forEach(i=>{i&&typeof i=="object"&&C(i,L,o)})};return Array.isArray(e?.views)&&e.views.forEach((H,L)=>C(H,H?.path||String(L),[])),V},st=(e,V,C)=>{if(e?.strategy)throw new Error("strategy");let[H,...L]=e?.views??[];if(!H)return{...e,views:[{title:C,type:"sections",sections:[{type:"grid",cards:[V]}]}]};if(H.strategy)throw new Error("strategy");let t;if(H.type==="sections"){let r=H.sections?.length?[...H.sections]:[{type:"grid",cards:[]}],o=r[r.length-1];r[r.length-1]={...o,cards:[...o.cards??[],V]},t={...H,sections:r}}else{let r=H.cards??[];t={...H,cards:[...r,V]}}return{...e,views:[t,...L]}},UH=async(e,V,C)=>{x3(e,M1)||await NH(e,M1,C,"mdi:dock-window");let H=await zH(e,M1);await IH(e,M1,st(H,V,C))},h3=class{constructor(V,C){this._container=V;this._level=C}_container;_level;_cards=new Map;get cards(){return[...this._cards.values()]}update(V,C,H){let L=new Map;V.forEach(({config:t,viewPath:r,visibility:o})=>{let i=JSON.stringify([C,r,o,t]),a=i;for(let A=1;L.has(a);A+=1)a=`${i}#${A}`;let d=this._cards.get(a)??this._create(t);d&&(d.popupOrigin??={level:this._level,urlPath:C,viewPath:r,visibility:o},d.isConnected||(d.hass=H,this._container.append(d)),L.set(a,d))}),this._cards.forEach((t,r)=>{L.has(r)||t.remove()}),this._cards=L}_create(V){let C=document.createElement($2);try{return C.setConfig(V),C}catch(H){console.warn(`[more-info-popup-card] Popup "${V.popup_id}" ignored:`,H);return}}},At=3e3,lt=[0,300,800,1500,3e3,6e3],pt=(e,V)=>e.views?.find((C,H)=>V?C.path===V||String(H)===V:H===0),Z3=class{constructor(V=window){this._win=V;this._container=this._win.document.createElement("div"),this._container.hidden=!0,this._container.style.display="none",this._container.setAttribute("data-more-info-popups",""),Object.defineProperty(this._container,"hass",{configurable:!0,set:C=>{for(let H of[...this._dashboard.cards,...this._library.cards])H.hass=C}}),this._dashboard=new h3(this._container,"dashboard"),this._library=new h3(this._container,"library"),this.libraryReady=new Promise(C=>{this._resolveLibrary=()=>{this.libraryLoaded=!0,C()}})}_win;_container;_dashboard;_library;_dashboardConfig;_mounted=!1;_warmUps=[];libraryLoaded=!1;libraryReady;_resolveLibrary;get libraryActive(){return $H(this._root)}viewDefines(V){if(!BH(this._root))return!1;let C=E7(this._root);if(!C)return!0;let[,H,L]=this._win.location.pathname.split("/");if(C.urlPath!==H)return!0;let t=pt(C.config,L);return R7(t&&{views:[t]}).some(({config:r})=>r.popup_id===V)}start(V){setTimeout(this._resolveLibrary,At),V?V.then(({conn:C})=>this._watchLibrary(C)).catch(this._resolveLibrary):this._resolveLibrary(),this._win.addEventListener("location-changed",this._warmUp),this._win.addEventListener("popstate",this._warmUp),this._warmUp()}syncDashboard=()=>{let V=E7(this._root);return V?.config===this._dashboardConfig||(this._dashboardConfig=V?.config,this._update(this._dashboard,V&&V.urlPath!==M1?R7(V.config).filter(({config:C})=>C.scope==="dashboard"):[],V?.urlPath??"")),!!V};get _root(){return L5(this._win.document)}_warmUp=()=>{this._warmUps.forEach(clearTimeout),this._warmUps=lt.map(V=>setTimeout(this.syncDashboard,V))};_update(V,C,H){C.length&&this._mount(),V.update(C,H,this._root?.hass)}_mount(){let V=this._root;this._mounted||!V||(this._mounted=!0,(V.shadowRoot??V).append(this._container),V.provideHass?.(this._container))}async _watchLibrary(V){let C=async()=>{let H;try{H=await FH(V,M1)}catch(L){let{code:t}=L??{};if(t!=="config_not_found")return}this._update(this._library,R7(H),M1),await Promise.all(this._library.cards.map(L=>L.popupReady))};V.addEventListener("ready",C);try{await Promise.all([C(),DH(V,M1,C)])}finally{this._resolveLibrary()}}};var GH="more-info-popup-card:ignored-parts",KH=()=>{try{let e=JSON.parse(localStorage.getItem(GH)??"{}");return e&&typeof e=="object"?e:{}}catch{return{}}},B7=(e,V)=>`${e}|${V.entity}`,QH=(e,V)=>{let C=KH()[B7(e,V)];return new Set(Array.isArray(C)?C:[])},S3=(e,V,C)=>{let H=KH(),L=[...new Set(C)];L.length?H[B7(e,V)]=L:delete H[B7(e,V)];try{localStorage.setItem(GH,JSON.stringify(H))}catch{}};var T1=(e,V,C)=>C.map(H=>({value:H,label:l(e,`editor.${V}.${H}`)})),qH=e=>e.sort((V,C)=>V.label.localeCompare(C.label)),mt=e=>qH([...new Set(Object.values(e.entities??{}).map(V=>V.platform).filter(V=>!!V))].map(V=>({value:V,label:e.localize(`component.${V}.title`)||V}))),ct=e=>qH([...new Set(Object.keys(e.states).map(V=>V.split(".")[0]))].map(V=>({value:V,label:e.localize(`component.${V}.title`)||V}))),vt=(e,V)=>({name:"match",type:"expandable",expanded:!0,iconPath:I4,title:l(e,"editor.match"),schema:[{name:"",type:"grid",schema:[{name:"integration",selector:{select:{mode:"dropdown",custom_value:!0,options:mt(e)}}},{name:"domain",selector:{select:{mode:"dropdown",custom_value:!0,options:ct(e)}}}]},{name:"area",selector:{area:{multiple:!0}}},{name:"label",selector:{label:{multiple:!0}}},{name:"entity_glob",selector:{text:{}}},{name:"entities",selector:{entity:{multiple:!0}}},{name:"exclude",selector:{entity:{multiple:!0}}},...V?.exclude_glob!==void 0?[{name:"exclude_glob",selector:{text:{}}}]:[]]}),YH=(e,V,C=!1)=>[{name:"general",type:"expandable",flatten:!0,expanded:!0,iconPath:s5,title:l(e,"editor.section.general"),schema:[{name:"popup_id",required:!0,selector:{text:{prefix:"#"}}},{name:"entity",selector:{entity:{}}},{name:"",type:"grid",schema:[{name:"name",selector:{text:{}}},{name:"icon",selector:{icon:{}},context:{icon_entity:"entity"}}]},{name:"scope",disabled:C,selector:{select:{mode:"dropdown",options:T1(e,"scope",["view","dashboard","library"])}}}]},{name:"appearance",type:"expandable",flatten:!0,iconPath:H9,title:l(e,"editor.section.appearance"),schema:[{name:"mode",selector:{select:{mode:"dropdown",options:T1(e,"mode",["auto","dialog","bottom_sheet","top_sheet"])}}},{name:"breadcrumb",selector:{select:{mode:"dropdown",custom_value:!0,options:T1(e,"breadcrumb",["auto","none"])}}},{name:"",type:"grid",schema:[{name:"width",selector:{select:{mode:"dropdown",options:T1(e,"width",["small","medium","large","full","custom"])}}},...V.width==="custom"?[{name:"custom_width",selector:{text:{}}}]:[]]},{name:"",type:"grid",schema:[{name:"height",selector:{select:{mode:"dropdown",options:T1(e,"height",["native","auto","custom"])}}}]},...V.height==="custom"?[{name:"",type:"grid",schema:[{name:"min_height",selector:{text:{}}},{name:"max_height",selector:{text:{}}}]}]:[],{name:"column_span",selector:{number:{min:1,max:4,step:1,mode:"slider",slider_ticks:!0}}},{name:"layout",selector:{select:{mode:"list",options:T1(e,"layout",["single","zones"])}}},...V.layout==="zones"?[]:[jH(e)],{name:"card_borders",selector:{boolean:{}}},...V.entity||V.match?[{name:"show_header_actions",selector:{boolean:{}}}]:[]]},...V.layout==="zones"?[ut(e)]:[],{name:"behavior",type:"expandable",flatten:!0,iconPath:n5,title:l(e,"editor.section.behavior"),schema:[{name:"replace_more_info",selector:{boolean:{}}},...V.replace_more_info?[vt(e,V.match)]:[],{name:"nested_more_info",selector:{select:{mode:"list",options:T1(e,"nested_more_info",["inline","native","dialog"])}}},{name:"dismissable",selector:{boolean:{}}},{name:"auto_close",selector:{number:{min:0,max:3600,step:5,mode:"box",unit_of_measurement:"s"}}},{name:"keep_alive",selector:{boolean:{}}}]}],jH=(e,V=!1)=>({name:"",type:"grid",schema:[{name:"vertical_align",selector:{select:{mode:"dropdown",options:T1(e,"vertical_align",["top","center","bottom"])}}},{name:"horizontal_align",selector:{select:{mode:"dropdown",options:T1(e,"horizontal_align",["left","center","right"])}}},...V?[{name:"min_height",selector:{text:{}}}]:[]]}),ut=e=>{let V=C=>({name:C==="main"?"main_zone":C,type:"expandable",flatten:C==="main",title:`${l(e,`editor.zone.${C}`)} \xB7 ${l(e,`editor.zone.${C}_hint`)}`,schema:[jH(e,C!=="main")]});return{name:"zones",type:"expandable",flatten:!0,expanded:!0,iconPath:m9,title:l(e,"editor.section.zones"),schema:[V("header"),V("main"),V("footer")]}},xt={entity:"editor.entity_helper",breadcrumb:"editor.breadcrumb_helper",custom_width:"editor.length_helper",min_height:"editor.length_helper",max_height:"editor.length_helper",column_span:"editor.column_span_helper",layout:"editor.layout_helper",horizontal_align:"editor.horizontal_align_helper",replace_more_info:"editor.replace_more_info_helper",entity_glob:"editor.entity_glob_helper",entities:"editor.match_entities_helper",exclude_glob:"editor.match_exclude_glob_helper"},ht={popup_id:"editor.popup_id",entity:"editor.entity",name:"editor.name",icon:"editor.icon",scope:"editor.scope",breadcrumb:"editor.breadcrumb",mode:"editor.mode",width:"editor.width",custom_width:"editor.custom_width",height:"editor.height",min_height:"editor.min_height",max_height:"editor.max_height",column_span:"editor.column_span",layout:"editor.layout",vertical_align:"editor.vertical_align",horizontal_align:"editor.horizontal_align",card_borders:"editor.card_borders",show_header_actions:"editor.show_header_actions",replace_more_info:"editor.replace_more_info",integration:"editor.match_integration",domain:"editor.match_domain",entity_glob:"editor.entity_glob",entities:"editor.match_entities",label:"editor.match_label",area:"editor.match_area",exclude:"editor.match_exclude",exclude_glob:"editor.match_exclude_glob",nested_more_info:"editor.nested_more_info",dismissable:"editor.dismissable",auto_close:"editor.auto_close",keep_alive:"editor.keep_alive"},XH=e=>V=>{if(V.title)return V.title;let C=ht[V.name];return C?l(e,C):V.name},JH=(e,V,C=!1)=>H=>{if(H.name==="scope")return l(e,C?"editor.scope_library_helper":"editor.scope_helper");if(H.name==="popup_id")return l(e,"editor.popup_id_helper",{id:V.popup_id||"\u2026"});let L=xt[H.name];return L?l(e,L):void 0};var $7=e=>{let V={views:[{type:"sections",sections:e.sections}]};return{config:V,rawConfig:V,editMode:!0,urlPath:null,mode:"storage",locale:e.locale,enableFullEditMode:()=>{},setEditMode:()=>{},saveConfig:async C=>{let H=C.views?.[0]?.sections??[];e.onSave(e.sections.map((L,t)=>structuredClone(H[t]?.cards??[])))},deleteConfig:async()=>{},showToast:C=>e.onToast(C)}},F7=e=>["views",0,"sections",e],D7=(e,V)=>[...F7(e),"cards",V],N7=e=>{if(!Array.isArray(e))return;let V=e.filter(L=>typeof L!="string");if(V.length!==3)return;let[,C,H]=V;return typeof C=="number"&&typeof H=="number"?{section:C,card:H}:void 0},I7="dashboardCardClipboard",r5=()=>customElements.get("hui-section")?.elementProperties?.has("path")??!1,CV=()=>{if(!(!r5()||!customElements.get("hui-view")))return document.createElement("hui-view")};var W7=e=>{try{sessionStorage.setItem(I7,JSON.stringify(e))}catch{}},HV=()=>{try{let e=sessionStorage.getItem(I7),V=e?JSON.parse(e):void 0;return V?.type?V:void 0}catch{return}},Zt=30,U7=[`custom:${e1}`,`custom:${C1}`],o4={vertical_align:"top",horizontal_align:"left"},St=e=>{if(!e)return;let V={...e};for(let[C,H]of Object.entries(V))(H===""||H===void 0||H===o4[C]||Array.isArray(H)&&!H.length)&&delete V[C];return Object.keys(V).length?V:void 0},ft=e=>e.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9_-]/g,"_").replace(/^[_-]+/,""),VV,eV,LV,tV,rV,oV,iV,MV,aV,nV,dV,sV,AV,lV,pV,mV,_,G7,K7,Q7,q7,Y7,j7,X7,J7,C4,H4,V4,e4,L4,t4,r4,W=class extends(mV=D,pV=[y({attribute:!1})],lV=[y({attribute:!1})],AV=[S()],sV=[S()],dV=[S()],nV=[S()],aV=[S()],MV=[S()],iV=[S()],oV=[S()],rV=[S()],tV=[S()],LV=[S()],eV=[S()],VV=[S()],mV){constructor(){super(...arguments);v(this,G7,n(_,8,this)),n(_,11,this);v(this,K7,n(_,12,this)),n(_,15,this);v(this,Q7,n(_,16,this)),n(_,19,this);v(this,q7,n(_,20,this)),n(_,23,this);v(this,Y7,n(_,24,this,!1)),n(_,27,this);v(this,j7,n(_,28,this,!0)),n(_,31,this);v(this,X7,n(_,32,this,!0)),n(_,35,this);c(this,"_sections",new Map);c(this,"_sectionsKey");c(this,"_lovelace");v(this,J7,n(_,36,this)),n(_,39,this);c(this,"_candidates",[]);c(this,"_matches",[]);v(this,C4,n(_,40,this,!1)),n(_,43,this);c(this,"_sampleKey");v(this,H4,n(_,44,this,!1)),n(_,47,this);v(this,V4,n(_,48,this)),n(_,51,this);v(this,e4,n(_,52,this,!1)),n(_,55,this);v(this,L4,n(_,56,this)),n(_,59,this);v(this,t4,n(_,60,this)),n(_,63,this);c(this,"_actionHandler");c(this,"_undo",[]);v(this,r4,n(_,64,this)),n(_,67,this);c(this,"_noticeTimer");c(this,"_titlesRequested",!1);c(this,"_undoLast",()=>{let C=this._undo[this._undo.length-1];if(this._notice=void 0,!!C){this._undo=this._undo.slice(0,-1),this._setCards(C.cards,!1);for(let[H,L]of C.ignored)S3(this._config.popup_id,H,L)}});c(this,"_toast",C=>{clearTimeout(this._noticeTimer),this._notice={message:C.message,undo:!!C.action&&this._undo.length>0},this._noticeTimer=setTimeout(()=>{this._notice=void 0},C.duration&&C.duration>0?C.duration:6e3)});c(this,"_interceptEdit",{capture:!0,handleEvent:C=>{let H=N7(C.detail?.path),L=H&&this._zoneAt(H.section);!H||!L||(C.stopPropagation(),C.type==="ll-duplicate-card"?this._duplicate(L,H.card):this._openEditor(L,H.card))}});c(this,"_interceptCreate",{capture:!0,handleEvent:C=>{C.stopPropagation();let H=C.currentTarget.dataset.zone;this._sub={kind:"add",zone:H??"main"}}});c(this,"_interceptCardAction",{capture:!0,handleEvent:C=>{if(!r5())return;let H=N7(C.detail?.path),L=H&&this._zoneAt(H.section);if(!H||!L||(C.stopPropagation(),this._runCardAction(C.type,C.detail)))return;let t=this._cards(L)[H.card];switch(C.type){case"ll-delete-card":this._removeCard(L,H.card,"editor.card_deleted");break;case"ll-copy-card":t&&W7(t);break;case"ll-cut-card":t&&W7(t),this._removeCard(L,H.card,"editor.card_cut");break;case"ll-paste-card":{let r=HV();if(!r)break;let o=[...this._cards(L)];o.splice(H.card+1,0,r),this._setCards({[L]:o});break}default:break}}});c(this,"_back",()=>{this._returnToCards()})}setConfig(C){d2(C),this._config=structuredClone(C)}connectedCallback(){super.connectedCallback(),r6().then(()=>{this._ready=!0}),n3(this._sample)}disconnectedCallback(){super.disconnectedCallback(),n3(void 0)}willUpdate(C){this.hass&&!this._titlesRequested&&(this._titlesRequested=!0,this.hass.loadBackendTranslation?.("title")),(C.has("_config")||C.has("hass"))&&this._config&&this.hass&&(this._syncSample(),this._syncSections())}_syncSample(){let C=this.hass,H=this._config;if(this._sampleKey?.config===H&&this._sampleKey.entities===C.entities)return;this._sampleKey={config:H,entities:C.entities};let L=s2(H);this._candidates=H.match?Q0(L,C):[],this._matches=H.match?M3(L,C):[],this._setSample(q0(L,C,this._sample))}_setSample(C){this._sample=C,n3(C)}_sampleChanged(C){C.stopPropagation();let H=C.detail.value;!H||!this._config||(this._setSample(q0(s2(this._config),this.hass,H)),this._syncSections())}_bind(C){return this._sample?p2(C,this._sample):C}_unbind(C){return this._sample?N5(C,this._sample):C}get _zones(){return this._config?y1(this._config):[]}_cards(C){return this._config?h1(this._config,C):[]}_zoneSectionConfig(C){return q3(this._config??{},this._cards(C))}_emit(C){this._config=C,k(this,"config-changed",{config:C})}_snapshot(){return{cards:Object.fromEntries(this._zones.map(C=>[C.id,structuredClone(C.cards)])),ignored:this._nativeTargets().map(C=>[C,this._ignored(C)])}}_setCards(C,H=!0){if(!this._config)return;let L=this._config;for(let[t,r]of Object.entries(C))L=b1(L,t,r);JSON.stringify(L)!==JSON.stringify(this._config)&&(H&&(this._undo=[...this._undo,this._snapshot()].slice(-Zt),this._rememberRemoved(L)),this._emit(L))}_nativeTarget(C){let H=this._config,L=this.hass;if(H.match&&(!C||C===G))return this._matches.length?{entity:G,entities:this._matches}:void 0;let t=C&&C!==G?C:H.entity??yH(H);return t&&L.states[t]?{entity:t,entities:[t],isThis:!H.match&&t===H.entity}:void 0}_nativeTargets(){let C=new Map,H=L=>{let t=this._nativeTarget(L);t&&C.set(t.entity,t)};H();for(let L of q(J(this._config)))this._isOwnCard(L)&&H(this._nativeCardEntity(L));return[...C.values()]}_isOwnCard(C){return U7.includes(C.type)}_nativeCardEntity(C){if(typeof C.entity=="string")return C.entity;if(!Array.isArray(C.controls))return;let H=C.controls.map(t=>t?.entity),L=this._nativeTarget()?.entity;return L&&H.includes(L)?L:H.find(t=>{let r=t?this._nativeTarget(t):void 0;return r&&g2(this.hass,r).length>1})}_ignored(C){return QH(this._config.popup_id,C)}_rememberRemoved(C){let H=this.hass;if(H)for(let L of this._nativeTargets()){let{removed:t,added:r}=wH(this._config,C,H,L);if(!t.length&&!r.length)continue;let o=new Set([...this._ignored(L),...t]);r.forEach(i=>o.delete(i)),S3(C.popup_id,L,o)}}_applyCards(C,H){let L=this._sub,t=L?.kind==="edit"?this._cards(L.zone)[L.index]:void 0;if(this._setCards(Object.fromEntries(y1(C).map(r=>[r.id,r.cards]))),L?.kind==="edit"&&t){let r=this._cards(L.zone).indexOf(t);r>=0&&(this._sub={...L,index:r})}else L&&this._returnToCards();this._showNative=!1,this._toast({message:H,action:{text:l(this.hass,"editor.undo"),action:this._undoLast}})}_addNative(C,H){let L=this.hass;this._applyCards(v3(this._config,L,C,H),l(L,"native.added",{parts:H.map(t=>c3(L,C,t)).join(", ")}))}_splitNative(C){this._applyCards(bH(this._config,this.hass,C),l(this.hass,"native.split_done"))}_ignoreNative(C,H){S3(this._config.popup_id,C,[...this._ignored(C),...H.kind==="block"?[k7]:H.parts.map(C5)]),this._showNative=!1,this.requestUpdate()}_nativeEntityPicked(C){C.stopPropagation(),C.detail.value&&this._emit({...this._config,entity:C.detail.value})}_syncSections(){let C=this._zones,H=C.map(i=>this._zoneSectionConfig(i.id));for(let i of C){this._sections.has(i.id)||this._sections.set(i.id,document.createElement("hui-section"));let a=this._sections.get(i.id);a.hass=this.hass,P5(a,i.horizontal_align)}let L=this._bind(H),t=JSON.stringify([H,L]);if(t===this._sectionsKey)return;this._sectionsKey=t;let r=i=>this._setCards(Object.fromEntries(C.map((a,d)=>[a.id,i[d]??[]]))),o=$7({sections:L,locale:this.hass.locale,onSave:i=>r(this._unbind(i)),onToast:this._toast});this._lovelace=$7({sections:H,locale:this.hass.locale,onSave:r,onToast:this._toast}),C.forEach((i,a)=>{let d=this._sections.get(i.id);d.viewIndex=0,d.index=a,d.path=F7(a),d.preview=!0,d.lovelace=o,d.config=L[a]})}_zoneAt(C){return this._zones[C]?.id}_cardActionHandler(){this._actionHandler??=CV();let C=this._actionHandler;if(!(!C||!this._lovelace))return C.hass=this.hass,C.lovelace=this._lovelace,C.index=0,C}_runCardAction(C,H){let L=this._cardActionHandler();return L?(L.dispatchEvent(new CustomEvent(C,{detail:H})),!0):!1}_removeCard(C,H,L){let t=[...this._cards(C)];t[H]&&(t.splice(H,1),this._setCards({[C]:t}),this._toast({message:l(this.hass,L),action:{text:l(this.hass,"editor.undo"),action:this._undoLast}}))}_sectionIndex(C){return this._zones.findIndex(H=>H.id===C)}_copyNative(C,H){if(r5()){let r=D7(this._sectionIndex(C),H);if(this._runCardAction("ll-copy-card",{path:r}))return;let o=this._cards(C)[H];o&&W7(o);return}let L=this._sections.get(C),t=L?.firstElementChild??L;t&&k(t,"ll-copy-card",{path:[0,L.index??0,H]})}_openEditor(C,H){this._guiMode=!0,this._guiModeAvailable=!0,this._sub={kind:"edit",zone:C,index:H}}_returnToCards(){this._sub=void 0,this.updateComplete.then(()=>this.renderRoot.querySelector(".cards-header")?.scrollIntoView({block:"start"}))}_duplicate(C,H){let L=[...this._cards(C)];L.splice(H+1,0,structuredClone(L[H])),this._setCards({[C]:L}),this._openEditor(C,H+1)}_delete(C,H){let L=[...this._cards(C)];L.splice(H,1),this._setCards({[C]:L}),this._returnToCards(),this._toast({message:l(this.hass,"editor.card_deleted"),action:{text:l(this.hass,"editor.undo"),action:this._undoLast}})}_cut(C,H){this._returnToCards(),!(r5()&&this._runCardAction("ll-cut-card",{path:D7(this._sectionIndex(C),H)}))&&(this._copyNative(C,H),this._removeCard(C,H,"editor.card_cut"))}_cardPicked(C){C.stopPropagation();let H=C.detail.config;if(!H?.type||this._sub?.kind!=="add")return;let L=this._sub.zone,t=JSON.stringify(H)===JSON.stringify(HV()),r=this._nativeTarget(),o=t?H:r&&this._isOwnCard(H)?kH(H,this._config,this.hass,r):this._config?.match&&this._sample?a3(H,this._sample):H,i=[...this._cards(L),o];this._setCards({[L]:i}),this._openEditor(L,i.length-1)}_cardChanged(C){if(C.stopPropagation(),this._sub?.kind!=="edit")return;let{zone:H,index:L}=this._sub,t=[...this._cards(H)],{config:r}=C.detail;t[L]=this._editsSample(r)?this._unbind(r):r,this._guiModeAvailable=C.detail.guiModeAvailable??!0,this._setCards({[H]:t})}_guiModeChanged(C){C.stopPropagation();let{guiMode:H,guiModeAvailable:L}=C.detail,t=this._guiMode&&!H;this._guiMode=H,this._guiModeAvailable=L,t&&this._showSavedYaml(C.currentTarget)}async _showSavedYaml(C){if(this._sub?.kind!=="edit"||!this._sample)return;let H=this._cards(this._sub.zone)[this._sub.index],L=C.shadowRoot?.querySelector("ha-yaml-editor");await L?.updateComplete,H&&L?.setValue?.(H)}_toggleMode(){let C=this.renderRoot.querySelector("hui-card-element-editor");if(!C||this._sub?.kind!=="edit")return;let H=this._cards(this._sub.zone)[this._sub.index];this._guiMode=!C.GUImode,H&&(C.value=this._shownCard(H)),C.toggleMode()}_editsSample(C){return this._guiMode&&!U7.includes(C.type)}_shownCard(C){return this._editsSample(C)?this._bind(C):C}_valueChanged(C){if(C.stopPropagation(),!this._config)return;let H={...C.detail.value};this._wantsLibrary=!this._inLibrary&&H.scope==="library",H.scope==="library"&&(H.scope=this._config.scope),typeof H.popup_id=="string"&&(H.popup_id=ft(H.popup_id)),H.match&&"exclude_glob"in H.match&&(this._excludePatterns=H.match.exclude_glob??"");let L={...this._config,...H};H.scope||delete L.scope;for(let[r,o]of Object.entries(_1))L[r]===o&&delete L[r];for(let r of Object.keys(L))(L[r]===""||L[r]===void 0)&&delete L[r];L.width!=="custom"&&delete L.custom_width,L.height!=="custom"&&(delete L.min_height,delete L.max_height);let t=_6(L.match);t?L.match=t:delete L.match,L.replace_more_info||delete L.match,!L.entity&&!L.match&&delete L.show_header_actions;for(let r of["header","footer"]){let o=St(L[r]);o?L[r]=o:delete L[r]}if(JSON.stringify(L)===JSON.stringify(this._config)){this.requestUpdate();return}this._emit(L)}get _inLibrary(){return t5(window.location.pathname)}async _addToLibrary(){let C=this.hass;this._libraryError=void 0,this._addingToLibrary=!0;try{let H=structuredClone(this._config);delete H.scope,await UH(C,d2(H),l(C,"editor.library_dashboard")),this._addedToLibrary=H.popup_id}catch(H){let{message:L}=H??{};this._libraryError=L==="strategy"?l(C,"editor.library_generated"):l(C,"editor.library_error",{error:L??String(H)})}finally{this._addingToLibrary=!1}}_testPopup(){if(!this._config)return;let C;try{C=s2(d2(this._config))}catch{return}C=$1(C,Z2(C,this.hass,this._sample)),k(this,"show-dialog",{dialogTag:x1,dialogImport:()=>Promise.resolve(),dialogParams:{config:C},addHistory:!0})}render(){return!this.hass||!this._config?s:this._ready?this._sub?.kind==="add"?this._renderAdd():this._sub?.kind==="edit"&&this._cards(this._sub.zone)[this._sub.index]?this._renderEdit(this._sub.zone,this._sub.index):this._renderMain():M`<ha-spinner size="small"></ha-spinner>`}_renderMain(){let C=this.hass,H=this._config,L=this._inLibrary,t={..._1,...H,...L||this._wantsLibrary?{scope:"library"}:{},...H.match||this._excludePatterns!==void 0?{match:g6(H.match??{},this._excludePatterns)}:{},header:{...o4,...H.header},footer:{...o4,...H.footer}},[r,...o]=YH(C,t,L),i=p=>M`
       <ha-form
         .hass=${C}
         .data=${t}
-        .schema=${n}
-        .computeLabel=${DC(C)}
-        .computeHelper=${NC(C,H,e)}
+        .schema=${p}
+        .computeLabel=${XH(C)}
+        .computeHelper=${JH(C,H,L)}
         @value-changed=${this._valueChanged}
       ></ha-form>
-    `;return M`
+    `,a=this._nativeTarget(),d=a&&T7(H,C,a,this._ignored(a)),A=!J(H).length;return M`
       ${i([r])}
-      ${this._wantsLibrary?this._renderLibraryNotice():d}
+      ${this._wantsLibrary?this._renderLibraryNotice():s}
       ${i(o)}
       <div class="cards-header">
         <h3>${l(C,"editor.tab.cards")}</h3>
-        <ha-button appearance="plain" size="small" @click=${this._testPopup}>
-          ${l(C,"editor.test_popup")}
-        </ha-button>
+        <div class="cards-actions">
+          ${d?.hidden&&!this._showNative?M`<ha-button
+                  appearance="plain"
+                  size="small"
+                  @click=${()=>{this._showNative=!0}}
+                >
+                  ${l(C,d.kind==="block"?"native.split":"native.add")}
+                </ha-button>`:s}
+          <ha-button appearance="plain" size="small" @click=${this._testPopup}>
+            ${l(C,"editor.test_popup")}
+          </ha-button>
+        </div>
       </div>
-      ${this._notice?M`
-              <ha-alert alert-type="info" class="notice">
-                ${this._notice.message}
-                ${this._notice.undo?M`<ha-button
-                        slot="action"
-                        appearance="plain"
-                        size="small"
-                        @click=${this._undoLast}
-                      >
-                        ${l(C,"editor.undo")}
-                      </ha-button>`:d}
-              </ha-alert>
-            `:d}
-      ${this._renderSample()}
+      ${this._renderNotice()} ${this._renderSample()}
+      ${a&&d&&(!d.hidden||this._showNative)?this._renderNativeOffer(a,d):s}
+      ${A&&!H.match&&!a?this._renderNativeStart():s}
       ${H.layout==="zones"?M`<div class="zones">
-              ${this._zones.map(n=>this._renderZone(n))}
+              ${this._zones.map(p=>this._renderZone(p))}
             </div>`:M`
-              ${this._cards("main").length?d:M`<p class="empty">${l(C,"editor.empty")}</p>`}
+              ${A&&H.match&&!d?M`<p class="empty">${l(C,"editor.empty")}</p>`:s}
               ${this._renderGrid("main")}
             `}
-    `}_renderLibraryNotice(){let C=this.hass,H=this._config.popup_id,e=$5(C,V1),t=e?.title??l(C,"editor.library_dashboard");if(this._addedToLibrary!==void 0&&this._addedToLibrary===H)return M`<ha-alert class="library" alert-type="success">
+    `}_renderNotice(){return this._notice?M`
+      <ha-alert alert-type="info" class="notice">
+        ${this._notice.message}
+        ${this._notice.undo?M`<ha-button
+                slot="action"
+                appearance="plain"
+                size="small"
+                @click=${this._undoLast}
+              >
+                ${l(this.hass,"editor.undo")}
+              </ha-button>`:s}
+      </ha-alert>
+    `:s}_nativeName(C){let H=this.hass.states[C.entity];return H?$(H):l(this.hass,"native.opened_entity")}_renderNativeStart(){let C=this.hass;return M`
+      <div class="native">
+        <div class="native-title">${l(C,"native.start_title")}</div>
+        <p>${l(C,"native.start_pick")}</p>
+        <ha-selector
+          .hass=${C}
+          .selector=${{entity:{}}}
+          .required=${!1}
+          @value-changed=${this._nativeEntityPicked}
+        ></ha-selector>
+      </div>
+    `}_renderNativeOffer(C,H){let L=this.hass,t=this._nativeName(C);if(H.kind==="start")return M`
+        <div class="native">
+          <div class="native-title">
+            ${l(L,"native.start_title")}
+          </div>
+          <p>${l(L,"native.start_text",{name:t})}</p>
+          <p class="native-list">
+            ${H.parts.map(o=>c3(L,C,o)).join(" \xB7 ")}
+          </p>
+          <div class="native-actions">
+            <ha-button
+              size="small"
+              @click=${()=>this._addNative(C,H.parts)}
+            >
+              ${l(L,"native.add")}
+            </ha-button>
+          </div>
+        </div>
+      `;let r=H.hidden?M`
+          <ha-button
+            appearance="plain"
+            size="small"
+            @click=${()=>{this._showNative=!1}}
+          >
+            ${L.localize("ui.common.close")}
+          </ha-button>
+        `:M`
+          <ha-button
+            appearance="plain"
+            size="small"
+            @click=${()=>this._ignoreNative(C,H)}
+          >
+            ${l(L,"native.ignore")}
+          </ha-button>
+        `;return H.kind==="block"?M`
+        <div class="native">
+          <p>${l(L,"native.block_text")}</p>
+          <div class="native-actions">
+            <ha-button
+              appearance="filled"
+              size="small"
+              @click=${()=>this._splitNative(C)}
+            >
+              ${l(L,"native.split")}
+            </ha-button>
+            ${r}
+          </div>
+        </div>
+      `:M`
+      <div class="native">
+        <p>${l(L,"native.missing_text",{name:t})}</p>
+        ${this._renderNativeParts(C,H.parts)}
+        <div class="native-actions">
+          ${this._renderAddAll(C,H.parts)} ${r}
+        </div>
+      </div>
+    `}_renderAddAll(C,H){return H.length<2?s:M`
+      <ha-button
+        appearance="filled"
+        size="small"
+        @click=${()=>this._addNative(C,H)}
+      >
+        ${l(this.hass,"native.add_all")}
+      </ha-button>
+    `}_renderNativeParts(C,H){return M`
+      <div class="native-parts">
+        ${H.map(L=>M`
+            <ha-button
+              appearance="outlined"
+              variant="neutral"
+              size="small"
+              @click=${()=>this._addNative(C,[L])}
+            >
+              <ha-svg-icon slot="start" .path=${p5}></ha-svg-icon>
+              ${c3(this.hass,C,L)}
+            </ha-button>
+          `)}
+      </div>
+    `}_renderSuggested(){let C=this._nativeTarget();if(!C)return s;let H=t2(this._config,this.hass,C);return H.length?M`
+      <div class="native">
+        <p>
+          ${l(this.hass,"native.suggested",{name:this._nativeName(C)})}
+        </p>
+        ${this._renderNativeParts(C,H)}
+        <div class="native-actions">${this._renderAddAll(C,H)}</div>
+      </div>
+    `:s}_renderCardOffer(C){if(!this._isOwnCard(C)||!this._guiMode)return s;let H=this._nativeCardEntity(C),L=H?this._nativeTarget(H):void 0;if(!L)return s;let t=T7(this._config,this.hass,L,this._ignored(L));return t&&!t.hidden?this._renderNativeOffer(L,t):s}_renderLibraryNotice(){let C=this.hass,H=this._config.popup_id,L=x3(C,M1),t=L?.title??l(C,"editor.library_dashboard");if(this._addedToLibrary!==void 0&&this._addedToLibrary===H)return M`<ha-alert class="library" alert-type="success">
         ${l(C,"editor.library_added",{title:t})}
-      </ha-alert>`;let r=M1().withId(H,"library").some(A=>A.popupRemote),o=!!e&&!F5(C,V1),i=!r&&!o,n=r?l(C,"editor.library_repeated",{title:t,id:H}):l(C,o?"editor.library_yaml":"editor.library_add_text",{title:t,url:`/${V1}`});return M`
+      </ha-alert>`;let r=s1().withId(H,"library").some(d=>d.popupRemote),o=!!L&&!u3(C,M1),i=!r&&!o,a=r?l(C,"editor.library_repeated",{title:t,id:H}):l(C,o?"editor.library_yaml":"editor.library_add_text",{title:t,url:`/${M1}`});return M`
       <ha-alert
         class="library"
         alert-type=${r?"warning":"info"}
         .narrow=${i}
         .title=${l(C,"editor.library_title")}
       >
-        ${n}
+        ${a}
         ${i?M`<ha-button
                 slot="action"
                 appearance="plain"
@@ -2816,14 +2898,14 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
                 @click=${this._addToLibrary}
               >
                 ${l(C,"editor.library_add")}
-              </ha-button>`:d}
+              </ha-button>`:s}
       </ha-alert>
       ${this._libraryError?M`<ha-alert class="library" alert-type="error">
               ${this._libraryError}
-            </ha-alert>`:d}
-    `}_renderSample(){let C=this.hass;if(!this._config?.match)return d;if(!this._sample)return this._matchCount?d:M`<ha-alert alert-type="warning" class="notice">
+            </ha-alert>`:s}
+    `}_renderSample(){let C=this.hass;if(!this._config?.match)return s;if(!this._sample)return this._matches.length?s:M`<ha-alert alert-type="warning" class="notice">
             ${l(C,"editor.no_match")}
-          </ha-alert>`;let H=this._matchCount;return M`
+          </ha-alert>`;let H=this._matches.length;return M`
       <ha-selector
         class="sample"
         .hass=${C}
@@ -2834,13 +2916,13 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         .value=${this._sample}
         @value-changed=${this._sampleChanged}
       ></ha-selector>
-    `}_renderSampleNote(C){let H=this._sample;if(!H||WC.includes(C.type))return d;let e=r=>{let o=this.hass.states[r];return o?N(o):r},t=y1(C,o1);return!t&&v5(C,H)===C?d:M`
+    `}_renderSampleNote(C){let H=this._sample;if(!H||U7.includes(C.type))return s;let L=r=>{let o=this.hass.states[r];return o?$(o):r},t=n1(C,G);return!t&&a3(C,H)===C?s:M`
       <div class="sample-note">
-        <ha-svg-icon .path=${W2}></ha-svg-icon>
+        <ha-svg-icon .path=${A5}></ha-svg-icon>
         <span>
-          ${t?l(this.hass,"editor.sample_note",{name:e(H)}):l(this.hass,"editor.fixed_note",{name:e(C.entity)})}
+          ${t?l(this.hass,"editor.sample_note",{name:L(H)}):l(this.hass,"editor.fixed_note",{name:L(C.entity)})}
         </span>
-        ${t?d:M`<ha-button
+        ${t?s:M`<ha-button
                 appearance="plain"
                 size="small"
                 @click=${this._followEntity}
@@ -2848,11 +2930,11 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
                 ${l(this.hass,"editor.follow_entity")}
               </ha-button>`}
       </div>
-    `}_followEntity(){if(this._sub?.kind!=="edit"||!this._sample)return;let{zone:C,index:H}=this._sub,e=[...this._cards(C)];e[H]=v5(e[H],this._sample),this._setCards({[C]:e})}_renderGrid(C){let H=this._config;return M`
+    `}_followEntity(){if(this._sub?.kind!=="edit"||!this._sample)return;let{zone:C,index:H}=this._sub,L=[...this._cards(C)];L[H]=a3(L[H],this._sample),this._setCards({[C]:L})}_renderGrid(C){let H=this._config;return M`
       <div
-        class=${b({grid:!0,borderless:H.card_borders===!1})}
+        class=${O({grid:!0,borderless:H.card_borders===!1})}
         data-zone=${C}
-        style=${R({"--column-span":String(H.column_span??1)})}
+        style=${I({"--column-span":String(H.column_span??1)})}
         @ll-edit-card=${this._interceptEdit}
         @ll-duplicate-card=${this._interceptEdit}
         @ll-create-card=${this._interceptCreate}
@@ -2875,7 +2957,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         </div>
         ${this._renderGrid(C.id)}
       </section>
-    `}_renderSubHeader(C,H=d){return M`
+    `}_renderSubHeader(C,H=s){return M`
       <div class="sub-header">
         <ha-icon-button-prev
           .label=${l(this.hass,"editor.back")}
@@ -2886,43 +2968,45 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       </div>
     `}_renderAdd(){return M`
       ${this._renderSubHeader(l(this.hass,"editor.add_card"))}
+      ${this._renderSuggested()}
       <hui-card-picker
         .hass=${this.hass}
         .lovelace=${this.lovelace??{views:[]}}
         @config-changed=${this._cardPicked}
       ></hui-card-picker>
-    `}_renderEdit(C,H){let e=this.hass,t=this._cards(C)[H],r=i=>e.localize(`ui.panel.lovelace.editor.edit_card.${i}`),o=M`
+    `}_renderEdit(C,H){let L=this.hass,t=this._cards(C)[H],r=i=>L.localize(`ui.panel.lovelace.editor.edit_card.${i}`),o=M`
       <ha-icon-button
         .label=${r(this._guiMode?"show_code_editor":"show_visual_editor")}
-        .path=${this._guiMode?D2:V4}
+        .path=${this._guiMode?a5:q4}
         .disabled=${!this._guiModeAvailable}
         @click=${this._toggleMode}
       ></ha-icon-button>
       <ha-icon-button
         .label=${r("duplicate")}
-        .path=${I7}
+        .path=${P4}
         @click=${()=>this._duplicate(C,H)}
       ></ha-icon-button>
       <ha-icon-button
         .label=${r("copy")}
-        .path=${D7}
+        .path=${k4}
         @click=${()=>this._copyNative(C,H)}
       ></ha-icon-button>
       <ha-icon-button
         .label=${r("cut")}
-        .path=${N7}
+        .path=${T4}
         @click=${()=>this._cut(C,H)}
       ></ha-icon-button>
       <ha-icon-button
         .label=${r("delete")}
-        .path=${I2}
+        .path=${d5}
         @click=${()=>this._delete(C,H)}
       ></ha-icon-button>
     `;return M`
-      ${this._renderSubHeader(l(e,"editor.edit_card"),o)}
+      ${this._renderSubHeader(l(L,"editor.edit_card"),o)}
+      ${this._renderNotice()} ${this._renderCardOffer(t)}
       ${this._renderSampleNote(t)}
       <hui-card-element-editor
-        .hass=${e}
+        .hass=${L}
         .lovelace=${this.lovelace}
         .value=${this._shownCard(t)}
         .sectionConfig=${this._zoneSectionConfig(C)}
@@ -2930,7 +3014,7 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         @config-changed=${this._cardChanged}
         @GUImode-changed=${this._guiModeChanged}
       ></hui-card-element-editor>
-    `}};f=U(tH),M7=new WeakMap,a7=new WeakMap,n7=new WeakMap,d7=new WeakMap,A7=new WeakMap,s7=new WeakMap,l7=new WeakMap,p7=new WeakMap,m7=new WeakMap,c7=new WeakMap,v7=new WeakMap,u7=new WeakMap,x7=new WeakMap,h7=new WeakMap,p(f,4,"hass",eH,z,M7),p(f,4,"lovelace",LH,z,a7),p(f,4,"_config",VH,z,n7),p(f,4,"_sub",HH,z,d7),p(f,4,"_ready",CH,z,A7),p(f,4,"_guiMode",JC,z,s7),p(f,4,"_guiModeAvailable",XC,z,l7),p(f,4,"_sample",jC,z,p7),p(f,4,"_wantsLibrary",YC,z,m7),p(f,4,"_excludePatterns",qC,z,c7),p(f,4,"_addingToLibrary",QC,z,v7),p(f,4,"_addedToLibrary",KC,z,u7),p(f,4,"_libraryError",GC,z,x7),p(f,4,"_notice",UC,z,h7),D(f,z),m(z,"styles",k`
+    `}};_=Q(mV),G7=new WeakMap,K7=new WeakMap,Q7=new WeakMap,q7=new WeakMap,Y7=new WeakMap,j7=new WeakMap,X7=new WeakMap,J7=new WeakMap,C4=new WeakMap,H4=new WeakMap,V4=new WeakMap,e4=new WeakMap,L4=new WeakMap,t4=new WeakMap,r4=new WeakMap,m(_,4,"hass",pV,W,G7),m(_,4,"lovelace",lV,W,K7),m(_,4,"_config",AV,W,Q7),m(_,4,"_sub",sV,W,q7),m(_,4,"_ready",dV,W,Y7),m(_,4,"_guiMode",nV,W,j7),m(_,4,"_guiModeAvailable",aV,W,X7),m(_,4,"_sample",MV,W,J7),m(_,4,"_showNative",iV,W,C4),m(_,4,"_wantsLibrary",oV,W,H4),m(_,4,"_excludePatterns",rV,W,V4),m(_,4,"_addingToLibrary",tV,W,e4),m(_,4,"_addedToLibrary",LV,W,L4),m(_,4,"_libraryError",eV,W,t4),m(_,4,"_notice",VV,W,r4),U(_,W),c(W,"styles",E`
     :host {
       display: block;
     }
@@ -2944,6 +3028,44 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
       margin: 0;
       font-size: var(--ha-font-size-l);
       font-weight: var(--ha-font-weight-medium);
+    }
+    .cards-header {
+      flex-wrap: wrap;
+      gap: 0 var(--ha-space-2);
+    }
+    .cards-actions {
+      display: flex;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .native {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ha-space-3);
+      margin-bottom: var(--ha-space-4);
+      padding: var(--ha-space-4);
+      border: 1px solid var(--divider-color);
+      border-radius: var(--ha-border-radius-lg);
+    }
+    .native p {
+      margin: 0;
+      color: var(--secondary-text-color);
+    }
+    .native-title {
+      font-size: var(--ha-font-size-l);
+      font-weight: var(--ha-font-weight-medium);
+    }
+    .native .native-list {
+      color: var(--primary-text-color);
+    }
+    .native-parts,
+    .native-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ha-space-2);
+    }
+    .native-actions:empty {
+      display: none;
     }
     .notice {
       display: block;
@@ -3051,23 +3173,248 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
     .sub-actions {
       display: flex;
     }
-  `);customElements.get(x2)||customElements.define(x2,z);var rH,oH,iH,MH,aH,L1,S7,f7,g7,_7,f1=class extends(aH=E,MH=[_({attribute:!1})],iH=[_({attribute:!1})],oH=[h()],rH=[h()],aH){constructor(){super(...arguments);c(this,S7,a(L1,8,this)),a(L1,11,this);c(this,f7,a(L1,12,this)),a(L1,15,this);c(this,g7,a(L1,16,this)),a(L1,19,this);c(this,_7,a(L1,20,this,"hidden")),a(L1,23,this);m(this,"popupOrigin");m(this,"_visibility");m(this,"connectedWhileHidden",!0);m(this,"_preview",!1);m(this,"_previewZones");m(this,"_unsubSample");m(this,"_preloaded")}static async getConfigElement(){return document.createElement(x2)}static getStubConfig(C,H){let e=H.find(i=>i.startsWith("light."))??H[0],t=e?C.states[e]:void 0,r=t?Q4(N(t)):"",o=Math.random().toString(36).slice(2,6);return{type:`custom:${v2}`,popup_id:r?`${r}_${o}`:`popup_${o}`,cards:[]}}get preview(){return this._preview}set preview(C){this._preview=!!C,this._syncSurface(),this._syncVisibility()}get popupConfig(){return this._config}get popupLevel(){return this.popupOrigin?this.popupOrigin.level:E2(window.location.pathname)?"library":this._config?.scope??"view"}get popupRemote(){return!!this.popupOrigin}get popupEnabled(){return this._visibility?this._visibility.known&&this._visibility.watcher.visible:!0}get popupReady(){return this._visibility?.watcher.ready}get popupEditPath(){let[,C,H]=this.popupOrigin?["",this.popupOrigin.urlPath,this.popupOrigin.viewPath]:window.location.pathname.split("/");if(!(!C||!F5(this.hass,C)))return`/${C}/${H||"0"}?edit=1`}setConfig(C){this._config=j1(Y1(C)),this._syncSurface(),this._syncVisibility(),this.isConnected&&this.popupRemote&&M1().changed()}popupsChanged(){this._surface==="placeholder"&&this.requestUpdate()}_syncVisibility(){if(!this.isConnected)return;let C=this.popupLevel==="view"||this._preview?[]:this.popupOrigin?.visibility??this._config?.visibility??[],H=JSON.stringify(C);if(this._visibility?.key===H||(this._visibility?.watcher.stop(),this._visibility=void 0,!C.length))return;let e=new H2(C,this,()=>{});e.hass=this.hass;let t={key:H,watcher:e,known:!1};this._visibility=t,e.ready.then(()=>{t.known=!0,this._visibility===t&&M1().checkLocation()})}getCardSize(){return this._surface==="hidden"?0:this._surface==="preview"?6:1}getGridOptions(){return this._computeSurface()==="preview"?{columns:"full",rows:"auto"}:{columns:6,rows:1,min_columns:3,max_rows:1}}openPopup(C){if(!this._config)return;let H=b1(this._config,C?.entity);n9().then(async e=>{if(e.includes("ha-adaptive-dialog")||e.includes("hui-section")){O(this,"hass-notification",{message:l(this.hass,"card.missing_elements")});return}await E5(H,this.hass,P5),O(this,"show-dialog",{dialogTag:d1,dialogImport:()=>Promise.resolve(),dialogParams:{config:H,view:C?.view,editPath:this.popupEditPath},addHistory:!0})})}connectedCallback(){super.connectedCallback(),this._syncVisibility(),M1().register(this),this._unsubSample=Q9(()=>{this._surface==="preview"&&this.requestUpdate()}),this._syncSurface()}disconnectedCallback(){super.disconnectedCallback(),M1().unregister(this),this._unsubSample?.(),this._visibility?.watcher.stop(),this._visibility=void 0}_computeSurface(){return this._preview?this.closest("hui-card-edit-mode, hui-card-options")?"placeholder":"preview":!this.popupOrigin&&E2(window.location.pathname)?"placeholder":"hidden"}_syncSurface(){let C=this._computeSurface(),H=this._surface;C!==H&&(this._surface=C),this.isConnected&&C==="placeholder"&&H==="preview"&&O(this,"card-updated");let e=C==="hidden";this.hasAttribute("hidden")!==e&&(this.toggleAttribute("hidden",e),this.isConnected&&O(this,"card-visibility-changed",{value:!e}))}willUpdate(C){C.has("hass")&&(this._previewZones&&(this._previewZones.hass=this.hass),this._visibility&&(this._visibility.watcher.hass=this.hass)),(C.has("hass")||C.has("_config"))&&this._schedulePreload()}_schedulePreload(){let C=this._config;if(!C||!this.hass||this._preloaded===C)return;this._preloaded=C;let H=()=>{let e=this.hass;!e||this._config!==C||R0(b1(C,L2(C,e)),e)};"requestIdleCallback"in window?window.requestIdleCallback(H,{timeout:5e3}):setTimeout(H,1e3)}render(){return!this._config||!this.hass||this._surface==="hidden"?d:A9(this.hass.config.version)?this._surface==="placeholder"?this._renderPlaceholder(this._config):this._renderPreview(this._config):M`<ha-alert alert-type="warning">
-        ${l(this.hass,"card.unsupported_version",{version:h2.join(".")})}
-      </ha-alert>`}_openFromPlaceholder(){!this._config||!this.hass||this.openPopup({entity:L2(this._config,this.hass)})}_placeholderNote(C){let H=A=>`${A} \xB7 #${C.popup_id}`,e=this.hass,t=this.popupLevel,r=M1().withId(C.popup_id,"library").filter(A=>A.popupRemote);if(t==="library"&&r.length>1)return{icon:B7,text:H(l(e,"card.duplicate_id")),warning:!0};if(t!=="library"&&r.length)return{icon:X7,text:H(l(e,"card.overrides_library"))};let o=t==="library"?void 0:K7;if(t==="dashboard")return{icon:o,text:H(l(e,"card.scope_dashboard"))};let i=o5(C).length,n=i===1?l(e,"card.cards_count_one"):l(e,"card.cards_count",{count:i});return{icon:o,text:`#${C.popup_id} \xB7 ${n}`}}_renderPlaceholder(C){let H=this.hass,e=C.entity?H.states[C.entity]:void 0,t=C.name??(e?N(e):C.popup_id),r=this._placeholderNote(C),o=!this._preview;return M`
+  `);customElements.get(F2)||customElements.define(F2,W);var cV,vV,uV,xV,hV,ZV,SV,K,i4,M4,a4,n4,d4,s4,v1=class extends(SV=D,ZV=[y({attribute:!1})],hV=[S()],xV=[S()],uV=[y({attribute:!1})],vV=[S()],cV=[S()],SV){constructor(){super(...arguments);v(this,i4,n(K,8,this)),n(K,11,this);v(this,M4,n(K,12,this)),n(K,15,this);v(this,a4,n(K,16,this,!1)),n(K,19,this);v(this,n4,n(K,20,this,!1)),n(K,23,this);v(this,d4,n(K,24,this,new Set)),n(K,27,this);c(this,"_watchers",new Map);c(this,"_probes");v(this,s4,n(K,28,this,{})),n(K,31,this);c(this,"_timers",{});c(this,"_chipCount")}static getConfigElement(){return document.createElement(s3)}static getStubConfig(C,H){let L=H.find(i=>i.startsWith("light.")&&C.states[i]?.attributes.effect_list),t=H.find(i=>c2.includes(u(i))),r=H.find(i=>i.startsWith("switch.")),o=[];return L&&o.push({entity:L,attribute:"effect"}),t&&o.push({entity:t}),r&&o.push({entity:r}),!o.length&&H[0]&&o.push({entity:H[0]}),{type:`custom:${C1}`,controls:o}}setConfig(C){if(!Array.isArray(C?.controls))throw new Error('"controls" must be a list');C.controls.forEach((H,L)=>{if(!H||typeof H!="object")throw new Error(`Control ${L+1} is invalid`);let t=c1(H);if(t!=="action"&&t!=="button"&&!H.entity)throw new Error(`Control ${L+1} needs an "entity"`);if(H.attribute&&H.attribute!==H1&&H.attribute!==d1&&!m2[H.attribute]&&!H.options)throw new Error(`Control ${L+1}: unknown attribute "${H.attribute}"; add "options" and "perform_action"`)}),this._config=C,this._syncWatchers(),this._load()}_syncWatchers(){let C=new Map;this._config?.controls.forEach((H,L)=>{Array.isArray(H.visibility)&&H.visibility.length&&C.set(L,H.visibility)});for(let[H,{key:L,watcher:t}]of this._watchers){let r=C.get(H);(!r||JSON.stringify(r)!==L)&&(t.stop(),this._watchers.delete(H))}this._probes||(this._probes=document.createElement("div"),this._probes.hidden=!0);for(let[H,L]of C){if(this._watchers.has(H))continue;let t=new h2(L,this._probes,()=>this._updateHidden());t.hass=this.hass,this._watchers.set(H,{key:JSON.stringify(L),watcher:t})}this._updateHidden()}_updateHidden(){let C=new Set;for(let[L,{watcher:t}]of this._watchers)t.visible||C.add(L);C.size===this._hiddenItems.size&&[...C].every(L=>this._hiddenItems.has(L))||(this._hiddenItems=C)}willUpdate(C){if(C.has("hass"))for(let{watcher:H}of this._watchers.values())H.hass=this.hass}firstUpdated(){this._probes&&this.renderRoot.appendChild(this._probes)}connectedCallback(){super.connectedCallback(),this._load()}_load(){if(this._ready||!this.isConnected||!this._config)return;let C=G5(this._config);if(C.every(([,H])=>H.every(p1))){this._ready=!0;return}Promise.all(C.map(([H,L])=>j1(H,[...L]))).then(()=>{this._ready=!0})}updated(){let C=this.renderRoot.querySelector("ha-more-info-control-select-container"),H=C?.childElementCount;C&&this._chipCount!==void 0&&H!==this._chipCount&&C.requestUpdate?.(),this._chipCount=H,this._syncHidden()}_syncHidden(){let C=!this.preview&&!!(this.hass&&this._config?.controls.length)&&this._config.controls.every(H=>!this._supported(H));this.hasAttribute("hidden")!==C&&(this.toggleAttribute("hidden",C),k(this,"card-visibility-changed",{value:!C}))}disconnectedCallback(){super.disconnectedCallback(),Object.values(this._timers).forEach(clearTimeout),this._timers={}}getCardSize(){return 1}getGridOptions(){return{columns:12,rows:"auto",min_columns:6}}_stateObj(C){return C.entity?this.hass?.states[C.entity]:void 0}_supported(C){let H=this._stateObj(C);return!H||!C.attribute||C.attribute===H1||!!C.options||c1(C)!=="select"||Y1(H,C.attribute)}_selectSpec(C,H){if(C.attribute)return C.attribute===H1?O6:m2[C.attribute]??{options:()=>[],value:L=>L.attributes[C.attribute]==null?void 0:String(L.attributes[C.attribute]),service:()=>["",""],data:L=>({[C.data_key??C.attribute]:L}),icon:U5.icon};if(c2.includes(u(H.entity_id)))return U5;if(C.options&&C.perform_action)return{options:()=>[],value:()=>{},service:()=>["",""],data:L=>({[C.data_key??"value"]:L}),icon:U5.icon,attributeIcons:!1}}_call(C,H,L,t){let[r,o]=C.perform_action?j0(C.perform_action):H;if(!r||!o)return;let i={...C.entity?{entity_id:C.entity}:{},...C.perform_action&&C.data_key?{[C.data_key]:t}:L,...C.data};this.hass.callService(r,o,i)}_label(C,H){if(C.name)return C.name;if(!H)return"";let{attribute:L}=C;return L?W5(this.hass,H,L):$(H)}_icon(C,H,L,t,r=!0){let o=I({color:C.color&&r?U2(C.color):void 0});return C.icon?M`<ha-icon
+        slot=${t??s}
+        style=${o}
+        .icon=${C.icon}
+      ></ha-icon>`:L?M`<ha-svg-icon
+        slot=${t??s}
+        style=${o}
+        .path=${L}
+      ></ha-svg-icon>`:M`<ha-state-icon
+      slot=${t??s}
+      style=${o}
+      .hass=${this.hass}
+      .stateObj=${H}
+    ></ha-state-icon>`}_renderSelect(C,H){let L=this.hass,t=this._selectSpec(C,H);if(!t)return s;let r=vC(C.options),o=r?r.map(f=>f.value):t.options(H),i=C.attribute&&C.attribute!==H1?C.attribute:void 0,a=f=>{let Z=r?.find(x=>x.value===f);return Z?.name?Z.name:t.formatAsState||!i?L.formatEntityState(H,f):L.formatEntityAttributeValue(H,i,f==="true"?!0:f==="false"?!1:f)},d=o.map(f=>{let Z=r?.find(T=>T.value===f)?.icon,x=Z?void 0:t.optionIcons?.[f];return{value:f,label:a(f),...Z?{icon:Z}:{},...x?{iconPath:x}:{}}}),A=t.attributeIcons??!t.formatAsState,p=f=>i&&A?M`<ha-attribute-icon
+            slot="icon"
+            .hass=${L}
+            .stateObj=${H}
+            .attribute=${i}
+            .attributeValue=${f}
+          ></ha-attribute-icon>`:M`<ha-state-icon
+            slot="icon"
+            .hass=${L}
+            .stateObj=${H}
+            .stateValue=${f}
+          ></ha-state-icon>`,h=!i&&c2.includes(u(H.entity_id));return M`
+      <ha-control-select-menu
+        .label=${this._label(C,H)}
+        .value=${t.value(H)}
+        .options=${d}
+        .renderIcon=${C.icon||t.attributeIcons===!1?void 0:p}
+        .disabled=${H.state==="unavailable"}
+        @wa-select=${f=>{let Z=f.detail?.item?.value;Z===void 0||Z===t.value(H)||this._call(C,t.service(H),t.data(Z),Z)}}
+      >
+        ${this._icon(C,h?H:void 0,h?void 0:t.icon,"icon")}
+      </ha-control-select-menu>
+    `}_renderCleanArea(C,H){let L=t=>{t.stopPropagation(),V3(this,this.hass,H)};return M`
+      <button
+        class="chip action clean-area"
+        ?disabled=${H.state==="unavailable"}
+        @click=${L}
+      >
+        <div class="icon">${this._icon(C,H,m5)}</div>
+        <div class="content">
+          <p class="label">${this._label(C,H)}</p>
+          <p class="value">
+            ${this.hass.localize("ui.dialogs.more_info_control.vacuum.by_area")}
+          </p>
+        </div>
+        <div class="icon"><ha-icon-next></ha-icon-next></div>
+      </button>
+    `}_renderToggle(C,H){let L=u(H.entity_id),t=!mC.includes(H.state),r=H.state==="unavailable",o=()=>{C.perform_action?this._call(C,["",""],{},void 0):L==="lock"?this.hass.callService("lock",t?"lock":"unlock",{entity_id:H.entity_id}):L==="cover"||L==="valve"?this.hass.callService(L,"toggle",{entity_id:H.entity_id}):this.hass.callService("homeassistant","toggle",{entity_id:H.entity_id})};return M`
+      <button
+        class=${O({chip:!0,toggle:!0,active:t})}
+        role="switch"
+        aria-checked=${String(t)}
+        ?disabled=${r}
+        @click=${o}
+      >
+        <div class="icon">
+          ${this._icon(C,H,void 0,void 0,t)}
+        </div>
+        <div class="content">
+          <p class="label">${this._label(C,H)}</p>
+          <p class="value">${this.hass.formatEntityState(H)}</p>
+        </div>
+      </button>
+    `}_renderNumber(C,H,L){let t=this.hass,r=H.attributes,o=C.min??Number(r.min??0),i=C.max??Number(r.max??100),a=C.step??Number(r.step??1),d=this._pending[L]??Number(C.attribute?r[C.attribute]:H.state),A=Number.isFinite(d),p=H.state==="unavailable"||!A,h=(String(a).split(".")[1]??"").length,f=A&&(this._pending[L]!==void 0||C.attribute)?`${d.toFixed(h)}${r.unit_of_measurement?` ${r.unit_of_measurement}`:""}`:t.formatEntityState(H),Z=x=>{let T=Math.min(i,Math.max(o,Number((d+x*a).toFixed(h))));T!==d&&(this._pending={...this._pending,[L]:T},clearTimeout(this._timers[L]),this._timers[L]=setTimeout(()=>{let P=u(H.entity_id);this._call(C,[P,"set_value"],{value:T},T);let N={...this._pending};delete N[L],this._pending=N},cC))};return M`
+      <div
+        class="chip number"
+        ?disabled=${p}
+        role="group"
+        aria-label=${this._label(C,H)}
+      >
+        <ha-icon-button
+          .label=${t.localize("ui.card.counter.actions.decrement")||"\u2212"}
+          .path=${J4}
+          .disabled=${p||d<=o}
+          @click=${()=>Z(-1)}
+        ></ha-icon-button>
+        <div class="content center">
+          <p class="label">${this._label(C,H)}</p>
+          <p class="value">${f}</p>
+        </div>
+        <ha-icon-button
+          .label=${t.localize("ui.card.counter.actions.increment")||"+"}
+          .path=${p5}
+          .disabled=${p||d>=i}
+          @click=${()=>Z(1)}
+        ></ha-icon-button>
+      </div>
+    `}_runAction(C,H){if(H.action!=="none"){if(H.action==="more-info"){let L=H.entity??C.entity;L&&k(this,"hass-more-info",{entityId:L});return}k(this,"hass-action",{config:{entity:C.entity,tap_action:H},action:"tap"})}}_renderButton(C,H){let L=C.entity?u(C.entity):"",t=()=>{if(C.tap_action){this._runAction(C,C.tap_action);return}let r=C.perform_action??pC[L]??(C.entity?"homeassistant.toggle":void 0);if(!r)return;let[o,i]=j0(r);this.hass.callService(o,i,{...C.entity?{entity_id:C.entity}:{},...C.data})};return M`
+      <ha-control-button
+        .label=${this._label(C,H)}
+        .disabled=${H?.state==="unavailable"}
+        @click=${t}
+      >
+        ${this._icon(C,H,void 0)}
+      </ha-control-button>
+    `}_renderAction(C,H){let L=C.tap_action??{action:H?"more-info":"none"},t=C.show_arrow??d3(C,!!H),r=C.value??(H?this.hass.formatEntityState(H):"");return M`
+      <button class="chip action" @click=${()=>this._runAction(C,L)}>
+        <div class="icon">${this._icon(C,H,void 0)}</div>
+        <div class="content">
+          <p class="label">${this._label(C,H)}</p>
+          ${r?M`<p class="value">${r}</p>`:s}
+        </div>
+        ${t?M`<div class="icon">
+                <ha-icon-next></ha-icon-next>
+              </div>`:s}
+      </button>
+    `}_renderItem(C,H){let L=this._stateObj(C),t=c1(C);if(t==="action")return this._renderAction(C,L);if(t==="button")return this._renderButton(C,L);if(!L)return M`<div class="chip" disabled>
+        <div class="content">
+          <p class="label">${C.name??C.entity}</p>
+          <p class="value">
+            ${this.hass.localize("state.default.unavailable")}
+          </p>
+        </div>
+      </div>`;switch(t){case"select":return C.attribute===d1?this._renderCleanArea(C,L):this._renderSelect(C,L);case"toggle":return this._renderToggle(C,L);case"number":return this._renderNumber(C,L,H);default:return s}}_renderWrapped(C){let H=C.length;return M`
+      <div class="wrap-controls">
+        <div
+          class=${O({"wrap-scroll":!0,[`items-${H}`]:!0,multiline:H>=4})}
+        >
+          ${C}
+        </div>
+      </div>
+    `}render(){if(!this._config||!this.hass)return s;let C=this._config.appearance??"plain",H=this._config.controls.map((o,i)=>({item:o,index:i})).filter(({item:o,index:i})=>(this.preview||!this._hiddenItems.has(i))&&this._supported(o)),L=H.filter(({item:o})=>c1(o)==="button"),t=H.filter(({item:o})=>c1(o)!=="button"),r=!this._config.controls.length;return!H.length&&!r&&!this.preview?s:M`
+      <ha-card class=${C}>
+        ${this._ready?H.length?M`
+                  ${L.length?M`<div class="buttons">
+                          <ha-control-button-group>
+                            ${L.map(({item:o,index:i})=>this._renderItem(o,i))}
+                          </ha-control-button-group>
+                        </div>`:s}
+                  ${t.length?this._config.wrap?this._renderWrapped(t.map(({item:o,index:i})=>this._renderItem(o,i))):M`<ha-more-info-control-select-container>
+                            ${t.map(({item:o,index:i})=>this._renderItem(o,i))}
+                          </ha-more-info-control-select-container>`:s}
+                `:M`<p class="empty">
+                  ${l(this.hass,r?"controls.empty":"controls.none_supported")}
+                </p>`:s}
+      </ha-card>
+    `}};K=Q(SV),i4=new WeakMap,M4=new WeakMap,a4=new WeakMap,n4=new WeakMap,d4=new WeakMap,s4=new WeakMap,m(K,4,"hass",ZV,v1,i4),m(K,4,"_config",hV,v1,M4),m(K,4,"_ready",xV,v1,a4),m(K,4,"preview",uV,v1,n4),m(K,4,"_hiddenItems",vV,v1,d4),m(K,4,"_pending",cV,v1,s4),U(K,v1),c(v1,"styles",[A3,NC,E`
+      /* As in the dialog and in the native chips: dashboard sections have
+         another one, and our chips would be spaced differently. */
+      :host {
+        line-height: normal;
+      }
+      :host([hidden]) {
+        display: none;
+      }
+      ha-card.card {
+        padding: var(--ha-space-4);
+      }
+      .chip.toggle.active .icon {
+        color: var(--state-active-color, var(--primary-color));
+      }
+      .chip.number {
+        gap: 0;
+        padding: 0 2px;
+        cursor: default;
+      }
+      .chip.number ha-icon-button {
+        --ha-icon-button-size: 40px;
+        --mdc-icon-size: 20px;
+        flex: none;
+      }
+      .chip .content.center {
+        align-items: center;
+        text-align: center;
+      }
+      .chip.number[disabled] {
+        color: var(--disabled-color);
+      }
+      /* ha-more-info-control-select-container, large-screen rules */
+      .wrap-controls {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+      }
+      .wrap-scroll {
+        display: flex;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--ha-space-3);
+        width: 100%;
+        max-width: 450px;
+        margin: auto;
+      }
+      .wrap-scroll > * {
+        min-width: 120px;
+        max-width: 160px;
+        flex: none;
+      }
+      .wrap-scroll.items-4 {
+        max-width: 300px;
+      }
+      .wrap-scroll.items-3 > * {
+        max-width: 140px;
+      }
+      .wrap-scroll.multiline > * {
+        width: 140px;
+      }
+      /* more-info-vacuum.ts command buttons */
+      .buttons {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: var(--ha-space-3);
+      }
+      .buttons:not(:last-child) {
+        margin-bottom: var(--ha-space-6);
+      }
+      ha-control-button-group {
+        --control-button-group-thickness: 48px;
+        justify-content: center;
+      }
+      ha-control-button-group ha-control-button {
+        flex: 0 0 auto;
+        width: var(--control-button-group-thickness);
+        --control-button-border-radius: var(--ha-border-radius-lg);
+      }
+      .empty {
+        margin: 0;
+        text-align: center;
+        color: var(--secondary-text-color);
+      }
+    `]);customElements.get(C1)||customElements.define(C1,v1);var fV,gV,_V,yV,bV,a1,A4,l4,p4,m4,P1=class extends(bV=D,yV=[y({attribute:!1})],_V=[y({attribute:!1})],gV=[S()],fV=[S()],bV){constructor(){super(...arguments);v(this,A4,n(a1,8,this)),n(a1,11,this);v(this,l4,n(a1,12,this)),n(a1,15,this);v(this,p4,n(a1,16,this)),n(a1,19,this);v(this,m4,n(a1,20,this,"hidden")),n(a1,23,this);c(this,"popupOrigin");c(this,"_visibility");c(this,"connectedWhileHidden",!0);c(this,"_preview",!1);c(this,"_previewZones");c(this,"_unsubSample");c(this,"_preloaded")}static async getConfigElement(){return document.createElement(F2)}static getStubConfig(C,H){let L=H.find(i=>i.startsWith("light."))??H[0],t=L?C.states[L]:void 0,r=t?D2($(t)):"",o=Math.random().toString(36).slice(2,6);return{type:`custom:${K1}`,popup_id:r?`${r}_${o}`:`popup_${o}`,cards:[]}}get preview(){return this._preview}set preview(C){this._preview=!!C,this._syncSurface(),this._syncVisibility()}get popupConfig(){return this._config}get popupIsPreview(){return this._surface==="preview"}get popupLevel(){return this.popupOrigin?this.popupOrigin.level:t5(window.location.pathname)?"library":this._config?.scope??"view"}get popupRemote(){return!!this.popupOrigin}get popupEnabled(){return this._visibility?this._visibility.known&&this._visibility.watcher.visible:!0}get popupReady(){return this._visibility?.watcher.ready}get popupEditPath(){let[,C,H]=this.popupOrigin?["",this.popupOrigin.urlPath,this.popupOrigin.viewPath]:window.location.pathname.split("/");if(!(!C||!u3(this.hass,C)))return`/${C}/${H||"0"}?edit=1`}setConfig(C){this._config=s2(d2(C)),this._syncSurface(),this._syncVisibility(),this.isConnected&&this.popupRemote&&s1().changed()}popupsChanged(){this._surface==="placeholder"&&this.requestUpdate()}_syncVisibility(){if(!this.isConnected)return;let C=this.popupLevel==="view"||this._preview?[]:this.popupOrigin?.visibility??this._config?.visibility??[],H=JSON.stringify(C);if(this._visibility?.key===H||(this._visibility?.watcher.stop(),this._visibility=void 0,!C.length))return;let L=new h2(C,this,()=>{});L.hass=this.hass;let t={key:H,watcher:L,known:!1};this._visibility=t,L.ready.then(()=>{t.known=!0,this._visibility===t&&s1().checkLocation()})}getCardSize(){return this._surface==="hidden"?0:this._surface==="preview"?6:1}getGridOptions(){return this._computeSurface()==="preview"?{columns:"full",rows:"auto"}:{columns:6,rows:1,min_columns:3,max_rows:1}}openPopup(C){if(!this._config)return;let H=$1(this._config,C?.entity);t6().then(async L=>{if(L.includes("ha-adaptive-dialog")||L.includes("hui-section")){k(this,"hass-notification",{message:l(this.hass,"card.missing_elements")});return}await J5(H,this.hass,X5),k(this,"show-dialog",{dialogTag:x1,dialogImport:()=>Promise.resolve(),dialogParams:{config:H,view:C?.view,editPath:this.popupEditPath},addHistory:!0})})}connectedCallback(){super.connectedCallback(),this._syncVisibility(),s1().register(this),this._unsubSample=lC(()=>{this._surface==="preview"&&this.requestUpdate()}),this._syncSurface()}disconnectedCallback(){super.disconnectedCallback(),s1().unregister(this),this._unsubSample?.(),this._visibility?.watcher.stop(),this._visibility=void 0}_computeSurface(){return this._preview?this.closest("hui-card-edit-mode, hui-card-options")?"placeholder":"preview":!this.popupOrigin&&t5(window.location.pathname)?"placeholder":"hidden"}_syncSurface(){let C=this._computeSurface(),H=this._surface;C!==H&&(this._surface=C),this.isConnected&&C==="placeholder"&&H==="preview"&&k(this,"card-updated");let L=C==="hidden";this.hasAttribute("hidden")!==L&&(this.toggleAttribute("hidden",L),this.isConnected&&k(this,"card-visibility-changed",{value:!L}))}willUpdate(C){C.has("hass")&&(this._previewZones&&(this._previewZones.hass=this.hass),this._visibility&&(this._visibility.watcher.hass=this.hass)),(C.has("hass")||C.has("_config"))&&this._schedulePreload()}_schedulePreload(){let C=this._config;if(!C||!this.hass||this._preloaded===C)return;this._preloaded=C;let H=()=>{let L=this.hass;!L||this._config!==C||o0($1(C,Z2(C,L)),L)};"requestIdleCallback"in window?window.requestIdleCallback(H,{timeout:5e3}):setTimeout(H,1e3)}render(){return!this._config||!this.hass||this._surface==="hidden"?s:o6(this.hass.config.version)?this._surface==="placeholder"?this._renderPlaceholder(this._config):this._renderPreview(this._config):M`<ha-alert alert-type="warning">
+        ${l(this.hass,"card.unsupported_version",{version:N2.join(".")})}
+      </ha-alert>`}_openFromPlaceholder(){!this._config||!this.hass||this.openPopup({entity:Z2(this._config,this.hass)})}_placeholderNote(C){let H=d=>`${d} \xB7 #${C.popup_id}`,L=this.hass,t=this.popupLevel,r=s1().withId(C.popup_id,"library").filter(d=>d.popupRemote);if(t==="library"&&r.length>1)return{icon:g4,text:H(l(L,"card.duplicate_id")),warning:!0};if(t!=="library"&&r.length)return{icon:U4,text:H(l(L,"card.overrides_library"))};let o=t==="library"?void 0:F4;if(t==="dashboard")return{icon:o,text:H(l(L,"card.scope_dashboard"))};let i=J(C).length,a=i===1?l(L,"card.cards_count_one"):l(L,"card.cards_count",{count:i});return{icon:o,text:`#${C.popup_id} \xB7 ${a}`}}_renderPlaceholder(C){let H=this.hass,L=C.entity?H.states[C.entity]:void 0,t=C.name??(L?$(L):C.popup_id),r=this._placeholderNote(C),o=!this._preview;return M`
       <ha-card class="placeholder">
         <ha-tile-container
           .interactive=${o}
           .actionHandlerOptions=${{}}
-          @action=${o?this._openFromPlaceholder:d}
+          @action=${o?this._openFromPlaceholder:s}
         >
           <ha-tile-icon
             slot="icon"
             .icon=${C.icon}
-            .iconPath=${C.icon?void 0:z2}
+            .iconPath=${C.icon?void 0:s5}
           >
-            ${C.icon||!e?d:M`<ha-state-icon
+            ${C.icon||!L?s:M`<ha-state-icon
                     slot="icon"
-                    .stateObj=${e}
+                    .stateObj=${L}
                     .hass=${H}
                   ></ha-state-icon>`}
           </ha-tile-icon>
@@ -3075,28 +3422,28 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
             <span slot="primary">${t}</span>
             <span
               slot="secondary"
-              class=${b({secondary:!0,warning:!!r.warning})}
+              class=${O({secondary:!0,warning:!!r.warning})}
               title=${l(H,this.popupLevel==="library"?"card.library_hint":"card.hidden_hint",{id:C.popup_id})}
             >
-              ${r.icon?M`<ha-svg-icon .path=${r.icon}></ha-svg-icon>`:d}
+              ${r.icon?M`<ha-svg-icon .path=${r.icon}></ha-svg-icon>`:s}
               <span class="note">${r.text}</span>
             </span>
           </ha-tile-info>
         </ha-tile-container>
       </ha-card>
-    `}_renderPreview(C){let H=this.hass,e=b1(C,L2(C,H,K9()));this._previewZones??=new J1;let t=this._previewZones.update(e,H),r=B5(H,e,{entityId:e.entity,view:"root",children:[]});return M`
+    `}_renderPreview(C){let H=this.hass,L=$1(C,Z2(C,H,AC()));this._previewZones??=new l2;let t=this._previewZones.update(L,H),r=C3(H,L,{entityId:L.entity,view:"root",children:[]});return M`
       <div class="surface" inert>
         <ha-dialog-header>
           <ha-icon-button
             slot="navigationIcon"
             .label=${H.localize("ui.common.close")}
-            .path=${$2}
+            .path=${M5}
           ></ha-icon-button>
-          ${R5(H,r,"title")}
+          ${H3(H,r,"title")}
         </ha-dialog-header>
-        ${i5(e,t)}
+        ${E5(L,t)}
       </div>
-    `}};L1=U(aH),S7=new WeakMap,f7=new WeakMap,g7=new WeakMap,_7=new WeakMap,p(L1,4,"hass",MH,f1,S7),p(L1,4,"layout",iH,f1,f7),p(L1,4,"_config",oH,f1,g7),p(L1,4,"_surface",rH,f1,_7),D(L1,f1),m(f1,"styles",[a5,n5,M5,k`
+    `}};a1=Q(bV),A4=new WeakMap,l4=new WeakMap,p4=new WeakMap,m4=new WeakMap,m(a1,4,"hass",yV,P1,A4),m(a1,4,"layout",_V,P1,l4),m(a1,4,"_config",gV,P1,p4),m(a1,4,"_surface",fV,P1,m4),U(a1,P1),c(P1,"styles",[B5,$5,R5,E`
       :host {
         display: block;
       }
@@ -3145,5 +3492,5 @@ var nH=Object.create;var I5=Object.defineProperty;var dH=Object.getOwnPropertyDe
         box-shadow: var(--dialog-box-shadow, var(--wa-shadow-l));
         overflow: hidden;
       }
-    `]);if(!customElements.get(u2)){customElements.define(u2,f1);let L=new N5;M1().useSources(L),L.start(window.hassConnection),window.customCards=window.customCards??[],window.customCards.push({type:v2,name:l(void 0,"card.name"),description:l(void 0,"card.description"),preview:!1,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card"}),window.customCards.push({type:Z1,name:l(void 0,"state_card.name"),description:l(void 0,"state_card.description"),preview:!0,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card"},{type:h1,name:l(void 0,"controls_card.name"),description:l(void 0,"controls_card.description"),preview:!0,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card"}),console.info("%c MORE-INFO-POPUP-CARD %c 0.19.0 ","color: white; background: #03a9f4; font-weight: 700;","color: #03a9f4; background: white; font-weight: 700;")}export{f1 as MoreInfoPopupCard};
+    `]);if(!customElements.get($2)){customElements.define($2,P1);let e=new Z3;s1().useSources(e),e.start(window.hassConnection),window.customCards=window.customCards??[],window.customCards.push({type:K1,name:l(void 0,"card.name"),description:l(void 0,"card.description"),preview:!1,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card",getEntitySuggestion:(V,C)=>TH(V,C,H=>s1().isTaken(H))}),window.customCards.push({type:e1,name:l(void 0,"state_card.name"),description:l(void 0,"state_card.description"),preview:!0,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card",getEntitySuggestion:PH},{type:C1,name:l(void 0,"controls_card.name"),description:l(void 0,"controls_card.description"),preview:!0,documentationURL:"https://github.com/Cheerpipe/ha-more-info-popup-card",getEntitySuggestion:EH}),console.info("%c MORE-INFO-POPUP-CARD %c 0.19.0 ","color: white; background: #03a9f4; font-weight: 700;","color: #03a9f4; background: white; font-weight: 700;")}export{P1 as MoreInfoPopupCard};
 //# sourceMappingURL=more-info-popup-card.js.map
