@@ -22,6 +22,7 @@
   - [humidity](#humidity)
   - [water_heater](#water_heater)
   - [vacuum_status](#vacuum_status)
+  - [state_row, history, logbook](#state_row-history-logbook)
 - [Remote](#remote)
   - [Remote view](#remote-view)
   - [Now playing view](#now-playing-view)
@@ -52,7 +53,7 @@
 
 ## Controls
 
-Lights get the whole native light control: the brightness slider, the button bar (power, brightness, color, color temperature, white) and the favorite colors; on/off lights get the lightbulb toggle. Entities whose more-info is a view of its own (camera, conversation, counter, date, datetime, group, image, input_datetime, person, remote, sun, time, timer, update, weather) and those whose more-info is only the state row (number, select, text, scene and the `input_*` helpers) use `control: more_info`: the native more-info content itself, under the native state row where more-info shows one. The state header is then hidden by default (`show_state: true` adds it back). On a full-height sheet, the control sits in the free height like in more-info. Scripts, buttons and automations, which more-info only gives plain buttons, get `control: trigger`: a momentary switch with the shape, size and colors of the toggle. Tapping it sends the handle up in the state color, confirms with a check (or an error) and drops it back; a running script keeps it up and breathing, with Cancel below (`show_cancel: false` hides it). Automations run their actions (conditions skipped, like more-info) and get an on/off button below; scripts with fields show the native fields form, and the switch waits for the required ones. The header says when it last ran or was pressed. `control: script` and `control: press` keep the plain native buttons. `control: push` is the same action as one big stateless push button, lit only while the action happens (the press, a running script); `button_layout` shapes it: `vertical` (like the toggle, default), `horizontal`, `square` or `circle`. `icon` (and `icon_off` for the toggle) replace the entity icon of the toggle, trigger and push controls; `color` and `color_off` recolor the native control through the state color variables it reads, so they reach every control that uses the state color.
+Lights get the whole native light control: the brightness slider, the button bar (power, brightness, color, color temperature, white) and the favorite colors; on/off lights get the lightbulb toggle. Entities whose more-info is a view of its own (camera, conversation, counter, date, datetime, group, image, input_datetime, person, remote, sun, time, timer, update, weather) and those whose more-info is only the state row (number, select, text, scene and the `input_*` helpers) use `control: more_info`: the native more-info content itself, under the native state row where more-info shows one. The state header is then hidden by default (`show_state: true` adds it back). On a full-height sheet, the control sits in the free height like in more-info. Scripts, buttons and automations, which more-info only gives plain buttons, get `control: trigger`: a momentary switch with the shape, size and colors of the toggle. Tapping it sends the handle up in the state color, confirms with a check (or an error) and drops it back; a running script keeps it up and breathing, with Cancel below (`show_cancel: false` hides it). Automations run their actions (conditions skipped, like more-info) and get an on/off button below; scripts with fields show the native fields form, and the switch waits for the required ones. The header says when it last ran or was pressed. `control: script` and `control: press` keep the plain native buttons. `control: state_row`, `history` and `logbook` are the three parts of the more-info of a sensor, a number or a select, each as a card of its own. `control: push` is the same action as one big stateless push button, lit only while the action happens (the press, a running script); `button_layout` shapes it: `vertical` (like the toggle, default), `horizontal`, `square` or `circle`. `icon` (and `icon_off` for the toggle) replace the entity icon of the toggle, trigger and push controls; `color` and `color_off` recolor the native control through the state color variables it reads, so they reach every control that uses the state color.
 
 ### toggle
 
@@ -95,20 +96,20 @@ entity: fan.living_room_fan
 
 ### position
 
-Covers with position, like more-info: position and tilt sliders side by side, the switch to the open / stop / close buttons and the favorite positions. Open / close-only covers get the toggle. Header: state · position.
+Covers, like more-info: the drawing of the cover that you drag, the switch between position and tilt when it has both, the open / stop / close buttons and the favorite positions. While it moves, the header says the position you asked for.
 
 ![position](images/state_position.png)
 
-<sub>Shown inside a popup bound to `cover.hall_window`.</sub>
+<sub>Shown inside a popup bound to `cover.living_room_window`.</sub>
 
 ```yaml
 type: custom:more-info-state-card
-entity: cover.hall_window
+entity: cover.living_room_window
 ```
 
 ### tilt
 
-Cover tilt position alone: a forced control shows only that control, without the mode switch or favorites.
+Cover tilt alone: a forced control shows only that control, without the switch, the buttons or the favorites. `position` does the same with the position.
 
 ![tilt](images/state_tilt.png)
 
@@ -122,7 +123,7 @@ control: tilt
 
 ### cover_buttons
 
-Open / stop / close buttons, forced here on an open / close-only cover (which gets the toggle by default).
+Only the open / stop / close buttons.
 
 ![cover_buttons](images/state_cover_buttons.png)
 
@@ -188,20 +189,20 @@ entity: alarm_control_panel.security
 
 ### temperature
 
-Thermostat dial. Climate has no state header natively.
+Climate, like more-info: the current temperature and humidity above the dial, and the switch between temperature and humidity when it has both. It has no state header natively. The modes and presets are chips of the [controls card](controls-card.md#climate-modes). `control: temperature` is the dial alone, with the current temperature inside.
 
 ![temperature](images/state_temperature.png)
 
-<sub>Shown inside a popup bound to `climate.ecobee`.</sub>
+<sub>Shown inside a popup bound to `climate.hvac`.</sub>
 
 ```yaml
 type: custom:more-info-state-card
-entity: climate.ecobee
+entity: climate.hvac
 ```
 
 ### climate_humidity
 
-Target humidity of a climate entity.
+Target humidity of a climate entity, alone.
 
 ![climate_humidity](images/state_climate_humidity.png)
 
@@ -215,7 +216,7 @@ control: climate_humidity
 
 ### humidity
 
-Humidifiers.
+Humidifiers, with the current humidity above the dial when they measure it. `control: humidity` is the dial alone.
 
 ![humidity](images/state_humidity.png)
 
@@ -228,7 +229,7 @@ entity: humidifier.hygrostat
 
 ### water_heater
 
-Water heaters.
+Water heaters, with the current temperature above the dial when they measure it. `control: water_heater` is the dial alone.
 
 ![water_heater](images/state_water_heater.png)
 
@@ -241,7 +242,7 @@ entity: water_heater.demo_water_heater_celsius
 
 ### vacuum_status
 
-Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card. Lawn mowers get start / pause, stop and dock.
+Vacuum illustration (animated while cleaning), the command buttons (start / pause, stop, return home, locate, clean spot) and Cleaning by area, which opens the native view inside the popup. The header shows the status and the device battery. The fan speed is left to the controls card, and Cleaning by area can be there too (`show_clean_areas: false` here and a `clean_area` chip there), like in more-info. Lawn mowers get start / pause, stop and dock.
 
 ![vacuum_status](images/state_vacuum.png)
 
@@ -250,6 +251,26 @@ Vacuum illustration (animated while cleaning), the command buttons (start / paus
 ```yaml
 type: custom:more-info-state-card
 entity: vacuum.demo_vacuum_0_ground_floor
+```
+
+### state_row, history, logbook
+
+What the more-info of a sensor is made of, in parts you can move or remove. Sensors with a number have no activity in Home Assistant.
+
+![state_row, history, logbook](images/state_history.png)
+
+<sub>Shown inside a popup bound to `binary_sensor.movement_backyard`.</sub>
+
+```yaml
+- type: custom:more-info-state-card
+  entity: binary_sensor.movement_backyard
+  control: state_row
+- type: custom:more-info-state-card
+  entity: binary_sensor.movement_backyard
+  control: history
+- type: custom:more-info-state-card
+  entity: binary_sensor.movement_backyard
+  control: logbook
 ```
 
 ## Remote
