@@ -86,24 +86,28 @@ const SHEET_CSS = `
   }
   :host([${PANEL}])
     .container:not(.edit-mode)
-    > .card:not(.fit-rows, .hidden),
-  :host([${PANEL}])
-    .container:not(.edit-mode)
-    > .card:not(.fit-rows)
-    > hui-card:not([hidden]) {
+    > .card:not(.fit-rows, .hidden) {
     display: flex;
     flex-direction: column;
   }
   :host([${PANEL}])
     .container:not(.edit-mode)
     > .card:not(.fit-rows)
-    > hui-card,
+    > hui-card {
+    flex: 1 0 auto;
+  }
+  /* A card with a max-width of its own is centered. As a flex item, that limit
+     also applies to the native cards that are inline. */
   :host([${PANEL}])
     .container:not(.edit-mode)
-    > .card:not(.fit-rows)
-    > hui-card
-    > * {
-    flex: 1 0 auto;
+    > .card
+    > hui-card:not([hidden]) {
+    display: flex;
+    justify-content: center;
+  }
+  :host([${PANEL}]) .container:not(.edit-mode) > .card > hui-card > * {
+    flex: 1 1 0;
+    min-width: 0;
   }
   /* Its rows are the height it has in a dialog that fits its content. */
   :host([${PANEL}]) .container:not(.edit-mode) > .card.fit-rows {
