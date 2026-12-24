@@ -25,7 +25,7 @@ export const en = {
   "editor.popup_id_helper": "Open it with a Navigate action to #{id}",
   "editor.scope": "Where it works",
   "editor.scope_helper":
-    "If several popups fit an entity, the one on the view wins, then the one for the dashboard.",
+    "If several popups fit an entity, the closest one wins: the view, then the dashboard, then every dashboard.",
   "editor.scope_library_helper":
     "This dashboard is the popup library: its popups open from any dashboard.",
   "editor.scope.view": "On this view",
@@ -33,10 +33,12 @@ export const en = {
   "editor.scope.library": "On every dashboard",
   "editor.library_title": "Popups for every dashboard",
   "editor.library_add_text":
-    "They live in their own dashboard, “{title}”. Add this one there, then cancel or delete this card.",
+    "They live in their own dashboard, “{title}” ({url}). Add this one there, then cancel or delete this card: saved here, it does not reach the other dashboards.",
+  "editor.library_yaml":
+    "They live in their own dashboard, “{title}” ({url}), which is in YAML: copy this card's code to its file.",
   "editor.library_add": "Add to library",
   "editor.library_added":
-    "Added to “{title}”: it opens from any dashboard now. Cancel or delete this card, which would replace it on this view.",
+    "Added to “{title}”: it opens from any dashboard now. Cancel or delete this card, which would replace it here.",
   "editor.library_repeated":
     "“{title}” already has a popup with the ID {id}. Edit it there, or change this ID to add this one too.",
   "editor.library_generated":
@@ -106,13 +108,13 @@ export const en = {
   "editor.match_domain": "Domain",
   "editor.entity_glob": "Entity ID pattern",
   "editor.entity_glob_helper":
-    "For example light.wled_*. * matches any text. Every filter above and this one must match.",
+    "For example light.wled_* (* matches any text). An entity must pass all the filters you set, from the integration to this one.",
   "editor.match_entities": "Entities",
   "editor.match_entities_helper": "Always included, whatever the filters say.",
   "editor.match_label": "Label",
   "editor.match_area": "Area",
   "editor.match_exclude": "Except these entities",
-  "editor.no_match": "No entity matches these criteria.",
+  "editor.no_match": "No entity passes the filters of this popup.",
   "editor.sample": "Example entity",
   "editor.sample_helper":
     "The cards below are shown with it. The popup is for {count} entities and opens with the one you tap.",
@@ -120,7 +122,9 @@ export const en = {
     "The cards below are shown with it. No other entity matches for now.",
   "editor.sample_note":
     "{name} is only the example: the card uses the entity that is opened.",
-  "editor.this_entity": "The entity that was opened",
+  "editor.fixed_note": "This card always shows {name}.",
+  "editor.follow_entity": "Use the entity that is opened",
+  "editor.this_entity": "The entity that is opened",
   "editor.this_entity_example": "For example {name}",
   "editor.nested_more_info": "Entities opened from inside the popup",
   "editor.nested_more_info.inline":

@@ -68,10 +68,18 @@ const DASHBOARD_PANELS = [
   "maintenance",
 ];
 
+const openPanelComponent = (root: HomeAssistantRoot | undefined) => {
+  const hass = root?.hass;
+  return hass?.panels?.[hass.panelUrl ?? ""]?.component_name;
+};
+
+/** Whether the panel on screen is one of the user's dashboards. */
+export const onLovelace = (root = homeAssistantRoot()): boolean =>
+  openPanelComponent(root) === "lovelace";
+
 /** Whether the panel on screen is a dashboard (not Settings, History…). */
 export const onDashboard = (root = homeAssistantRoot()): boolean => {
-  const hass = root?.hass;
-  const component = hass?.panels?.[hass.panelUrl ?? ""]?.component_name;
+  const component = openPanelComponent(root);
   return component !== undefined && DASHBOARD_PANELS.includes(component);
 };
 

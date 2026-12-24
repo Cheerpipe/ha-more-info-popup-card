@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resolveConfig, type PopupCardConfig } from "../src/config";
 import type { HomeAssistant } from "../src/ha/types";
 import type { PopupSources } from "../src/sources";
@@ -312,6 +312,21 @@ describe("PopupRegistry levels", () => {
     return el;
   };
 
+  it("tells the cards on the view once when popups from elsewhere change", async () => {
+    const view = at("view", {});
+    view.popupsChanged = vi.fn<() => void>();
+    const remote = { popupRemote: true };
+    const first = at("library", { popup_id: "a" }, remote);
+    first.popupsChanged = vi.fn<() => void>();
+    at("library", { popup_id: "b" }, remote);
+    await flush();
+    expect(view.popupsChanged).toHaveBeenCalledTimes(1);
+    expect(first.popupsChanged).not.toHaveBeenCalled();
+    registry.unregister(first);
+    await flush();
+    expect(view.popupsChanged).toHaveBeenCalledTimes(2);
+  });
+
   it("prefers the closest level, even over a more specific popup", () => {
     const view = at("view", { match: { domain: "light" } });
     const dashboard = at("dashboard", { match: { entities: ["light.a"] } });
@@ -353,6 +368,63 @@ describe("PopupRegistry levels", () => {
     sources.libraryActive = false;
     expect(registry.findByEntity("light.a")).toBeUndefined();
     expect(registry.get("salon")).toBeUndefined();
+  });
+});
+
+describe("PopupRegistry links to a popup of two levels", () => {
+  let win: FakeWindow;
+  let registry: PopupRegistry;
+  let viewDefines: ReturnType<typeof vi.fn<(id: string) => boolean>>;
+
+  const card = (level: PopupHost["popupLevel"], popupRemote: boolean) => {
+    const el = host();
+    Object.defineProperty(el, "popupLevel", { value: level });
+    Object.defineProperty(el, "popupRemote", { value: popupRemote });
+    registry.register(el);
+    return el;
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    document.body.innerHTML = "";
+    win = new FakeWindow("/lovelace/home#salon");
+    registry = new PopupRegistry(win as unknown as Window);
+    viewDefines = vi.fn<(id: string) => boolean>(() => true);
+    registry.useSources({
+      libraryActive: true,
+      libraryLoaded: true,
+      libraryReady: Promise.resolve(),
+      syncDashboard: () => true,
+      viewDefines,
+    } as unknown as PopupSources);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("waits for the card of the view instead of using the library", async () => {
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(400);
+    expect(library.openPopup).not.toHaveBeenCalled();
+    const view = card("view", false);
+    await vi.advanceTimersByTimeAsync(6000);
+    expect(view.openPopup).toHaveBeenCalledTimes(1);
+    expect(library.openPopup).not.toHaveBeenCalled();
+    expect(win.location.hash).toBe("");
+  });
+
+  it("uses the library at once when the view has no such popup", async () => {
+    viewDefines.mockReturnValue(false);
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(library.openPopup).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not wait forever for a card that is never drawn", async () => {
+    const library = card("library", true);
+    await vi.advanceTimersByTimeAsync(5200);
+    expect(library.openPopup).toHaveBeenCalledTimes(1);
   });
 });
 

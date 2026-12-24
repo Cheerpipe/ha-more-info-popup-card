@@ -229,6 +229,30 @@ describe("PopupSources", () => {
       expect(mounted()[0]!.hass).toBe(root.hass);
     });
 
+    it("knows the popups of the view on screen before they are drawn", () => {
+      const sources = new PopupSources();
+      const at = (path: string) => window.history.replaceState(null, "", path);
+      at("/lovelace/a");
+      // Still loading, or still showing the previous dashboard.
+      expect(sources.viewDefines("one")).toBe(true);
+      show(dashboard({ path: "x", cards: [] }), "other");
+      expect(sources.viewDefines("one")).toBe(true);
+      show(
+        dashboard(
+          { path: "a", cards: [popup("one")] },
+          { path: "b", cards: [popup("two")] },
+        ),
+      );
+      expect(sources.viewDefines("one")).toBe(true);
+      expect(sources.viewDefines("two")).toBe(false);
+      at("/lovelace/1");
+      expect(sources.viewDefines("two")).toBe(true);
+      at("/lovelace");
+      expect(sources.viewDefines("one")).toBe(true);
+      root.hass.panelUrl = "config";
+      expect(sources.viewDefines("one")).toBe(false);
+    });
+
     it("keeps the unchanged ones and drops the removed ones", () => {
       const sources = new PopupSources();
       const one = popup("one", { scope: "dashboard" });

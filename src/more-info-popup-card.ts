@@ -171,6 +171,12 @@ export class MoreInfoPopupCard
     // connects the element and checks its visibility.
     this._syncSurface();
     this._syncVisibility();
+    if (this.isConnected && this.popupRemote) getRegistry().changed();
+  }
+
+  /** From the registry: what the placeholder says may be out of date. */
+  public popupsChanged(): void {
+    if (this._surface === "placeholder") this.requestUpdate();
   }
 
   private _syncVisibility() {

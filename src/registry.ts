@@ -34,6 +34,8 @@ export interface PopupHost extends HTMLElement {
   /** Link to the view that defines it, in edit mode. */
   readonly popupEditPath?: string;
   openPopup(options?: OpenOptions): void;
+  /** The popups of other views or of the library changed. */
+  popupsChanged?(): void;
 }
 
 interface CustomActionDetail {
@@ -52,6 +54,14 @@ const LEVEL_RANK: Record<PopupLevel, number> = {
 /** Longest wait for the library when nothing closer applies (ms). */
 const LIBRARY_WAIT = 1500;
 
+/**
+ * Longest wait of a link with a hash for the popup of its view (ms). Its config
+ * says that it is coming; only a hidden section never draws it.
+ */
+const VIEW_WAIT = 5000;
+
+const HASH_CHECK_INTERVAL = 100;
+
 const REGISTRY_KEY = Symbol.for("more-info-popup-card.registry");
 
 export class PopupRegistry {
@@ -62,6 +72,13 @@ export class PopupRegistry {
   private _consuming = false;
 
   private _checkScheduled = false;
+
+  private _changeScheduled = false;
+
+  /** The hash being looked for, since a link with it was followed. */
+  private _hash?: { id: string; until: number };
+
+  private _hashTimer?: ReturnType<typeof setTimeout>;
 
   private _sources?: PopupSources;
 
@@ -79,6 +96,7 @@ export class PopupRegistry {
   public register(host: PopupHost): void {
     this._install();
     this._hosts.add(host);
+    if (host.popupRemote) this.changed();
     // Deep link, or a navigation to another view that carries a hash: the
     // card registers after the view rendered, so check once it is in.
     this.checkLocation();
@@ -86,6 +104,19 @@ export class PopupRegistry {
 
   public unregister(host: PopupHost): void {
     this._hosts.delete(host);
+    if (host.popupRemote) this.changed();
+  }
+
+  /** Tells the cards on the view that the popups from elsewhere changed. */
+  public changed(): void {
+    if (this._changeScheduled) return;
+    this._changeScheduled = true;
+    queueMicrotask(() => {
+      this._changeScheduled = false;
+      for (const host of this._hosts) {
+        if (!host.popupRemote) host.popupsChanged?.();
+      }
+    });
   }
 
   /** The popups that can open now, in registration order. */
@@ -220,8 +251,46 @@ export class PopupRegistry {
     });
   }
 
+  /**
+   * The popup of the URL's hash. The dashboard may still be loading: until its
+   * card is drawn, the popup of the view would lose to one with the same id
+   * from the library, so this waits for it.
+   */
   private _hostForHash(): PopupHost | undefined {
-    return this.get(decodeHash(this._win.location.hash));
+    const id = decodeHash(this._win.location.hash);
+    if (!id) {
+      this._hash = undefined;
+      return undefined;
+    }
+    if (this._hash?.id !== id) {
+      this._hash = { id, until: Date.now() + VIEW_WAIT };
+    }
+    const host = this.get(id);
+    const waiting = Date.now() < this._hash.until;
+    if (host && !(waiting && this._viewPending(host, id))) {
+      this._hash = undefined;
+      return host;
+    }
+    if (waiting) {
+      clearTimeout(this._hashTimer);
+      this._hashTimer = setTimeout(
+        () => this.checkLocation(),
+        HASH_CHECK_INTERVAL,
+      );
+    }
+    return undefined;
+  }
+
+  /** Whether the view on screen has its own card for this popup to come. */
+  private _viewPending(host: PopupHost, id: string): boolean {
+    if (!host.popupRemote || !this._sources) return false;
+    const drawn = [...this._hosts].some(
+      (other) =>
+        !other.popupRemote &&
+        other.isConnected &&
+        other.popupConfig?.popup_id === id,
+    );
+    return !drawn && this._sources.viewDefines(id);
   }
 
   private _onLocationChanged = (ev: Event) => {

@@ -15,6 +15,7 @@ import {
   fetchDashboardConfig,
   homeAssistantRoot,
   onDashboard,
+  onLovelace,
   openDashboard,
   saveDashboardConfig,
   savedDashboardConfig,
@@ -234,6 +235,14 @@ const LIBRARY_TIMEOUT = 3000;
 /** Moments after a navigation to look for the dashboard that is loading. */
 const WARM_UP_DELAYS = [0, 300, 800, 1500, 3000, 6000];
 
+/** The view of a URL: by its path or position, the first one without any. */
+const viewAt = (dashboard: LovelaceConfig, viewPath: string | undefined) =>
+  dashboard.views?.find((view, index) =>
+    viewPath
+      ? view.path === viewPath || String(index) === viewPath
+      : index === 0,
+  );
+
 export class PopupSources {
   private readonly _container: HTMLElement;
 
@@ -281,6 +290,22 @@ export class PopupSources {
   /** Whether the popups of the library apply to the panel on screen. */
   public get libraryActive(): boolean {
     return onDashboard(this._root);
+  }
+
+  /**
+   * Whether the view on screen has a card for this popup, by its config: the
+   * card itself may not be drawn yet. True while the dashboard loads.
+   */
+  public viewDefines(popupId: string): boolean {
+    if (!onLovelace(this._root)) return false;
+    const open = openDashboard(this._root);
+    if (!open) return true;
+    const [, urlPath, viewPath] = this._win.location.pathname.split("/");
+    if (open.urlPath !== urlPath) return true;
+    const view = viewAt(open.config, viewPath);
+    return findPopups(view && { views: [view] }).some(
+      ({ config }) => config.popup_id === popupId,
+    );
   }
 
   public start(connection: Promise<{ conn: HassConnection }> | undefined) {

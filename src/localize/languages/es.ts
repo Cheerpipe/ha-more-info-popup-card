@@ -27,7 +27,7 @@ export const es: Record<keyof typeof en, string> = {
   "editor.popup_id_helper": "Ábrelo con una acción Navegar a #{id}",
   "editor.scope": "Dónde funciona",
   "editor.scope_helper":
-    "Si varios popups sirven para una entidad, gana el de la vista y después el del dashboard.",
+    "Si varios popups sirven para una entidad, gana el más cercano: el de la vista, el del dashboard y, al final, el de todos los dashboards.",
   "editor.scope_library_helper":
     "Este dashboard es la biblioteca de popups: los suyos se abren desde cualquier dashboard.",
   "editor.scope.view": "En esta vista",
@@ -35,10 +35,12 @@ export const es: Record<keyof typeof en, string> = {
   "editor.scope.library": "En todos los dashboards",
   "editor.library_title": "Popups para todos los dashboards",
   "editor.library_add_text":
-    "Van en su propio dashboard, «{title}». Añade este ahí y después cancela o elimina esta tarjeta.",
+    "Van en su propio dashboard, «{title}» ({url}). Añade este ahí y después cancela o elimina esta tarjeta: guardada aquí no sirve para los demás dashboards.",
+  "editor.library_yaml":
+    "Van en su propio dashboard, «{title}» ({url}), que está en YAML: copia el código de esta tarjeta en su archivo.",
   "editor.library_add": "Añadir a la biblioteca",
   "editor.library_added":
-    "Añadido a «{title}»: ya se abre desde cualquier dashboard. Cancela o elimina esta tarjeta, que lo reemplazaría en esta vista.",
+    "Añadido a «{title}»: ya se abre desde cualquier dashboard. Cancela o elimina esta tarjeta, que lo reemplazaría aquí.",
   "editor.library_repeated":
     "«{title}» ya tiene un popup con el ID {id}. Edítalo ahí, o cambia este ID para añadir también este.",
   "editor.library_generated":
@@ -108,14 +110,14 @@ export const es: Record<keyof typeof en, string> = {
   "editor.match_domain": "Dominio",
   "editor.entity_glob": "Patrón de ID de entidad",
   "editor.entity_glob_helper":
-    "Por ejemplo light.wled_*. * coincide con cualquier texto. Deben cumplirse todos los filtros de arriba y este.",
+    "Por ejemplo light.wled_* (* coincide con cualquier texto). La entidad debe cumplir todos los filtros que pongas, desde la integración hasta este.",
   "editor.match_entities": "Entidades",
   "editor.match_entities_helper":
     "Siempre incluidas, digan lo que digan los filtros.",
   "editor.match_label": "Etiqueta",
   "editor.match_area": "Área",
   "editor.match_exclude": "Excepto estas entidades",
-  "editor.no_match": "Ninguna entidad cumple estos criterios.",
+  "editor.no_match": "Ninguna entidad cumple los filtros de este popup.",
   "editor.sample": "Entidad de ejemplo",
   "editor.sample_helper":
     "Las tarjetas de abajo se muestran con ella. El popup sirve para {count} entidades y se abre con la que toques.",
@@ -123,7 +125,9 @@ export const es: Record<keyof typeof en, string> = {
     "Las tarjetas de abajo se muestran con ella. Por ahora no coincide ninguna otra entidad.",
   "editor.sample_note":
     "{name} es solo el ejemplo: la tarjeta usa la entidad que se abra.",
-  "editor.this_entity": "La entidad que se abrió",
+  "editor.fixed_note": "Esta tarjeta siempre muestra {name}.",
+  "editor.follow_entity": "Usar la entidad que se abra",
+  "editor.this_entity": "La entidad que se abra",
   "editor.this_entity_example": "Por ejemplo {name}",
   "editor.nested_more_info": "Entidades abiertas desde dentro del popup",
   "editor.nested_more_info.inline":

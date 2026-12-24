@@ -74,7 +74,7 @@ import {
   type Zone,
   type ZoneId,
 } from "../zones";
-import { dashboardPanel } from "../ha/dashboards";
+import { dashboardPanel, isEditableDashboard } from "../ha/dashboards";
 import { getRegistry } from "../registry";
 import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
 import {
@@ -716,8 +716,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (!this._config) return;
     const value = { ...ev.detail.value };
     this._wantsLibrary = !this._inLibrary && value.scope === "library";
-    // The dashboard the card is in decides it, so there is nothing to save.
-    if (value.scope === "library") delete value.scope;
+    // The dashboard a card is in decides it: there is nothing to save, and the
+    // scope this card had stays.
+    if (value.scope === "library") value.scope = this._config.scope;
     if (typeof value.popup_id === "string") {
       value.popup_id = sanitizePopupId(value.popup_id);
     }
@@ -744,6 +745,12 @@ export class MoreInfoPopupCardEditor extends LitElement {
       const cleaned = cleanZone(next[zone] as PopupZoneConfig | undefined);
       if (cleaned) next[zone] = cleaned;
       else delete next[zone];
+    }
+    // Nothing to save, but the form may show something else (an ID with
+    // characters that are not allowed).
+    if (JSON.stringify(next) === JSON.stringify(this._config)) {
+      this.requestUpdate();
+      return;
     }
     this._emit(next as PopupCardConfig);
   }
@@ -894,9 +901,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private _renderLibraryNotice() {
     const hass = this.hass!;
     const id = this._config!.popup_id;
-    const title =
-      dashboardPanel(hass, LIBRARY_URL_PATH)?.title ??
-      localize(hass, "editor.library_dashboard");
+    const panel = dashboardPanel(hass, LIBRARY_URL_PATH);
+    const title = panel?.title ?? localize(hass, "editor.library_dashboard");
     if (this._addedToLibrary !== undefined && this._addedToLibrary === id) {
       return html`<ha-alert class="library" alert-type="success">
         ${localize(hass, "editor.library_added", { title })}
@@ -905,22 +911,27 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const repeated = getRegistry()
       .withId(id, "library")
       .some((host) => host.popupRemote);
+    // A YAML dashboard is not written from the UI.
+    const yaml = Boolean(panel) && !isEditableDashboard(hass, LIBRARY_URL_PATH);
+    const canAdd = !repeated && !yaml;
+    const text = repeated
+      ? localize(hass, "editor.library_repeated", { title, id })
+      : localize(
+          hass,
+          yaml ? "editor.library_yaml" : "editor.library_add_text",
+          { title, url: `/${LIBRARY_URL_PATH}` },
+        );
     return html`
       <ha-alert
         class="library"
         alert-type=${repeated ? "warning" : "info"}
-        .narrow=${!repeated}
+        .narrow=${canAdd}
         .title=${localize(hass, "editor.library_title")}
       >
+        ${text}
         ${
-          repeated
-            ? localize(hass, "editor.library_repeated", { title, id })
-            : localize(hass, "editor.library_add_text", { title })
-        }
-        ${
-          repeated
-            ? nothing
-            : html`<ha-button
+          canAdd
+            ? html`<ha-button
                 slot="action"
                 appearance="plain"
                 size="small"
@@ -929,6 +940,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
               >
                 ${localize(hass, "editor.library_add")}
               </ha-button>`
+            : nothing
         }
       </ha-alert>
       ${
@@ -971,17 +983,54 @@ export class MoreInfoPopupCardEditor extends LitElement {
     `;
   }
 
+  /**
+   * In a template popup, whether a card follows the opened entity, and how to
+   * make it do so. Our own editors have it in their entity picker.
+   */
   private _renderSampleNote(card: LovelaceCardConfig) {
-    if (!this._sample || !namesEntity(card, THIS_ENTITY)) return nothing;
-    const stateObj = this.hass!.states[this._sample];
+    const sample = this._sample;
+    if (!sample || TEMPLATE_AWARE_CARDS.includes(card.type)) return nothing;
+    const name = (entityId: string) => {
+      const stateObj = this.hass!.states[entityId];
+      return stateObj ? computeStateName(stateObj) : entityId;
+    };
+    const follows = namesEntity(card, THIS_ENTITY);
+    if (!follows && asTemplateCard(card, sample) === card) return nothing;
     return html`
-      <p class="sample-note">
+      <div class="sample-note">
         <ha-svg-icon .path=${mdiInformationOutline}></ha-svg-icon>
-        ${localize(this.hass, "editor.sample_note", {
-          name: stateObj ? computeStateName(stateObj) : this._sample,
-        })}
-      </p>
+        <span>
+          ${
+            follows
+              ? localize(this.hass, "editor.sample_note", {
+                  name: name(sample),
+                })
+              : localize(this.hass, "editor.fixed_note", {
+                  name: name(card.entity as string),
+                })
+          }
+        </span>
+        ${
+          follows
+            ? nothing
+            : html`<ha-button
+                appearance="plain"
+                size="small"
+                @click=${this._followEntity}
+              >
+                ${localize(this.hass, "editor.follow_entity")}
+              </ha-button>`
+        }
+      </div>
     `;
+  }
+
+  private _followEntity() {
+    if (this._sub?.kind !== "edit" || !this._sample) return;
+    const { zone, index } = this._sub;
+    const cards = [...this._cards(zone)];
+    cards[index] = asTemplateCard(cards[index]!, this._sample);
+    this._setCards({ [zone]: cards });
   }
 
   private _renderGrid(zone: ZoneId) {
@@ -1144,8 +1193,15 @@ export class MoreInfoPopupCardEditor extends LitElement {
       color: var(--secondary-text-color);
       font-size: var(--ha-font-size-s);
     }
+    .sample-note span {
+      flex: 1;
+      min-width: 0;
+    }
     .sample-note ha-svg-icon {
       --mdc-icon-size: 18px;
+      flex: none;
+    }
+    .sample-note ha-button {
       flex: none;
     }
     .empty {

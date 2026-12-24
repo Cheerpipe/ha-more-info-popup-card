@@ -88,14 +88,9 @@ const matchSchema = (hass: HomeAssistant): Schema => ({
         },
       ],
     },
-    {
-      name: "",
-      type: "grid",
-      schema: [
-        { name: "label", selector: { label: { multiple: true } } },
-        { name: "area", selector: { area: { multiple: true } } },
-      ],
-    },
+    // Not side by side: Home Assistant draws their labels differently.
+    { name: "area", selector: { area: { multiple: true } } },
+    { name: "label", selector: { label: { multiple: true } } },
     { name: "entity_glob", selector: { text: {} } },
     { name: "entities", selector: { entity: { multiple: true } } },
     { name: "exclude", selector: { entity: { multiple: true } } },
