@@ -211,18 +211,60 @@ export const bindEntity = (
   };
 };
 
+/** `match` as the form edits it. */
+export type MatchFormData = EntityMatch & {
+  /** The patterns of `exclude`: an entity picker cannot show them. */
+  exclude_glob?: string;
+};
+
+const isPattern = (entityId: string): boolean => /[*?]/.test(entityId);
+
+const splitList = (text: string): string[] =>
+  text
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+/**
+ * Single values as lists, for the pickers of several items. `typed` is the
+ * text of the patterns field once the user has changed it: it stays as it is
+ * while they type, also when it is no pattern yet.
+ */
+export const matchFormData = (
+  match: EntityMatch,
+  typed?: string,
+): MatchFormData => {
+  const data: MatchFormData = { ...match };
+  if (match.label !== undefined) data.label = toList(match.label);
+  if (match.area !== undefined) data.area = toList(match.area);
+  const exclude = toList(match.exclude);
+  if (typed !== undefined) {
+    const items = splitList(typed);
+    const others = exclude.slice(0, exclude.length - items.length);
+    const same = items.every((item, i) => exclude[others.length + i] === item);
+    // Otherwise the config was changed somewhere else (code editor, undo).
+    if (
+      exclude.length >= items.length &&
+      same &&
+      !others.some((item) => isPattern(item))
+    ) {
+      return { ...data, exclude: others, exclude_glob: typed };
+    }
+  }
+  if (match.exclude !== undefined) {
+    data.exclude = exclude.filter((item) => !isPattern(item));
+    const patterns = exclude.filter(isPattern);
+    if (patterns.length) data.exclude_glob = patterns.join(", ");
+  }
+  return data;
+};
+
 /** Drops empty criteria (editor); undefined when nothing is left. */
 export const cleanMatch = (match: unknown): EntityMatch | undefined => {
   if (!match || typeof match !== "object") return undefined;
   const { exclude_glob: patterns, ...criteria } = match as MatchFormData;
   if (patterns) {
-    criteria.exclude = [
-      ...toList(criteria.exclude),
-      ...patterns
-        .split(",")
-        .map((pattern) => pattern.trim())
-        .filter(Boolean),
-    ];
+    criteria.exclude = [...toList(criteria.exclude), ...splitList(patterns)];
   }
   const entries = Object.entries(criteria).filter(
     ([, value]) =>
@@ -234,26 +276,4 @@ export const cleanMatch = (match: unknown): EntityMatch | undefined => {
   return entries.length
     ? (Object.fromEntries(entries) as EntityMatch)
     : undefined;
-};
-
-/** `match` as the form edits it. */
-export type MatchFormData = EntityMatch & {
-  /** The patterns of `exclude`: an entity picker cannot show them. */
-  exclude_glob?: string;
-};
-
-const isPattern = (entityId: string): boolean => /[*?]/.test(entityId);
-
-/** Single values as lists, for the pickers of several items. */
-export const matchFormData = (match: EntityMatch): MatchFormData => {
-  const data: MatchFormData = { ...match };
-  if (match.label !== undefined) data.label = toList(match.label);
-  if (match.area !== undefined) data.area = toList(match.area);
-  if (match.exclude !== undefined) {
-    const exclude = toList(match.exclude);
-    data.exclude = exclude.filter((item) => !isPattern(item));
-    const patterns = exclude.filter(isPattern);
-    if (patterns.length) data.exclude_glob = patterns.join(", ");
-  }
-  return data;
 };

@@ -173,6 +173,35 @@ describe("exclude patterns in the form", () => {
     });
   });
 
+  it("keep the text being typed, pattern or not", () => {
+    expect(
+      matchFormData({ exclude: ["light.a", "light.x"] }, "light.x"),
+    ).toEqual({
+      exclude: ["light.a"],
+      exclude_glob: "light.x",
+    });
+    expect(matchFormData({ exclude: ["light.x_*"] }, "light.x_*, ")).toEqual({
+      exclude: [],
+      exclude_glob: "light.x_*, ",
+    });
+    expect(matchFormData({ exclude: ["light.a"] }, "")).toEqual({
+      exclude: ["light.a"],
+      exclude_glob: "",
+    });
+  });
+
+  it("forget the typed text when the config says something else", () => {
+    for (const typed of ["light.x_*", ""]) {
+      expect(matchFormData({ exclude: ["light.y_*"] }, typed)).toEqual({
+        exclude: [],
+        exclude_glob: "light.y_*",
+      });
+    }
+    expect(matchFormData({ domain: "light" }, "light.x_*")).toEqual({
+      domain: "light",
+    });
+  });
+
   it("are not shown when there are none", () => {
     expect(matchFormData({ exclude: "light.a" })).toEqual({
       exclude: ["light.a"],

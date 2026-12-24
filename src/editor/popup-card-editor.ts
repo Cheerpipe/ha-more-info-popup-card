@@ -223,6 +223,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
   /** "On every dashboard" was chosen: shows how to get there. */
   @state() accessor _wantsLibrary = false;
 
+  /** What was typed in the exclusion patterns field (see `matchFormData`). */
+  @state() accessor _excludePatterns: string | undefined;
+
   @state() accessor _addingToLibrary = false;
 
   /** ID the popup was added to the library with. */
@@ -722,6 +725,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (typeof value.popup_id === "string") {
       value.popup_id = sanitizePopupId(value.popup_id);
     }
+    if (value.match && "exclude_glob" in value.match) {
+      this._excludePatterns = value.match.exclude_glob ?? "";
+    }
     const next: Record<string, unknown> = { ...this._config, ...value };
     if (!value.scope) delete next.scope;
     // Keep the YAML minimal: drop defaults and empty values.
@@ -833,7 +839,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
       ...DEFAULTS,
       ...config,
       ...(inLibrary || this._wantsLibrary ? { scope: "library" as const } : {}),
-      ...(config.match ? { match: matchFormData(config.match) } : {}),
+      ...(config.match || this._excludePatterns !== undefined
+        ? { match: matchFormData(config.match ?? {}, this._excludePatterns) }
+        : {}),
       header: { ...ZONE_DEFAULTS, ...config.header },
       footer: { ...ZONE_DEFAULTS, ...config.footer },
     };

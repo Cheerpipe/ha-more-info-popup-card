@@ -100,7 +100,7 @@ const matchSchema = (
     { name: "entities", selector: { entity: { multiple: true } } },
     { name: "exclude", selector: { entity: { multiple: true } } },
     // From YAML; most popups have none.
-    ...(match?.exclude_glob
+    ...(match?.exclude_glob !== undefined
       ? [{ name: "exclude_glob", selector: { text: {} } }]
       : []),
   ],
