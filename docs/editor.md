@@ -16,12 +16,29 @@ only holds popups disappears completely outside edit mode.
 ## Popup options
 
 Click a placeholder to open the editor. The popup options are grouped like the
-tile card editor: **General** (id, entity, title, icon), **Appearance** and
-**Behavior**. The preview on the right shows the popup surface itself.
+tile card editor: **General** (id, entity, title, icon, where it works),
+**Appearance** and **Behavior**. The preview on the right shows the popup surface
+itself.
 
 ![Editor: general options](images/editor_form.png)
 
 ![Editor: appearance options](images/editor_appearance.png)
+
+**Where it works** decides if the popup is for the view, the whole dashboard or
+every dashboard: [Where a popup works](scopes.md) explains each one.
+
+### A popup for many entities
+
+With **Replace the entity's more-info** on, **Behavior → Also for these
+entities** chooses them: integration, domain, area, label, an entity ID pattern, a
+list, and the exceptions.
+
+![Editor: entities of a template popup](images/scope_match.png)
+
+The cards of such a popup show the entity you open. While you edit, they use an
+**example entity**, which you can change above the cards. In the entity picker of
+a card, choose **The entity that is opened** (`entity: this` in YAML). If a card
+has a fixed entity, a notice says so, and has a button to change it.
 
 ## Cards of the popup
 

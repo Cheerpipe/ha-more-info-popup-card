@@ -1,6 +1,6 @@
 # Popups en todos los dashboards: biblioteca y alcance — Plan
 
-> Estado: **en curso** · Origen: comentario de un usuario en la comunidad ("At the moment you have to copy the card to every view and dash in order to access it").
+> Estado: **implementado** (rama `feat/popup-library`, Home Assistant 2026.12 o posterior) · Origen: comentario de un usuario en la comunidad ("At the moment you have to copy the card to every view and dash in order to access it").
 > APIs contrastadas con `home-assistant/frontend@20261125.7` y con Home Assistant 2026.12.3 en `dev/`.
 
 ---
@@ -63,8 +63,17 @@ nested_more_info: inline # inline | native | dialog
 4. Visibilidad en los niveles nuevos.
 5. Popups dentro de popups.
 6. "Editar popup".
-7. UI: "Dónde funciona", crear la biblioteca, avisos y placeholders.
+7. UI: "Dónde funciona", "Añadir a la biblioteca", avisos y placeholders.
 8. Tests, documentación y verificación en HA.
+
+Todas hechas. Guía de uso: [docs/scopes.md](docs/scopes.md). Casos verificados: [docs/testing.md](docs/testing.md).
+
+Cambios respecto a la idea inicial:
+
+- **"Añadir a la biblioteca"** hace en un paso lo que iban a ser dos (crear el dashboard y mover la card): HA no ofrece "Mover a otra vista" en las vistas de secciones.
+- **Un enlace con hash espera a la card de la vista** si la vista define ese ID y aún no está dibujada; si no, al recargar abría la copia de la biblioteca.
+- **Los patrones de `exclude`** tienen su propio campo en el editor: el selector de entidades los mostraba como entidades desconocidas.
+- **Requisito: Home Assistant 2026.12.** El código para 2026.10 y 2026.11 se conserva, pero ya no se prueba.
 
 ## 5. Riesgos
 

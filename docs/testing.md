@@ -2,9 +2,11 @@
 
 [← Documentation index](README.md)
 
-How each case was checked on Home Assistant 2026.10 (frontend 20260930.4, `demo`
-integration); the remote key presets and right-to-left languages on Home
-Assistant 2026.12.3:
+How each case was checked. The card needs Home Assistant 2026.12 or newer. The
+cases of [Where a popup works](#where-a-popup-works), the remote key presets and
+right-to-left languages were checked on Home Assistant 2026.12.3 (`demo`
+integration), where all the documentation examples were opened again without
+errors. The other captures were taken on 2026.10:
 
 - **Unit**: automated test in `test/`, run with `npm test`.
 - **HA**: checked by hand in the development instance (`dev/`).
@@ -38,6 +40,29 @@ Assistant 2026.12.3:
 | `dismissable: false`, `auto_close`, `keep_alive`                                                                         | Not verified   |                                                                                                       |
 | Right-to-left languages (Hebrew): breadcrumb, chip and clean areas arrows, Run / Cancel / Press icons                    | HA             | positions compared before and after in Hebrew; English unchanged                                      |
 | Config validation errors                                                                                                 | Unit           | `config.test.ts`                                                                                      |
+
+## Where a popup works
+
+The examples of [scopes.md](scopes.md) were installed as they are written there.
+
+| Case                                                                                                                    | How          | Evidence                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------ |
+| Level order: view, dashboard, library, native; in a level: entity, list, label, more filters                            | Unit, HA     | `registry.test.ts`; 7 entities opened on 4 views, plus the mixed levels of example 5 |
+| `scope: dashboard` works on every view, also after changing views and when it is edited                                 | Unit, HA     | `sources.test.ts`, dev instance                                                      |
+| Library popups on other dashboards; native more-info in History and Settings                                            | Unit, HA     | `sources.test.ts`, dev instance                                                      |
+| Only the exact URL `more-info-popups` is the library                                                                    | Unit         | `sources.test.ts`                                                                    |
+| `match` by area and label (of the entity and of its device) and `exclude` (IDs and patterns)                            | Unit, HA     | `match.test.ts`, dev instance                                                        |
+| `visibility` of a dashboard or library popup: the next one that fits opens when it is not met                           | Unit, HA     | dev instance, `user` condition with this user and with another one                   |
+| Links by ID: view popup, dashboard, library, the same ID in two levels, on a page that is still loading                 | Unit, HA     | `registry.test.ts`; repeated cold loads                                              |
+| `nested_more_info`: `inline`, `native`, `dialog`; back arrow                                                            | HA           | dev instance, dialog, bottom sheet and top sheet                                     |
+| **Edit popup**: administrators, storage dashboards, `show_header_actions: false`, not from **Test popup**               | HA, Shot     | [menu](images/edit_popup.png)                                                        |
+| **Where it works** and its notice; **Add to library** creates the dashboard, adds the popup, repeated ID, errors        | HA, Shot     | [scope](images/scope_dashboard.png), [library](images/scope_library.png)             |
+| Example entity in the editor: `this` is kept after editing, adding, pasting, cutting, duplicating, dragging and undoing | Unit, HA     | saved config read back over WebSocket                                                |
+| Exclusion patterns have their own field; typing, clearing and typing again                                              | Unit, HA     | `match.test.ts`, dev instance                                                        |
+| YAML library and YAML dashboards: they work, without **Edit popup** or **Add to library**                               | HA           | separate instance, 2026.12.3                                                         |
+| A user who is not an administrator: same popups, no **Edit popup**; also when the library is **Admin-only**             | HA           | separate instance, 2026.12.3                                                         |
+| Editor in dark and light theme, Spanish, phone width and right to left                                                  | HA           | dev instance                                                                         |
+| Home Assistant companion apps                                                                                           | Not verified |                                                                                      |
 
 ## Editor
 

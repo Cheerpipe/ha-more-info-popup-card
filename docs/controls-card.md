@@ -7,7 +7,7 @@
 [← Documentation index](README.md)
 
 - [Select chips](#select-chips)
-  - [select / input_select entity](#select-input_select-entity)
+  - [select / input_select entity](#select--input_select-entity)
   - [The dropdown](#the-dropdown)
   - [Light effect](#light-effect)
   - [Fan: preset, direction, oscillation](#fan-preset-direction-oscillation)
