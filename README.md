@@ -35,8 +35,8 @@ install _More-Info Popup Card_ and reload the browser. To try the latest
 changes before a release, open the card in HACS, choose _Redownload_ and pick
 `main` in the version list (`dist/` is always built on `main`).
 
-**Manual:** copy `dist/more-info-popup-card.js` to `config/www/` and add it as a
-dashboard resource (`/local/more-info-popup-card.js`, type _JavaScript module_).
+**Manual:** copy `dist/ha-more-info-popup-card.js` to `config/www/` and add it as a
+dashboard resource (`/local/ha-more-info-popup-card.js`, type _JavaScript module_).
 
 > Load it as a **dashboard resource** (HACS does this), not with
 > `frontend: extra_module_url`. Home Assistant loads a scoped custom element

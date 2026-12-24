@@ -1,8 +1,8 @@
 # Dependencies
 node_modules/
 
-# Build output: dist/more-info-popup-card.js IS committed (HACS installs it
-# from dist/), but the source map is a large local debugging aid.
+# Build output: dist/*.js IS committed (HACS installs it from dist/), but the
+# source map is a large local debugging aid.
 dist/*.map
 
 # Local Home Assistant dev instance (npm run dev:ha): only the hand-written

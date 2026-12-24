@@ -1,6 +1,6 @@
 {
   "name": "More-Info Popup Card",
-  "filename": "more-info-popup-card.js",
+  "filename": "ha-more-info-popup-card.js",
   "homeassistant": "2026.12.0",
   "render_readme": true,
   "hide_default_branch": false

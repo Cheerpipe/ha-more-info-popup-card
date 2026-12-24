@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 const HA = process.env.HA_URL ?? "http://localhost:8123";
 const CLIENT_ID = `${HA}/`;
 const URL_PATH = "popup-lab";
-const RESOURCE_URL = "/local/more-info-popup-card/more-info-popup-card.js";
+const RESOURCE_URL = "/local/more-info-popup-card/ha-more-info-popup-card.js";
 const CREDENTIALS = new URL("./.credentials.json", import.meta.url);
 
 const post = async (path, body, token, form = false) => {
