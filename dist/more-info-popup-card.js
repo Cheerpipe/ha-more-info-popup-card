@@ -736,8 +736,8 @@ var LC=Object.create;var p5=Object.defineProperty;var eC=Object.getOwnPropertyDe
                   ></ha-state-icon>`}
           </div>
           <div class="info">
-            <div class="title">${M}</div>
-            <div class="secondary">${o}</div>
+            <div class="title" dir="auto">${M}</div>
+            <div class="secondary" dir="auto">${o}</div>
           </div>
           ${this._powerButton(C,"small")}
         </div>
@@ -907,12 +907,20 @@ var LC=Object.create;var p5=Object.defineProperty;var eC=Object.getOwnPropertyDe
       height: 100%;
       object-fit: cover;
     }
+    /*
+     * Each text follows its own direction ("Apple TV+" in Hebrew) but stays
+     * on the side of the cover.
+     */
     .info {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
     .title,
     .secondary {
+      max-width: 100%;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -1128,7 +1136,7 @@ var LC=Object.create;var p5=Object.defineProperty;var eC=Object.getOwnPropertyDe
       pointer-events: none;
     }
 
-    /* Buttons, laid out like the Siri Remote. */
+    /* Buttons, laid out like the Siri Remote, also in RTL languages. */
     .keys[hidden] {
       display: none;
     }
@@ -1138,6 +1146,7 @@ var LC=Object.create;var p5=Object.defineProperty;var eC=Object.getOwnPropertyDe
       margin-top: calc(-1 * var(--ha-space-4, 16px));
     }
     .keys {
+      direction: ltr;
       display: grid;
       grid-template-columns: var(--remote-key-size) var(--remote-key-size);
       grid-template-rows: repeat(3, var(--remote-key-size));

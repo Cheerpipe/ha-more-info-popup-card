@@ -743,8 +743,8 @@ export class MoreInfoRemoteControl extends LitElement {
             }
           </div>
           <div class="info">
-            <div class="title">${title}</div>
-            <div class="secondary">${secondary}</div>
+            <div class="title" dir="auto">${title}</div>
+            <div class="secondary" dir="auto">${secondary}</div>
           </div>
           ${this._powerButton(keymap, "small")}
         </div>
@@ -1096,12 +1096,20 @@ export class MoreInfoRemoteControl extends LitElement {
       height: 100%;
       object-fit: cover;
     }
+    /*
+     * Each text follows its own direction ("Apple TV+" in Hebrew) but stays
+     * on the side of the cover.
+     */
     .info {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
     }
     .title,
     .secondary {
+      max-width: 100%;
       overflow: hidden;
       white-space: nowrap;
       text-overflow: ellipsis;
@@ -1317,7 +1325,7 @@ export class MoreInfoRemoteControl extends LitElement {
       pointer-events: none;
     }
 
-    /* Buttons, laid out like the Siri Remote. */
+    /* Buttons, laid out like the Siri Remote, also in RTL languages. */
     .keys[hidden] {
       display: none;
     }
@@ -1327,6 +1335,7 @@ export class MoreInfoRemoteControl extends LitElement {
       margin-top: calc(-1 * var(--ha-space-4, 16px));
     }
     .keys {
+      direction: ltr;
       display: grid;
       grid-template-columns: var(--remote-key-size) var(--remote-key-size);
       grid-template-rows: repeat(3, var(--remote-key-size));

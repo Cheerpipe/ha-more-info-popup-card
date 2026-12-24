@@ -3,7 +3,8 @@
 [← Documentation index](README.md)
 
 How each case was checked on Home Assistant 2026.10 (frontend 20260930.4, `demo`
-integration); the remote key presets on Home Assistant 2026.12.3:
+integration); the remote key presets and right-to-left languages on Home
+Assistant 2026.12.3:
 
 - **Unit**: automated test in `test/`, run with `npm test`.
 - **HA**: checked by hand in the development instance (`dev/`).
@@ -35,6 +36,7 @@ integration); the remote key presets on Home Assistant 2026.12.3:
 | Hidden on the dashboard, placeholder in edit mode                                                                        | HA, Shot       | [placeholders](images/editor_placeholders.png)                                                        |
 | Card registered after the HA registry polyfill                                                                           | HA             | must be loaded as a dashboard resource (see README)                                                   |
 | `dismissable: false`, `auto_close`, `keep_alive`                                                                         | Not verified   |                                                                                                       |
+| Right-to-left languages (Hebrew): breadcrumb, chip and clean areas arrows, Run / Cancel / Press icons                    | HA             | positions compared before and after in Hebrew; English unchanged                                      |
 | Config validation errors                                                                                                 | Unit           | `config.test.ts`                                                                                      |
 
 ## Editor
@@ -83,6 +85,7 @@ integration); the remote key presets on Home Assistant 2026.12.3:
 | Remote: volume pill tap, hold, swipe up / down, still-after-swipe repeat, elastic stretch                                         | Unit, HA     | `remote.test.ts`; commands recorded by the fake remote, stretch read from the computed style                                        |
 | Remote: `audio_entity` takes the volume pill (tap, swipe) and mute; the remote gets no volume commands                            | HA           | demo media player as the AVR, volume level and mute read back                                                                       |
 | Remote fits the bottom sheet of a phone (375 × 812) without scrolling                                                             | HA, Shot     | [phone](images/state_remote_phone.png)                                                                                              |
+| Remote in Hebrew: keys and seek bar keep the Siri Remote layout, media titles follow their own direction (short and long)         | HA           | dev-only fake `apple_tv` integration; English screenshots identical before and after                                                |
 | Remote on a real Apple TV, haptics in the companion apps                                                                          | Not verified | no Apple TV in the dev instance                                                                                                     |
 
 ## Controls card
