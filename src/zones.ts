@@ -2,7 +2,8 @@
  * Popup body layout. `layout: single` is one grid of cards; `layout: zones`
  * stacks a header, a main zone that takes the free height and a footer. In
  * the dialog the header and footer stay pinned while the main zone scrolls
- * between them. Each zone is its own native `hui-section`.
+ * between them. Each zone is its own native `hui-section`. `layout: panel` is
+ * one card that takes the whole body, like a panel view of a dashboard.
  */
 import { css, html, type TemplateResult } from "lit";
 import { classMap } from "lit/directives/class-map.js";
@@ -13,8 +14,13 @@ import type {
   PopupZoneConfig,
   VerticalAlign,
 } from "./config";
-import { DEFAULTS } from "./config";
-import { setSectionAlign } from "./grid-align";
+import { activeLayout, DEFAULTS } from "./config";
+import {
+  CONTROLS_CARD_TYPE,
+  STATE_CARD_TYPE,
+  WLED_CARD_TYPE,
+} from "./controls/card-types";
+import { setSectionLayout } from "./grid-align";
 import type {
   HomeAssistant,
   LovelaceCardConfig,
@@ -107,6 +113,20 @@ export const flattenCards = (
   return out;
 };
 
+/** Cards drawn like the content of a more-info, without a box of their own. */
+const PLAIN_CARDS = [STATE_CARD_TYPE, CONTROLS_CARD_TYPE, WLED_CARD_TYPE].map(
+  (type) => `custom:${type}`,
+);
+
+/**
+ * Whether a panel keeps the margin of the more-info: a card with its own box
+ * goes edge to edge, but the text of a plain one would touch the edge.
+ */
+export const panelInset = (cards: LovelaceCardConfig[]): boolean =>
+  flattenCards(cards).some(
+    (card) => PLAIN_CARDS.includes(card.type) && card.appearance !== "card",
+  );
+
 export const zoneSectionConfig = (
   config: BodyConfig,
   cards: LovelaceCardConfig[],
@@ -132,6 +152,7 @@ export class ZoneSections {
     hass: HomeAssistant | undefined,
   ): Map<ZoneId, SectionElement> {
     const result = new Map<ZoneId, SectionElement>();
+    const panel = activeLayout(config) === "panel";
     for (const zone of popupZones(config)) {
       let section = this._sections.get(zone.id);
       if (!section) {
@@ -145,7 +166,7 @@ export class ZoneSections {
         this._keys.set(zone.id, key);
         section.config = sectionConfig;
       }
-      setSectionAlign(section, zone.horizontal_align);
+      setSectionLayout(section, zone.horizontal_align, panel);
       result.set(zone.id, section);
     }
     return result;
@@ -198,11 +219,14 @@ export const renderBody = (
   const borderless = config.card_borders === false;
   if (config.layout !== "zones") {
     const [main] = zones;
+    const panel = activeLayout(config) === "panel";
     return html`
       <div
         class=${classMap({
           body: true,
-          [`align-${main!.vertical_align}`]: true,
+          [`align-${main!.vertical_align}`]: !panel,
+          panel,
+          inset: panel && panelInset(main!.cards),
           borderless,
         })}
         ?hidden=${options.hidden ?? false}
@@ -250,10 +274,29 @@ export const renderBody = (
 };
 
 /**
- * Layout of `.body.zones`. The main zone takes the free height; in the dialog
- * (where the body is as tall as the popup) it is the only part that scrolls.
+ * Layout of `.body.panel` and `.body.zones`. The panel's card is at least as
+ * tall as the popup (`grid-align.ts`). The main zone takes the free height; in
+ * the dialog (where the body is as tall as the popup) it is the only part that
+ * scrolls.
  */
 export const zoneStyles = css`
+  .body.panel {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .body.panel:not(.inset) {
+    padding: 0;
+  }
+  /* Grows with its card, so the margin is also at the end. */
+  .body.panel.inset {
+    flex-shrink: 0;
+  }
+  .body.panel > hui-section {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
   .body.zones {
     padding: 0;
   }

@@ -26,11 +26,13 @@ import { classMap } from "lit/directives/class-map.js";
 import { keyed } from "lit/directives/keyed.js";
 import { styleMap } from "lit/directives/style-map.js";
 import {
+  activeLayout,
   DIALOG_TAG,
   dialogWidth,
   sizeStyles,
   type ResolvedPopupConfig,
 } from "./config";
+import { panelCardBox } from "./grid-align";
 import { haNavigate } from "./ha/actions";
 import {
   computeDomain,
@@ -319,6 +321,7 @@ export class MoreInfoPopupDialog extends LitElement {
       if (content.firstElementChild) {
         this._resizeObserver.observe(content.firstElementChild);
       }
+      this._observePanel(content);
       this._updateFill();
       this._updateScrollState();
     }
@@ -327,6 +330,17 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _observedContent?: HTMLElement;
+
+  /** The card of a panel grows over the body, which stays like the popup. */
+  private async _observePanel(content: HTMLElement) {
+    const section = content.querySelector<HTMLElement>(
+      ":scope > .body.panel > hui-section",
+    );
+    const card = section && (await panelCardBox(section));
+    if (card && content === this._observedContent) {
+      this._resizeObserver?.observe(card);
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Top sheet (`top-sheet.ts`)
@@ -651,8 +665,9 @@ export class MoreInfoPopupDialog extends LitElement {
     const target = [...this._fillCards].find((card) => card.popupFills);
     for (const card of this._fillCards) if (card !== target) card.popupFill = 0;
     if (!target) return;
-    // With zones the main zone takes the free height itself.
-    if (this._popup?.config.layout === "zones") {
+    // With zones the main zone takes the free height itself, and in a panel
+    // the card does.
+    if (this._popup && activeLayout(this._popup.config) !== "single") {
       target.popupFill = 0;
       return;
     }
@@ -1187,6 +1202,14 @@ export class MoreInfoPopupDialog extends LitElement {
       }
       .body.align-bottom {
         justify-content: flex-end;
+      }
+      /* layout: panel. The card fills the popup, up to the scrollbar. */
+      .content:has(> .body.panel:not([hidden])) {
+        display: flex;
+        flex-direction: column;
+      }
+      .content:has(> .body.panel:not(.inset, [hidden])) {
+        scrollbar-gutter: auto;
       }
       /* layout: zones. The main zone takes the free height; the header and
          footer stay pinned while it scrolls between them. */

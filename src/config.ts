@@ -1,5 +1,6 @@
 import type { LovelaceCardConfig } from "./ha/types";
 import type { EntityMatch } from "./match";
+import type { BodyConfig } from "./zones";
 
 export const CARD_TYPE = "more-info-popup-card";
 export const CARD_TAG = "more-info-popup-card";
@@ -23,7 +24,7 @@ export type NestedMoreInfo = "inline" | "native" | "dialog";
 export type PopupScope = "view" | "dashboard";
 export type VerticalAlign = "top" | "center" | "bottom";
 export type HorizontalAlign = "left" | "center" | "right";
-export type PopupLayout = "single" | "zones";
+export type PopupLayout = "single" | "zones" | "panel";
 
 /** Header or footer zone of `layout: zones`. */
 export interface PopupZoneConfig {
@@ -51,7 +52,10 @@ export interface PopupCardConfig extends LovelaceCardConfig {
   min_height?: string;
   max_height?: string;
   column_span?: number;
-  /** "zones": header and footer pinned around a main zone that fills. */
+  /**
+   * "zones": header and footer pinned around a main zone that fills.
+   * "panel": a single card edge to edge, like a panel view (`activeLayout`).
+   */
   layout?: PopupLayout;
   header?: PopupZoneConfig;
   footer?: PopupZoneConfig;
@@ -120,7 +124,7 @@ const NESTED: NestedMoreInfo[] = ["inline", "native", "dialog"];
 const SCOPES: PopupScope[] = ["view", "dashboard"];
 const VERTICAL: VerticalAlign[] = ["top", "center", "bottom"];
 const HORIZONTAL: HorizontalAlign[] = ["left", "center", "right"];
-const LAYOUTS: PopupLayout[] = ["single", "zones"];
+const LAYOUTS: PopupLayout[] = ["single", "zones", "panel"];
 
 export const POPUP_ID_PATTERN = /^[a-z0-9][a-z0-9_-]*$/;
 
@@ -290,12 +294,30 @@ export const resolveConfig = (
   cards: config.cards ?? [],
 });
 
+/**
+ * The layout a popup is drawn with. A panel is for one card: with more, they
+ * are all shown in one zone.
+ */
+export const activeLayout = (config: BodyConfig): PopupLayout => {
+  const layout = config.layout ?? DEFAULTS.layout;
+  return layout === "panel" && (config.cards?.length ?? 0) > 1
+    ? "single"
+    : layout;
+};
+
 /** Dialog width preset for the native components. */
 export const dialogWidth = (
   config: ResolvedPopupConfig,
 ): "small" | "medium" | "large" | "full" => {
   if (config.width === "custom") return "medium";
-  if (config.width === "medium" && config.column_span > 1) return "large";
+  // A panel has no grid to make wider.
+  if (
+    config.width === "medium" &&
+    config.column_span > 1 &&
+    activeLayout(config) !== "panel"
+  ) {
+    return "large";
+  }
   return config.width;
 };
 

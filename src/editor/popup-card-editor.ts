@@ -27,6 +27,7 @@ import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 import {
+  activeLayout,
   DEFAULTS,
   DIALOG_TAG,
   EDITOR_TAG,
@@ -35,7 +36,7 @@ import {
   type PopupCardConfig,
   type PopupZoneConfig,
 } from "../config";
-import { setSectionAlign } from "../grid-align";
+import { setSectionLayout } from "../grid-align";
 import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "../controls/card-types";
 import { computeStateName } from "../ha/entity";
 import { fireEvent } from "../ha/fire-event";
@@ -488,6 +489,17 @@ export class MoreInfoPopupCardEditor extends LitElement {
         });
   }
 
+  /** What to offer of the target's more-info; a panel has one card only. */
+  private _nativeOffer(target?: NativeTarget): NativeOffer | undefined {
+    if (!target || this._config!.layout === "panel") return undefined;
+    return nativeOffer(
+      this._config!,
+      this.hass!,
+      target,
+      this._ignored(target),
+    );
+  }
+
   private _ignored(target: NativeTarget): ReadonlySet<string> {
     return ignoredParts(this._config!.popup_id, target);
   }
@@ -568,6 +580,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _syncSections() {
     const zones = this._zones;
+    const panel = activeLayout(this._config!) === "panel";
     const sectionConfigs = zones.map((zone) =>
       this._zoneSectionConfig(zone.id),
     );
@@ -580,7 +593,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       }
       const section = this._sections.get(zone.id)!;
       section.hass = this.hass;
-      setSectionAlign(section, zone.horizontal_align);
+      setSectionLayout(section, zone.horizontal_align, panel);
     }
     const shownConfigs = this._bind(sectionConfigs);
     const key = JSON.stringify([sectionConfigs, shownConfigs]);
@@ -1030,9 +1043,10 @@ export class MoreInfoPopupCardEditor extends LitElement {
       ></ha-form>
     `;
     const target = this._nativeTarget();
-    const offer =
-      target && nativeOffer(config, hass, target, this._ignored(target));
-    const empty = !allCards(config).length;
+    const offer = this._nativeOffer(target);
+    const count = allCards(config).length;
+    const empty = !count;
+    const panel = config.layout === "panel";
     return html`
       ${form([general])}
       ${this._wantsLibrary ? this._renderLibraryNotice() : nothing}
@@ -1061,13 +1075,18 @@ export class MoreInfoPopupCardEditor extends LitElement {
           </ha-button>
         </div>
       </div>
-      ${this._renderNotice()} ${this._renderSample()}
+      ${this._renderNotice()} ${panel ? this._renderPanelNote(count) : nothing}
+      ${this._renderSample()}
       ${
         target && offer && (!offer.hidden || this._showNative)
           ? this._renderNativeOffer(target, offer)
           : nothing
       }
-      ${empty && !config.match && !target ? this._renderNativeStart() : nothing}
+      ${
+        empty && !config.match && !target && !panel
+          ? this._renderNativeStart()
+          : nothing
+      }
       ${
         config.layout === "zones"
           ? html`<div class="zones">
@@ -1075,7 +1094,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             </div>`
           : html`
               ${
-                empty && config.match && !offer
+                empty && (config.match || panel) && !offer
                   ? html`<p class="empty">${localize(hass, "editor.empty")}</p>`
                   : nothing
               }
@@ -1104,6 +1123,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
         }
       </ha-alert>
     `;
+  }
+
+  /** `layout: panel`: why there is no "Add card", or that it has too many. */
+  private _renderPanelNote(count: number) {
+    if (!count) return nothing;
+    return count > 1
+      ? html`<ha-alert alert-type="warning" class="notice">
+          ${localize(this.hass, "editor.panel_many", { count })}
+        </ha-alert>`
+      : html`<p class="empty">${localize(this.hass, "editor.panel_one")}</p>`;
   }
 
   /** Name of what the native parts are about. */
@@ -1245,7 +1274,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
   /** While adding a card: the native parts the popup doesn't have. */
   private _renderSuggested() {
     const target = this._nativeTarget();
-    if (!target) return nothing;
+    if (!target || this._config!.layout === "panel") return nothing;
     const parts = missingParts(this._config!, this.hass!, target);
     if (!parts.length) return nothing;
     return html`
@@ -1268,12 +1297,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const entity = this._nativeCardEntity(card);
     const target = entity ? this._nativeTarget(entity) : undefined;
     if (!target) return nothing;
-    const offer = nativeOffer(
-      this._config!,
-      this.hass!,
-      target,
-      this._ignored(target),
-    );
+    const offer = this._nativeOffer(target);
     return offer && !offer.hidden
       ? this._renderNativeOffer(target, offer)
       : nothing;

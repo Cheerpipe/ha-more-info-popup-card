@@ -80,8 +80,17 @@ export const en = {
   "editor.layout": "Layout",
   "editor.layout.single": "One zone",
   "editor.layout.zones": "Header, main and footer",
+  "editor.layout.panel": "Panel (single card)",
   "editor.layout_helper":
     "With three zones the header and footer stay pinned and the main zone takes the free height (and scrolls).",
+  "editor.layout_panel_helper":
+    "The card goes edge to edge and takes the whole height of the popup.",
+  "editor.layout_panel_limit":
+    "Panel is for a single card and this popup has {count}.",
+  "editor.panel_one":
+    "Panel uses a single card. To add more, choose another layout.",
+  "editor.panel_many":
+    "Panel is for a single card and this popup has {count}, so they are shown as “One zone”. Keep one or choose another layout.",
   "editor.zone.header": "Header",
   "editor.zone.header_hint": "Pinned at the top",
   "editor.zone.main": "Main",
