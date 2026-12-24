@@ -61,6 +61,31 @@ describe("PopupRegistry hash trigger", () => {
     expect(win.urls).toEqual(["/lovelace/home"]);
   });
 
+  // A dialog that never fires `dialog-closed`, or that takes longer to close
+  // than HA's navigate() waits, leaves its entry behind the hash.
+  it("does not open on the entry of a dialog left behind", async () => {
+    // `urlSyncMixin`: HA leaves such an entry with another back().
+    win.addEventListener("popstate", (ev) => {
+      if ((ev as PopStateEvent).state?.dialog) win.history.back();
+    });
+    win.history.replaceState({ root: true, opensDialog: true }, "");
+    win.history.pushState({ dialog: "other-dialog" }, "", "/lovelace/home");
+    const popup = host();
+    let openedOn: unknown;
+    popup.openPopup.mockImplementation(() => {
+      openedOn = win.history.state;
+    });
+    registry.register(popup);
+    await flush();
+
+    navigate(win, "#salon");
+    await vi.waitFor(() => expect(popup.openPopup).toHaveBeenCalled());
+
+    expect(popup.openPopup).toHaveBeenCalledOnce();
+    expect(openedOn).toEqual({ root: true, opensDialog: true });
+    expect(win.urls).toEqual(["/lovelace/home"]);
+  });
+
   it("strips the hash on replace navigation", async () => {
     const popup = host();
     registry.register(popup);

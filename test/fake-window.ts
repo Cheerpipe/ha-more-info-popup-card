@@ -11,9 +11,13 @@ export class FakeWindow extends EventTarget {
 
   public readonly history = {
     back: () => {
-      if (this.index === 0) return;
-      this.index -= 1;
-      queueMicrotask(() => this.dispatchEvent(new Event("popstate")));
+      // As in a browser, the entry changes later, right before the event.
+      setTimeout(() => {
+        if (this.index === 0) return;
+        this.index -= 1;
+        const { state } = this.entries[this.index];
+        this.dispatchEvent(Object.assign(new Event("popstate"), { state }));
+      });
     },
     pushState: (state: any, _title: string, url: string) => {
       this.entries = this.entries.slice(0, this.index + 1);

@@ -39,7 +39,12 @@ export const popHashEntry = (win: Window, timeout = 500): Promise<void> =>
       if (win.location.hash) stripHash(win);
       resolve();
     };
-    const onPop = () => finish();
+    // A dialog that did not close in time leaves its entry behind the hash.
+    // Home Assistant never stays on one (`urlSyncMixin`): it goes back once
+    // more, which would close the popup if it were already open.
+    const onPop = (ev: PopStateEvent) => {
+      if (!ev.state?.dialog) finish();
+    };
     const timer = setTimeout(finish, timeout);
     win.addEventListener("popstate", onPop);
     win.history.back();
