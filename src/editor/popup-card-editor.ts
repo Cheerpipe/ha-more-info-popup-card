@@ -33,6 +33,7 @@ import {
   EDITOR_TAG,
   resolveConfig,
   validateConfig,
+  validateStructure,
   type PopupCardConfig,
   type PopupZoneConfig,
 } from "../config";
@@ -270,7 +271,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private _noticeTimer?: ReturnType<typeof setTimeout>;
 
   public setConfig(config: PopupCardConfig): void {
-    validateConfig(config);
+    // Not `validateConfig`: a value may be empty or half typed. The card itself
+    // shows that error in the preview.
+    validateStructure(config);
     // Configs coming from the edit dialog are deep-frozen.
     this._config = structuredClone(config);
   }
@@ -983,7 +986,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
     let config;
     try {
       config = resolveConfig(validateConfig(this._config));
-    } catch {
+    } catch (err) {
+      this._toast({ message: (err as Error).message });
       return;
     }
     // A template popup is tested with its example entity.

@@ -156,9 +156,16 @@ const assertLength = (key: string, value: unknown) => {
   }
 };
 
+/** The type only: a text field may hold a value that is not finished. */
+const assertText = (key: string, value: unknown) => {
+  if (value != null && typeof value !== "string" && typeof value !== "number") {
+    throw new Error(`"${key}" must be a text`);
+  }
+};
+
 const ZONE_KEYS = ["cards", "vertical_align", "horizontal_align", "min_height"];
 
-const validateZone = (key: "header" | "footer", zone: unknown) => {
+const validateZoneStructure = (key: "header" | "footer", zone: unknown) => {
   if (zone === undefined) return;
   if (!zone || typeof zone !== "object" || Array.isArray(zone)) {
     throw new Error(`"${key}" must be an object with: ${ZONE_KEYS.join(", ")}`);
@@ -175,7 +182,7 @@ const validateZone = (key: "header" | "footer", zone: unknown) => {
   }
   assertOneOf(`${key}.vertical_align`, z.vertical_align, VERTICAL);
   assertOneOf(`${key}.horizontal_align`, z.horizontal_align, HORIZONTAL);
-  assertLength(`${key}.min_height`, z.min_height);
+  assertText(`${key}.min_height`, z.min_height);
 };
 
 const MATCH_KEYS = [
@@ -194,7 +201,7 @@ const isTextOrList = (value: unknown): boolean =>
     : Array.isArray(value) &&
       value.every((item) => typeof item === "string" && item !== "");
 
-const validateMatch = (match: unknown) => {
+const validateMatchStructure = (match: unknown) => {
   if (match === undefined) return;
   if (!match || typeof match !== "object" || Array.isArray(match)) {
     throw new Error(`"match" must be an object with: ${MATCH_KEYS.join(", ")}`);
@@ -219,39 +226,31 @@ const validateMatch = (match: unknown) => {
       throw new Error(`"match.${key}" must be a text or a list of texts`);
     }
   }
-  if (m.domain !== undefined && !/^[a-z0-9_]+$/.test(m.domain as string)) {
-    throw new Error('"match.domain" must be a domain such as light');
-  }
   if (
     m.entities !== undefined &&
     (!Array.isArray(m.entities) ||
-      m.entities.some((id) => typeof id !== "string" || !id.includes(".")))
+      m.entities.some((id) => typeof id !== "string"))
   ) {
     throw new Error('"match.entities" must be a list of entity IDs');
   }
 };
 
-/** Validates a user config; throws errors that HA shows in its error card. */
-export const validateConfig = (config: unknown): PopupCardConfig => {
+/**
+ * What the visual editor needs to show a config: the type of each option and
+ * the fixed choices, but not whether a value is missing or half typed. Home
+ * Assistant gives every change of the form back to the editor, and replaces
+ * it with the YAML editor if it throws.
+ */
+export const validateStructure = (config: unknown): PopupCardConfig => {
   if (!config || typeof config !== "object") {
     throw new Error("Invalid configuration");
   }
   const c = config as PopupCardConfig;
-  if (!c.popup_id || typeof c.popup_id !== "string") {
-    throw new Error('"popup_id" is required');
-  }
-  if (!POPUP_ID_PATTERN.test(c.popup_id)) {
-    throw new Error(
-      '"popup_id" may only contain lowercase letters, digits, "_" and "-"',
-    );
-  }
-  if (
-    c.entity !== undefined &&
-    (typeof c.entity !== "string" || !c.entity.includes("."))
-  ) {
+  assertText("popup_id", c.popup_id);
+  if (c.entity !== undefined && typeof c.entity !== "string") {
     throw new Error('"entity" must be an entity ID');
   }
-  validateMatch(c.match);
+  validateMatchStructure(c.match);
   if (c.cards !== undefined && !Array.isArray(c.cards)) {
     throw new Error('"cards" must be a list');
   }
@@ -261,26 +260,54 @@ export const validateConfig = (config: unknown): PopupCardConfig => {
   assertOneOf("height", c.height, HEIGHTS);
   assertOneOf("nested_more_info", c.nested_more_info, NESTED);
   assertOneOf("layout", c.layout, LAYOUTS);
-  validateZone("header", c.header);
-  validateZone("footer", c.footer);
+  validateZoneStructure("header", c.header);
+  validateZoneStructure("footer", c.footer);
   assertOneOf("vertical_align", c.vertical_align, VERTICAL);
   assertOneOf("horizontal_align", c.horizontal_align, HORIZONTAL);
   if (c.card_borders !== undefined && typeof c.card_borders !== "boolean") {
     throw new Error('"card_borders" must be true or false');
   }
-  assertLength("custom_width", c.custom_width);
-  assertLength("min_height", c.min_height);
-  assertLength("max_height", c.max_height);
+  assertText("custom_width", c.custom_width);
+  assertText("min_height", c.min_height);
+  assertText("max_height", c.max_height);
   if (
     c.column_span !== undefined &&
     (!Number.isInteger(c.column_span) || c.column_span < 1 || c.column_span > 4)
   ) {
     throw new Error('"column_span" must be an integer between 1 and 4');
   }
-  if (
-    c.auto_close !== undefined &&
-    (typeof c.auto_close !== "number" || c.auto_close < 0)
-  ) {
+  if (c.auto_close !== undefined && typeof c.auto_close !== "number") {
+    throw new Error('"auto_close" must be a positive number of seconds');
+  }
+  return c;
+};
+
+/** Validates a user config; throws errors that HA shows in its error card. */
+export const validateConfig = (config: unknown): PopupCardConfig => {
+  const c = validateStructure(config);
+  if (!c.popup_id || typeof c.popup_id !== "string") {
+    throw new Error('"popup_id" is required');
+  }
+  if (!POPUP_ID_PATTERN.test(c.popup_id)) {
+    throw new Error(
+      '"popup_id" may only contain lowercase letters, digits, "_" and "-"',
+    );
+  }
+  if (c.entity !== undefined && !c.entity.includes(".")) {
+    throw new Error('"entity" must be an entity ID');
+  }
+  if (c.match?.domain !== undefined && !/^[a-z0-9_]+$/.test(c.match.domain)) {
+    throw new Error('"match.domain" must be a domain such as light');
+  }
+  if (c.match?.entities?.some((id) => !id.includes("."))) {
+    throw new Error('"match.entities" must be a list of entity IDs');
+  }
+  assertLength("custom_width", c.custom_width);
+  assertLength("min_height", c.min_height);
+  assertLength("max_height", c.max_height);
+  assertLength("header.min_height", c.header?.min_height);
+  assertLength("footer.min_height", c.footer?.min_height);
+  if (c.auto_close !== undefined && c.auto_close < 0) {
     throw new Error('"auto_close" must be a positive number of seconds');
   }
   return c;
