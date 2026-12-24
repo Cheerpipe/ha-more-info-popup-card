@@ -467,8 +467,9 @@ popup**, in _Behavior_, says what happens when you tap one:
 ## Editing the popup you are looking at
 
 Administrators have **Edit popup** in the ⋮ menu of the popup. It goes to the
-view that has the card, already in edit mode, also when it is in the library or
-in another view. There, click the card to edit it.
+view that has the card, in edit mode, and opens the editor of the card, also when
+it is in the library or in another view. If the card is inside a stack, the editor
+of the stack opens.
 
 ![Edit popup](images/edit_popup.png)
 
