@@ -1,6 +1,6 @@
 # Una tarjeta que ocupa todo el popup — Plan
 
-> Estado: **implementado** (sin publicar todavía) · Base: versión 0.20.0 y Home Assistant 2026.12
+> Estado: **implementado** en la versión 0.21.0 · Base: versión 0.20.0 y Home Assistant 2026.12
 > Origen: [issue 6](https://github.com/Cheerpipe/ha-more-info-popup-card/issues/6)
 > Contrastado con `home-assistant/frontend@20261125.7` y prototipado con CSS inyectado en Home Assistant 2026.12.3 (`dev/`).
 
