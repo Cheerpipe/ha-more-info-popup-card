@@ -2,8 +2,10 @@
  * The big native controls of the more-info dialog (`src/state-control/*`)
  * and the rules more-info uses to pick one per entity.
  */
-import { computeDomain } from "../ha/entity";
+import { computeDomain, DOMAINS_WITH_MORE_INFO } from "../ha/entity";
 import type { HassEntity } from "../ha/types";
+import { defaultCoverMode } from "./cover-control";
+import type { MoreInfoLoad } from "./loader";
 import type { StateCardConfig } from "./state-card";
 
 export interface StateControlSpec {
@@ -28,6 +30,14 @@ export const LIGHT_TAGS = [
   "ha-more-info-light-favorite-colors",
 ] as const;
 
+/** Dials and switch of `more-info-climate`. */
+const CLIMATE_TAGS = [
+  "ha-icon-button-group",
+  "ha-icon-button-toggle",
+  "ha-state-control-climate-temperature",
+  "ha-state-control-climate-humidity",
+] as const;
+
 /**
  * Elements `more-info-<domain>` draws around its state control (mode
  * switch, favorites, extra buttons…), all imported by that control. The
@@ -37,10 +47,8 @@ export const DOMAIN_TAGS: Partial<Record<string, readonly string[]>> = {
   cover: [
     "ha-icon-button-group",
     "ha-icon-button-toggle",
-    "ha-state-control-cover-position",
-    "ha-state-control-cover-tilt-position",
-    "ha-state-control-cover-toggle",
-    "ha-state-control-cover-buttons",
+    "ha-state-control-cover",
+    "ha-more-info-cover-buttons",
     "ha-more-info-cover-favorite-positions",
   ],
   valve: [
@@ -51,6 +59,7 @@ export const DOMAIN_TAGS: Partial<Record<string, readonly string[]>> = {
     "ha-state-control-valve-buttons",
     "ha-more-info-valve-favorite-positions",
   ],
+  climate: CLIMATE_TAGS,
   lock: ["ha-control-button", "ha-control-button-group", "ha-state-icon"],
   alarm_control_panel: ["ha-control-button", "ha-state-icon"],
   siren: ["ha-button", "more-info-siren"],
@@ -81,10 +90,11 @@ export const STATE_CONTROLS = {
     load: "fan",
     extraTags: ["ha-outlined-icon-button"],
   },
-  position: { tag: "ha-state-control-cover-position", load: "cover" },
-  tilt: { tag: "ha-state-control-cover-tilt-position", load: "cover" },
-  cover_toggle: { tag: "ha-state-control-cover-toggle", load: "cover" },
-  cover_buttons: { tag: "ha-state-control-cover-buttons", load: "cover" },
+  position: { tag: "ha-state-control-cover", load: "cover" },
+  tilt: { tag: "ha-state-control-cover", load: "cover" },
+  /** Until Home Assistant 2026.11, for covers that only open and close. */
+  cover_toggle: { tag: "ha-state-control-cover", load: "cover" },
+  cover_buttons: { tag: "ha-more-info-cover-buttons", load: "cover" },
   valve_position: { tag: "ha-state-control-valve-position", load: "valve" },
   valve_toggle: { tag: "ha-state-control-valve-toggle", load: "valve" },
   valve_buttons: { tag: "ha-state-control-valve-buttons", load: "valve" },
@@ -137,6 +147,14 @@ export const STATE_CONTROLS = {
     load: "",
     extraTags: ["state-card-content"],
   },
+  /**
+   * State row, history and activity: what the more-info of a sensor, a
+   * number… is made of (`ha-more-info-info`). They come with the native
+   * more-info dialog, which Home Assistant loads right after it starts.
+   */
+  state_row: { tag: "state-card-content", load: "dialog" },
+  history: { tag: "ha-more-info-history", load: "dialog" },
+  logbook: { tag: "ha-more-info-logbook", load: "dialog" },
   /** Big "Press" button (buttons have no native more-info control). */
   press: {
     tag: "ha-control-button-group",
@@ -188,6 +206,10 @@ const DOMAINS_WITH_NEW_MORE_INFO = [
   "media_player",
 ];
 
+/** The entity's more-info has its own content (otherwise, its history). */
+export const hasMoreInfoContent = (stateObj: HassEntity): boolean =>
+  DOMAINS_WITH_MORE_INFO.includes(computeDomain(stateObj.entity_id));
+
 /** `DOMAINS_NO_INFO`: no state row above the content. */
 const DOMAINS_NO_INFO = ["camera", "configurator"];
 
@@ -220,6 +242,9 @@ const NATIVE_MORE_INFO_DOMAINS = [
   "weather",
 ];
 
+/** `DOMAINS_FULL_HEIGHT_MORE_INFO`: old design that takes the whole height. */
+const DOMAINS_FULL_HEIGHT = ["camera", "update"];
+
 /** `computeShowNewMoreInfo` (`src/dialogs/more-info/const.ts`). */
 const showsNewMoreInfo = (stateObj: HassEntity): boolean => {
   const domain = computeDomain(stateObj.entity_id);
@@ -243,6 +268,28 @@ const showsNewMoreInfo = (stateObj: HassEntity): boolean => {
 export const showsStateRow = (stateObj: HassEntity): boolean =>
   !showsNewMoreInfo(stateObj) &&
   !DOMAINS_NO_INFO.includes(computeDomain(stateObj.entity_id));
+
+/** Rows of a more-info without a main control; they have no state header. */
+export const isRowControl = (
+  control: StateControlName | undefined,
+): control is "state_row" | "history" | "logbook" =>
+  control === "state_row" || control === "history" || control === "logbook";
+
+/**
+ * Whether the control takes the free height of a tall popup, like in the
+ * native more-info: not the state row of a sensor nor its history.
+ */
+export const fillsHeight = (
+  control: StateControlName | undefined,
+  stateObj: HassEntity | undefined,
+): boolean => {
+  if (isRowControl(control)) return false;
+  if (control !== "more_info" || !stateObj) return true;
+  return (
+    showsNewMoreInfo(stateObj) ||
+    DOMAINS_FULL_HEIGHT.includes(computeDomain(stateObj.entity_id))
+  );
+};
 
 /** `src/data/light.ts`. */
 const COLOR_MODES = ["hs", "xy", "rgb", "rgbw", "rgbww"];
@@ -283,14 +330,10 @@ export const autoStateControl = (
       return "toggle";
     case "fan":
       return supports(stateObj, 1) ? "fan_speed" : "toggle";
-    // Button mode of more-info: open + close without stop (nor tilt) is a
-    // toggle, anything else the buttons.
     case "cover":
-      if (supports(stateObj, 4)) return "position";
-      if (supports(stateObj, 128)) return "tilt";
-      return openCloseOnly(stateObj, 8 | 16 | 32 | 64)
-        ? "cover_toggle"
-        : "cover_buttons";
+      return defaultCoverMode(stateObj);
+    // Button mode of more-info: open + close without stop is a toggle,
+    // anything else the buttons.
     case "valve":
       if (supports(stateObj, 4)) return "valve_position";
       return openCloseOnly(stateObj, 8) ? "valve_toggle" : "valve_buttons";
@@ -348,10 +391,8 @@ export const defaultShowState = (
 ): boolean =>
   !DOMAINS_WITHOUT_STATE_HEADER.includes(computeDomain(entityId)) &&
   control !== "more_info" &&
-  control !== "remote";
-
-/** A native more-info chunk: the domain to import and the tags it defines. */
-export type MoreInfoLoad = readonly [domain: string, tags: readonly string[]];
+  control !== "remote" &&
+  !isRowControl(control);
 
 /**
  * The native chunks a state card waits for before it draws anything. Also
@@ -377,7 +418,11 @@ export const stateCardLoads = (
     // The light button bar and pickers only come with the light more-info,
     // also for on/off lights shown with the generic toggle. Same for the
     // other parts each domain's more-info draws around its control.
-    const domainTags = domain === "light" ? LIGHT_TAGS : DOMAIN_TAGS[domain];
+    const domainTags = isRowControl(control)
+      ? undefined
+      : domain === "light"
+        ? LIGHT_TAGS
+        : DOMAIN_TAGS[domain];
     if (domainTags) loads.push([domain, domainTags]);
   }
   // Climate, humidifier and water heater controls don't import the header:

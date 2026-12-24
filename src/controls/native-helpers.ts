@@ -63,45 +63,15 @@ const all = (stateObj: HassEntity, ...features: number[]) =>
   features.every((feature) => supports(stateObj, feature));
 
 /**
- * Which native controls `more-info-cover` / `more-info-valve` draw: the
- * position sliders, the button control and whether the mode switch shows.
+ * Which native controls `more-info-valve` draws: the position slider, the
+ * button control and whether the mode switch shows.
  */
 export interface PositionControls {
   position: boolean;
-  tilt: boolean;
   /** Button-mode control: open / close toggle or open / stop / close buttons. */
   buttons: "toggle" | "buttons" | undefined;
   switchMode: boolean;
 }
-
-export const coverControls = (stateObj: HassEntity): PositionControls => {
-  const position = supports(stateObj, CoverFeature.SET_POSITION);
-  const tilt = supports(stateObj, CoverFeature.SET_TILT_POSITION);
-  const openClose = supports(
-    stateObj,
-    CoverFeature.OPEN | CoverFeature.CLOSE | CoverFeature.STOP,
-  );
-  const tiltButtons = supports(
-    stateObj,
-    CoverFeature.OPEN_TILT | CoverFeature.CLOSE_TILT | CoverFeature.STOP_TILT,
-  );
-  const openCloseOnly =
-    all(stateObj, CoverFeature.OPEN, CoverFeature.CLOSE) &&
-    !supports(stateObj, CoverFeature.STOP) &&
-    !tiltButtons &&
-    !position &&
-    !tilt;
-  return {
-    position,
-    tilt,
-    buttons: openCloseOnly
-      ? "toggle"
-      : openClose || tiltButtons
-        ? "buttons"
-        : undefined,
-    switchMode: (position || tilt) && (openClose || tiltButtons),
-  };
-};
 
 export const valveControls = (stateObj: HassEntity): PositionControls => {
   const position = supports(stateObj, ValveFeature.SET_POSITION);
@@ -115,7 +85,6 @@ export const valveControls = (stateObj: HassEntity): PositionControls => {
     !position;
   return {
     position,
-    tilt: false,
     buttons: openCloseOnly ? "toggle" : openClose ? "buttons" : undefined,
     switchMode: position && openClose,
   };
@@ -125,27 +94,14 @@ export const valveControls = (stateObj: HassEntity): PositionControls => {
 const showFavorites = (values: unknown) =>
   values == null || (Array.isArray(values) && values.length > 0);
 
-/** Same condition as `more-info-cover` / `more-info-valve`. */
+/** Same condition as `more-info-valve`. */
 export const showFavoritePositions = (
   stateObj: HassEntity,
   entry: ExtEntityRegistryEntry | null | undefined,
-): boolean => {
-  if (!entry) return false;
-  const domain = computeDomain(stateObj.entity_id);
-  const options = entry.options?.[domain];
-  if (domain === "valve") {
-    return (
-      supports(stateObj, ValveFeature.SET_POSITION) &&
-      showFavorites(options?.favorite_positions)
-    );
-  }
-  return (
-    (supports(stateObj, CoverFeature.SET_POSITION) &&
-      showFavorites(options?.favorite_positions)) ||
-    (supports(stateObj, CoverFeature.SET_TILT_POSITION) &&
-      showFavorites(options?.favorite_tilt_positions))
-  );
-};
+): boolean =>
+  Boolean(entry) &&
+  supports(stateObj, ValveFeature.SET_POSITION) &&
+  showFavorites(entry!.options?.valve?.favorite_positions);
 
 /** `stateActive` (`src/common/entity/state_active.ts`), for these domains. */
 export const stateActive = (stateObj: HassEntity): boolean => {
@@ -191,17 +147,13 @@ export const stateColorCss = (stateObj: HassEntity): string => {
   );
 };
 
-/** `computeCoverPositionStateDisplay` / `computeValvePositionStateDisplay`. */
+/** `computeValvePositionStateDisplay`. */
 export const positionStateDisplay = (
   hass: HomeAssistant,
   stateObj: HassEntity,
 ): string => {
-  const attrs = stateObj.attributes;
   const position: number | undefined = stateActive(stateObj)
-    ? (attrs.current_position ??
-      (computeDomain(stateObj.entity_id) === "cover"
-        ? attrs.current_tilt_position
-        : undefined))
+    ? stateObj.attributes.current_position
     : undefined;
   return position && position !== 100
     ? hass.formatEntityAttributeValue(

@@ -29,6 +29,8 @@ export interface PopupHost extends HTMLElement {
   readonly popupLevel?: PopupLevel;
   /** Mounted by `PopupSources`: its card is on another view. */
   readonly popupRemote?: boolean;
+  /** Drawn in the card editor or picker, not on the dashboard. */
+  readonly popupIsPreview?: boolean;
   /** false while its visibility conditions are not met. */
   readonly popupEnabled?: boolean;
   /** Link to the view that defines it, in edit mode. */
@@ -180,6 +182,16 @@ export class PopupRegistry {
         host.isConnected &&
         host.popupConfig?.popup_id === popupId &&
         (host.popupLevel ?? "view") === level,
+    );
+  }
+
+  /** Whether a popup that can be opened from this view has that id. */
+  public isTaken(popupId: string): boolean {
+    return [...this._hosts].some(
+      (host) =>
+        host.isConnected &&
+        !host.popupIsPreview &&
+        host.popupConfig?.popup_id === popupId,
     );
   }
 

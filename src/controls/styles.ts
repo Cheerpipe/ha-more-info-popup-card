@@ -17,9 +17,8 @@ export const cardAppearanceStyles = css`
 `;
 
 /**
- * Chip look of the more-info select menus, copied from the native
- * "Cleaning › By area" button (`more-info-vacuum.ts`), which itself copies
- * `ha-control-select-menu`.
+ * Chip look of the more-info select menus (`ha-control-select-menu`), so
+ * these chips and the native ones are the same next to each other.
  */
 export const chipStyles = css`
   .chip {
@@ -42,7 +41,7 @@ export const chipStyles = css`
     font-family: inherit;
     font-size: var(--ha-font-size-m);
     font-weight: var(--ha-font-weight-normal);
-    line-height: 1.4;
+    line-height: normal;
     letter-spacing: 0.25px;
     text-align: start;
     cursor: pointer;
@@ -56,7 +55,9 @@ export const chipStyles = css`
     content: "";
     position: absolute;
     inset: 0;
-    z-index: -1;
+    /* Over the text and under the icons, which softens the text like in the
+       native chips. */
+    pointer-events: none;
     background-color: var(
       --control-select-menu-background-color,
       var(--disabled-color)
@@ -78,6 +79,10 @@ export const chipStyles = css`
   .chip[disabled] {
     cursor: not-allowed;
     color: var(--disabled-color);
+  }
+  /* The one native chip with another line height. */
+  .chip.clean-area {
+    line-height: 1.4;
   }
   .chip .icon {
     display: flex;

@@ -150,6 +150,25 @@ export const es: Record<keyof typeof en, string> = {
   "editor.card_deleted": "Tarjeta eliminada",
   "editor.card_cut": "Tarjeta cortada",
   "editor.popup_id_invalid": 'Usa solo minúsculas, números, "_" y "-".',
+  "native.state": "Estado y control principal",
+  "native.start_title": "Partir del more-info nativo",
+  "native.start_text":
+    "Añade las tarjetas que forman el diálogo de Home Assistant de {name}. Después puedes editar, mover o quitar cualquiera.",
+  "native.start_pick":
+    "Elige una entidad para añadir las tarjetas que forman su diálogo de Home Assistant. Después puedes editar, mover o quitar cualquiera.",
+  "native.opened_entity": "la entidad que se abra",
+  "native.add": "Añadir controles nativos",
+  "native.add_all": "Añadir todos",
+  "native.ignore": "Ignorar",
+  "native.missing_text":
+    "El more-info nativo de {name} tiene además estos controles:",
+  "native.block_text":
+    "Aquí el more-info nativo es un solo bloque: sus controles no se pueden mover ni quitar uno por uno.",
+  "native.split": "Separar en partes",
+  "native.split_done": "El more-info nativo quedó en tarjetas separadas",
+  "native.added": "Añadido: {parts}",
+  "native.suggested": "Sugerencias para {name}, como en su more-info nativo:",
+  "native.suggestion": "More-info nativo, editable",
   "state_card.name": "Estado more-info",
   "state_card.description":
     "Cabecera de estado y control grande de un more-info nativo.",
@@ -157,9 +176,13 @@ export const es: Record<keyof typeof en, string> = {
   "controls_card.description":
     "Fila de chips del more-info: selectores, interruptores, números y acciones.",
   "controls.empty": "Añade controles en el editor.",
+  "controls.none_supported": "La entidad no tiene ninguno de estos controles.",
+  "controls.unsupported": "No está en esta entidad",
   "controls.entity": "Entidad",
   "controls.control": "Control principal",
   "controls.control.auto": "Automático (como Home Assistant)",
+  "controls.control_helper":
+    "Automático es el control principal, sin los modos y presets que van debajo: esos están en una tarjeta Controles more-info. El contenido nativo de more-info trae todo, en un solo bloque que no se puede editar.",
   "controls.control.none": "Ninguno",
   "controls.control.toggle": "Interruptor",
   "controls.control.brightness": "Control de brillo",
@@ -182,11 +205,18 @@ export const es: Record<keyof typeof en, string> = {
   "controls.control.media_player": "Reproductor multimedia",
   "controls.control.remote": "Control remoto (clickpad y botones)",
   "controls.control.more_info": "Contenido nativo de more-info",
+  "controls.control.state_row":
+    "Fila de estado (como el more-info de un sensor)",
+  "controls.control.history": "Historial",
+  "controls.control.logbook": "Actividad",
   "controls.control.script": "Script (ejecutar / cancelar)",
   "controls.control.press": "Botón de pulsar",
   "controls.control.trigger": "Disparador (interruptor momentáneo)",
   "controls.control.push": "Pulsador (sin estado)",
   "controls.show_state": "Mostrar estado",
+  "controls.show_clean_areas": "Mostrar limpieza por área",
+  "controls.show_clean_areas_helper":
+    "Desactívalo si una tarjeta de controles la tiene junto a la potencia.",
   "controls.show_cancel": "Mostrar Cancelar",
   "controls.show_cancel_helper":
     "Botón Cancelar bajo un script en ejecución (controles disparador y pulsador).",
@@ -210,6 +240,7 @@ export const es: Record<keyof typeof en, string> = {
   "controls.attribute_helper":
     "Opciones del selector (efecto, modo predefinido, velocidad…).",
   "controls.attribute.state": "Estado (encendido / apagado)",
+  "controls.attribute.clean_area": "Limpieza por área (aspiradora)",
   "controls.attribute.effect": "Efecto",
   "controls.attribute.preset_mode": "Modo predefinido",
   "controls.attribute.fan_mode": "Modo del ventilador",

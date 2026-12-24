@@ -89,6 +89,24 @@ export const withZoneCards = <T extends BodyConfig>(
 export const allCards = (config: BodyConfig): LovelaceCardConfig[] =>
   popupZones(config).flatMap((zone) => zone.cards);
 
+/** The cards of a list, nested ones (stacks, conditional) included. */
+export const flattenCards = (
+  cards: LovelaceCardConfig[],
+  out: LovelaceCardConfig[] = [],
+): LovelaceCardConfig[] => {
+  for (const card of cards) {
+    if (!card || typeof card !== "object") continue;
+    out.push(card);
+    if (Array.isArray(card.cards)) {
+      flattenCards(card.cards as LovelaceCardConfig[], out);
+    }
+    if (card.card && typeof card.card === "object") {
+      flattenCards([card.card as LovelaceCardConfig], out);
+    }
+  }
+  return out;
+};
+
 export const zoneSectionConfig = (
   config: BodyConfig,
   cards: LovelaceCardConfig[],

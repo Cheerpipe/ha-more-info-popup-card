@@ -4,12 +4,18 @@
  * every column always starts on the left. With `horizontal_align` the grid
  * becomes a wrapping flex row with the same column widths and gaps, which can
  * be centered or right-aligned.
+ *
+ * It also tells the state card when it is the last one on screen: the native
+ * more-info has another space there than before the next block.
  */
 import type { HorizontalAlign } from "./config";
 
 const ATTR = "popup-align";
 
 const SHEET_CSS = `
+  .card:not(:has(~ .card:not(.hidden) > :not([hidden]))) {
+    --more-info-last-card: 1;
+  }
   :host([${ATTR}]) .container {
     display: flex;
     flex-wrap: wrap;

@@ -13,18 +13,15 @@ export const computeObjectId = (entityId: string): string =>
 const EDITABLE_DOMAINS_WITH_ID = ["scene", "automation"];
 const EDITABLE_DOMAINS_WITH_UNIQUE_ID = ["script"];
 const DOMAINS_MORE_INFO_NO_HISTORY = ["camera", "configurator"];
-const CONTINUOUS_DOMAINS = [
-  "counter",
-  "input_number",
-  "number",
-  "proximity",
-  "sensor",
-];
+const CONTINUOUS_DOMAINS = ["counter", "proximity"];
+/** The other sensor device classes are numbers. */
+const NON_NUMERIC_DEVICE_CLASSES = ["date", "enum", "timestamp", "uptime"];
 
 /** Domains with a dedicated more-info control (the only ones that get a history button natively). */
 export const DOMAINS_WITH_MORE_INFO = [
   "alarm_control_panel",
   "automation",
+  "calendar",
   "camera",
   "climate",
   "configurator",
@@ -52,6 +49,7 @@ export const DOMAINS_WITH_MORE_INFO = [
   "switch",
   "time",
   "timer",
+  "timer_list",
   "update",
   "vacuum",
   "valve",
@@ -65,18 +63,27 @@ export const isAdmin = (hass: HomeAssistant): boolean =>
 const isComponentLoaded = (hass: HomeAssistant, component: string) =>
   hass.config.components.includes(component);
 
-const showHistoryComponent = (hass: HomeAssistant, entityId: string) =>
+/** `isNumericEntity` of a sensor (`src/data/history.ts`). */
+const isNumericSensor = ({ attributes }: HassEntity): boolean =>
+  "unit_of_measurement" in attributes ||
+  "state_class" in attributes ||
+  (attributes.device_class !== undefined &&
+    !NON_NUMERIC_DEVICE_CLASSES.includes(attributes.device_class));
+
+/** `computeShowHistoryComponent`. */
+export const showHistoryComponent = (hass: HomeAssistant, entityId: string) =>
   isComponentLoaded(hass, "history") &&
   !DOMAINS_MORE_INFO_NO_HISTORY.includes(computeDomain(entityId));
 
-const showLogbookComponent = (hass: HomeAssistant, entityId: string) => {
+/** `computeShowLogBookComponent`: not for values that change all the time. */
+export const showLogbookComponent = (hass: HomeAssistant, entityId: string) => {
   if (!isComponentLoaded(hass, "logbook")) return false;
   const stateObj = hass.states[entityId];
   if (!stateObj) return false;
   const domain = computeDomain(entityId);
   if (DOMAINS_MORE_INFO_NO_HISTORY.includes(domain)) return false;
   if (CONTINUOUS_DOMAINS.includes(domain)) return false;
-  return true;
+  return domain !== "sensor" || !isNumericSensor(stateObj);
 };
 
 /**

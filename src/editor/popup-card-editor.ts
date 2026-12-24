@@ -20,6 +20,7 @@ import {
   mdiDelete,
   mdiInformationOutline,
   mdiListBoxOutline,
+  mdiPlus,
 } from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -35,8 +36,7 @@ import {
   type PopupZoneConfig,
 } from "../config";
 import { setSectionAlign } from "../grid-align";
-import { CONTROLS_CARD_TYPE } from "../controls/controls-card";
-import { STATE_CARD_TYPE } from "../controls/state-card";
+import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "../controls/card-types";
 import { computeStateName } from "../ha/entity";
 import { fireEvent } from "../ha/fire-event";
 import { ensureEditorElements } from "../ha/internals";
@@ -67,6 +67,24 @@ import {
   setActiveSample,
 } from "../template-sample";
 import {
+  addParts,
+  BLOCK_ID,
+  missingParts,
+  nativeOffer,
+  nativeParts,
+  partChanges,
+  partId,
+  partLabel,
+  pickedCard,
+  splitBlock,
+  stateCardEntity,
+  type NativeOffer,
+  type NativePart,
+  type NativeTarget,
+} from "../native-parts";
+import {
+  allCards,
+  flattenCards,
   popupZones,
   withZoneCards,
   zoneCards,
@@ -77,6 +95,7 @@ import {
 import { dashboardPanel, isEditableDashboard } from "../ha/dashboards";
 import { getRegistry } from "../registry";
 import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
+import { ignoredParts, setIgnoredParts } from "./ignored-parts";
 import {
   buildSchema,
   computeHelper,
@@ -99,6 +118,11 @@ type SubView =
   { kind: "edit"; zone: ZoneId; index: number } | { kind: "add"; zone: ZoneId };
 
 type ZoneCards = Partial<Record<ZoneId, LovelaceCardConfig[]>>;
+
+interface UndoStep {
+  cards: ZoneCards;
+  ignored: [NativeTarget, ReadonlySet<string>][];
+}
 
 type SectionElement = HTMLElement & {
   hass?: HomeAssistant;
@@ -215,8 +239,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
   /** Entities to choose the example from. */
   private _candidates: string[] = [];
 
-  /** How many entities the popup is for. */
-  private _matchCount = 0;
+  /** The entities the popup is for. */
+  private _matches: string[] = [];
+
+  /** The native controls were asked for with the button. */
+  @state() accessor _showNative = false;
 
   private _sampleKey?: { config: PopupCardConfig; entities: unknown };
 
@@ -235,7 +262,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _actionHandler?: CardActionHandler;
 
-  private _undo: ZoneCards[] = [];
+  private _undo: UndoStep[] = [];
 
   @state() accessor _notice: { message: string; undo: boolean } | undefined;
 
@@ -294,9 +321,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._sampleKey = { config, entities: hass.entities };
     const resolved = resolveConfig(config);
     this._candidates = config.match ? editingCandidates(resolved, hass) : [];
-    this._matchCount = config.match
-      ? sampleCandidates(resolved, hass).length
-      : 0;
+    this._matches = config.match ? sampleCandidates(resolved, hass) : [];
     this._setSample(editingSample(resolved, hass, this._sample));
   }
 
@@ -344,10 +369,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     fireEvent(this, "config-changed", { config });
   }
 
-  private _snapshot(): ZoneCards {
-    return Object.fromEntries(
-      this._zones.map((zone) => [zone.id, structuredClone(zone.cards)]),
-    );
+  private _snapshot(): UndoStep {
+    return {
+      cards: Object.fromEntries(
+        this._zones.map((zone) => [zone.id, structuredClone(zone.cards)]),
+      ),
+      ignored: this._nativeTargets().map((target) => [
+        target,
+        this._ignored(target),
+      ]),
+    };
   }
 
   /** Replaces the cards of some zones; one undo step. */
@@ -363,6 +394,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (JSON.stringify(config) === JSON.stringify(this._config)) return;
     if (undoable) {
       this._undo = [...this._undo, this._snapshot()].slice(-UNDO_LIMIT);
+      this._rememberRemoved(config);
     }
     this._emit(config);
   }
@@ -372,7 +404,10 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._notice = undefined;
     if (!previous) return;
     this._undo = this._undo.slice(0, -1);
-    this._setCards(previous, false);
+    this._setCards(previous.cards, false);
+    for (const [target, parts] of previous.ignored) {
+      setIgnoredParts(this._config!.popup_id, target, parts);
+    }
   };
 
   /**
@@ -392,6 +427,140 @@ export class MoreInfoPopupCardEditor extends LitElement {
       params.duration && params.duration > 0 ? params.duration : 6000,
     );
   };
+
+  // ---------------------------------------------------------------------------
+  // Parts of the native more-info
+  // ---------------------------------------------------------------------------
+
+  /** The popup's entity, or the one of a card, for its native parts. */
+  private _nativeTarget(cardEntity?: string): NativeTarget | undefined {
+    const config = this._config!;
+    const hass = this.hass!;
+    if (config.match && (!cardEntity || cardEntity === THIS_ENTITY)) {
+      return this._matches.length
+        ? { entity: THIS_ENTITY, entities: this._matches }
+        : undefined;
+    }
+    const entity =
+      cardEntity && cardEntity !== THIS_ENTITY
+        ? cardEntity
+        : (config.entity ?? stateCardEntity(config));
+    return entity && hass.states[entity]
+      ? {
+          entity,
+          entities: [entity],
+          isThis: !config.match && entity === config.entity,
+        }
+      : undefined;
+  }
+
+  /** The popup's entity and the ones of its cards. */
+  private _nativeTargets(): NativeTarget[] {
+    const targets = new Map<string, NativeTarget>();
+    const add = (entity?: string) => {
+      const target = this._nativeTarget(entity);
+      if (target) targets.set(target.entity, target);
+    };
+    add();
+    for (const card of flattenCards(allCards(this._config!))) {
+      if (this._isOwnCard(card)) add(this._nativeCardEntity(card));
+    }
+    return [...targets.values()];
+  }
+
+  private _isOwnCard(card: LovelaceCardConfig): boolean {
+    return TEMPLATE_AWARE_CARDS.includes(card.type);
+  }
+
+  /** Entity a control card is about: with several, the popup's. */
+  private _nativeCardEntity(card: LovelaceCardConfig): string | undefined {
+    if (typeof card.entity === "string") return card.entity;
+    if (!Array.isArray(card.controls)) return undefined;
+    const entities = card.controls.map(
+      (item: { entity?: string } | undefined) => item?.entity,
+    );
+    const own = this._nativeTarget()?.entity;
+    return own && entities.includes(own)
+      ? own
+      : entities.find((entity) => {
+          const target = entity ? this._nativeTarget(entity) : undefined;
+          return target && nativeParts(this.hass!, target).length > 1;
+        });
+  }
+
+  private _ignored(target: NativeTarget): ReadonlySet<string> {
+    return ignoredParts(this._config!.popup_id, target);
+  }
+
+  /** A native control the user removes is not offered again. */
+  private _rememberRemoved(next: PopupCardConfig) {
+    const hass = this.hass;
+    if (!hass) return;
+    for (const target of this._nativeTargets()) {
+      const { removed, added } = partChanges(this._config!, next, hass, target);
+      if (!removed.length && !added.length) continue;
+      const ignored = new Set([...this._ignored(target), ...removed]);
+      added.forEach((id) => ignored.delete(id));
+      setIgnoredParts(next.popup_id, target, ignored);
+    }
+  }
+
+  /** Shows the config with new cards; the card being edited stays open. */
+  private _applyCards(next: PopupCardConfig, message: string) {
+    const sub = this._sub;
+    const edited =
+      sub?.kind === "edit" ? this._cards(sub.zone)[sub.index] : undefined;
+    this._setCards(
+      Object.fromEntries(popupZones(next).map((zone) => [zone.id, zone.cards])),
+    );
+    if (sub?.kind === "edit" && edited) {
+      const index = this._cards(sub.zone).indexOf(edited);
+      if (index >= 0) this._sub = { ...sub, index };
+    } else if (sub) {
+      this._returnToCards();
+    }
+    this._showNative = false;
+    this._toast({
+      message,
+      action: {
+        text: localize(this.hass, "editor.undo"),
+        action: this._undoLast,
+      },
+    });
+  }
+
+  private _addNative(target: NativeTarget, parts: NativePart[]) {
+    const hass = this.hass!;
+    this._applyCards(
+      addParts(this._config!, hass, target, parts),
+      localize(hass, "native.added", {
+        parts: parts.map((part) => partLabel(hass, target, part)).join(", "),
+      }),
+    );
+  }
+
+  private _splitNative(target: NativeTarget) {
+    this._applyCards(
+      splitBlock(this._config!, this.hass!, target),
+      localize(this.hass, "native.split_done"),
+    );
+  }
+
+  private _ignoreNative(target: NativeTarget, offer: NativeOffer) {
+    setIgnoredParts(this._config!.popup_id, target, [
+      ...this._ignored(target),
+      ...(offer.kind === "block" ? [BLOCK_ID] : offer.parts.map(partId)),
+    ]);
+    this._showNative = false;
+    this.requestUpdate();
+  }
+
+  private _nativeEntityPicked(ev: CustomEvent<{ value?: string }>) {
+    ev.stopPropagation();
+    if (ev.detail.value) {
+      this._emit({ ...this._config!, entity: ev.detail.value });
+    }
+  }
 
   // ---------------------------------------------------------------------------
   // Native edit grid
@@ -644,10 +813,14 @@ export class MoreInfoPopupCardEditor extends LitElement {
     // A pasted card keeps its entity; a new one starts with the opened one.
     const pasted =
       JSON.stringify(picked) === JSON.stringify(readCardClipboard());
-    const card =
-      this._config?.match && this._sample && !pasted
-        ? asTemplateCard(picked, this._sample)
-        : picked;
+    const target = this._nativeTarget();
+    const card = pasted
+      ? picked
+      : target && this._isOwnCard(picked)
+        ? pickedCard(picked, this._config!, this.hass!, target)
+        : this._config?.match && this._sample
+          ? asTemplateCard(picked, this._sample)
+          : picked;
     const cards = [...this._cards(zone), card];
     this._setCards({ [zone]: cards });
     this._openEditor(zone, cards.length - 1);
@@ -856,38 +1029,45 @@ export class MoreInfoPopupCardEditor extends LitElement {
         @value-changed=${this._valueChanged}
       ></ha-form>
     `;
+    const target = this._nativeTarget();
+    const offer =
+      target && nativeOffer(config, hass, target, this._ignored(target));
+    const empty = !allCards(config).length;
     return html`
       ${form([general])}
       ${this._wantsLibrary ? this._renderLibraryNotice() : nothing}
       ${form(rest)}
       <div class="cards-header">
         <h3>${localize(hass, "editor.tab.cards")}</h3>
-        <ha-button appearance="plain" size="small" @click=${this._testPopup}>
-          ${localize(hass, "editor.test_popup")}
-        </ha-button>
+        <div class="cards-actions">
+          ${
+            offer?.hidden && !this._showNative
+              ? html`<ha-button
+                  appearance="plain"
+                  size="small"
+                  @click=${() => {
+                    this._showNative = true;
+                  }}
+                >
+                  ${localize(
+                    hass,
+                    offer.kind === "block" ? "native.split" : "native.add",
+                  )}
+                </ha-button>`
+              : nothing
+          }
+          <ha-button appearance="plain" size="small" @click=${this._testPopup}>
+            ${localize(hass, "editor.test_popup")}
+          </ha-button>
+        </div>
       </div>
+      ${this._renderNotice()} ${this._renderSample()}
       ${
-        this._notice
-          ? html`
-              <ha-alert alert-type="info" class="notice">
-                ${this._notice.message}
-                ${
-                  this._notice.undo
-                    ? html`<ha-button
-                        slot="action"
-                        appearance="plain"
-                        size="small"
-                        @click=${this._undoLast}
-                      >
-                        ${localize(hass, "editor.undo")}
-                      </ha-button>`
-                    : nothing
-                }
-              </ha-alert>
-            `
+        target && offer && (!offer.hidden || this._showNative)
+          ? this._renderNativeOffer(target, offer)
           : nothing
       }
-      ${this._renderSample()}
+      ${empty && !config.match && !target ? this._renderNativeStart() : nothing}
       ${
         config.layout === "zones"
           ? html`<div class="zones">
@@ -895,14 +1075,208 @@ export class MoreInfoPopupCardEditor extends LitElement {
             </div>`
           : html`
               ${
-                this._cards("main").length
-                  ? nothing
-                  : html`<p class="empty">${localize(hass, "editor.empty")}</p>`
+                empty && config.match && !offer
+                  ? html`<p class="empty">${localize(hass, "editor.empty")}</p>`
+                  : nothing
               }
               ${this._renderGrid("main")}
             `
       }
     `;
+  }
+
+  private _renderNotice() {
+    if (!this._notice) return nothing;
+    return html`
+      <ha-alert alert-type="info" class="notice">
+        ${this._notice.message}
+        ${
+          this._notice.undo
+            ? html`<ha-button
+                slot="action"
+                appearance="plain"
+                size="small"
+                @click=${this._undoLast}
+              >
+                ${localize(this.hass, "editor.undo")}
+              </ha-button>`
+            : nothing
+        }
+      </ha-alert>
+    `;
+  }
+
+  /** Name of what the native parts are about. */
+  private _nativeName(target: NativeTarget): string {
+    const stateObj = this.hass!.states[target.entity];
+    return stateObj
+      ? computeStateName(stateObj)
+      : localize(this.hass, "native.opened_entity");
+  }
+
+  /** An empty popup with no entity: which more-info to start from. */
+  private _renderNativeStart() {
+    const hass = this.hass!;
+    return html`
+      <div class="native">
+        <div class="native-title">${localize(hass, "native.start_title")}</div>
+        <p>${localize(hass, "native.start_pick")}</p>
+        <ha-selector
+          .hass=${hass}
+          .selector=${{ entity: {} }}
+          .required=${false}
+          @value-changed=${this._nativeEntityPicked}
+        ></ha-selector>
+      </div>
+    `;
+  }
+
+  /** What the native more-info has and the popup doesn't. */
+  private _renderNativeOffer(target: NativeTarget, offer: NativeOffer) {
+    const hass = this.hass!;
+    const name = this._nativeName(target);
+    if (offer.kind === "start") {
+      return html`
+        <div class="native">
+          <div class="native-title">
+            ${localize(hass, "native.start_title")}
+          </div>
+          <p>${localize(hass, "native.start_text", { name })}</p>
+          <p class="native-list">
+            ${offer.parts
+              .map((part) => partLabel(hass, target, part))
+              .join(" · ")}
+          </p>
+          <div class="native-actions">
+            <ha-button
+              size="small"
+              @click=${() => this._addNative(target, offer.parts)}
+            >
+              ${localize(hass, "native.add")}
+            </ha-button>
+          </div>
+        </div>
+      `;
+    }
+    // Asked for with the button: there is nothing to ignore, only to close.
+    const ignore = offer.hidden
+      ? html`
+          <ha-button
+            appearance="plain"
+            size="small"
+            @click=${() => {
+              this._showNative = false;
+            }}
+          >
+            ${hass.localize("ui.common.close")}
+          </ha-button>
+        `
+      : html`
+          <ha-button
+            appearance="plain"
+            size="small"
+            @click=${() => this._ignoreNative(target, offer)}
+          >
+            ${localize(hass, "native.ignore")}
+          </ha-button>
+        `;
+    if (offer.kind === "block") {
+      return html`
+        <div class="native">
+          <p>${localize(hass, "native.block_text")}</p>
+          <div class="native-actions">
+            <ha-button
+              appearance="filled"
+              size="small"
+              @click=${() => this._splitNative(target)}
+            >
+              ${localize(hass, "native.split")}
+            </ha-button>
+            ${ignore}
+          </div>
+        </div>
+      `;
+    }
+    return html`
+      <div class="native">
+        <p>${localize(hass, "native.missing_text", { name })}</p>
+        ${this._renderNativeParts(target, offer.parts)}
+        <div class="native-actions">
+          ${this._renderAddAll(target, offer.parts)} ${ignore}
+        </div>
+      </div>
+    `;
+  }
+
+  private _renderAddAll(target: NativeTarget, parts: NativePart[]) {
+    if (parts.length < 2) return nothing;
+    return html`
+      <ha-button
+        appearance="filled"
+        size="small"
+        @click=${() => this._addNative(target, parts)}
+      >
+        ${localize(this.hass, "native.add_all")}
+      </ha-button>
+    `;
+  }
+
+  /** One button per part, to add only that one. */
+  private _renderNativeParts(target: NativeTarget, parts: NativePart[]) {
+    return html`
+      <div class="native-parts">
+        ${parts.map(
+          (part) => html`
+            <ha-button
+              appearance="outlined"
+              variant="neutral"
+              size="small"
+              @click=${() => this._addNative(target, [part])}
+            >
+              <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
+              ${partLabel(this.hass!, target, part)}
+            </ha-button>
+          `,
+        )}
+      </div>
+    `;
+  }
+
+  /** While adding a card: the native parts the popup doesn't have. */
+  private _renderSuggested() {
+    const target = this._nativeTarget();
+    if (!target) return nothing;
+    const parts = missingParts(this._config!, this.hass!, target);
+    if (!parts.length) return nothing;
+    return html`
+      <div class="native">
+        <p>
+          ${localize(this.hass, "native.suggested", {
+            name: this._nativeName(target),
+          })}
+        </p>
+        ${this._renderNativeParts(target, parts)}
+        <div class="native-actions">${this._renderAddAll(target, parts)}</div>
+      </div>
+    `;
+  }
+
+  /** While editing one of our cards: what it doesn't show of its entity. */
+  private _renderCardOffer(card: LovelaceCardConfig) {
+    // The YAML editor doesn't see changes from outside.
+    if (!this._isOwnCard(card) || !this._guiMode) return nothing;
+    const entity = this._nativeCardEntity(card);
+    const target = entity ? this._nativeTarget(entity) : undefined;
+    if (!target) return nothing;
+    const offer = nativeOffer(
+      this._config!,
+      this.hass!,
+      target,
+      this._ignored(target),
+    );
+    return offer && !offer.hidden
+      ? this._renderNativeOffer(target, offer)
+      : nothing;
   }
 
   /** How to have the popup on every dashboard: add it to the library. */
@@ -966,13 +1340,13 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const hass = this.hass!;
     if (!this._config?.match) return nothing;
     if (!this._sample) {
-      return this._matchCount
+      return this._matches.length
         ? nothing
         : html`<ha-alert alert-type="warning" class="notice">
             ${localize(hass, "editor.no_match")}
           </ha-alert>`;
     }
-    const count = this._matchCount;
+    const count = this._matches.length;
     return html`
       <ha-selector
         class="sample"
@@ -1098,6 +1472,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private _renderAdd() {
     return html`
       ${this._renderSubHeader(localize(this.hass, "editor.add_card"))}
+      ${this._renderSuggested()}
       <hui-card-picker
         .hass=${this.hass}
         .lovelace=${this.lovelace ?? { views: [] }}
@@ -1141,6 +1516,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     `;
     return html`
       ${this._renderSubHeader(localize(hass, "editor.edit_card"), actions)}
+      ${this._renderNotice()} ${this._renderCardOffer(card!)}
       ${this._renderSampleNote(card!)}
       <hui-card-element-editor
         .hass=${hass}
@@ -1168,6 +1544,44 @@ export class MoreInfoPopupCardEditor extends LitElement {
       margin: 0;
       font-size: var(--ha-font-size-l);
       font-weight: var(--ha-font-weight-medium);
+    }
+    .cards-header {
+      flex-wrap: wrap;
+      gap: 0 var(--ha-space-2);
+    }
+    .cards-actions {
+      display: flex;
+      flex-wrap: wrap;
+      margin-inline-start: auto;
+    }
+    .native {
+      display: flex;
+      flex-direction: column;
+      gap: var(--ha-space-3);
+      margin-bottom: var(--ha-space-4);
+      padding: var(--ha-space-4);
+      border: 1px solid var(--divider-color);
+      border-radius: var(--ha-border-radius-lg);
+    }
+    .native p {
+      margin: 0;
+      color: var(--secondary-text-color);
+    }
+    .native-title {
+      font-size: var(--ha-font-size-l);
+      font-weight: var(--ha-font-weight-medium);
+    }
+    .native .native-list {
+      color: var(--primary-text-color);
+    }
+    .native-parts,
+    .native-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--ha-space-2);
+    }
+    .native-actions:empty {
+      display: none;
     }
     .notice {
       display: block;

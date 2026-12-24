@@ -146,6 +146,25 @@ export const en = {
   "editor.card_deleted": "Card deleted",
   "editor.card_cut": "Card cut",
   "editor.popup_id_invalid": 'Use lowercase letters, digits, "_" and "-" only.',
+  "native.state": "State and main control",
+  "native.start_title": "Start from the native more-info",
+  "native.start_text":
+    "Adds the cards that make up Home Assistant's dialog for {name}. You can then edit, move or remove any of them.",
+  "native.start_pick":
+    "Choose an entity to add the cards that make up its Home Assistant dialog. You can then edit, move or remove any of them.",
+  "native.opened_entity": "the entity that is opened",
+  "native.add": "Add native controls",
+  "native.add_all": "Add all",
+  "native.ignore": "Ignore",
+  "native.missing_text":
+    "The native more-info of {name} also has these controls:",
+  "native.block_text":
+    "The native more-info is one block here: its controls can't be moved or removed one by one.",
+  "native.split": "Split into parts",
+  "native.split_done": "The native more-info is now separate cards",
+  "native.added": "Added: {parts}",
+  "native.suggested": "Suggested for {name}, as in its native more-info:",
+  "native.suggestion": "Native more-info, editable",
   "state_card.name": "More-info state",
   "state_card.description":
     "State header and the big control of a native more-info dialog.",
@@ -153,9 +172,13 @@ export const en = {
   "controls_card.description":
     "Row of more-info chips: selects, toggles, numbers and actions.",
   "controls.empty": "Add controls in the editor.",
+  "controls.none_supported": "The entity has none of these controls.",
+  "controls.unsupported": "Not on this entity",
   "controls.entity": "Entity",
   "controls.control": "Main control",
   "controls.control.auto": "Automatic (like Home Assistant)",
+  "controls.control_helper":
+    "Automatic is the main control, without the modes and presets below it: those are in a More-info controls card. Native more-info content is everything, as one block that can't be edited.",
   "controls.control.none": "None",
   "controls.control.toggle": "Toggle",
   "controls.control.brightness": "Brightness slider",
@@ -178,11 +201,17 @@ export const en = {
   "controls.control.media_player": "Media player",
   "controls.control.remote": "Remote (clickpad and buttons)",
   "controls.control.more_info": "Native more-info content",
+  "controls.control.state_row": "State row (like a sensor's more-info)",
+  "controls.control.history": "History",
+  "controls.control.logbook": "Activity",
   "controls.control.script": "Script (run / cancel)",
   "controls.control.press": "Press button",
   "controls.control.trigger": "Trigger (momentary switch)",
   "controls.control.push": "Push button (stateless)",
   "controls.show_state": "Show state",
+  "controls.show_clean_areas": "Show cleaning by area",
+  "controls.show_clean_areas_helper":
+    "Turn it off when a controls card has it next to the fan speed.",
   "controls.show_cancel": "Show Cancel",
   "controls.show_cancel_helper":
     "Cancel button under a running script (trigger and push controls).",
@@ -206,6 +235,7 @@ export const en = {
   "controls.attribute_helper":
     "Options shown in the select (effect, preset mode, fan speed…).",
   "controls.attribute.state": "State (on / off)",
+  "controls.attribute.clean_area": "Cleaning by area (vacuum)",
   "controls.attribute.effect": "Effect",
   "controls.attribute.preset_mode": "Preset mode",
   "controls.attribute.fan_mode": "Fan mode",

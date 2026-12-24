@@ -87,6 +87,12 @@ export interface PopupDialogParams {
   editPath?: string;
 }
 
+/** A state card (`popupFills`, `popupFill`). */
+type FillCard = HTMLElement & {
+  readonly popupFills: boolean;
+  popupFill: number;
+};
+
 const SCROLL_FADE_THRESHOLD = 24;
 const SCROLL_FADE_SAFE_AREA = 4;
 const AUTO_CLOSE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
@@ -146,7 +152,7 @@ export class MoreInfoPopupDialog extends LitElement {
   private _resizeObserver?: ResizeObserver;
 
   /** State cards in the popup body, in attach order (`POPUP_FILL_EVENT`). */
-  private readonly _fillCards = new Set<HTMLElement & { popupFill: number }>();
+  private readonly _fillCards = new Set<FillCard>();
 
   /** The popup that was opened: it defines the dialog itself. */
   private get _config(): ResolvedPopupConfig | undefined {
@@ -628,9 +634,7 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _registerFillCard = (ev: Event) => {
     ev.stopPropagation();
-    this._fillCards.add(
-      ev.composedPath()[0] as HTMLElement & { popupFill: number },
-    );
+    this._fillCards.add(ev.composedPath()[0] as FillCard);
     this._updateFill();
   };
 
@@ -644,8 +648,8 @@ export class MoreInfoPopupDialog extends LitElement {
     for (const card of this._fillCards) {
       if (!card.isConnected) this._fillCards.delete(card);
     }
-    const [target, ...rest] = this._fillCards;
-    for (const card of rest) card.popupFill = 0;
+    const target = [...this._fillCards].find((card) => card.popupFills);
+    for (const card of this._fillCards) if (card !== target) card.popupFill = 0;
     if (!target) return;
     // With zones the main zone takes the free height itself.
     if (this._popup?.config.layout === "zones") {

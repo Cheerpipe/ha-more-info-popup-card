@@ -5,6 +5,8 @@
  */
 import {
   mdiBrightness6,
+  mdiAngleAcute,
+  mdiArrowUpDown,
   mdiCheck,
   mdiFan,
   mdiFanOff,
@@ -25,8 +27,10 @@ import {
   mdiSwapVertical,
   mdiTargetVariant,
   mdiTextureBox,
+  mdiThermometer,
   mdiVolumeHigh,
   mdiVolumeOff,
+  mdiWaterPercent,
 } from "@mdi/js";
 import { css, html, LitElement, nothing } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -42,6 +46,18 @@ import type {
 } from "../ha/types";
 import { fireEvent } from "../ha/fire-event";
 import { isDefined, runNativeMethod } from "../ha/internals";
+import { supportsCleanArea } from "./attributes";
+import { STATE_CARD_TYPE } from "./card-types";
+import { openCleanAreas } from "./clean-areas";
+import {
+  CoverControl,
+  coverHasBothModes,
+  coverService,
+  coverSetsValue,
+  type CoverCommand,
+  type CoverDrag,
+  type CoverMode,
+} from "./cover-control";
 import { ensureMoreInfoElements } from "./loader";
 import type { PushLayout } from "./trigger-control";
 import { stateColorVars } from "../ha/color";
@@ -59,7 +75,6 @@ import {
   ALARM_DISARM_STATES,
   blankBeforePercent,
   callProtectedLockService,
-  coverControls,
   deviceBattery,
   disarmAlarm,
   LawnMowerFeature,
@@ -81,6 +96,8 @@ import {
   autoStateControl,
   showsStateRow,
   defaultShowState,
+  fillsHeight,
+  isRowControl,
   resolveStateControl,
   lightSupportsBrightness,
   lightSupportsColor,
@@ -94,8 +111,6 @@ import {
 } from "./state-controls";
 import { STATE_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, type CardAppearance } from "./styles";
-
-export const STATE_CARD_TYPE = "more-info-state-card";
 
 /**
  * Fired when the card is attached so a containing popup can hand it the free
@@ -117,6 +132,11 @@ export interface StateCardConfig extends LovelaceCardConfig {
   button_layout?: PushLayout;
   /** Cancel button under a script's trigger / push control (default true). */
   show_cancel?: boolean;
+  /**
+   * "Cleaning: by area" of a vacuum under its control (default true). Off
+   * when a controls card has it next to the fan speed, as in more-info.
+   */
+  show_clean_areas?: boolean;
   /**
    * Replaces the entity icon of the control (toggle, trigger, push); for the
    * toggle it is the "on" icon and `icon_off` the "off" one.
@@ -177,17 +197,46 @@ const FAN_SPEED_COUNT_MAX_FOR_BUTTONS = 6;
 const fanSpeedCount = (stateObj: HassEntity): number =>
   Math.round(100 / (stateObj.attributes.percentage_step ?? 1)) + 1;
 
+/**
+ * Current values above the dial of these domains' more-info. With a forced
+ * control the dial shows them inside (`CONTROL_ATTRIBUTES`).
+ */
+const CURRENT_VALUES: Partial<Record<string, readonly string[]>> = {
+  climate: ["current_temperature", "current_humidity"],
+  humidifier: ["current_humidity"],
+  water_heater: ["current_temperature"],
+};
+
+/** Their more-info has the row of chips (or a similar one) even if empty. */
+const SPACE_AFTER: readonly string[] = [
+  "alarm_control_panel",
+  "climate",
+  "fan",
+  "humidifier",
+  "light",
+  "lock",
+  "water_heater",
+];
+
+/** `ClimateEntityFeature.TARGET_HUMIDITY` (`src/data/climate.ts`). */
+const CLIMATE_TARGET_HUMIDITY = 4;
+
+type ClimateMainControl = "temperature" | "humidity";
+
 type LightMainControl = "brightness" | "color" | "color_temp";
 
-/** Mode of the cover / valve more-info (`_mode`). */
+/** Mode of the valve more-info (`_mode`). */
 type PositionMode = "position" | "button";
 
-/** Controls drawn by the cover / valve more-info as a whole. */
-const POSITION_CONTROLS: readonly StateControlName[] = [
+const COVER_CONTROLS: readonly StateControlName[] = [
   "position",
   "tilt",
   "cover_toggle",
   "cover_buttons",
+];
+
+/** Controls drawn by the valve more-info as a whole. */
+const VALVE_CONTROLS: readonly StateControlName[] = [
   "valve_position",
   "valve_toggle",
   "valve_buttons",
@@ -240,7 +289,7 @@ const autoStateOverride = (
   ) {
     return hass.localize("ui.card.button.press");
   }
-  if (domain === "cover" || domain === "valve") {
+  if (domain === "valve") {
     const position = positionStateDisplay(hass, stateObj);
     return position
       ? `${hass.formatEntityState(stateObj)} · ${position}`
@@ -289,10 +338,13 @@ export class MoreInfoStateCard extends LitElement {
   /** Control shown by the light button bar (`more-info-light`). */
   @state() accessor _lightControl: LightMainControl = "brightness";
 
+  /** Dial shown by the climate button bar (`more-info-climate`). */
+  @state() accessor _climateControl: ClimateMainControl = "temperature";
+
   /** Registry entry: favorites, default codes. */
   @state() accessor _entry: ExtEntityRegistryEntry | null | undefined;
 
-  /** Position or button mode of the cover / valve more-info. */
+  /** Position or button mode of the valve more-info. */
   @state() accessor _positionMode: PositionMode | undefined;
 
   @state() accessor _openState: OpenButtonState = "normal";
@@ -307,7 +359,9 @@ export class MoreInfoStateCard extends LitElement {
     hass?: HomeAssistant;
   };
 
-  private _controlTag?: string;
+  private _controlKey?: string;
+
+  private _cover = new CoverControl(() => this.requestUpdate());
 
   public setConfig(config: StateCardConfig): void {
     if (!config?.entity) throw new Error('"entity" is required');
@@ -329,6 +383,7 @@ export class MoreInfoStateCard extends LitElement {
     this._loadingKey = undefined;
     this._scriptData = { action: config.entity };
     this._lightControl = "brightness";
+    this._climateControl = "temperature";
     this._positionMode = undefined;
     this._setOpenState("normal");
     this._entry = undefined;
@@ -364,6 +419,11 @@ export class MoreInfoStateCard extends LitElement {
     this._setOpenState("normal");
   }
 
+  /** The popup may give this card its free height (`popupFill`). */
+  public get popupFills(): boolean {
+    return fillsHeight(this._controlName, this._stateObj);
+  }
+
   /**
    * Extra height the popup gives the control, so it sits centered in the free
    * space like in the native full-height more-info. Set synchronously because
@@ -395,6 +455,14 @@ export class MoreInfoStateCard extends LitElement {
   private _loadingKey?: string;
 
   protected override willUpdate(): void {
+    const stateObj = this._stateObj;
+    if (stateObj && computeDomain(stateObj.entity_id) === "cover") {
+      const control = this._config!.control;
+      this._cover.update(
+        stateObj,
+        control === "position" || control === "tilt" ? control : undefined,
+      );
+    }
     if (this._ready || !this._config || !this._stateObj) return;
     const loads = stateCardLoads(this._config, this._stateObj);
     const key = `${this._config.entity}:${JSON.stringify(loads)}`;
@@ -436,16 +504,42 @@ export class MoreInfoStateCard extends LitElement {
       ></more-info-popup-trigger-control>`;
     }
     if (name === "more_info") return this._moreInfo(stateObj);
+    if (name === "state_row") {
+      return html`<state-card-content
+        in-dialog
+        .hass=${this.hass}
+        .stateObj=${stateObj}
+      ></state-card-content>`;
+    }
+    if (name === "history") {
+      return html`<ha-more-info-history
+        .hass=${this.hass}
+        .entityId=${stateObj.entity_id}
+      ></ha-more-info-history>`;
+    }
+    if (name === "logbook") {
+      return html`<ha-more-info-logbook
+        .hass=${this.hass}
+        .entityId=${stateObj.entity_id}
+      ></ha-more-info-logbook>`;
+    }
     if (name === "remote") return this._remote(stateObj);
     const domain = computeDomain(stateObj.entity_id);
-    if (this._positionComposite(stateObj)) {
-      return this._positionControls(stateObj);
+    if (domain === "cover" && COVER_CONTROLS.includes(name)) {
+      return this._coverControls(stateObj);
+    }
+    if (this._isValveComposite(stateObj)) {
+      return this._valveControls(stateObj);
     }
     const { tag } = STATE_CONTROLS[name];
-    if (this._controlTag !== tag) {
-      this._controlTag = tag;
+    const current = this._showsCurrent(stateObj);
+    const key = `${tag}:${current}`;
+    if (this._controlKey !== key) {
+      this._controlKey = key;
       this._controlElement = document.createElement(tag);
       for (const attr of CONTROL_ATTRIBUTES[name] ?? []) {
+        // The row above the dial already has the current value.
+        if (current && attr.startsWith("show-")) continue;
         this._controlElement.setAttribute(attr, "");
       }
       if (name === "lock") {
@@ -463,6 +557,9 @@ export class MoreInfoStateCard extends LitElement {
     element.stateObj = stateObj;
     element.hass = this.hass;
     if (name === "media_player") return this._mediaPlayer(stateObj, element);
+    if (current && domain === "climate") {
+      return this._climate(stateObj, element);
+    }
     const isFan = domain === "fan";
     if (name === "toggle" && (this._iconPaths.on || this._iconPaths.off)) {
       element.iconPathOn = this._iconPaths.on ?? this._iconPaths.off;
@@ -511,6 +608,78 @@ export class MoreInfoStateCard extends LitElement {
       return html`${element}${this._fanPowerButton(stateObj)}`;
     }
     return element;
+  }
+
+  /**
+   * The automatic control of a climate, humidifier or water heater is drawn
+   * like its more-info: current values above the dial. A forced one stays
+   * alone, with the current value inside the dial.
+   */
+  private _showsCurrent(stateObj: HassEntity): boolean {
+    return (
+      (this._config!.control ?? "auto") === "auto" &&
+      computeDomain(stateObj.entity_id) in CURRENT_VALUES
+    );
+  }
+
+  private _current(stateObj: HassEntity) {
+    if (!this._showsCurrent(stateObj)) return nothing;
+    const hass = this.hass!;
+    return html`
+      <div class="current">
+        ${CURRENT_VALUES[computeDomain(stateObj.entity_id)]!.filter(
+          (attribute) => stateObj.attributes[attribute] != null,
+        ).map(
+          (attribute) => html`
+            <div>
+              <p class="label">
+                ${hass.formatEntityAttributeName(stateObj, attribute)}
+              </p>
+              <p class="value">
+                ${hass.formatEntityAttributeValue(stateObj, attribute)}
+              </p>
+            </div>
+          `,
+        )}
+      </div>
+    `;
+  }
+
+  /** `more-info-climate.ts`: the dial, and temperature / humidity. */
+  private _climate(stateObj: HassEntity, element: HTMLElement) {
+    if (!supports(stateObj, CLIMATE_TARGET_HUMIDITY)) return element;
+    const hass = this.hass!;
+    const main = this._climateControl;
+    const toggle = (control: ClimateMainControl, path: string) => html`
+      <ha-icon-button-toggle
+        .selected=${main === control}
+        .disabled=${stateObj.state === "unavailable"}
+        .label=${hass.localize(
+          `ui.dialogs.more_info_control.climate.${control}`,
+        )}
+        @click=${(ev: Event) => {
+          ev.stopPropagation();
+          this._climateControl = control;
+        }}
+      >
+        <ha-svg-icon .path=${path}></ha-svg-icon>
+      </ha-icon-button-toggle>
+    `;
+    return html`
+      ${
+        main === "humidity"
+          ? html`<ha-state-control-climate-humidity
+              prevent-interaction-on-scroll
+              .hass=${hass}
+              .stateObj=${stateObj}
+            ></ha-state-control-climate-humidity>`
+          : element
+      }
+      <ha-icon-button-group>
+        ${toggle("temperature", mdiThermometer)}
+        ${toggle("humidity", mdiWaterPercent)}
+      </ha-icon-button-group>
+    `;
   }
 
   /**
@@ -655,78 +824,135 @@ export class MoreInfoStateCard extends LitElement {
     `;
   }
 
+  /** The control was not chosen: it looks like the whole more-info. */
+  private get _isAuto(): boolean {
+    return (this._config!.control ?? "auto") === "auto";
+  }
+
   /**
-   * `more-info-cover` / `more-info-valve` draw all their controls (position
-   * and tilt side by side, or the buttons) with a switch between both, when
-   * the control is picked automatically. A forced control stays alone.
+   * `more-info-cover`: the drawing, position / tilt and the buttons. A forced
+   * control stays alone.
    */
-  private _positionComposite(stateObj: HassEntity): boolean {
-    const domain = computeDomain(stateObj.entity_id);
+  private _coverControls(stateObj: HassEntity) {
+    const hass = this.hass!;
+    const name = this._controlName;
+    const cover = this._cover;
+    const { mode } = cover;
+    const drawing = html`
+      <ha-state-control-cover
+        .stateObj=${stateObj}
+        .mode=${mode}
+        .request=${cover.request}
+      ></ha-state-control-cover>
+    `;
+    const buttons = html`
+      <ha-more-info-cover-buttons
+        .stateObj=${stateObj}
+        .mode=${mode}
+      ></ha-more-info-cover-buttons>
+    `;
+    const toggle = (value: CoverMode, path: string, label: string) => html`
+      <ha-icon-button-toggle
+        .label=${hass.localize(`ui.card.cover.${label}`)}
+        .selected=${mode === value}
+        .path=${path}
+        @click=${(ev: Event) => {
+          ev.stopPropagation();
+          cover.setMode(value);
+        }}
+      ></ha-icon-button-toggle>
+    `;
+    if (this._isAuto) this._loadEntry();
+    return html`
+      <div
+        class="cover"
+        @cover-command=${this._coverCommand}
+        @cover-drag-changed=${(ev: CustomEvent<{ drag?: CoverDrag }>) => {
+          ev.stopPropagation();
+          cover.setDrag(ev.detail.drag);
+        }}
+      >
+        ${
+          !this._isAuto
+            ? name === "cover_buttons"
+              ? buttons
+              : drawing
+            : html`
+                <div class="main-control">
+                  ${drawing}
+                  ${
+                    coverHasBothModes(stateObj)
+                      ? html`<ha-icon-button-group>
+                          ${toggle("position", mdiArrowUpDown, "position")}
+                          ${toggle("tilt", mdiAngleAcute, "tilt_position")}
+                        </ha-icon-button-group>`
+                      : nothing
+                  }
+                </div>
+                ${buttons}
+                ${
+                  this._entry && coverSetsValue(stateObj, mode)
+                    ? html`<ha-more-info-cover-favorite-positions
+                        .stateObj=${stateObj}
+                        .entry=${this._entry}
+                        .editMode=${false}
+                        .mode=${mode}
+                      ></ha-more-info-cover-favorite-positions>`
+                    : nothing
+                }
+              `
+        }
+      </div>
+    `;
+  }
+
+  private _coverCommand(ev: CustomEvent<CoverCommand>) {
+    ev.stopPropagation();
+    const stateObj = this._stateObj!;
+    const [service, data] = coverService(stateObj, ev.detail);
+    this.hass!.callService("cover", service, data).catch(() =>
+      this._cover.clear(),
+    );
+    this._cover.sent(ev.detail, stateObj);
+  }
+
+  /**
+   * `more-info-valve` draws all its controls (position or buttons) with a
+   * switch between both. A forced control stays alone.
+   */
+  private _isValveComposite(stateObj: HassEntity): boolean {
     return (
-      (domain === "cover" || domain === "valve") &&
-      (this._config!.control ?? "auto") === "auto" &&
-      POSITION_CONTROLS.includes(this._controlName!)
+      computeDomain(stateObj.entity_id) === "valve" &&
+      this._isAuto &&
+      VALVE_CONTROLS.includes(this._controlName!)
     );
   }
 
-  private _positionControls(stateObj: HassEntity) {
+  private _valveControls(stateObj: HassEntity) {
     const hass = this.hass!;
-    const domain = computeDomain(stateObj.entity_id) as "cover" | "valve";
-    const controls =
-      domain === "cover" ? coverControls(stateObj) : valveControls(stateObj);
+    const controls = valveControls(stateObj);
     const mode =
-      this._positionMode ??
-      (controls.position || controls.tilt ? "position" : "button");
+      this._positionMode ?? (controls.position ? "position" : "button");
     const setMode = (value: PositionMode) => (ev: Event) => {
       ev.stopPropagation();
       this._positionMode = value;
     };
-    const cover = domain === "cover";
     let main: unknown = nothing;
     if (mode === "position") {
-      main = html`
-        ${
-          controls.position
-            ? cover
-              ? html`<ha-state-control-cover-position
-                  .hass=${hass}
-                  .stateObj=${stateObj}
-                ></ha-state-control-cover-position>`
-              : html`<ha-state-control-valve-position
-                  .hass=${hass}
-                  .stateObj=${stateObj}
-                ></ha-state-control-valve-position>`
-            : nothing
-        }
-        ${
-          controls.tilt
-            ? html`<ha-state-control-cover-tilt-position
-                .hass=${hass}
-                .stateObj=${stateObj}
-              ></ha-state-control-cover-tilt-position>`
-            : nothing
-        }
-      `;
+      main = html`<ha-state-control-valve-position
+        .hass=${hass}
+        .stateObj=${stateObj}
+      ></ha-state-control-valve-position>`;
     } else if (controls.buttons === "toggle") {
-      main = cover
-        ? html`<ha-state-control-cover-toggle
-            .hass=${hass}
-            .stateObj=${stateObj}
-          ></ha-state-control-cover-toggle>`
-        : html`<ha-state-control-valve-toggle
-            .hass=${hass}
-            .stateObj=${stateObj}
-          ></ha-state-control-valve-toggle>`;
+      main = html`<ha-state-control-valve-toggle
+        .hass=${hass}
+        .stateObj=${stateObj}
+      ></ha-state-control-valve-toggle>`;
     } else if (controls.buttons === "buttons") {
-      main = cover
-        ? html`<ha-state-control-cover-buttons
-            .hass=${hass}
-            .stateObj=${stateObj}
-          ></ha-state-control-cover-buttons>`
-        : html`<ha-state-control-valve-buttons
-            .hass=${hass}
-            .stateObj=${stateObj}
-          ></ha-state-control-valve-buttons>`;
+      main = html`<ha-state-control-valve-buttons
+        .hass=${hass}
+        .stateObj=${stateObj}
+      ></ha-state-control-valve-buttons>`;
     }
     return html`
       <div class="main-control">${main}</div>
@@ -735,7 +961,7 @@ export class MoreInfoStateCard extends LitElement {
           ? html`<ha-icon-button-group>
               <ha-icon-button-toggle
                 .label=${hass.localize(
-                  `ui.dialogs.more_info_control.${domain}.switch_mode.position`,
+                  "ui.dialogs.more_info_control.valve.switch_mode.position",
                 )}
                 .selected=${mode === "position"}
                 .path=${mdiMenu}
@@ -743,7 +969,7 @@ export class MoreInfoStateCard extends LitElement {
               ></ha-icon-button-toggle>
               <ha-icon-button-toggle
                 .label=${hass.localize(
-                  `ui.dialogs.more_info_control.${domain}.switch_mode.button`,
+                  "ui.dialogs.more_info_control.valve.switch_mode.button",
                 )}
                 .selected=${mode === "button"}
                 .path=${mdiSwapVertical}
@@ -755,23 +981,16 @@ export class MoreInfoStateCard extends LitElement {
     `;
   }
 
-  /** Favorite positions under the cover / valve controls. */
+  /** Favorite positions under the valve controls. */
   private _favoritePositions(stateObj: HassEntity) {
     this._loadEntry();
     if (!showFavoritePositions(stateObj, this._entry)) return nothing;
-    return computeDomain(stateObj.entity_id) === "cover"
-      ? html`<ha-more-info-cover-favorite-positions
-          .hass=${this.hass}
-          .stateObj=${stateObj}
-          .entry=${this._entry}
-          .editMode=${false}
-        ></ha-more-info-cover-favorite-positions>`
-      : html`<ha-more-info-valve-favorite-positions
-          .hass=${this.hass}
-          .stateObj=${stateObj}
-          .entry=${this._entry}
-          .editMode=${false}
-        ></ha-more-info-valve-favorite-positions>`;
+    return html`<ha-more-info-valve-favorite-positions
+      .hass=${this.hass}
+      .stateObj=${stateObj}
+      .entry=${this._entry}
+      .editMode=${false}
+    ></ha-more-info-valve-favorite-positions>`;
   }
 
   /** Pulsing state icon of a jammed lock or a triggered / arming alarm. */
@@ -1026,30 +1245,12 @@ export class MoreInfoStateCard extends LitElement {
     return this._commands(buttons);
   }
 
-  /**
-   * "Cleaning: by area" button. The view only exists inside a more-info
-   * (`show-child-view`, handled by the popup); elsewhere the native more-info
-   * opens instead.
-   */
+  /** "Cleaning: by area" button (`more-info-vacuum`). */
   private _cleanAreas(stateObj: HassEntity) {
     const hass = this.hass!;
     const open = (ev: Event) => {
       ev.stopPropagation();
-      let unhandled = false;
-      const mark = () => {
-        unhandled = true;
-      };
-      window.addEventListener("show-child-view", mark);
-      const ran = runNativeMethod(
-        this.shadowRoot!,
-        "more-info-vacuum",
-        "_handleCleanAreas",
-        { stateObj, _i18n: { localize: hass.localize } },
-      );
-      window.removeEventListener("show-child-view", mark);
-      if (unhandled || !ran) {
-        fireEvent(this, "hass-more-info", { entityId: stateObj.entity_id });
-      }
+      openCleanAreas(this, hass, stateObj);
     };
     return html`
       <ha-more-info-control-select-container>
@@ -1085,7 +1286,7 @@ export class MoreInfoStateCard extends LitElement {
     if (!name) return nothing;
     const hass = this.hass!;
     const domain = computeDomain(stateObj.entity_id);
-    if (this._positionComposite(stateObj)) {
+    if (this._isValveComposite(stateObj)) {
       return this._favoritePositions(stateObj);
     }
     if (domain === "lock" && name === "lock" && stateObj.state === "jammed") {
@@ -1129,7 +1330,8 @@ export class MoreInfoStateCard extends LitElement {
     if (
       domain === "vacuum" &&
       name === "vacuum_status" &&
-      supports(stateObj, VacuumFeature.CLEAN_AREA)
+      this._config!.show_clean_areas !== false &&
+      supportsCleanArea(stateObj)
     ) {
       return this._cleanAreas(stateObj);
     }
@@ -1453,10 +1655,17 @@ export class MoreInfoStateCard extends LitElement {
   private _header(stateObj: HassEntity) {
     const config = this._config!;
     if (!this._showState) return nothing;
+    const cover =
+      computeDomain(stateObj.entity_id) === "cover"
+        ? this._cover.header(this.hass!, stateObj)
+        : undefined;
     const override =
-      config.state_override || autoStateOverride(this.hass!, stateObj);
+      config.state_override ||
+      (cover?.stateOverride ?? autoStateOverride(this.hass!, stateObj));
     if (config.show_last_changed === false) {
-      return html`<p class="state">
+      return html`<p
+        class=${classMap({ state: true, accent: Boolean(cover?.stateAccent) })}
+      >
         ${override ?? this.hass!.formatEntityState(stateObj)}
       </p>`;
     }
@@ -1465,6 +1674,8 @@ export class MoreInfoStateCard extends LitElement {
         .hass=${this.hass}
         .stateObj=${stateObj}
         .stateOverride=${override}
+        .changedTextOverride=${cover?.changedTextOverride}
+        .stateAccent=${cover?.stateAccent ?? false}
         .changedOverride=${
           ["script", "automation"].includes(computeDomain(stateObj.entity_id))
             ? stateObj.attributes.last_triggered || 0
@@ -1489,9 +1700,18 @@ export class MoreInfoStateCard extends LitElement {
         </ha-alert>
       </ha-card>`;
     }
+    const control = this._controlName;
     return html`
       <ha-card
-        class=${appearance}
+        class=${classMap({
+          [appearance]: true,
+          row: isRowControl(control),
+          // Not in a stack, where other cards of the stack may follow.
+          "in-section": Boolean(this.parentElement?.closest(".card")),
+          "space-after":
+            control !== "more_info" &&
+            SPACE_AFTER.includes(computeDomain(stateObj.entity_id)),
+        })}
         .label=${computeStateName(stateObj)}
         style=${styleMap(
           stateColorVars(stateObj, this._config.color, this._config.color_off),
@@ -1500,9 +1720,15 @@ export class MoreInfoStateCard extends LitElement {
         ${
           this._ready
             ? html`
-                ${this._header(stateObj)}
+                ${this._header(stateObj)} ${this._current(stateObj)}
                 <div
-                  class="controls ${this._controlName === "more_info" ? "more-info" : ""}"
+                  class=${classMap({
+                    controls: true,
+                    "more-info": control === "more_info",
+                    top: control === "script",
+                    row: isRowControl(control),
+                    history: control === "history" || control === "logbook",
+                  })}
                 >
                   ${this._control(stateObj)}
                 </div>
@@ -1521,6 +1747,8 @@ export class MoreInfoStateCard extends LitElement {
         display: flex;
         flex-direction: column;
         min-height: var(--popup-min-height, auto);
+        /* As in the dialog; dashboard sections have another one. */
+        line-height: normal;
       }
       ha-card {
         display: flex;
@@ -1531,8 +1759,64 @@ export class MoreInfoStateCard extends LitElement {
       ha-card.plain {
         padding-bottom: var(--ha-space-4);
       }
+      /* State row, history and activity: the space between them. */
+      ha-card.plain.row {
+        padding-bottom: var(--ha-space-2);
+      }
+      /* With nothing after it in the popup (grid-align.ts): the space the
+         more-info of the entity has at the end. */
+      ha-card.plain.in-section {
+        padding-bottom: calc(
+          var(--ha-space-4) * (1 - var(--more-info-last-card, 0))
+        );
+      }
+      ha-card.plain.in-section.space-after {
+        padding-bottom: calc(
+          var(--ha-space-4) + var(--ha-space-2) * var(--more-info-last-card, 0)
+        );
+      }
+      ha-card.plain.in-section.row {
+        padding-bottom: calc(
+          var(--ha-space-2) + var(--ha-space-2) * var(--more-info-last-card, 0)
+        );
+      }
       ha-card.card {
         padding: var(--ha-space-6) var(--ha-space-4);
+      }
+      /* more-info-climate.ts, -humidifier.ts and -water_heater.ts */
+      .current {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        margin-bottom: var(--ha-space-10);
+      }
+      .current div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        flex: 1;
+      }
+      .current p {
+        margin: 0;
+        text-align: center;
+        color: var(--primary-text-color);
+      }
+      .current .label {
+        opacity: 0.8;
+        font-size: var(--ha-font-size-m);
+        line-height: var(--ha-line-height-condensed);
+        letter-spacing: 0.4px;
+        margin-bottom: var(--ha-space-1);
+      }
+      .current .value {
+        font-size: var(--ha-font-size-xl);
+        font-weight: var(--ha-font-weight-medium);
+        line-height: var(--ha-line-height-condensed);
+        direction: ltr;
       }
       /* more-info-control-style.ts */
       .controls {
@@ -1542,10 +1826,28 @@ export class MoreInfoStateCard extends LitElement {
         justify-content: center;
         flex: 1;
       }
+      /* more-info-script.ts is the one that isn't centered. */
+      .controls.top {
+        justify-content: flex-start;
+      }
       /* The native content lays itself out (more-info-content). */
       .controls.more-info {
         align-items: stretch;
         justify-content: flex-start;
+      }
+      /* ha-more-info-info.ts: they have their own horizontal padding, which
+         lines them up with the popup's content when they go over it. */
+      .controls.row {
+        display: block;
+      }
+      .controls.history {
+        margin-inline: calc(var(--more-info-popup-inset, 0px) * -1);
+      }
+      ha-card.card .controls.history {
+        margin-inline: calc(var(--ha-space-4) * -1);
+      }
+      .controls.row > * {
+        display: block;
       }
       more-info-content {
         position: relative;
@@ -1566,7 +1868,28 @@ export class MoreInfoStateCard extends LitElement {
       .controls:not(:last-child) {
         margin-bottom: var(--ha-space-6);
       }
-      /* more-info-cover.ts / more-info-valve.ts */
+      /* more-info-cover.ts */
+      .cover {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 100%;
+      }
+      .cover > *:not(:last-child) {
+        margin-bottom: var(--ha-space-6);
+      }
+      .cover .main-control {
+        flex-direction: column;
+        gap: var(--ha-space-4);
+        width: 100%;
+      }
+      .cover .main-control > * {
+        margin: 0;
+      }
+      ha-more-info-cover-buttons {
+        max-width: 360px;
+      }
+      /* more-info-valve.ts */
       .main-control {
         display: flex;
         flex-direction: row;
@@ -1897,6 +2220,9 @@ export class MoreInfoStateCard extends LitElement {
         font-weight: var(--ha-font-weight-normal);
         font-size: 36px;
         line-height: var(--ha-line-height-condensed);
+      }
+      p.state.accent {
+        color: var(--primary-color);
       }
     `,
   ];
