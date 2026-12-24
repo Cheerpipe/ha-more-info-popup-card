@@ -5,10 +5,10 @@ import {
   mdiPaletteSwatchOutline,
   mdiViewSplitHorizontal,
 } from "@mdi/js";
-import type { PopupCardConfig, PopupScope } from "../config";
+import { activeLayout, type PopupCardConfig, type PopupScope } from "../config";
 import type { MatchFormData } from "../match";
 import type { HomeAssistant } from "../ha/types";
-import type { ZoneId } from "../zones";
+import { allCards, type BodyConfig, type ZoneId } from "../zones";
 import { localize, type TranslationKey } from "../localize/localize";
 
 type Schema = Record<string, unknown>;
@@ -51,10 +51,11 @@ const domainOptions = (hass: HomeAssistant) =>
 export type ScopeChoice = PopupScope | "library";
 
 /** What the form edits: the config, with the scope as the user sees it. */
-export type PopupFormData = Omit<PopupCardConfig, "scope" | "match"> & {
-  scope?: ScopeChoice;
-  match?: MatchFormData;
-};
+export type PopupFormData = Omit<PopupCardConfig, "scope" | "match"> &
+  BodyConfig & {
+    scope?: ScopeChoice;
+    match?: MatchFormData;
+  };
 
 /** Template popup criteria, stored under `match`. */
 const matchSchema = (
@@ -105,6 +106,22 @@ const matchSchema = (
       : []),
   ],
 });
+
+/**
+ * `panel` has the name of Home Assistant's own view type. It can't be chosen
+ * with more than one card; if it already was, it stays enabled because
+ * `ha-form` draws a disabled option as not selected.
+ */
+const layoutOptions = (hass: HomeAssistant, config: PopupFormData) => [
+  ...options(hass, "layout", ["single", "zones"]),
+  {
+    value: "panel",
+    label:
+      hass.localize("ui.panel.lovelace.editor.edit_view.types.panel") ||
+      localize(hass, "editor.layout.panel"),
+    disabled: config.layout !== "panel" && allCards(config).length > 1,
+  },
+];
 
 /** Built per config, like native editors do, to show dependent fields only when relevant. */
 export const buildSchema = (
@@ -228,30 +245,37 @@ export const buildSchema = (
             },
           ]
         : []),
-      {
-        name: "column_span",
-        selector: {
-          number: {
-            min: 1,
-            max: 4,
-            step: 1,
-            mode: "slider",
-            slider_ticks: true,
-          },
-        },
-      },
+      ...(activeLayout(config) === "panel"
+        ? []
+        : [
+            {
+              name: "column_span",
+              selector: {
+                number: {
+                  min: 1,
+                  max: 4,
+                  step: 1,
+                  mode: "slider",
+                  slider_ticks: true,
+                },
+              },
+            },
+          ]),
       {
         name: "layout",
         selector: {
           select: {
             mode: "list",
-            options: options(hass, "layout", ["single", "zones"]),
+            options: layoutOptions(hass, config),
           },
         },
       },
-      // With zones, each zone has its alignment in the Zones section.
-      ...(config.layout === "zones" ? [] : [alignSchema(hass)]),
-      { name: "card_borders", selector: { boolean: {} } },
+      // With zones, each zone has its alignment in the Zones section. The card
+      // of a panel has nothing to align, nor a border.
+      ...(activeLayout(config) === "single" ? [alignSchema(hass)] : []),
+      ...(activeLayout(config) === "panel"
+        ? []
+        : [{ name: "card_borders", selector: { boolean: {} } }]),
       ...(config.entity || config.match
         ? [{ name: "show_header_actions", selector: { boolean: {} } }]
         : []),
@@ -362,7 +386,6 @@ const HELPERS: Partial<Record<string, TranslationKey>> = {
   min_height: "editor.length_helper",
   max_height: "editor.length_helper",
   column_span: "editor.column_span_helper",
-  layout: "editor.layout_helper",
   horizontal_align: "editor.horizontal_align_helper",
   replace_more_info: "editor.replace_more_info_helper",
   entity_glob: "editor.entity_glob_helper",
@@ -412,6 +435,20 @@ export const computeLabel =
     return key ? localize(hass, key) : schema.name;
   };
 
+/** What the layout does and, with more cards, why it can't be a panel. */
+const layoutHelper = (hass: HomeAssistant, config: PopupCardConfig): string => {
+  const count = allCards(config).length;
+  const panel = config.layout === "panel";
+  if (count < 2) {
+    return localize(
+      hass,
+      panel ? "editor.layout_panel_helper" : "editor.layout_helper",
+    );
+  }
+  const limit = localize(hass, "editor.layout_panel_limit", { count });
+  return panel ? limit : `${localize(hass, "editor.layout_helper")} ${limit}`;
+};
+
 export const computeHelper =
   (hass: HomeAssistant, config: PopupCardConfig, inLibrary = false) =>
   (schema: { name: string }): string | undefined => {
@@ -421,6 +458,7 @@ export const computeHelper =
         inLibrary ? "editor.scope_library_helper" : "editor.scope_helper",
       );
     }
+    if (schema.name === "layout") return layoutHelper(hass, config);
     if (schema.name === "popup_id") {
       return localize(hass, "editor.popup_id_helper", {
         id: config.popup_id || "…",

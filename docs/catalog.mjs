@@ -246,6 +246,29 @@ export const PAGES = [
               },
             },
           ),
+          popup(
+            "panel",
+            "One card in the whole popup",
+            "`layout: panel` is the popup version of the **Panel (single card)** view of a dashboard, for a list, a map or a calendar. The card goes edge to edge, without border, and takes the whole height of the popup. A card with a fixed number of `rows` (activity, calendar, map, webpage) scrolls inside; one with `rows: auto` (entities, markdown, a stack) grows, and the popup scrolls. The state, controls and WLED cards have no box of their own, so they keep the margin of the more-info. It needs a single card (a stack counts as one, and so does a hidden card): with more, they are all shown as `single`. `height` still decides how tall the popup is: on a computer it fits the card, so use `height: custom` for a taller one. `column_span`, `vertical_align`, `horizontal_align` and `card_borders` have no effect on it.",
+            {
+              name: "Activity",
+              layout: "panel",
+              cards: [
+                {
+                  type: "logbook",
+                  target: {
+                    entity_id: [
+                      "light.bed_light",
+                      "light.ceiling_lights",
+                      "light.kitchen_lights",
+                      "switch.decorative_lights",
+                    ],
+                  },
+                },
+              ],
+            },
+            { viewport: "mobile" },
+          ),
         ],
       },
       {

@@ -82,8 +82,17 @@ export const es: Record<keyof typeof en, string> = {
   "editor.layout": "Distribución",
   "editor.layout.single": "Una zona",
   "editor.layout.zones": "Cabecera, centro y pie",
+  "editor.layout.panel": "Panel (una sola tarjeta)",
   "editor.layout_helper":
     "Con tres zonas la cabecera y el pie quedan fijos y el centro ocupa el alto libre (y hace scroll).",
+  "editor.layout_panel_helper":
+    "La tarjeta va de borde a borde y ocupa todo el alto del popup.",
+  "editor.layout_panel_limit":
+    "Panel es para una sola tarjeta y este popup tiene {count}.",
+  "editor.panel_one":
+    "Panel usa una sola tarjeta. Para añadir más, elige otra distribución.",
+  "editor.panel_many":
+    "Panel es para una sola tarjeta y este popup tiene {count}, así que se muestran como «Una zona». Deja una o elige otra distribución.",
   "editor.zone.header": "Cabecera",
   "editor.zone.header_hint": "Fija arriba",
   "editor.zone.main": "Centro",
