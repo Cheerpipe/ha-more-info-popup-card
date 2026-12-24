@@ -112,6 +112,22 @@ becomes a frame with the three zones. Each zone shows its own vertical and
 horizontal alignment (and minimum height for the header and footer) next to
 its grid, its own **+**, and cards can be dragged from one zone to another.
 
+### Panel
+
+**Layout → Panel (single card)** (`layout: panel`) gives the whole popup to one
+card. It can only be chosen with one card at most; with more it is disabled, and
+the text below says how many the popup has.
+
+![Editor: panel disabled with several cards](images/editor_panel_disabled.png)
+
+- The options without effect on a panel (grid width, alignment and borders) are
+  hidden. Their values come back with another layout.
+- With its card in place there is no **+**, like in the panel view of a
+  dashboard. To add more cards, choose another layout first.
+- If the popup ends up with more cards (duplicated, pasted or in YAML), nothing
+  is lost: they are shown as **One zone**, and a warning says so. With one card
+  again, it is a panel again.
+
 ## Editing a card inside the popup
 
 Every child card gets the native **Config / Visibility / Layout** tabs. The
