@@ -48,7 +48,11 @@ on `ha-card`:
 | Big slider of a light       | `ha-state-control-light-brightness $` | In `ha-control-slider`, with `!important`: `--control-slider-thickness`, `-border-radius`, `-color`               |
 | Big switch                  | `ha-state-control-toggle $`           | In `ha-control-switch`, with `!important`: `--control-switch-thickness`, `-border-radius`, `-on-color`            |
 
-The last two are inside another element, which takes a path with `$`:
+To style only one chip, use its place: `.chip:nth-child(2)`, or
+`ha-control-select-menu:nth-child(2)` for a select, is the second one. Command
+buttons and hidden items don't count.
+
+The last two of the table are inside another element, which takes a path with `$`:
 
 ```yaml
 type: custom:more-info-state-card
@@ -95,12 +99,15 @@ The selectors can count on these parts:
 | `.title .main`, `.title .breadcrumb`                 | The texts of the header                                   |
 | `ha-icon-button[data-page="…"]`                      | The button of a page                                      |
 | `ha-dropdown-item[data-page="…"]`                    | The same button when it does not fit and is in the ⋮ menu |
+| `ha-icon-button[slot$="avigationIcon"]`              | The button that closes the popup                          |
+| `ha-icon-button-prev`                                | The ← button                                              |
+| `ha-dropdown > ha-icon-button`                       | The button of the ⋮ menu                                  |
 | `.content`                                           | What is under the header                                  |
 | `.body`                                              | The cards, with the margin around them                    |
 | `.zone-header`, `.zone-main`, `.zone-footer`         | The zones of `layout: zones`                              |
 
-`data-page` is the `id` of the page, `history` or `settings`. It is empty for a
-page without `id`.
+`data-page` is the `id` of the page, `history` or `settings`. Give an `id` to the
+pages that you style: it is empty for a page without it.
 
 The popup's own rules come after the ones of UIX: if one of yours does nothing,
 add `!important`, as in the title above.
@@ -230,19 +237,19 @@ uix:
 A popup opened inside another is shown in the window of the first one, which keeps
 its styles. Its own `uix:` is added to them while it is on screen, and so is the
 one of its pages. There, the paths with `$` start under the header
-(`.content-wrapper`).
+(`.content-wrapper`), and the `theme` is only for what is there.
 
 ## Theme keys
 
 In a theme with `uix-theme: <theme name>`:
 
-| Key                                                          | Applies to                                                        |
-| ------------------------------------------------------------ | ----------------------------------------------------------------- |
-| `uix-more-info-popup` / `uix-more-info-popup-yaml`           | Every popup of this card                                          |
-| `uix-more-info-popup-page` / `uix-more-info-popup-page-yaml` | The pages of your own of every popup, while they are open         |
-| `uix-more-info` / `uix-more-info-yaml`                       | The native more-info **and** every popup, so both match           |
-| `uix-dialog` / `uix-dialog-yaml`                             | Every dialog. Popups have the class `type-more-info-popup-dialog` |
-| `uix-card` / `uix-card-yaml`                                 | Every card, including the state and controls cards                |
+| Key                                                          | Applies to                                                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `uix-more-info-popup` / `uix-more-info-popup-yaml`           | Every popup of this card                                                                                                       |
+| `uix-more-info-popup-page` / `uix-more-info-popup-page-yaml` | The pages of your own of every popup, while they are open                                                                      |
+| `uix-more-info` / `uix-more-info-yaml`                       | The native more-info **and** every popup, so both match                                                                        |
+| `uix-dialog` / `uix-dialog-yaml`                             | The dialogs of Home Assistant, but not the native more-info, **and** every popup, with the class `type-more-info-popup-dialog` |
+| `uix-card` / `uix-card-yaml`                                 | Every card, including the state and controls cards                                                                             |
 
 ```yaml
 my_theme:
@@ -264,8 +271,8 @@ wins: the `uix:` of the page, the one of the popup, `uix-more-info-popup`,
 `uix-more-info` and `uix-dialog`. `config.entityId`, the name of the entity in the
 native more-info, also works in the templates of `uix-more-info`.
 
-If the view has a theme of its own, the popups opened there have it, as UIX does
-with the native more-info.
+If the view has a theme of its own, the popups opened there have it, and these keys
+are read from that theme. UIX does the same with the native more-info.
 
 ## In the editor
 
