@@ -17,6 +17,18 @@ export const decodeHash = (hash: string): string | undefined => {
   }
 };
 
+/** `#popup_id` or `#popup_id/page_id`; popup ids have no slash. */
+export const parsePopupHash = (
+  hash: string,
+): { id: string; page?: string } | undefined => {
+  const value = decodeHash(hash);
+  if (!value) return undefined;
+  const slash = value.indexOf("/");
+  if (slash < 0) return { id: value };
+  const page = value.slice(slash + 1);
+  return { id: value.slice(0, slash), ...(page ? { page } : {}) };
+};
+
 export const urlWithoutHash = (location: Location): string =>
   `${location.pathname}${location.search}`;
 

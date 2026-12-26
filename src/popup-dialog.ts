@@ -6,10 +6,8 @@
  * `hui-section`, exactly like `more-info-content` does for group members.
  */
 import {
-  mdiChartBoxOutline,
   mdiClose,
   mdiCodeBraces,
-  mdiCogOutline,
   mdiDevices,
   mdiDotsVertical,
   mdiInformationOutline,
@@ -30,6 +28,8 @@ import {
   DIALOG_TAG,
   dialogWidth,
   sizeStyles,
+  type NativePage,
+  type PopupPageConfig,
   type ResolvedPopupConfig,
 } from "./config";
 import { panelCardBox } from "./grid-align";
@@ -45,7 +45,6 @@ import {
   isAdmin,
   shouldShowAddTo,
   shouldShowEdit,
-  shouldShowHistory,
 } from "./ha/entity";
 import { fireEvent } from "./ha/fire-event";
 import { isDefined, VIEW_ELEMENTS } from "./ha/internals";
@@ -64,14 +63,30 @@ import type {
   MoreInfoEventDetail,
   MoreInfoView,
 } from "./ha/types";
+import { VisibilityWatcher } from "./ha/visibility";
 import { localize } from "./localize/localize";
 import { bindEntity } from "./match";
+import {
+  findPage,
+  headerSlots,
+  isOwnPage,
+  ownPages,
+  pageName,
+  showsMenu,
+  splitButtons,
+} from "./pages";
 import { OPEN_PRELOAD_TIMEOUT, preloadPopupWithin } from "./preload";
 import {
   computeHeaderInfo,
+  frameBody,
+  headerButtons,
+  pageOfButton,
+  renderHeaderButton,
   renderTitle,
   type Frame,
+  type HeaderButton,
   type PopupBody,
+  type PopupZones,
 } from "./popup-header";
 import { getRegistry } from "./registry";
 import { setActivePopup } from "./state";
@@ -87,6 +102,8 @@ import {
 export interface PopupDialogParams {
   config: ResolvedPopupConfig;
   view?: MoreInfoView;
+  /** Opens on this page of `pages` instead of on the main one. */
+  page?: number;
   /** Link to the dashboard view that defines the popup, in edit mode. */
   editPath?: string;
 }
@@ -142,7 +159,7 @@ export class MoreInfoPopupDialog extends LitElement {
   @state() accessor _contentScrollable = false;
 
   /** Popup bodies (one section per zone) cached by `keep_alive`. */
-  private readonly _keepAlive = new Map<string, ZoneSections>();
+  private readonly _keepAlive = new Map<string, PopupZones>();
 
   /** Body of the last popup, kept up to date while closed (`keep_alive`). */
   private _idle?: ZoneSections;
@@ -186,7 +203,7 @@ export class MoreInfoPopupDialog extends LitElement {
       this._next = params;
       return;
     }
-    const { config, view, editPath } = params;
+    const { config, view, page, editPath } = params;
     this._idle = undefined;
     this._params = params;
     this._stack = [
@@ -197,7 +214,10 @@ export class MoreInfoPopupDialog extends LitElement {
         popup: this._createBody(config, editPath),
       },
     ];
-    if (view && config.entity && this._canShowView(view)) {
+    const pageFrame = page === undefined ? undefined : this._pageFrame(page);
+    if (pageFrame) {
+      this._stack = [...this._stack, pageFrame];
+    } else if (view && config.entity && this._canShowView(view)) {
       this._stack = [
         ...this._stack,
         { entityId: config.entity, view, children: [] },
@@ -211,6 +231,7 @@ export class MoreInfoPopupDialog extends LitElement {
     setActivePopup({
       popupId: config.popup_id,
       close: () => this.closeDialog(),
+      showPage: this._showPage,
     });
     this._armAutoClose();
   }
@@ -226,7 +247,7 @@ export class MoreInfoPopupDialog extends LitElement {
   private _dialogClosed(ev: Event) {
     if (ev.target !== ev.currentTarget) return;
     const last = this._stack[0]?.popup;
-    this._idle = last?.config.keep_alive ? last.zones : undefined;
+    this._idle = last?.config.keep_alive ? last.zones.main : undefined;
     this._params = undefined;
     this._stack = [];
     this._entries = {};
@@ -287,6 +308,10 @@ export class MoreInfoPopupDialog extends LitElement {
     this.removeEventListener("close-child-view", this._goBackFromEvent);
     this.removeEventListener(POPUP_FILL_EVENT, this._registerFillCard);
     this._resizeObserver?.disconnect();
+    this._widthObserver?.disconnect();
+    this._widthObserver = undefined;
+    this._pageWatchers.forEach(({ watcher }) => watcher.stop());
+    this._pageWatchers.clear();
     this._clearAutoClose();
   }
 
@@ -299,10 +324,17 @@ export class MoreInfoPopupDialog extends LitElement {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has("hass")) {
-      for (const { popup } of this._stack) {
-        if (popup) popup.zones.hass = this.hass;
+      for (const { popup, page } of this._stack) {
+        if (popup) popup.zones.main.hass = this.hass;
+        if (page) page.zones.hass = this.hass;
       }
       if (this._idle) this._idle.hass = this.hass;
+      for (const { watcher } of this._pageWatchers.values()) {
+        watcher.hass = this.hass;
+      }
+    }
+    if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
+      this._syncPageWatchers();
     }
   }
 
@@ -327,6 +359,7 @@ export class MoreInfoPopupDialog extends LitElement {
       this._updateFill();
       this._updateScrollState();
     }
+    this._observeWidth();
     this._applyUix();
     this._prepareTopSheet();
   }
@@ -342,6 +375,76 @@ export class MoreInfoPopupDialog extends LitElement {
     if (card && content === this._observedContent) {
       this._resizeObserver?.observe(card);
     }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Buttons of the pages
+  // ---------------------------------------------------------------------------
+
+  /** Header buttons that fit; the other ones go to the ⋮ menu. */
+  @state() accessor _slots = Infinity;
+
+  private _widthObserver?: ResizeObserver;
+
+  private _measured?: Element;
+
+  /** Only for popups with pages: the native buttons are never moved. */
+  private _observeWidth() {
+    const wrapper =
+      this._popup && ownPages(this._popup.config).length
+        ? (this.renderRoot.querySelector(".content-wrapper") ?? undefined)
+        : undefined;
+    if (wrapper === this._measured && this._widthObserver) return;
+    this._widthObserver?.disconnect();
+    this._widthObserver = undefined;
+    this._measured = wrapper;
+    if (!wrapper) return;
+    this._widthObserver = new ResizeObserver(([entry]) => {
+      // Hidden or still opening: nothing to go by.
+      if (entry?.contentRect.width) {
+        this._slots = headerSlots(entry.contentRect.width);
+      }
+    });
+    this._widthObserver.observe(wrapper);
+  }
+
+  /** Visibility conditions of the pages of the open popups. */
+  private readonly _pageWatchers = new Map<
+    PopupPageConfig,
+    { watcher: VisibilityWatcher; known: boolean }
+  >();
+
+  private _syncPageWatchers() {
+    const wanted = new Set(
+      this._stack
+        .flatMap(({ popup }) => (popup ? ownPages(popup.config) : []))
+        .map(({ page }) => page)
+        .filter(({ visibility }) => visibility?.length),
+    );
+    for (const [page, { watcher }] of this._pageWatchers) {
+      if (wanted.has(page)) continue;
+      watcher.stop();
+      this._pageWatchers.delete(page);
+    }
+    for (const page of wanted) {
+      if (this._pageWatchers.has(page)) continue;
+      const watcher = new VisibilityWatcher(page.visibility!, this, () =>
+        this.requestUpdate(),
+      );
+      watcher.hass = this.hass;
+      const entry = { watcher, known: false };
+      this._pageWatchers.set(page, entry);
+      watcher.ready.then(() => {
+        entry.known = true;
+        this.requestUpdate();
+      });
+    }
+  }
+
+  private _isPageHidden(config: ResolvedPopupConfig, index: number): boolean {
+    const page = config.pages?.[index];
+    const entry = isOwnPage(page) ? this._pageWatchers.get(page) : undefined;
+    return entry !== undefined && !(entry.known && entry.watcher.visible);
   }
 
   // ---------------------------------------------------------------------------
@@ -432,14 +535,39 @@ export class MoreInfoPopupDialog extends LitElement {
       zones = undefined;
     }
     if (!zones) {
-      zones = new ZoneSections();
+      zones = { main: new ZoneSections(), pages: new Map() };
       if (config.keep_alive) this._keepAlive.set(cacheKey, zones);
     }
     return {
       config,
       editPath,
       zones,
-      sections: zones.update(config, this.hass),
+      sections: zones.main.update(config, this.hass),
+    };
+  }
+
+  /** A page of the popup on screen; undefined if it has no such page. */
+  private _pageFrame(index: number): Frame | undefined {
+    const popup = this._popup;
+    const page = popup?.config.pages?.[index];
+    if (!popup || !isOwnPage(page)) return undefined;
+    // Kept while the popup is open, so the page comes back as it was left.
+    let zones = popup.zones.pages.get(index);
+    if (!zones) {
+      zones = new ZoneSections();
+      popup.zones.pages.set(index, zones);
+    }
+    return {
+      entityId: popup.config.entity,
+      view: "page",
+      children: [],
+      page: {
+        index,
+        name: pageName(this.hass, popup.config, index),
+        config: page,
+        zones,
+        sections: zones.update(page, this.hass),
+      },
     };
   }
 
@@ -466,7 +594,11 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _pushFrame(frame: Frame) {
-    if (frame.view !== "root" && !this._canShowView(frame.view)) {
+    if (
+      frame.view !== "root" &&
+      frame.view !== "page" &&
+      !this._canShowView(frame.view)
+    ) {
       // Fallback for a future frontend without the view element: hand over
       // to the native more-info, stacked on top.
       fireEvent(this, "hass-more-info", {
@@ -485,6 +617,50 @@ export class MoreInfoPopupDialog extends LitElement {
     if (!frame) return;
     this._pushFrame({ entityId: frame.entityId, view, children: [] });
   }
+
+  private _openPage(index: number) {
+    const page = this._popup?.config.pages?.[index];
+    if (!isOwnPage(page)) return;
+    const from = this._stack;
+    // Usually loaded by now: its cards are drawn complete, not one by one.
+    preloadPopupWithin(page, this.hass, OPEN_PRELOAD_TIMEOUT).then(() => {
+      if (!this._open || this._stack !== from) return;
+      const frame = this._pageFrame(index);
+      if (frame) this._pushFrame(frame);
+    });
+  }
+
+  private _openButton = (value: string) => {
+    const index = pageOfButton(value);
+    if (index !== undefined) this._openPage(index);
+    else this._setView(value as NativePage);
+  };
+
+  /** A page asked for with an action, from inside the popup or not. */
+  private _showPage = (popupId: string, id: string, entity?: string) => {
+    const { config } = this._popup ?? {};
+    if (
+      !this._open ||
+      config?.popup_id !== popupId ||
+      (entity && entity !== config.entity)
+    ) {
+      return false;
+    }
+    const page = findPage(config, id);
+    const frame = this._frame!;
+    const isShown =
+      frame.view === "page" ? frame.page?.index === page : frame.view === page;
+    if (page !== undefined && isShown) return true;
+    // From the main page, as with its button: ← goes back to it.
+    this._detailsYaml = false;
+    this._stack = this._stack.slice(
+      0,
+      this._stack.findLastIndex(({ popup }) => popup) + 1,
+    );
+    if (typeof page === "number") this._openPage(page);
+    else if (page && config.entity) this._setView(page);
+    return true;
+  };
 
   private _goBack = () => {
     const frame = this._frame;
@@ -596,8 +772,14 @@ export class MoreInfoPopupDialog extends LitElement {
       }
       return;
     }
+    if (pageOfButton(action) !== undefined) {
+      this._openButton(action!);
+      return;
+    }
     if (!entityId) return;
     switch (action) {
+      case "history":
+      case "settings":
       case "info":
       case "related":
       case "details":
@@ -671,14 +853,15 @@ export class MoreInfoPopupDialog extends LitElement {
     if (!target) return;
     // With zones the main zone takes the free height itself, and in a panel
     // the card does.
-    if (this._popup && activeLayout(this._popup.config) !== "single") {
+    const shown = frameBody(this._frame) ?? this._popup;
+    if (shown && activeLayout(shown.config) !== "single") {
       target.popupFill = 0;
       return;
     }
     target.popupFill = 0;
     const content = this._observedContent;
     const body = content?.firstElementChild as HTMLElement | null | undefined;
-    if (!content || !body || this._frame?.view !== "root") return;
+    if (!content || !body || !frameBody(this._frame)) return;
     target.popupFill = Math.floor(content.clientHeight - body.offsetHeight);
   }
 
@@ -879,16 +1062,8 @@ export class MoreInfoPopupDialog extends LitElement {
     const popup = this._popup?.config ?? config;
     const entityId = frame.entityId;
     const isRoot = frame.view === "root";
-    const editPath =
-      isRoot && isAdmin(this.hass) ? frame.popup?.editPath : undefined;
-    if (!entityId) {
-      // A popup without entity (a room) only has its own option.
-      return editPath && !frame.children.length && popup.show_header_actions
-        ? this._renderMenu(slot, this._renderEditItem())
-        : nothing;
-    }
-
     if (!this._isDefaultView(frame)) {
+      if (!entityId) return nothing;
       if (frame.view === "details" && !frame.children.length) {
         return html`
           <ha-icon-button
@@ -910,26 +1085,44 @@ export class MoreInfoPopupDialog extends LitElement {
       }
       return nothing;
     }
-    if (isRoot && !popup.show_header_actions) return nothing;
 
     const hass = this.hass;
     const admin = isAdmin(hass);
-    const history = shouldShowHistory(hass, entityId, !isRoot)
-      ? html`
-          <ha-icon-button
-            slot=${slot}
-            .label=${hass.localize("ui.dialogs.more_info_control.history")}
-            .path=${mdiChartBoxOutline}
-            @click=${() => this._setView("history")}
-          ></ha-icon-button>
-        `
-      : nothing;
-
-    if (!admin) {
-      return html`
-        ${history}
-        ${
-          shouldShowAddTo(hass)
+    const editPath = isRoot && admin ? frame.popup?.editPath : undefined;
+    // An entity opened inside has the native buttons, whatever the popup has.
+    const buttons = headerButtons(hass, isRoot ? popup : {}, entityId, {
+      strict: !isRoot,
+      isHidden: (index) => this._isPageHidden(popup, index),
+    });
+    const showMenu = !isRoot || showsMenu(popup);
+    // As in the native dialog, the menu is for administrators. A popup without
+    // entity (a room) only has its own option.
+    const menu = showMenu && (entityId ? admin : Boolean(editPath));
+    const addTo =
+      showMenu && Boolean(entityId) && !admin && shouldShowAddTo(hass);
+    const { shown, rest } = splitButtons(buttons, menu || addTo, this._slots);
+    return html`
+      ${shown.map((button) =>
+        renderHeaderButton(button, slot, this._openButton),
+      )}
+      ${
+        menu || rest.length
+          ? this._renderMenu(
+              slot,
+              html`
+                ${this._renderPageItems(rest, menu || addTo)}
+                ${
+                  menu
+                    ? entityId
+                      ? this._renderEntityItems(entityId, isRoot, editPath)
+                      : this._renderEditItem()
+                    : addTo
+                      ? this._renderAddToItem()
+                      : nothing
+                }
+              `,
+            )
+          : addTo
             ? html`
                 <ha-icon-button
                   slot=${slot}
@@ -939,102 +1132,116 @@ export class MoreInfoPopupDialog extends LitElement {
                 ></ha-icon-button>
               `
             : nothing
-        }
-      `;
-    }
+      }
+    `;
+  }
 
+  /** The pages whose button does not fit in the header. */
+  private _renderPageItems(buttons: HeaderButton[], divider: boolean) {
+    if (!buttons.length) return nothing;
+    return html`
+      ${buttons.map(
+        ({ value, label, icon, iconPath }) => html`
+          <ha-dropdown-item value=${value}>
+            ${
+              icon
+                ? html`<ha-icon slot="icon" .icon=${icon}></ha-icon>`
+                : html`<ha-svg-icon
+                    slot="icon"
+                    .path=${iconPath}
+                  ></ha-svg-icon>`
+            }
+            ${label}
+          </ha-dropdown-item>
+        `,
+      )}
+      ${divider ? html`<wa-divider></wa-divider>` : nothing}
+    `;
+  }
+
+  private _renderAddToItem() {
+    return html`
+      <ha-dropdown-item value="add_to">
+        <ha-svg-icon
+          slot="icon"
+          .path=${mdiPlusBoxMultipleOutline}
+        ></ha-svg-icon>
+        ${this.hass.localize("ui.dialogs.more_info_control.add_to.item")}
+      </ha-dropdown-item>
+    `;
+  }
+
+  /** The ⋮ menu of an entity, like the native one. */
+  private _renderEntityItems(
+    entityId: string,
+    isRoot: boolean,
+    editPath: string | undefined,
+  ) {
+    const hass = this.hass;
     const stateObj = hass.states[entityId];
     const deviceId = getDeviceId(hass, entityId);
     const deviceType = getDeviceType(hass, deviceId);
     const domain = computeDomain(entityId);
-
     return html`
-      ${history}
-      <ha-icon-button
-        slot=${slot}
-        .label=${hass.localize("ui.dialogs.more_info_control.settings")}
-        .path=${mdiCogOutline}
-        @click=${() => this._setView("settings")}
-      ></ha-icon-button>
-      ${this._renderMenu(
-        slot,
-        html`
-          ${
-            isRoot
-              ? html`
-                  <ha-dropdown-item value="info">
-                    <ha-svg-icon
-                      slot="icon"
-                      .path=${mdiTuneVariant}
-                    ></ha-svg-icon>
-                    ${localize(hass, "dialog.entity_controls")}
-                  </ha-dropdown-item>
-                  <wa-divider></wa-divider>
-                `
-              : nothing
-          }
-          ${
-            shouldShowAddTo(hass)
-              ? html`
-                  <ha-dropdown-item value="add_to">
-                    <ha-svg-icon
-                      slot="icon"
-                      .path=${mdiPlusBoxMultipleOutline}
-                    ></ha-svg-icon>
-                    ${hass.localize("ui.dialogs.more_info_control.add_to.item")}
-                  </ha-dropdown-item>
-                  <wa-divider></wa-divider>
-                `
-              : nothing
-          }
-          ${
-            deviceId
-              ? html`
-                  <ha-dropdown-item value="device">
-                    <ha-svg-icon
-                      slot="icon"
-                      .path=${deviceType === "service" ? mdiTransitConnectionVariant : mdiDevices}
-                    ></ha-svg-icon>
-                    ${deviceInfoLabel(hass, deviceType)}
-                  </ha-dropdown-item>
-                `
-              : nothing
-          }
-          ${
-            shouldShowEdit(stateObj)
-              ? html`
-                  <ha-dropdown-item value="edit">
-                    <ha-svg-icon
-                      slot="icon"
-                      .path=${mdiPencilOutline}
-                    ></ha-svg-icon>
-                    ${
-                      hass.localize(
-                        `ui.dialogs.more_info_control.edit_domain.${domain}`,
-                      ) || hass.localize("ui.dialogs.more_info_control.edit")
-                    }
-                  </ha-dropdown-item>
-                `
-              : nothing
-          }
-          <ha-dropdown-item value="related">
-            <ha-svg-icon slot="icon" .path=${mdiLinkVariant}></ha-svg-icon>
-            ${hass.localize("ui.dialogs.more_info_control.related")}
-          </ha-dropdown-item>
-          <ha-dropdown-item value="details">
-            <ha-svg-icon
-              slot="icon"
-              .path=${mdiInformationOutline}
-            ></ha-svg-icon>
-            ${hass.localize("ui.dialogs.more_info_control.details")}
-          </ha-dropdown-item>
-          ${
-            editPath
-              ? html`<wa-divider></wa-divider>${this._renderEditItem()}`
-              : nothing
-          }
-        `,
-      )}
+      ${
+        isRoot
+          ? html`
+              <ha-dropdown-item value="info">
+                <ha-svg-icon slot="icon" .path=${mdiTuneVariant}></ha-svg-icon>
+                ${localize(hass, "dialog.entity_controls")}
+              </ha-dropdown-item>
+              <wa-divider></wa-divider>
+            `
+          : nothing
+      }
+      ${
+        shouldShowAddTo(hass)
+          ? html`${this._renderAddToItem()}<wa-divider></wa-divider>`
+          : nothing
+      }
+      ${
+        deviceId
+          ? html`
+              <ha-dropdown-item value="device">
+                <ha-svg-icon
+                  slot="icon"
+                  .path=${deviceType === "service" ? mdiTransitConnectionVariant : mdiDevices}
+                ></ha-svg-icon>
+                ${deviceInfoLabel(hass, deviceType)}
+              </ha-dropdown-item>
+            `
+          : nothing
+      }
+      ${
+        shouldShowEdit(stateObj)
+          ? html`
+              <ha-dropdown-item value="edit">
+                <ha-svg-icon
+                  slot="icon"
+                  .path=${mdiPencilOutline}
+                ></ha-svg-icon>
+                ${
+                  hass.localize(
+                    `ui.dialogs.more_info_control.edit_domain.${domain}`,
+                  ) || hass.localize("ui.dialogs.more_info_control.edit")
+                }
+              </ha-dropdown-item>
+            `
+          : nothing
+      }
+      <ha-dropdown-item value="related">
+        <ha-svg-icon slot="icon" .path=${mdiLinkVariant}></ha-svg-icon>
+        ${hass.localize("ui.dialogs.more_info_control.related")}
+      </ha-dropdown-item>
+      <ha-dropdown-item value="details">
+        <ha-svg-icon slot="icon" .path=${mdiInformationOutline}></ha-svg-icon>
+        ${hass.localize("ui.dialogs.more_info_control.details")}
+      </ha-dropdown-item>
+      ${
+        editPath
+          ? html`<wa-divider></wa-divider>${this._renderEditItem()}`
+          : nothing
+      }
     `;
   }
 
@@ -1056,9 +1263,7 @@ export class MoreInfoPopupDialog extends LitElement {
     const key = `${this._stack.length}:${frame.entityId ?? ""}:${frame.view}`;
     // The zones body draws its own fades around the main zone.
     const ownFades =
-      frame.view === "root" &&
-      !frame.children.length &&
-      frame.popup?.config.layout === "zones";
+      !frame.children.length && frameBody(frame)?.config.layout === "zones";
     return html`
       <div
         class=${classMap({
@@ -1115,9 +1320,10 @@ export class MoreInfoPopupDialog extends LitElement {
 
     // Child views opened by the cards (vacuum clean areas) cover the grid,
     // which stays rendered so it keeps its state.
-    if (frame.view === "root") {
+    const body = frameBody(frame);
+    if (body) {
       return html`
-        ${renderBody(frame.popup!.config, frame.popup!.sections, {
+        ${renderBody(body.config, body.sections, {
           hidden: frame.children.length > 0,
           onScroll: this._updateScrollState,
           fadeTop: this._contentScrolled,

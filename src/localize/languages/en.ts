@@ -15,6 +15,7 @@ export const en = {
     "More-info popup card requires Home Assistant {version} or newer.",
   "dialog.entity_controls": "Entity controls",
   "dialog.edit_popup": "Edit popup",
+  "page.unnamed": "Page {number}",
   "editor.tab.cards": "Cards",
   "editor.tab.popup": "Popup",
   "editor.section.general": "General",
@@ -108,7 +109,31 @@ export const en = {
   "editor.horizontal_align_helper":
     "For rows narrower than the grid (cards with fewer columns in Layout).",
   "editor.card_borders": "Show card borders",
-  "editor.show_header_actions": "Show history, settings and menu",
+  "editor.section.pages": "Pages",
+  "editor.section.visibility": "Visibility",
+  "editor.section.link": "Link",
+  "editor.pages_helper":
+    "They open with an icon at the top of the popup. The popup's main content is below, in Cards.",
+  "editor.pages_missing":
+    "This version of Home Assistant can't show the list of pages. Edit them in the code editor, under pages.",
+  "editor.page_add": "Add page",
+  "editor.page_deleted": "Page deleted",
+  "editor.page_history": "The entity's own",
+  "editor.page_settings": "Only for administrators",
+  "editor.page_name": "Name",
+  "editor.page_id": "Page ID",
+  "editor.page_id_helper":
+    "Optional, to open the popup on this page with a Navigate action to #{id}",
+  "editor.page_visibility_helper":
+    "When its icon is shown. A link opens the page anyway.",
+  "editor.page_empty": "This page has no cards yet.",
+  "editor.page_from_history": "Start from the entity's history",
+  "editor.page_from_history_text":
+    "Adds the history and activity of {name} as cards that you can change, and hides the original History page.",
+  "editor.page_from_history_add": "Add history",
+  "editor.page_from_history_done":
+    "History added, and the original page is hidden",
+  "editor.show_menu": "Show the ⋮ menu",
   "editor.replace_more_info": "Replace the entity's more-info",
   "editor.replace_more_info_helper":
     "Opening the entity, or any entity matched below, from any card shows this popup instead.",

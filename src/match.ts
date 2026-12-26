@@ -208,6 +208,14 @@ export const bindEntity = (
     cards: resolveThisEntity(config.cards, entity),
     header: zone(config.header),
     footer: zone(config.footer),
+    ...(config.pages && entity
+      ? {
+          // Also in its visibility conditions.
+          pages: config.pages.map((page) =>
+            typeof page === "string" ? page : bindThis(page, entity),
+          ),
+        }
+      : {}),
   };
 };
 

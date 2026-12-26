@@ -9,6 +9,7 @@ import {
   mdiAlertOutline,
   mdiClose,
   mdiDockWindow,
+  mdiDotsVertical,
   mdiEyeOff,
   mdiLayersOutline,
 } from "@mdi/js";
@@ -26,14 +27,14 @@ import {
   type PopupCardConfig,
   type ResolvedPopupConfig,
 } from "./config";
-import { computeStateName } from "./ha/entity";
+import { computeStateName, isAdmin } from "./ha/entity";
 import { fireEvent } from "./ha/fire-event";
 import {
   ensureDialogElements,
   isSupportedHaVersion,
   MIN_HA_VERSION,
 } from "./ha/internals";
-import { allCards, renderBody, zoneStyles, ZoneSections } from "./zones";
+import { renderBody, zoneStyles, ZoneSections, type BodyConfig } from "./zones";
 import { contentStyles, headerStyles } from "./ha/styles";
 import type {
   HomeAssistant,
@@ -43,10 +44,30 @@ import type {
 import { localize } from "./localize/localize";
 import "./popup-dialog";
 import type { PopupDialogParams } from "./popup-dialog";
-import { computeHeaderInfo, renderTitle } from "./popup-header";
+import {
+  everyCard,
+  findPage,
+  headerSlots,
+  isOwnPage,
+  pageName,
+  popupBodies,
+  showsMenu,
+  splitButtons,
+} from "./pages";
+import {
+  computeHeaderInfo,
+  headerButtons,
+  renderHeaderButton,
+  renderTitle,
+} from "./popup-header";
 import { getRegistry, type OpenOptions, type PopupHost } from "./registry";
 import { bindEntity } from "./match";
-import { activeSample, onSampleChange, previewEntity } from "./template-sample";
+import {
+  activePage,
+  activeSample,
+  onSampleChange,
+  previewEntity,
+} from "./template-sample";
 import {
   OPEN_PRELOAD_TIMEOUT,
   preloadPopup,
@@ -229,6 +250,9 @@ export class MoreInfoPopupCard
   public openPopup(options?: OpenOptions): void {
     if (!this._config) return;
     const config = bindEntity(this._config, options?.entity);
+    const target = options?.page ? findPage(config, options.page) : undefined;
+    const page = typeof target === "number" ? target : undefined;
+    const view = typeof target === "string" ? target : options?.view;
     ensureDialogElements().then(async (missing) => {
       if (
         missing.includes("ha-adaptive-dialog") ||
@@ -241,13 +265,19 @@ export class MoreInfoPopupCard
       }
       // Cards whose chunks are still loading draw empty: the popup would open
       // short and then grow. Usually already preloaded (`_schedulePreload`).
-      await preloadPopupWithin(config, this.hass, OPEN_PRELOAD_TIMEOUT);
+      const shown = page === undefined ? config : config.pages![page];
+      await preloadPopupWithin(
+        shown as BodyConfig,
+        this.hass,
+        OPEN_PRELOAD_TIMEOUT,
+      );
       fireEvent(this, "show-dialog", {
         dialogTag: DIALOG_TAG,
         dialogImport: () => Promise.resolve(),
         dialogParams: {
           config,
-          view: options?.view,
+          view,
+          page,
           editPath: this.popupEditPath,
         } satisfies PopupDialogParams,
         addHistory: true,
@@ -335,7 +365,8 @@ export class MoreInfoPopupCard
       const hass = this.hass;
       if (!hass || this._config !== template) return;
       // A template popup preloads with one of its entities.
-      preloadPopup(bindEntity(template, previewEntity(template, hass)), hass);
+      const config = bindEntity(template, previewEntity(template, hass));
+      popupBodies(config).forEach((body) => void preloadPopup(body, hass));
     };
     if ("requestIdleCallback" in window) {
       window.requestIdleCallback(run, { timeout: 5000 });
@@ -396,7 +427,7 @@ export class MoreInfoPopupCard
     if (level === "dashboard") {
       return { icon, text: first(localize(hass, "card.scope_dashboard")) };
     }
-    const count = allCards(config).length;
+    const count = everyCard(config).length;
     const cards =
       count === 1
         ? localize(hass, "card.cards_count_one")
@@ -466,25 +497,69 @@ export class MoreInfoPopupCard
       template,
       previewEntity(template, hass, activeSample()),
     );
+    // The page its editor has open.
+    const index = activePage();
+    const page = index === undefined ? undefined : config.pages?.[index];
+    const body = isOwnPage(page) ? page : config;
     this._previewZones ??= new ZoneSections();
-    const sections = this._previewZones.update(config, hass);
+    const sections = this._previewZones.update(body, hass);
     const info = computeHeaderInfo(hass, config, {
       entityId: config.entity,
-      view: "root",
+      view: body === page ? "page" : "root",
       children: [],
+      page:
+        body === page
+          ? {
+              index: index!,
+              name: pageName(hass, config, index!),
+              config: body,
+              zones: this._previewZones,
+              sections,
+            }
+          : undefined,
     });
     return html`
       <div class="surface" inert>
         <ha-dialog-header>
-          <ha-icon-button
-            slot="navigationIcon"
-            .label=${hass.localize("ui.common.close")}
-            .path=${mdiClose}
-          ></ha-icon-button>
+          ${
+            body === page
+              ? html`<ha-icon-button-prev
+                  slot="navigationIcon"
+                ></ha-icon-button-prev>`
+              : html`<ha-icon-button
+                  slot="navigationIcon"
+                  .label=${hass.localize("ui.common.close")}
+                  .path=${mdiClose}
+                ></ha-icon-button>`
+          }
           ${renderTitle(hass, info, "title")}
+          ${body === page ? nothing : this._renderPreviewButtons(config)}
         </ha-dialog-header>
-        ${renderBody(config, sections)}
+        ${renderBody(body, sections)}
       </div>
+    `;
+  }
+
+  /** The buttons of the header, to see their order. */
+  private _renderPreviewButtons(config: ResolvedPopupConfig) {
+    const hass = this.hass!;
+    const menu = Boolean(config.entity) && isAdmin(hass) && showsMenu(config);
+    const { shown, rest } = splitButtons(
+      headerButtons(hass, config, config.entity),
+      menu,
+      headerSlots(this.clientWidth),
+    );
+    return html`
+      ${shown.map((button) => renderHeaderButton(button, "actionItems"))}
+      ${
+        menu || rest.length
+          ? html`<ha-icon-button
+              slot="actionItems"
+              .label=${hass.localize("ui.common.menu")}
+              .path=${mdiDotsVertical}
+            ></ha-icon-button>`
+          : nothing
+      }
     `;
   }
 
