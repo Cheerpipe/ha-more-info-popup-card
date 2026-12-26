@@ -1311,7 +1311,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
                   ></ha-items-display-editor>`
                 : nothing
           }
-          <ha-button appearance="filled" size="small" @click=${this._addPage}>
+          <ha-button appearance="filled" size="s" @click=${this._addPage}>
             <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
             ${localize(hass, "editor.page_add")}
           </ha-button>
@@ -1488,7 +1488,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
           })}
         </p>
         <div class="native-actions">
-          <ha-button size="small" @click=${() => this._startFromHistory(cards)}>
+          <ha-button size="s" @click=${() => this._startFromHistory(cards)}>
             ${localize(hass, "editor.page_from_history_add")}
           </ha-button>
         </div>
@@ -1621,7 +1621,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             offer?.hidden && !this._showNative
               ? html`<ha-button
                   appearance="plain"
-                  size="small"
+                  size="s"
                   @click=${() => {
                     this._showNative = true;
                   }}
@@ -1633,7 +1633,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
                 </ha-button>`
               : nothing
           }
-          <ha-button appearance="plain" size="small" @click=${this._testPopup}>
+          <ha-button appearance="plain" size="s" @click=${this._testPopup}>
             ${localize(hass, "editor.test_popup")}
           </ha-button>
         </div>
@@ -1683,7 +1683,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? html`<ha-button
                 slot="action"
                 appearance="plain"
-                size="small"
+                size="s"
                 @click=${this._undoLast}
               >
                 ${localize(this.hass, "editor.undo")}
@@ -1747,7 +1747,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
           </p>
           <div class="native-actions">
             <ha-button
-              size="small"
+              size="s"
               @click=${() => this._addNative(target, offer.parts)}
             >
               ${localize(hass, "native.add")}
@@ -1761,7 +1761,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       ? html`
           <ha-button
             appearance="plain"
-            size="small"
+            size="s"
             @click=${() => {
               this._showNative = false;
             }}
@@ -1772,7 +1772,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       : html`
           <ha-button
             appearance="plain"
-            size="small"
+            size="s"
             @click=${() => this._ignoreNative(target, offer)}
           >
             ${localize(hass, "native.ignore")}
@@ -1785,7 +1785,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
           <div class="native-actions">
             <ha-button
               appearance="filled"
-              size="small"
+              size="s"
               @click=${() => this._splitNative(target)}
             >
               ${localize(hass, "native.split")}
@@ -1811,7 +1811,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     return html`
       <ha-button
         appearance="filled"
-        size="small"
+        size="s"
         @click=${() => this._addNative(target, parts)}
       >
         ${localize(this.hass, "native.add_all")}
@@ -1828,7 +1828,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             <ha-button
               appearance="outlined"
               variant="neutral"
-              size="small"
+              size="s"
               @click=${() => this._addNative(target, [part])}
             >
               <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
@@ -1909,7 +1909,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? html`<ha-button
                 slot="action"
                 appearance="plain"
-                size="small"
+                size="s"
                 .loading=${this._addingToLibrary}
                 @click=${this._addToLibrary}
               >
@@ -1990,7 +1990,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? nothing
             : html`<ha-button
                 appearance="plain"
-                size="small"
+                size="s"
                 @click=${this._followEntity}
               >
                 ${localize(this.hass, "editor.follow_entity")}
