@@ -204,7 +204,7 @@ export class MoreInfoPopupDialog extends LitElement {
   // ---------------------------------------------------------------------------
 
   public showDialog(params: PopupDialogParams): void {
-    if (this._params && !this._open) {
+    if (this._params && (!this._open || this._hiding)) {
       // Still closing: its `closed` event would empty the new popup.
       this._next = params;
       return;
@@ -245,6 +245,15 @@ export class MoreInfoPopupDialog extends LitElement {
   /** A popup opened during the closing animation; shown when it ends. */
   private _next?: PopupDialogParams;
 
+  /** Closing by itself: with Esc, a tap outside or a swipe. */
+  private _hiding = false;
+
+  private _dialogHide(ev: Event) {
+    if (ev.target === ev.currentTarget && !ev.defaultPrevented) {
+      this._hiding = true;
+    }
+  }
+
   public closeDialog(): boolean {
     this._open = false;
     return true;
@@ -252,6 +261,7 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _dialogClosed(ev: Event) {
     if (ev.target !== ev.currentTarget) return;
+    this._hiding = false;
     const last = this._stack[0]?.popup;
     this._idle = last?.config.keep_alive ? last.zones.main : undefined;
     this._params = undefined;
@@ -283,6 +293,7 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _dialogOpened(ev: Event) {
     if (ev.target !== ev.currentTarget) return;
+    this._hiding = false;
     window.addEventListener("dialog-closed", this._enableEscape);
     window.addEventListener("show-dialog", this._disableEscape);
   }
@@ -935,6 +946,7 @@ export class MoreInfoPopupDialog extends LitElement {
             flexcontent
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
+            @wa-hide=${this._dialogHide}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -979,6 +991,7 @@ export class MoreInfoPopupDialog extends LitElement {
             flexcontent
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
+            @wa-hide=${this._dialogHide}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -994,6 +1007,7 @@ export class MoreInfoPopupDialog extends LitElement {
             flexcontent
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
+            @wa-hide=${this._dialogHide}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
