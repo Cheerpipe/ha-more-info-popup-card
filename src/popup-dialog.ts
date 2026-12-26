@@ -736,7 +736,12 @@ export class MoreInfoPopupDialog extends LitElement {
     if (!entityId) return;
     const view = ev.detail.view ?? ev.detail.tab ?? "info";
     const frame = this._frame;
-    if (frame && frame.entityId === entityId && frame.view !== "root") {
+    // Another view of the entity on screen. The popup itself is not its
+    // "info" view, so from there it still opens.
+    if (
+      frame?.entityId === entityId &&
+      (frame.view !== "root" || view !== "info")
+    ) {
       if (frame.view !== view) this._setView(view);
       return;
     }
