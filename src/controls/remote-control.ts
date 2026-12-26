@@ -188,6 +188,12 @@ export class MoreInfoRemoteControl extends LitElement {
   /** Which way a swipe or a held key moves the volume (pill stretched). */
   @state() accessor _volumeMoving: VolumeDirection | null = null;
 
+  override connectedCallback(): void {
+    super.connectedCallback();
+    // Back from another view of the popup: the seek position moves again.
+    this.requestUpdate();
+  }
+
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this._stopTicker();
@@ -198,6 +204,11 @@ export class MoreInfoRemoteControl extends LitElement {
     this._releaseButton();
     clearTimeout(this._flashTimer);
     clearTimeout(this._tapTimer);
+    this._flash = undefined;
+    this._tapped = false;
+    this._touch = undefined;
+    this._volumePressed = undefined;
+    this._seekDrag = undefined;
   }
 
   protected override willUpdate(): void {
