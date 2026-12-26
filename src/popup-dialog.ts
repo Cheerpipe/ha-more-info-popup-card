@@ -94,7 +94,7 @@ import { getRegistry } from "./registry";
 import { setActivePopup } from "./state";
 import { POPUP_FILL_EVENT } from "./controls/state-card";
 import { renderBody, zoneStyles, ZoneSections } from "./zones";
-import { applyUix, uixConfigOf } from "./ha/uix";
+import { PopupStyles } from "./ha/uix";
 import {
   prepareTopSheet,
   shieldSheetTouches,
@@ -181,6 +181,12 @@ export class MoreInfoPopupDialog extends LitElement {
 
   /** State cards in the popup body, in attach order (`POPUP_FILL_EVENT`). */
   private readonly _fillCards = new Set<FillCard>();
+
+  constructor() {
+    super();
+    // A link may open the popup before UIX has loaded.
+    customElements.whenDefined("uix-node").then(() => this.requestUpdate());
+  }
 
   /** The popup that was opened: it defines the dialog itself. */
   private get _config(): ResolvedPopupConfig | undefined {
@@ -273,8 +279,6 @@ export class MoreInfoPopupDialog extends LitElement {
     this._contentScrolled = false;
     this._contentScrollable = false;
     this._clearAutoClose();
-    this._uixKey = undefined;
-    this._uixSurface = undefined;
     window.removeEventListener("dialog-closed", this._enableEscape);
     window.removeEventListener("show-dialog", this._disableEscape);
     setActivePopup(undefined);
@@ -393,7 +397,9 @@ export class MoreInfoPopupDialog extends LitElement {
       this._updateScrollState();
     }
     this._observeWidth();
-    this._applyUix();
+    this._applyStyles();
+    // The cards update by themselves: nothing else is new with each state.
+    if (changed.size !== 1 || !changed.has("hass")) this._styles.refresh();
     this._prepareTopSheet();
   }
 
@@ -514,43 +520,26 @@ export class MoreInfoPopupDialog extends LitElement {
     );
   };
 
-  private _uixKey?: string;
+  // ---------------------------------------------------------------------------
+  // UIX (`ha/uix.ts`)
+  // ---------------------------------------------------------------------------
 
-  /**
-   * UIX: inherit the user's more-info theme (`uix-more-info`) and apply the
-   * popup's own `uix:` config plus the `uix-more-info-popup` theme key. A
-   * separate type from UIX's generic `dialog` patch so neither overrides
-   * the other; this also covers a forced `ha-bottom-sheet`.
-   */
-  private _applyUix() {
-    const config = this._config;
-    const surface = this.renderRoot.querySelector(
-      "ha-adaptive-dialog, ha-dialog, ha-bottom-sheet",
-    );
-    if (!config || !surface) return;
-    const uix = uixConfigOf(config);
-    const key = `${surface.localName}:${config.popup_id}:${JSON.stringify(uix ?? null)}`;
-    if (key === this._uixKey && surface === this._uixSurface) return;
-    this._uixKey = key;
-    this._uixSurface = surface;
-    const variables = { config, params: { popup_id: config.popup_id } };
-    applyUix(
-      surface,
-      "more-info",
-      undefined,
-      variables,
-      "type-more-info-popup",
-    );
-    applyUix(
-      surface,
-      "more-info-popup",
-      uix,
-      variables,
-      "type-more-info-popup",
+  private readonly _styles = new PopupStyles();
+
+  private _applyStyles() {
+    const params = this._params;
+    const nested = this._popup?.config;
+    this._styles.update(
+      params && {
+        dialog: this.renderRoot.querySelector(
+          "ha-adaptive-dialog, ha-dialog, ha-bottom-sheet",
+        ),
+        wrapper: this.renderRoot.querySelector(".content-wrapper"),
+        params,
+        nested: nested === params.config ? undefined : nested,
+      },
     );
   }
-
-  private _uixSurface?: Element;
 
   // ---------------------------------------------------------------------------
   // Body
