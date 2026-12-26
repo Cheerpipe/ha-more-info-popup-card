@@ -72,7 +72,7 @@ const stamped = (style: unknown, stamp: string): unknown =>
     ? Object.fromEntries(
         Object.entries({ ".": "", ...style }).map(([path, own]) => [
           path,
-          own && typeof own === "object" ? own : `/* ${stamp} */\n${own}`,
+          stamped(own, stamp),
         ]),
       )
     : `/* ${stamp} */\n${style ?? ""}`;
@@ -110,14 +110,16 @@ class StyledElement {
     this._element = next;
     this._source = source;
     this._layers = next ? layers() : [];
-    this._nodes = [];
+    // Its own list: what is still being applied may be for the last one.
+    const nodes: UixNode[] = [];
+    this._nodes = nodes;
     const stamp = [popup?.popup_id, popup?.entity].filter(Boolean).join(" ");
     for (const layer of this._layers) {
       const style = stamped(layer.config.style, stamp);
       void this._apply(next!, {
         ...layer,
         config: { ...layer.config, style },
-      }).then((node) => node && this._nodes.push(node));
+      }).then((node) => node && nodes.push(node));
     }
   }
 

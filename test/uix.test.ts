@@ -306,6 +306,38 @@ describe("the popup", () => {
     expect(types(element)).toEqual(["more-info", "more-info-popup"]);
   });
 
+  it("draws them again inside its paths too", async () => {
+    const style = { ".title": { ".main": "{{ config.entity }}" } };
+    await show({ config: popup({ uix: { style } }) });
+    const drawn = () => node(surface(), "more-info-popup").config.style;
+    const before = drawn();
+    expect(before[".title"][".main"]).toContain("{{ config.entity }}");
+    await show({
+      config: popup({
+        popup_id: "attic",
+        entity: "fan.attic",
+        uix: { style },
+      }),
+    });
+    expect(drawn()[".title"][".main"]).not.toBe(before[".title"][".main"]);
+  });
+
+  it("leaves alone what was applied late to a popup already closed", async () => {
+    let done = (_node: unknown) => {};
+    const late = { refresh: vi.fn() };
+    vi.spyOn(FakeUix, "applyToElement").mockImplementationOnce(
+      () => new Promise<any>((resolve) => (done = resolve)),
+    );
+    await show();
+    await show({ config: popup({ popup_id: "attic", entity: "fan.attic" }) });
+    done(late);
+    await settle();
+    // UIX would subscribe to its templates again.
+    dialog.requestUpdate();
+    await settle();
+    expect(late.refresh).not.toHaveBeenCalled();
+  });
+
   it("says it if UIX can't", async () => {
     const warn = vi.spyOn(console, "warn").mockReturnValue();
     vi.spyOn(FakeUix, "applyToElement").mockRejectedValue(new Error("no"));

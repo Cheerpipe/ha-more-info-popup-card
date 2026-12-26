@@ -41,7 +41,7 @@ export type NativePage = "history" | "settings";
 
 /** A page of the popup's own (`pages.ts`): its content, but not the dialog. */
 export interface PopupPageConfig extends BodyConfig {
-  /** Only for links to the page: `#popup_id/page_id`. */
+  /** For links to the page (`#popup_id/page_id`) and for its styles. */
   id?: string;
   name?: string;
   icon?: string;
