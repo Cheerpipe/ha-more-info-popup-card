@@ -86,6 +86,7 @@ import {
   renderTitle,
   type Frame,
   type HeaderButton,
+  type HeaderInfo,
   type PopupBody,
   type PopupZones,
 } from "./popup-header";
@@ -931,6 +932,13 @@ export class MoreInfoPopupDialog extends LitElement {
       !config.dismissable || unsaved || !this._escapeEnabled;
     const style = styleMap(sizeStyles(config));
     const content = this._renderContent(frame);
+    const info = computeHeaderInfo(
+      this.hass,
+      this._popup?.config ?? config,
+      frame,
+    );
+    // The dialog can't point to a title that is in a slot (native too).
+    const label = info.title || undefined;
 
     if (config.mode === "bottom_sheet" || config.mode === "top_sheet") {
       const top = config.mode === "top_sheet";
@@ -942,6 +950,7 @@ export class MoreInfoPopupDialog extends LitElement {
             class=${classMap({ top })}
             style=${style}
             .open=${this._open && (!top || this._topSheetReady)}
+            .accessibleLabel=${label}
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
@@ -955,7 +964,7 @@ export class MoreInfoPopupDialog extends LitElement {
               @touchstart=${top ? this._topSwipe : nothing}
             >
               ${this._renderNavigation(frame, "navigationIcon")}
-              ${this._renderTitle(config, frame, "title")}
+              ${this._renderTitle(config, info, "title")}
               ${this._renderActions(config, frame, "actionItems")}
             </ha-dialog-header>
             ${content}
@@ -978,7 +987,7 @@ export class MoreInfoPopupDialog extends LitElement {
     const width = this._fill ? "full" : dialogWidth(config);
     const slots = html`
       ${this._renderNavigation(frame, "headerNavigationIcon")}
-      ${this._renderTitle(config, frame, "headerTitle")}
+      ${this._renderTitle(config, info, "headerTitle")}
       ${this._renderActions(config, frame, "headerActionItems")} ${content}
     `;
     return tag === "ha-dialog"
@@ -987,6 +996,7 @@ export class MoreInfoPopupDialog extends LitElement {
             style=${style}
             .open=${this._open}
             .width=${width}
+            .accessibleLabel=${label}
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
@@ -1003,6 +1013,7 @@ export class MoreInfoPopupDialog extends LitElement {
             style=${style}
             .open=${this._open}
             .width=${width}
+            .accessibleLabel=${label}
             .preventScrimClose=${preventScrimClose}
             flexcontent
             @opened=${this._dialogOpened}
@@ -1044,14 +1055,9 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _renderTitle(
     config: ResolvedPopupConfig,
-    frame: Frame,
+    info: HeaderInfo,
     slot: string,
   ) {
-    const info = computeHeaderInfo(
-      this.hass,
-      this._popup?.config ?? config,
-      frame,
-    );
     return renderTitle(
       this.hass,
       info,
