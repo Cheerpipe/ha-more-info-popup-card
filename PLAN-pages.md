@@ -1,6 +1,6 @@
 # Páginas propias en el popup — Plan
 
-> Estado: **implementado** (sin publicar) · Base: versión 0.21.4 y Home Assistant 2026.12
+> Estado: **implementado en 0.22.0** · Base: versión 0.21.4 y Home Assistant 2026.12
 > Contrastado con `home-assistant/frontend@20261125.7` y medido en Home Assistant 2026.12.3 (`dev/`).
 
 ---
@@ -154,6 +154,7 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 ## 11. Resultado
 
 - **Sin regresión:** 73 ejemplos medidos con la versión 0.21.4 y con esta, a 390 × 844 y 1280 × 900. Unos 9.300 elementos por tamaño, 0 diferencias. Los tests anteriores pasan sin cambios.
+- **Una diferencia a propósito**, de una corrección posterior: en teléfono, Configuración muestra el asa de la hoja, como en el diálogo nativo.
 - **Editor:** los mismos pasos en las dos versiones (controles nativos, borrar, deshacer, duplicar, distribuciones) dan el mismo YAML. Abrir un popup antiguo no lo modifica.
 - El detalle de cada caso está en [docs/testing.md](docs/testing.md#pages).
 
