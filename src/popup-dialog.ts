@@ -651,13 +651,15 @@ export class MoreInfoPopupDialog extends LitElement {
     this._pushFrame({ entityId: frame.entityId, view, children: [] });
   }
 
-  private _openPage(index: number) {
+  /** `below`: the frames it opens on; what is on screen stays meanwhile. */
+  private _openPage(index: number, below = this._stack) {
     const page = this._popup?.config.pages?.[index];
     if (!isOwnPage(page)) return;
     const from = this._stack;
     // Usually loaded by now: its cards are drawn complete, not one by one.
     preloadPopupWithin(page, this.hass, OPEN_PRELOAD_TIMEOUT).then(() => {
       if (!this._open || this._stack !== from) return;
+      this._stack = below;
       const frame = this._pageFrame(index);
       if (frame) this._pushFrame(frame);
     });
@@ -685,13 +687,17 @@ export class MoreInfoPopupDialog extends LitElement {
       frame.view === "page" ? frame.page?.index === page : frame.view === page;
     if (page !== undefined && isShown) return true;
     // From the main page, as with its button: ← goes back to it.
-    this._detailsYaml = false;
-    this._stack = this._stack.slice(
+    const main = this._stack.slice(
       0,
       this._stack.findLastIndex(({ popup }) => popup) + 1,
     );
-    if (typeof page === "number") this._openPage(page);
-    else if (page && config.entity) this._setView(page);
+    if (typeof page === "number") {
+      this._openPage(page, main);
+      return true;
+    }
+    this._detailsYaml = false;
+    this._stack = main;
+    if (page && config.entity) this._setView(page);
     return true;
   };
 
@@ -1305,7 +1311,12 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _renderContent(frame: Frame) {
-    const key = `${this._stack.length}:${frame.entityId ?? ""}:${frame.view}`;
+    const key = [
+      this._stack.length,
+      frame.entityId,
+      frame.view,
+      frame.page?.index ?? frame.popup?.config.popup_id,
+    ].join(":");
     // The zones body draws its own fades around the main zone.
     const ownFades =
       !frame.children.length && frameBody(frame)?.config.layout === "zones";
