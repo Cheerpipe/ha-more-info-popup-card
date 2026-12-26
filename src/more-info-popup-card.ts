@@ -16,6 +16,7 @@ import {
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
 import { classMap } from "lit/directives/class-map.js";
+import { keyed } from "lit/directives/keyed.js";
 import {
   CARD_TAG,
   CARD_TYPE,
@@ -41,6 +42,7 @@ import type {
   LovelaceCard,
   LovelaceGridOptions,
 } from "./ha/types";
+import { PopupStyles } from "./ha/uix";
 import { localize } from "./localize/localize";
 import "./popup-dialog";
 import type { PopupDialogParams } from "./popup-dialog";
@@ -57,8 +59,10 @@ import {
 import {
   computeHeaderInfo,
   headerButtons,
+  pageIdOf,
   renderHeaderButton,
   renderTitle,
+  type Frame,
 } from "./popup-header";
 import { getRegistry, type OpenOptions, type PopupHost } from "./registry";
 import { bindEntity } from "./match";
@@ -143,6 +147,17 @@ export class MoreInfoPopupCard
   private _preview = false;
 
   private _previewZones?: ZoneSections;
+
+  /** The popup of the preview, with the entity it is drawn for. */
+  private _previewed?: {
+    template: ResolvedPopupConfig;
+    entity?: string;
+    config: ResolvedPopupConfig;
+  };
+
+  private _previewFrame?: Frame;
+
+  private readonly _previewStyles = new PopupStyles();
 
   private _unsubSample?: () => void;
 
@@ -493,51 +508,78 @@ export class MoreInfoPopupCard
   private _renderPreview(template: ResolvedPopupConfig) {
     const hass = this.hass!;
     // A template popup previews with the example entity of its editor.
-    const config = bindEntity(
-      template,
-      previewEntity(template, hass, activeSample()),
-    );
+    const entity = previewEntity(template, hass, activeSample());
+    if (
+      this._previewed?.template !== template ||
+      this._previewed.entity !== entity
+    ) {
+      const config = bindEntity(template, entity);
+      this._previewed = { template, entity, config };
+    }
+    const { config } = this._previewed;
     // The page its editor has open.
     const index = activePage();
     const page = index === undefined ? undefined : config.pages?.[index];
     const body = isOwnPage(page) ? page : config;
     this._previewZones ??= new ZoneSections();
     const sections = this._previewZones.update(body, hass);
-    const info = computeHeaderInfo(hass, config, {
+    const frame: Frame = {
       entityId: config.entity,
-      view: body === page ? "page" : "root",
+      view: isOwnPage(page) ? "page" : "root",
       children: [],
-      page:
-        body === page
-          ? {
-              index: index!,
-              name: pageName(hass, config, index!),
-              config: body,
-              zones: this._previewZones,
-              sections,
-            }
-          : undefined,
-    });
-    return html`
-      <div class="surface" inert>
-        <ha-dialog-header>
-          ${
-            body === page
-              ? html`<ha-icon-button-prev
-                  slot="navigationIcon"
-                ></ha-icon-button-prev>`
-              : html`<ha-icon-button
-                  slot="navigationIcon"
-                  .label=${hass.localize("ui.common.close")}
-                  .path=${mdiClose}
-                ></ha-icon-button>`
+      page: isOwnPage(page)
+        ? {
+            index: index!,
+            name: pageName(hass, config, index!),
+            config: page,
+            zones: this._previewZones,
+            sections,
           }
-          ${renderTitle(hass, info, "title")}
-          ${body === page ? nothing : this._renderPreviewButtons(config)}
-        </ha-dialog-header>
-        ${renderBody(body, sections)}
-      </div>
-    `;
+        : undefined,
+    };
+    this._previewFrame = frame;
+    const info = computeHeaderInfo(hass, config, frame);
+    return keyed(
+      frame.page?.index,
+      html`
+        <div class="surface" inert>
+          <ha-dialog-header>
+            ${
+              frame.page
+                ? html`<ha-icon-button-prev
+                    slot="navigationIcon"
+                  ></ha-icon-button-prev>`
+                : html`<ha-icon-button
+                    slot="navigationIcon"
+                    .label=${hass.localize("ui.common.close")}
+                    .path=${mdiClose}
+                  ></ha-icon-button>`
+            }
+            ${renderTitle(hass, info, "title")}
+            ${frame.page ? nothing : this._renderPreviewButtons(config)}
+          </ha-dialog-header>
+          ${renderBody(body, sections)}
+        </div>
+      `,
+    );
+  }
+
+  /** The `uix:` of the page: UIX does the one of the popup, as of any card. */
+  protected override updated(): void {
+    const surface = this.renderRoot.querySelector(".surface");
+    const frame = surface ? this._previewFrame : undefined;
+    const page = pageIdOf(frame);
+    if (page === undefined) this.removeAttribute("data-page");
+    else this.setAttribute("data-page", page);
+    this._previewStyles.update(
+      frame && {
+        dialog: null,
+        wrapper: null,
+        content: surface,
+        params: { config: this._previewed!.config },
+        page: frame.page,
+      },
+    );
   }
 
   /** The buttons of the header, to see their order. */

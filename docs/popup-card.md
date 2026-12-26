@@ -476,7 +476,7 @@ History and settings are pages: a button of the header opens them and ← goes b
 
 ### A page of your own
 
-Each page has a `name`, an `icon` and its `cards`, with the same options as the popup for them: `layout`, `header`, `footer`, `vertical_align`, `horizontal_align`, `column_span` and `card_borders`. The size and the behavior are the popup's, for all its pages.
+Each page has a `name`, an `icon` and its `cards`, with the same options as the popup for them: `layout`, `header`, `footer`, `vertical_align`, `horizontal_align`, `column_span` and `card_borders`. The size and the behavior are the popup's, for all its pages. With UIX, a page can also have [its own styles](uix.md#the-pages).
 
 ![A page of your own](images/pages_own.png)
 

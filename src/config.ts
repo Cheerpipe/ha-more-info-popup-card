@@ -41,12 +41,15 @@ export type NativePage = "history" | "settings";
 
 /** A page of the popup's own (`pages.ts`): its content, but not the dialog. */
 export interface PopupPageConfig extends BodyConfig {
-  /** Only for links to the page: `#popup_id/page_id`. */
+  /** For links to the page (`#popup_id/page_id`) and for its styles. */
   id?: string;
   name?: string;
   icon?: string;
   /** When its icon is shown. */
   visibility?: VisibilityCondition[];
+  /** UIX styles of the popup while this page is on screen. */
+  uix?: unknown;
+  card_mod?: unknown;
 }
 
 export type PopupPage = NativePage | PopupPageConfig;
@@ -231,6 +234,8 @@ const PAGE_KEYS = [
   "horizontal_align",
   "column_span",
   "card_borders",
+  "uix",
+  "card_mod",
 ];
 
 /** Options of the content of a popup or of one of its pages. */

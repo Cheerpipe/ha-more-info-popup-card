@@ -3,15 +3,24 @@
 [← Documentation index](README.md)
 
 [UIX](https://github.com/Lint-Free-Technology/uix) (the successor of card-mod)
-styles every piece of this project. `card_mod:` keys keep working.
+styles every piece of this project with its usual keys. They have been checked
+with UIX 10. `card_mod:` works wherever `uix:` does, and without UIX neither of
+them does anything.
 
-> These examples are not captured: UIX is not installed in the documentation
-> instance. They follow the selectors and theme keys documented by UIX 8.
+| To style                                      | Write `uix:` in        |
+| --------------------------------------------- | ---------------------- |
+| A card, on any page of the popup              | The card               |
+| The popup: its window, its title, its buttons | The popup              |
+| The popup while one of its pages is open      | The page               |
+| All the popups                                | A [theme](#theme-keys) |
+
+> These examples are not captured: the images of this documentation are of Home
+> Assistant without UIX styles.
 
 ## Cards
 
-All cards (the popup's children, the state card and the controls card) take the
-usual `uix:` key, applied by UIX like on any native card.
+All the cards (the ones in the popup, the state card and the controls card) take
+the usual `uix:` key, applied by UIX like on any native card.
 
 ```yaml
 type: custom:more-info-controls-card
@@ -21,25 +30,46 @@ controls:
     attribute: preset_mode
 uix:
   style: |
-    ha-card {
+    ha-control-select-menu, .chip {
       --control-select-menu-background-color: var(--primary-color);
       --control-select-menu-background-opacity: 0.15;
       --control-select-menu-border-radius: 24px;
     }
 ```
 
-Useful variables, all native:
+The state and controls cards are made of native controls, with their variables.
+Home Assistant sets them on each control, so they have to be set there too, not
+on `ha-card`:
 
-| Piece                    | Variables                                                                                                                               |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Select and other chips   | `--control-select-menu-background-color`, `-background-opacity`, `-border-radius`, `-height`, `-padding`, `-text-color`, `-focus-color` |
-| Command buttons          | `--control-button-background-color`, `--control-button-border-radius`, `--control-button-group-thickness`                               |
-| Big sliders and switches | `--control-slider-thickness`, `--control-slider-border-radius`, `--control-switch-thickness`, `--control-switch-border-radius`          |
+| Piece                       | Selector                              | Variables                                                                                                         |
+| --------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Selects and the other chips | `ha-control-select-menu, .chip`       | `--control-select-menu-background-color`, `-background-opacity`, `-border-radius`, `-height`, `-padding`          |
+| Command buttons             | `ha-control-button`                   | `--control-button-background-color`, `-background-opacity`, `-icon-color`, and `-border-radius` with `!important` |
+| Big slider of a light       | `ha-state-control-light-brightness $` | In `ha-control-slider`, with `!important`: `--control-slider-thickness`, `-border-radius`, `-color`               |
+| Big switch                  | `ha-state-control-toggle $`           | In `ha-control-switch`, with `!important`: `--control-switch-thickness`, `-border-radius`, `-on-color`            |
+
+To style only one chip, use its place: `.chip:nth-child(2)`, or
+`ha-control-select-menu:nth-child(2)` for a select, is the second one. Command
+buttons and hidden items don't count.
+
+The last two of the table are inside another element, which takes a path with `$`:
+
+```yaml
+type: custom:more-info-state-card
+entity: light.bed_light
+uix:
+  style:
+    ha-state-control-light-brightness $: |
+      ha-control-slider {
+        --control-slider-thickness: 80px !important;
+        --control-slider-border-radius: 16px !important;
+      }
+```
 
 ## The popup
 
-`uix:` on the popup card styles that popup's dialog. Selectors are relative to the
-popup element (`:host`), so the native dialog variables work directly:
+`uix:` on the popup card styles the popup it opens, on any of its pages. `:host`
+is the popup, so the variables of the native dialog work directly:
 
 ```yaml
 type: custom:more-info-popup-card
@@ -50,21 +80,176 @@ uix:
       --ha-dialog-surface-background: rgba(20, 20, 30, 0.85);
       --ha-dialog-surface-backdrop-filter: blur(12px);
       --ha-dialog-border-radius: 32px;
-      --ha-bottom-sheet-border-radius: 32px;
     }
-cards: []
+    .title .main {
+      color: var(--primary-color) !important;
+    }
+cards:
+  - type: tile
+    entity: light.bed_light
 ```
 
-### Theme keys
+The selectors can count on these parts:
+
+| Selector                                             | Part                                                      |
+| ---------------------------------------------------- | --------------------------------------------------------- |
+| `:host`                                              | The popup                                                 |
+| `:host([data-page="…"])`                             | The popup while that page is open                         |
+| `ha-adaptive-dialog`, `ha-dialog`, `ha-bottom-sheet` | Its window: `mode: auto`, `dialog` and the two sheets     |
+| `.title .main`, `.title .breadcrumb`                 | The texts of the header                                   |
+| `ha-icon-button[data-page="…"]`                      | The button of a page                                      |
+| `ha-dropdown-item[data-page="…"]`                    | The same button when it does not fit and is in the ⋮ menu |
+| `ha-icon-button[slot$="avigationIcon"]`              | The button that closes the popup                          |
+| `ha-icon-button-prev`                                | The ← button                                              |
+| `ha-dropdown > ha-icon-button`                       | The button of the ⋮ menu                                  |
+| `.content`                                           | What is under the header                                  |
+| `.body`                                              | The cards, with the margin around them                    |
+| `.zone-header`, `.zone-main`, `.zone-footer`         | The zones of `layout: zones`                              |
+
+`data-page` is the `id` of the page, `history` or `settings`. Give an `id` to the
+pages that you style: it is empty for a page without it.
+
+The popup's own rules come after the ones of UIX: if one of yours does nothing,
+add `!important`, as in the title above.
+
+### Inside the cards
+
+Paths with `$` start at the window of the popup. They are looked for again each
+time the popup shows something else. UIX only goes on from the first element that
+matches each step; `$$` looks for all of them:
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: tiles
+uix:
+  style:
+    .body $$ hui-tile-card $: |
+      ha-card {
+        --ha-card-border-radius: 24px;
+      }
+cards:
+  - type: tile
+    entity: light.bed_light
+  - type: tile
+    entity: light.ceiling_lights
+```
+
+The corners of a sheet are also inside: `ha-bottom-sheet` has its own variable,
+and with `mode: auto` it is in `ha-adaptive-dialog`.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: corners
+uix:
+  style:
+    .: |
+      ha-bottom-sheet {
+        --ha-bottom-sheet-border-radius: 40px !important;
+      }
+    $: |
+      ha-bottom-sheet {
+        --ha-bottom-sheet-border-radius: 40px !important;
+      }
+cards:
+  - type: tile
+    entity: light.bed_light
+```
+
+### Templates
+
+Besides the variables of UIX (`user`, `browser`, `hash`, `panel`), the templates
+of a popup have:
+
+| Variable          | Value                                                                                                                       |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `config`          | The popup. `config.entity` is its entity, also in a popup for [several entities](popup-card.md#one-popup-for-many-entities) |
+| `params.popup_id` | Its `popup_id`                                                                                                              |
+| `page`            | Only for a page, in its `uix:` and in its theme key: its config, like `page.id`. `page.name` is there even if it has none   |
+
+## The pages
+
+A [page](popup-card.md#pages) has its own `uix:`, applied while it is open. Its
+selectors reach the whole popup, like the ones of the popup, and win over them.
+The button that opens the page is only on screen while it is closed, so its style
+goes in the popup:
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: ecobee
+entity: climate.ecobee
+cards:
+  - type: custom:more-info-state-card
+    entity: climate.ecobee
+pages:
+  - id: air
+    name: Air
+    icon: mdi:air-filter
+    cards:
+      - type: tile
+        entity: fan.living_room_fan
+      - type: tile
+        entity: sensor.outside_humidity
+    uix:
+      style: |
+        :host {
+          --ha-dialog-surface-background: #e0f7fa;
+        }
+        .title .main {
+          color: teal !important;
+        }
+        .body {
+          padding: 8px !important;
+        }
+  - history
+  - settings
+uix:
+  style: |
+    ha-icon-button[data-page="air"] {
+      position: relative;
+      color: {{ 'teal' if is_state('fan.living_room_fan', 'on') else 'inherit' }};
+    }
+    ha-icon-button[data-page="air"]::after {
+      content: "{{ states('sensor.outside_humidity') | round(0) }}";
+      position: absolute;
+      top: 4px;
+      inset-inline-end: 0;
+      padding: 0 4px;
+      border-radius: 8px;
+      font-size: 10px;
+      color: white;
+      background: teal;
+    }
+    :host([data-page="history"]) .title .main {
+      color: var(--secondary-text-color);
+    }
+```
+
+- `history` and `settings` have no `uix:` of their own. Style them from the popup,
+  with `:host([data-page="history"])`.
+- Paths with `$` start at the content of the page (`.content`), so they don't reach
+  the inside of the header.
+- The `theme` of a page is for its content. The window keeps the popup's.
+- To show a button only when something happens, a page has its own
+  [conditions](popup-card.md#pages), without UIX.
+
+## Popups opened inside another
+
+A popup opened inside another is shown in the window of the first one, which keeps
+its styles. Its own `uix:` is added to them while it is on screen, and so is the
+one of its pages. There, the paths with `$` start under the header
+(`.content-wrapper`), and the `theme` is only for what is there.
+
+## Theme keys
 
 In a theme with `uix-theme: <theme name>`:
 
-| Key                                                | Applies to                                                       |
-| -------------------------------------------------- | ---------------------------------------------------------------- |
-| `uix-more-info-popup` / `uix-more-info-popup-yaml` | every popup of this card (dialog and bottom sheet)               |
-| `uix-more-info` / `uix-more-info-yaml`             | the native more-info **and** every popup, so both always match   |
-| `uix-dialog` / `uix-dialog-yaml`                   | every dialog; popups get the class `type-more-info-popup-dialog` |
-| `uix-card` / `uix-card-yaml`                       | every card, including the state and controls cards               |
+| Key                                                          | Applies to                                                                                                                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `uix-more-info-popup` / `uix-more-info-popup-yaml`           | Every popup of this card                                                                                                       |
+| `uix-more-info-popup-page` / `uix-more-info-popup-page-yaml` | The pages of your own of every popup, while they are open                                                                      |
+| `uix-more-info` / `uix-more-info-yaml`                       | The native more-info **and** every popup, so both match                                                                        |
+| `uix-dialog` / `uix-dialog-yaml`                             | The dialogs of Home Assistant, but not the native more-info, **and** every popup, with the class `type-more-info-popup-dialog` |
+| `uix-card` / `uix-card-yaml`                                 | Every card, including the state and controls cards                                                                             |
 
 ```yaml
 my_theme:
@@ -74,7 +259,25 @@ my_theme:
       :host {
         --ha-dialog-surface-background: var(--primary-background-color);
       }
+  uix-more-info-popup-page-yaml: |
+    .: |
+      .title .main {
+        color: var(--primary-color) !important;
+      }
 ```
 
-Both the dialog and the bottom sheet are covered, including `mode: bottom_sheet`,
-which UIX's generic dialog patch does not reach.
+They work in all the modes, on a phone and on a computer. The most specific one
+wins: the `uix:` of the page, the one of the popup, `uix-more-info-popup`,
+`uix-more-info` and `uix-dialog`. `config.entityId`, the name of the entity in the
+native more-info, also works in the templates of `uix-more-info`.
+
+If the view has a theme of its own, the popups opened there have it, and these keys
+are read from that theme. UIX does the same with the native more-info.
+
+## In the editor
+
+`uix:` is written in the code editor. The visual one keeps it in the popup, the
+pages and the cards, whatever is changed there. The preview has the styles of the
+popup and of the page being edited, but not the ones of the theme keys of the
+popup, and in a popup for several entities `config.entity` is empty in the popup's
+own templates. **Test popup** has them all.

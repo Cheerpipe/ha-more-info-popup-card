@@ -57,6 +57,17 @@ export const openDashboard = (
   return config && urlPath ? { urlPath, config } : undefined;
 };
 
+/** Theme of the view on screen, if it has its own. */
+export const viewTheme = (root = homeAssistantRoot()): string | undefined => {
+  const theme = panelElement(root)
+    ?.shadowRoot?.querySelector("hui-root")
+    ?.shadowRoot?.querySelector<Element & { theme?: string }>(
+      "hui-view-container",
+    )?.theme;
+  // `default` is what UIX leaves as it is.
+  return theme === "default" ? undefined : theme;
+};
+
 /** Panels made of cards, besides the user's dashboards (`lovelace`). */
 const DASHBOARD_PANELS = [
   "lovelace",
