@@ -493,6 +493,21 @@ export class MoreInfoPopupCardEditor extends LitElement {
     return zoneSectionConfig(this._body, this._cards(zone));
   }
 
+  /**
+   * The config with the styles of the popup: UIX takes them out of what the
+   * editors get and puts them back in what they save.
+   */
+  private get _styledConfig(): PopupCardConfig {
+    const { host } = this.getRootNode() as Partial<ShadowRoot>;
+    const { uix, card_mod } =
+      (host as { value?: Partial<PopupCardConfig> } | undefined)?.value ?? {};
+    return {
+      ...(uix ? { uix } : {}),
+      ...(card_mod ? { card_mod } : {}),
+      ...this._config!,
+    };
+  }
+
   private _emit(config: PopupCardConfig) {
     this._config = config;
     fireEvent(this, "config-changed", { config });
@@ -1506,7 +1521,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._libraryError = undefined;
     this._addingToLibrary = true;
     try {
-      const popup = structuredClone(this._config!);
+      const popup = structuredClone(this._styledConfig);
       delete popup.scope;
       await addToLibrary(
         hass,
@@ -1531,7 +1546,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (!this._config) return;
     let config;
     try {
-      config = resolveConfig(validateConfig(this._config));
+      config = resolveConfig(validateConfig(this._styledConfig));
     } catch (err) {
       this._toast({ message: (err as Error).message });
       return;
