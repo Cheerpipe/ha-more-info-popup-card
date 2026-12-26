@@ -259,10 +259,16 @@ describe("pages of the popup", () => {
 
   it("stays where it is if the page is already on screen", async () => {
     await show({ config: popup({ pages }), page: 0 });
-    const before = content();
+    const before = dialog._stack;
     expect(getActivePopup()!.showPage!("lamp", "air")).toBe(true);
     await settle();
-    expect(content()).toBe(before);
+    expect(dialog._stack).toBe(before);
+    await back();
+    await press("history");
+    const history = dialog._stack;
+    expect(getActivePopup()!.showPage!("lamp", "history")).toBe(true);
+    await settle();
+    expect(dialog._stack).toBe(history);
   });
 
   it("goes to the main one with a page that does not exist", async () => {
@@ -304,6 +310,72 @@ describe("pages of the popup", () => {
     dialog.closeDialog();
     await settle();
     expect(views()).toEqual(["root"]);
+  });
+});
+
+describe("content of the main page and of the others", () => {
+  const body = () => root().querySelector<HTMLElement>(".body")!;
+  const zones = () =>
+    [...body().querySelectorAll(".zone")].map(
+      (zone) => /zone-(\w+)/.exec(zone.className)![1],
+    );
+  const LAYOUTS = [
+    [{}, ["align-top"], []],
+    [{ vertical_align: "center" }, ["align-center"], []],
+    [{ layout: "panel" }, ["panel"], []],
+    [{ layout: "panel", cards: [tile(), tile()] }, ["align-top"], []],
+    [
+      {
+        layout: "zones",
+        header: { cards: [tile()], min_height: "80px" },
+        footer: {},
+      },
+      ["zones"],
+      ["header", "main"],
+    ],
+    [{ card_borders: false }, ["align-top", "borderless"], []],
+  ] as [Partial<PopupCardConfig>, string[], string[]][];
+
+  for (const [options, classes, shown] of LAYOUTS) {
+    it(`draws ${JSON.stringify(options)} the same in both`, async () => {
+      const page = { name: "Page", cards: [tile()], ...options };
+      const check = () => {
+        expect([...body().classList]).toEqual(
+          expect.arrayContaining(["body", ...classes]),
+        );
+        expect(body().classList).toHaveLength(classes.length + 1);
+        expect(zones()).toEqual(shown);
+      };
+      await show({ config: popup(options) });
+      check();
+      dialog.closeDialog();
+      await closed();
+      await show({ config: popup({ pages: [page] as never }), page: 0 });
+      check();
+      // And the main page of that popup is not affected by its page.
+      await back();
+      expect([...body().classList]).toEqual(["body", "align-top"]);
+    });
+  }
+
+  it("has the size of the popup in all its pages", async () => {
+    const config = popup({
+      width: "custom",
+      custom_width: "700px",
+      height: "custom",
+      max_height: "60vh",
+      pages: [{ name: "Wide", column_span: 2, cards: [tile()] }],
+    });
+    await show({ config });
+    const size = () => [native()!.width, native()!.getAttribute("style")];
+    const before = size();
+    expect(before[1]).toContain("700px");
+    expect(before[1]).toContain("60vh");
+    await press("Wide");
+    expect(size()).toEqual(before);
+    expect(body().style.getPropertyValue("--column-span")).toBe("2");
+    await back();
+    expect(body().style.getPropertyValue("--column-span")).toBe("1");
   });
 });
 
