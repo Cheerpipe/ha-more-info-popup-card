@@ -12,7 +12,7 @@ Home Assistant 2026.12 or newer.
 | [Controls card](controls-card.md) | Select, toggle, number, action and button chips, and how to customize them                       |
 | [Recipes](recipes.md)             | Complete custom more-info popups for vacuums, fans, thermostats, lights, covers, security, rooms |
 | [Visual editor](editor.md)        | Editing popups and their cards with the native editor                                            |
-| [UIX theming](uix.md)             | Styling cards and popups with UIX / card-mod                                                     |
+| [UIX theming](uix.md)             | Styling cards, popups and pages with UIX / card-mod                                              |
 | [Test plan](testing.md)           | Every case that was verified, and how to run the checks yourself                                 |
 
 ## At a glance

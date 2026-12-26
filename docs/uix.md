@@ -157,7 +157,7 @@ of a popup have:
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `config`          | The popup. `config.entity` is its entity, also in a popup for [several entities](popup-card.md#one-popup-for-many-entities) |
 | `params.popup_id` | Its `popup_id`                                                                                                              |
-| `page`            | Only in the `uix:` of a page: its config, like `page.id`. `page.name` is there even if it has none                          |
+| `page`            | Only for a page, in its `uix:` and in its theme key: its config, like `page.id`. `page.name` is there even if it has none   |
 
 ## The pages
 
@@ -271,6 +271,6 @@ with the native more-info.
 
 `uix:` is written in the code editor. The visual one keeps it in the popup, the
 pages and the cards, whatever is changed there. The preview has the styles of the
-popup and of the page being edited, but not the ones of the theme keys, and in a
-popup for several entities `config.entity` is empty there. **Test popup** has them
-all.
+popup and of the page being edited, but not the ones of the theme keys of the
+popup, and in a popup for several entities `config.entity` is empty in the popup's
+own templates. **Test popup** has them all.
