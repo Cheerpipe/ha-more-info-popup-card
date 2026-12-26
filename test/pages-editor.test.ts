@@ -206,6 +206,69 @@ describe("pages in the editor", () => {
   });
 });
 
+describe("undo with a card open", () => {
+  const cards = ["a", "b", "c"].map((content) => ({
+    type: "markdown",
+    content,
+  }));
+
+  beforeEach(() => vi.useFakeTimers());
+
+  const editing = (editor: Record<string, any>) =>
+    editor._sub && editor._cards(editor._sub.zone)[editor._sub.index]?.content;
+
+  it("keeps the same card open when another one comes back", () => {
+    const { editor } = open(popup({ cards }));
+    editor._removeCard("main", 0, "editor.card_deleted");
+    editor._openEditor("main", 0);
+    expect(editing(editor)).toBe("b");
+    editor._undoLast();
+    expect(editing(editor)).toBe("b");
+    expect(editor._sub.index).toBe(1);
+  });
+
+  it("follows it when its place changes back", () => {
+    const { editor } = open(popup({ cards }));
+    editor._setCards({ main: [cards[1], cards[0], cards[2]] });
+    editor._openEditor("main", 0);
+    editor._undoLast();
+    expect(editing(editor)).toBe("b");
+  });
+
+  it("stays in it when what is undone is its own change", () => {
+    const { editor, changed } = open(popup({ cards }));
+    editor._openEditor("main", 1);
+    editor._cardChanged(
+      new CustomEvent("config-changed", {
+        detail: { config: { type: "markdown", content: "changed" } },
+      }),
+    );
+    expect(editing(editor)).toBe("changed");
+    editor._undoLast();
+    expect(changed).toHaveBeenLastCalledWith(popup({ cards }));
+    expect(editing(editor)).toBe("b");
+  });
+
+  it("closes the card that is no longer there", () => {
+    const { editor } = open(popup({ cards }));
+    editor._setCards({ main: [...cards, { type: "tile" }] });
+    editor._openEditor("main", 3);
+    editor._undoLast();
+    expect(editor._sub).toBeUndefined();
+  });
+
+  it("closes it when undoing changes the page", () => {
+    const { editor } = open(popup({ pages: ["history", { cards: [] }] }));
+    editor._openPage(1);
+    editor._startFromHistory(editor._historyStart.cards);
+    expect(editor._page).toBe(0);
+    editor._openEditor("main", 0);
+    editor._undoLast();
+    expect(editor._page).toBe(1);
+    expect(editor._sub).toBeUndefined();
+  });
+});
+
 describe("form of a page", () => {
   const names = (schema: any[]): string[] =>
     schema.flatMap((item) => (item.schema ? names(item.schema) : [item.name]));

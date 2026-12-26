@@ -543,17 +543,40 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (!previous) return;
     this._undo = this._undo.slice(0, -1);
     const config = previous.restore(this._config!);
-    if (previous.page !== this._page) {
+    const samePage = previous.page === this._page;
+    const before = this._editedCards;
+    if (!samePage) {
       this._page = previous.page;
       setActivePage(previous.page);
     }
     if (JSON.stringify(config) !== JSON.stringify(this._config)) {
       this._emit(config);
     }
+    this._keepEditing(samePage ? before : undefined);
     for (const [target, parts] of previous.ignored) {
       setIgnoredParts(this._config!.popup_id, target, parts);
     }
   };
+
+  /** The cards of the zone of the card being edited. */
+  private get _editedCards(): LovelaceCardConfig[] | undefined {
+    return this._sub?.kind === "edit" ? this._cards(this._sub.zone) : undefined;
+  }
+
+  /** The card being edited stays open where it is now, or it is closed. */
+  private _keepEditing(before: LovelaceCardConfig[] | undefined) {
+    const sub = this._sub;
+    const cards = this._editedCards;
+    if (sub?.kind !== "edit" || !cards) return;
+    const edited = JSON.stringify(before?.[sub.index]);
+    const isEdited = (card: LovelaceCardConfig | undefined) =>
+      edited !== undefined && JSON.stringify(card) === edited;
+    if (isEdited(cards[sub.index])) return;
+    const index = cards.findIndex(isEdited);
+    if (index >= 0) this._sub = { ...sub, index };
+    // As many cards: what was undone is a change of the one being edited.
+    else if (before?.length !== cards.length) this._returnToCards();
+  }
 
   /**
    * HA toasts live outside the (modal, top-layer) edit dialog, so their
