@@ -192,6 +192,12 @@ export const contentStyles = css`
   /* ha-more-info-info .content */
   .body {
     --more-info-popup-inset: var(--ha-space-6);
+    /* The cards are the ones of a dashboard, which has its text not
+       selectable (hui-root.ts) and is not around the popup. The state card
+       is the content of a more-info, whose text can be copied. */
+    --more-info-popup-user-select: text;
+    -webkit-user-select: none;
+    user-select: none;
     display: flex;
     flex-direction: column;
     padding: var(--ha-space-6);

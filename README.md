@@ -227,6 +227,9 @@ label counts more), then the last one on the view.
 - Administrators have **Edit popup** in the ⋮ menu of the popup: it goes to
   the view that has the card, in edit mode, and opens its editor.
 - Child cards support the usual `grid_options` and `visibility` options.
+- As on a dashboard, the text of the cards can't be selected, except in the ones
+  that allow it (like Markdown). The state card is the exception: in a popup its
+  text can be copied, as in more-info.
 - In the editor, **Test popup** opens the real popup with the unsaved configuration.
 
 ## Building blocks for custom more-info popups

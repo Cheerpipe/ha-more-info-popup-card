@@ -390,6 +390,7 @@ export class MoreInfoTriggerControl extends LitElement {
       flex-direction: column-reverse;
       cursor: pointer;
       outline: none;
+      -webkit-user-select: none;
       user-select: none;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
