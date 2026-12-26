@@ -184,10 +184,10 @@ const dialogLayers = (
       type: "more-info",
       cls: "type-more-info-popup",
       config: { theme, prepend: true },
-      // `entityId`: its name in the native more-info.
+      // `entityId`: its name in the native more-info, which always has one.
       variables: {
         ...variables,
-        config: { ...config, entityId: config.entity },
+        config: { ...config, entityId: config.entity ?? "" },
       },
     },
   ];

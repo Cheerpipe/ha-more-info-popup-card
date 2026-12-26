@@ -227,6 +227,9 @@ describe("the popup", () => {
       params,
     });
     expect(node(surface(), "dialog").variables.params.config).toBe(config);
+    // A template of the theme can't fail in the popup of a room.
+    await show({ config: popup({ popup_id: "room", entity: undefined }) });
+    expect(node(surface(), "more-info").variables.config.entityId).toBe("");
   });
 
   it.each([
