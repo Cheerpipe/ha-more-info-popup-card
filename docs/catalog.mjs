@@ -389,6 +389,126 @@ export const PAGES = [
         ],
       },
       {
+        title: "Pages",
+        text: "History and settings are pages: a button of the header opens them and ← goes back. `pages` is the list of those buttons, and it can have pages of your own. What is in the list is shown, in that order: without `history`, there is no history button. By default it is `[history, settings]`.",
+        examples: [
+          popup(
+            "pages_own",
+            "A page of your own",
+            "Each page has a `name`, an `icon` and its `cards`, with the same options as the popup for them: `layout`, `header`, `footer`, `vertical_align`, `horizontal_align`, `column_span` and `card_borders`. The size and the behavior are the popup's, for all its pages.",
+            {
+              entity: "climate.ecobee",
+              cards: [state("climate.ecobee")],
+              pages: [
+                {
+                  name: "Air",
+                  icon: "mdi:air-filter",
+                  cards: [
+                    tile("fan.living_room_fan", {
+                      features: [{ type: "fan-speed" }],
+                    }),
+                    tile("humidifier.hygrostat"),
+                    tile("sensor.outside_humidity"),
+                  ],
+                },
+                "history",
+                "settings",
+              ],
+            },
+            { setup: "button:0" },
+          ),
+          popup(
+            "pages_history",
+            "Your own history",
+            "The native history is not in the list, and a page takes its place. In the editor, an empty page offers **Start from the entity's history**, which does this with cards that you can change.",
+            {
+              entity: "sensor.outside_temperature",
+              cards: [tile("sensor.outside_temperature")],
+              pages: [
+                {
+                  name: "History",
+                  icon: "mdi:chart-box-outline",
+                  cards: [
+                    {
+                      type: "history-graph",
+                      title: "Outside",
+                      hours_to_show: 48,
+                      entities: [
+                        "sensor.outside_temperature",
+                        "sensor.outside_humidity",
+                      ],
+                      grid_options: { columns: "full" },
+                    },
+                  ],
+                },
+                "settings",
+              ],
+            },
+            { setup: "button:0" },
+          ),
+          popup(
+            "pages_room",
+            "Pages without an entity",
+            "A popup without an entity shows its own pages only. The buttons that don't fit next to the title go to the ⋮ menu, the last ones of the list first. That only happens in popups with pages of their own.",
+            {
+              name: "Living room",
+              cards: [
+                tile("light.living_room_rgbww_lights"),
+                tile("media_player.living_room"),
+              ],
+              pages: [
+                {
+                  name: "Climate",
+                  icon: "mdi:thermostat",
+                  cards: [tile("climate.ecobee"), tile("fan.living_room_fan")],
+                },
+                {
+                  name: "Covers",
+                  icon: "mdi:window-shutter",
+                  cards: [tile("cover.living_room_window")],
+                },
+              ],
+            },
+          ),
+          {
+            id: "pages_visibility",
+            kind: "text",
+            title: "When a page is shown",
+            text: "`visibility` takes the same conditions as a card, and decides if the button of the page is shown. In a popup for many entities, `entity: this` is the one that was opened. A link opens the page anyway.",
+            yaml: {
+              type: POPUP,
+              popup_id: "boiler",
+              entity: "climate.ecobee",
+              cards: [],
+              pages: [
+                {
+                  name: "Maintenance",
+                  icon: "mdi:wrench",
+                  visibility: [{ condition: "user", users: ["<user id>"] }],
+                  cards: [],
+                },
+                "history",
+                "settings",
+              ],
+            },
+          },
+          {
+            id: "pages_menu",
+            kind: "text",
+            title: "Without the ⋮ menu",
+            text: "`show_menu: false` removes it, with **Edit popup**. With `pages: []` there are no buttons left. `show_header_actions: false`, from before there were pages, still does both.",
+            yaml: {
+              type: POPUP,
+              popup_id: "boiler",
+              entity: "climate.ecobee",
+              pages: [],
+              show_menu: false,
+              cards: [],
+            },
+          },
+        ],
+      },
+      {
         title: "Opening a popup",
         text: "A popup is available on the view where its card is placed. For a whole dashboard or for every dashboard, see [Where a popup works](scopes.md).",
         examples: [
@@ -449,7 +569,7 @@ export const PAGES = [
             id: "trigger_dom_event",
             kind: "text",
             title: "fire-dom-event",
-            text: "`open`, `close` (optionally with an id) and `toggle`. `open` and `toggle` also take an `entity` for popups that use `entity: this`.",
+            text: "`open`, `close` (optionally with an id) and `toggle`. `open` and `toggle` also take an `entity` for popups that use `entity: this`, and a `page`: the `id` of one of its [pages](#pages), `history` or `settings`. From a card of the same popup, `open` with a `page` changes the page without closing it.",
             yaml: {
               type: "button",
               name: "Toggle living room",
@@ -463,7 +583,7 @@ export const PAGES = [
             id: "trigger_link",
             kind: "text",
             title: "Links and bookmarks",
-            text: "`/dashboard/view#living_room` opens the popup when the view loads.",
+            text: "`/dashboard/view#living_room` opens the popup when the view loads. `#living_room/climate` opens it on the [page](#pages) with `id: climate`, and ← goes to the popup; `#living_room/history` and `#living_room/settings` open the native ones.",
           },
         ],
       },

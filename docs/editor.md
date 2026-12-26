@@ -17,8 +17,8 @@ only holds popups disappears completely outside edit mode.
 
 Click a placeholder to open the editor. The popup options are grouped like the
 tile card editor: **General** (id, entity, title, icon, where it works),
-**Appearance** and **Behavior**. The preview on the right shows the popup surface
-itself.
+**Appearance**, **Behavior** and **Pages**. The preview on the right shows the popup
+surface itself, with the buttons of its header.
 
 ![Editor: general options](images/editor_form.png)
 
@@ -39,6 +39,36 @@ The cards of such a popup show the entity you open. While you edit, they use an
 **example entity**, which you can change above the cards. In the entity picker of
 a card, choose **The entity that is opened** (`entity: this` in YAML). If a card
 has a fixed entity, a notice says so, and has a button to change it.
+
+## Pages
+
+**Pages** has the buttons at the top of the popup: History and Settings of the
+entity, and pages of your own. It is the same list as in **Edit sidebar**:
+
+- drag a page to change the order of its button;
+- the eye hides History or Settings, and brings them back;
+- **Add page** creates one of your own and opens it. The pencil edits it, and the
+  bin deletes it, with **Undo**;
+- **Show the ⋮ menu** is below the list.
+
+![Editor: pages](images/editor_pages.png)
+
+A page is edited in the same place as the popup, with a ← back arrow. It has a
+name and an icon, and for its cards the same options and the same grid as the
+popup. The preview shows that page, and **Test popup** opens the popup on it.
+
+![Editor: one page](images/editor_page.png)
+
+- An empty page offers **Start from the entity's history**: it adds the history
+  and the activity as cards that you can change, and hides the original page.
+- **Visibility** has the conditions to show its button, like the ones of a card.
+- **Link** has the ID to open the popup on that page: `#popup_id/page_id`.
+- To move a card to another page, cut it and paste it there.
+- The size and the behavior are the same for all the pages, so the popup doesn't
+  change its shape when you go from one to another.
+
+A popup without an entity has no History, Settings or ⋮ menu to show, only its own
+pages.
 
 ## Start from the native more-info
 
@@ -65,8 +95,8 @@ your own chips to the same controls card so they sit together.
 
 - Nothing is added without a click, and every click has **Undo**.
 - A control is never offered twice: the editor looks at all the cards of the
-  popup, also inside stacks and in the header and footer, and at the features of
-  tile cards.
+  popup, also inside stacks, in the header and footer and on its pages, and at the
+  features of tile cards.
 - **Ignore** hides the offer, and what you remove is not offered again. This is
   remembered in your browser, not in the YAML. **Add native controls**, next to
   **Test popup**, brings it back.
