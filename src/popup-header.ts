@@ -1,15 +1,36 @@
+import { mdiChartBoxOutline, mdiCogOutline } from "@mdi/js";
 import { html, nothing, type TemplateResult } from "lit";
 import type { ResolvedPopupConfig } from "./config";
-import { computeEntityNameList, computeRTL, isAdmin } from "./ha/entity";
+import {
+  computeEntityNameList,
+  computeRTL,
+  isAdmin,
+  shouldShowHistory,
+} from "./ha/entity";
 import type { ChildView, HomeAssistant, MoreInfoView } from "./ha/types";
-import type { SectionElement, ZoneId, ZoneSections } from "./zones";
+import {
+  DEFAULT_PAGE_ICON,
+  effectivePages,
+  isOwnPage,
+  pageName,
+  type PagesConfig,
+} from "./pages";
+import type { BodyConfig, SectionElement, ZoneId, ZoneSections } from "./zones";
 
 export interface Frame {
   entityId?: string;
-  view: "root" | MoreInfoView;
+  view: "root" | "page" | MoreInfoView;
   children: ChildView[];
   /** `root` frames: the popup they show (one per popup opened inside). */
   popup?: PopupBody;
+  /** `page` frames: the page of the popup below them in the stack. */
+  page?: PageBody;
+}
+
+/** The sections of a popup; the ones of a page once it has been opened. */
+export interface PopupZones {
+  main: ZoneSections;
+  pages: Map<number, ZoneSections>;
 }
 
 /** A popup drawn in the dialog: the opened one or one opened from inside. */
@@ -17,9 +38,25 @@ export interface PopupBody {
   config: ResolvedPopupConfig;
   /** Link to the dashboard view that defines it, in edit mode. */
   editPath?: string;
+  zones: PopupZones;
+  sections: Map<ZoneId, SectionElement>;
+}
+
+/** A page of the popup's own. */
+export interface PageBody {
+  /** Its position in `pages`. */
+  index: number;
+  name: string;
+  config: BodyConfig;
   zones: ZoneSections;
   sections: Map<ZoneId, SectionElement>;
 }
+
+/** The cards a frame shows, if it is not a view of an entity. */
+export const frameBody = (
+  frame: Frame | undefined,
+): Pick<PageBody, "config" | "sections"> | undefined =>
+  frame?.view === "page" ? frame.page : frame?.popup;
 
 export interface HeaderInfo {
   title: string;
@@ -47,6 +84,8 @@ const rootNameList = (
 const viewTitle = (hass: HomeAssistant, frame: Frame): string | undefined => {
   const child = frame.children[frame.children.length - 1];
   switch (frame.view) {
+    case "page":
+      return child?.viewTitle || frame.page?.name;
     case "details":
       return hass.localize("ui.dialogs.more_info_control.details");
     case "related":
@@ -112,3 +151,86 @@ export const renderTitle = (
     </span>
   `;
 };
+
+/** A button of the header that opens a page. */
+export interface HeaderButton {
+  /** `history`, `settings`, or `page:` and the position of an own page. */
+  value: string;
+  native: boolean;
+  label: string;
+  icon?: string;
+  iconPath?: string;
+}
+
+const PAGE_PREFIX = "page:";
+
+/** Position of the own page a button opens. */
+export const pageOfButton = (value: string | undefined): number | undefined =>
+  value?.startsWith(PAGE_PREFIX)
+    ? Number(value.slice(PAGE_PREFIX.length))
+    : undefined;
+
+/** The pages the user can open, in order; the native ones need an entity. */
+export const headerButtons = (
+  hass: HomeAssistant,
+  config: PagesConfig,
+  entityId: string | undefined,
+  options: {
+    /** Native rule for the history button (`shouldShowHistory`). */
+    strict?: boolean;
+    /** Pages whose visibility conditions are not met. */
+    isHidden?: (index: number) => boolean;
+  } = {},
+): HeaderButton[] =>
+  effectivePages(config).flatMap((page, index): HeaderButton[] => {
+    if (isOwnPage(page)) {
+      return options.isHidden?.(index)
+        ? []
+        : [
+            {
+              value: `${PAGE_PREFIX}${index}`,
+              native: false,
+              label: pageName(hass, config, index),
+              icon: page.icon || DEFAULT_PAGE_ICON,
+            },
+          ];
+    }
+    if (!entityId) return [];
+    if (page === "history") {
+      return shouldShowHistory(hass, entityId, options.strict ?? false)
+        ? [
+            {
+              value: page,
+              native: true,
+              label: hass.localize("ui.dialogs.more_info_control.history"),
+              iconPath: mdiChartBoxOutline,
+            },
+          ]
+        : [];
+    }
+    return isAdmin(hass)
+      ? [
+          {
+            value: page,
+            native: true,
+            label: hass.localize("ui.dialogs.more_info_control.settings"),
+            iconPath: mdiCogOutline,
+          },
+        ]
+      : [];
+  });
+
+export const renderHeaderButton = (
+  button: HeaderButton,
+  slot: string,
+  onClick?: (value: string) => void,
+): TemplateResult => html`
+  <ha-icon-button
+    slot=${slot}
+    .label=${button.label}
+    .path=${button.iconPath}
+    @click=${() => onClick?.(button.value)}
+  >
+    ${button.icon ? html`<ha-icon .icon=${button.icon}></ha-icon>` : nothing}
+  </ha-icon-button>
+`;

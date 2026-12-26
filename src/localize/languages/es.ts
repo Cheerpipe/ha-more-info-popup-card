@@ -17,6 +17,7 @@ export const es: Record<keyof typeof en, string> = {
     "More-info popup card requiere Home Assistant {version} o superior.",
   "dialog.entity_controls": "Controles de la entidad",
   "dialog.edit_popup": "Editar popup",
+  "page.unnamed": "Página {number}",
   "editor.tab.cards": "Tarjetas",
   "editor.tab.popup": "Popup",
   "editor.section.general": "General",
@@ -110,7 +111,31 @@ export const es: Record<keyof typeof en, string> = {
   "editor.horizontal_align_helper":
     "Para filas más estrechas que la rejilla (tarjetas con menos columnas en Diseño).",
   "editor.card_borders": "Mostrar bordes de las tarjetas",
-  "editor.show_header_actions": "Mostrar historial, ajustes y menú",
+  "editor.section.pages": "Páginas",
+  "editor.section.visibility": "Visibilidad",
+  "editor.section.link": "Enlace",
+  "editor.pages_helper":
+    "Se abren con un icono en la parte de arriba del popup. El contenido principal está más abajo, en Tarjetas.",
+  "editor.pages_missing":
+    "Esta versión de Home Assistant no puede mostrar la lista de páginas. Edítalas en el editor de código, en pages.",
+  "editor.page_add": "Añadir página",
+  "editor.page_deleted": "Página eliminada",
+  "editor.page_history": "El de la entidad",
+  "editor.page_settings": "Solo para administradores",
+  "editor.page_name": "Nombre",
+  "editor.page_id": "ID de la página",
+  "editor.page_id_helper":
+    "Opcional, para abrir el popup en esta página con una acción Navegar a #{id}",
+  "editor.page_visibility_helper":
+    "Cuándo se ve su icono. Un enlace abre la página igualmente.",
+  "editor.page_empty": "Esta página todavía no tiene tarjetas.",
+  "editor.page_from_history": "Partir del historial de la entidad",
+  "editor.page_from_history_text":
+    "Añade el historial y la actividad de {name} como tarjetas que puedes cambiar, y oculta la página Historial original.",
+  "editor.page_from_history_add": "Añadir historial",
+  "editor.page_from_history_done":
+    "Historial añadido; la página original quedó oculta",
+  "editor.show_menu": "Mostrar el menú ⋮",
   "editor.replace_more_info": "Reemplazar el more-info de la entidad",
   "editor.replace_more_info_helper":
     "Al abrir la entidad, o cualquier entidad que coincida abajo, desde cualquier tarjeta se muestra este popup.",

@@ -101,7 +101,11 @@ export class MoreInfoControlsCard extends LitElement {
   /** Optimistic values while a number change is pending. */
   @state() accessor _pending: Record<number, number> = {};
 
-  private _timers: Record<number, ReturnType<typeof setTimeout>> = {};
+  /** Number changes about to be sent, by item. */
+  private _unsent = new Map<
+    number,
+    { timer: ReturnType<typeof setTimeout>; send: () => void }
+  >();
 
   public setConfig(config: ControlsCardConfig): void {
     if (!Array.isArray(config?.controls)) {
@@ -238,8 +242,11 @@ export class MoreInfoControlsCard extends LitElement {
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
-    Object.values(this._timers).forEach(clearTimeout);
-    this._timers = {};
+    // Closing the popup right after a change doesn't lose it.
+    for (const { timer, send } of [...this._unsent.values()]) {
+      clearTimeout(timer);
+      send();
+    }
   }
 
   public getCardSize(): number {
@@ -539,14 +546,19 @@ export class MoreInfoControlsCard extends LitElement {
       );
       if (next === current) return;
       this._pending = { ...this._pending, [index]: next };
-      clearTimeout(this._timers[index]);
-      this._timers[index] = setTimeout(() => {
+      clearTimeout(this._unsent.get(index)?.timer);
+      const send = () => {
+        this._unsent.delete(index);
         const domain = computeDomain(stateObj.entity_id);
         this._call(item, [domain, "set_value"], { value: next }, next);
         const rest = { ...this._pending };
         delete rest[index];
         this._pending = rest;
-      }, NUMBER_DEBOUNCE);
+      };
+      this._unsent.set(index, {
+        timer: setTimeout(send, NUMBER_DEBOUNCE),
+        send,
+      });
     };
     return html`
       <div

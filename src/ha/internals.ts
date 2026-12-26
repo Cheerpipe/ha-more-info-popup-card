@@ -66,6 +66,8 @@ export const ensureDialogElements = (): Promise<string[]> => {
         "[more-info-popup-card] Missing Home Assistant elements:",
         missing.join(", "),
       );
+      // Perhaps only slow to load: the next popup looks again.
+      dialogReady = undefined;
     }
     return missing;
   })();
@@ -106,6 +108,38 @@ export const ensureEditorElements = (): Promise<void> => {
     ]);
   })();
   return editorReady;
+};
+
+/** List of "Edit sidebar": drag to order, an eye to hide. */
+const DISPLAY_LIST = "ha-items-display-editor";
+
+let displayListReady: Promise<boolean> | undefined;
+
+/**
+ * Loads `ha-items-display-editor`, which only the sidebar dialog and the areas
+ * selector import. Resolves to false if it is gone. `parent` has to be inside the
+ * app: the areas are asked for to an element above.
+ */
+export const ensureDisplayList = (
+  hass: unknown,
+  parent: ParentNode,
+): Promise<boolean> => {
+  displayListReady ??= (async () => {
+    if (isDefined(DISPLAY_LIST)) return true;
+    // Drawing the selector starts the import.
+    const selector = Object.assign(document.createElement("ha-selector"), {
+      hass,
+      selector: { areas_display: {} },
+      hidden: true,
+    });
+    parent.append(selector);
+    const loaded = await whenDefined(DISPLAY_LIST);
+    selector.remove();
+    // Perhaps only slow to load: the next editor looks again.
+    if (!loaded) displayListReady = undefined;
+    return loaded;
+  })();
+  return displayListReady;
 };
 
 /** Parses `hass.config.version` ("2026.10.1", "2026.11.0b0", "2026.11.0.dev…"). */

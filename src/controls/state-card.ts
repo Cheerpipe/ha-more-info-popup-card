@@ -1749,6 +1749,9 @@ export class MoreInfoStateCard extends LitElement {
         min-height: var(--popup-min-height, auto);
         /* As in the dialog; dashboard sections have another one. */
         line-height: normal;
+        /* Text can be copied in a popup (ha/styles.ts), not on a dashboard. */
+        -webkit-user-select: var(--more-info-popup-user-select, inherit);
+        user-select: var(--more-info-popup-user-select, inherit);
       }
       ha-card {
         display: flex;

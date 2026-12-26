@@ -10,6 +10,7 @@ import type { ResolvedPopupConfig } from "./config";
 import { computeDomain, computeStateName } from "./ha/entity";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
 import { localize } from "./localize/localize";
+import { ownPages } from "./pages";
 import {
   bindThis,
   matchingEntities,
@@ -18,14 +19,16 @@ import {
   unbindThis,
 } from "./match";
 
-const popupCards = (config: ResolvedPopupConfig): LovelaceCardConfig[] => [
+/** What names entities in a popup: its cards and its own pages. */
+const popupContents = (config: ResolvedPopupConfig): unknown[] => [
   ...config.cards,
   ...(config.header?.cards ?? []),
   ...(config.footer?.cards ?? []),
+  ...ownPages(config).map(({ page }) => page),
 ];
 
 export const usesThis = (config: ResolvedPopupConfig): boolean =>
-  namesEntity(popupCards(config), THIS_ENTITY);
+  namesEntity(popupContents(config), THIS_ENTITY);
 
 const isAvailable = (hass: HomeAssistant, entityId: string): boolean => {
   const state = hass.states[entityId]?.state;
@@ -66,8 +69,10 @@ export const editingCandidates = (
   config: ResolvedPopupConfig,
   hass: HomeAssistant,
 ): string[] => {
-  const cards = popupCards(config);
-  return sampleCandidates(config, hass).filter((id) => !namesEntity(cards, id));
+  const contents = popupContents(config);
+  return sampleCandidates(config, hass).filter(
+    (id) => !namesEntity(contents, id),
+  );
 };
 
 /** The entity that stands for `this` in the editor; undefined for none. */
@@ -121,7 +126,21 @@ export const setActiveSample = (entityId: string | undefined): void => {
   listeners.forEach((listener) => listener());
 };
 
-/** Calls back when the sample changes; returns the unsubscribe function. */
+let page: number | undefined;
+
+/** Position in `pages` of the page being edited, for the popup preview. */
+export const activePage = (): number | undefined => page;
+
+export const setActivePage = (index: number | undefined): void => {
+  if (page === index) return;
+  page = index;
+  listeners.forEach((listener) => listener());
+};
+
+/**
+ * Calls back when the sample or the page changes; returns the unsubscribe
+ * function.
+ */
 export const onSampleChange = (listener: () => void): (() => void) => {
   listeners.add(listener);
   return () => listeners.delete(listener);

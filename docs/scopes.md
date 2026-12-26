@@ -473,7 +473,7 @@ of the stack opens.
 
 ![Edit popup](images/edit_popup.png)
 
-It is not shown for YAML dashboards, or with `show_header_actions: false`.
+It is not shown for YAML dashboards, or with `show_menu: false`.
 
 ## Good to know
 

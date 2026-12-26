@@ -1,4 +1,5 @@
 import type { LovelaceCardConfig } from "./ha/types";
+import type { VisibilityCondition } from "./ha/visibility";
 import type { EntityMatch } from "./match";
 import type { BodyConfig } from "./zones";
 
@@ -35,6 +36,21 @@ export interface PopupZoneConfig {
   min_height?: string;
 }
 
+/** The views of the entity that have an icon in the native header. */
+export type NativePage = "history" | "settings";
+
+/** A page of the popup's own (`pages.ts`): its content, but not the dialog. */
+export interface PopupPageConfig extends BodyConfig {
+  /** Only for links to the page: `#popup_id/page_id`. */
+  id?: string;
+  name?: string;
+  icon?: string;
+  /** When its icon is shown. */
+  visibility?: VisibilityCondition[];
+}
+
+export type PopupPage = NativePage | PopupPageConfig;
+
 export interface PopupCardConfig extends LovelaceCardConfig {
   type: `custom:${typeof CARD_TYPE}`;
   popup_id: string;
@@ -65,6 +81,14 @@ export interface PopupCardConfig extends LovelaceCardConfig {
   horizontal_align?: HorizontalAlign;
   /** false removes the border and shadow of the cards inside the popup. */
   card_borders?: boolean;
+  /**
+   * Pages with an icon in the header, in order: the popup's own and the native
+   * ones. By default `[history, settings]`.
+   */
+  pages?: PopupPage[];
+  /** false removes the ⋮ menu. */
+  show_menu?: boolean;
+  /** Before `pages` and `show_menu`: false hides the native ones and the menu. */
   show_header_actions?: boolean;
   replace_more_info?: boolean;
   /** Template popup: the other entities whose more-info it replaces. */
@@ -90,6 +114,8 @@ type OptionalKeys =
   | "max_height"
   | "header"
   | "footer"
+  | "pages"
+  | "show_menu"
   | "uix"
   | "card_mod";
 
@@ -165,13 +191,18 @@ const assertText = (key: string, value: unknown) => {
 
 const ZONE_KEYS = ["cards", "vertical_align", "horizontal_align", "min_height"];
 
-const validateZoneStructure = (key: "header" | "footer", zone: unknown) => {
+const validateZoneStructure = (
+  name: "header" | "footer",
+  zone: unknown,
+  path = "",
+) => {
   if (zone === undefined) return;
+  const key = `${path}${name}`;
   if (!zone || typeof zone !== "object" || Array.isArray(zone)) {
     throw new Error(`"${key}" must be an object with: ${ZONE_KEYS.join(", ")}`);
   }
   const z = zone as Record<string, unknown>;
-  const unknown = Object.keys(z).find((name) => !ZONE_KEYS.includes(name));
+  const unknown = Object.keys(z).find((item) => !ZONE_KEYS.includes(item));
   if (unknown) {
     throw new Error(
       `Unknown "${key}.${unknown}"; use: ${ZONE_KEYS.join(", ")}`,
@@ -183,6 +214,108 @@ const validateZoneStructure = (key: "header" | "footer", zone: unknown) => {
   assertOneOf(`${key}.vertical_align`, z.vertical_align, VERTICAL);
   assertOneOf(`${key}.horizontal_align`, z.horizontal_align, HORIZONTAL);
   assertText(`${key}.min_height`, z.min_height);
+};
+
+export const RESERVED_PAGE_IDS: readonly NativePage[] = ["history", "settings"];
+
+const PAGE_KEYS = [
+  "id",
+  "name",
+  "icon",
+  "visibility",
+  "cards",
+  "layout",
+  "header",
+  "footer",
+  "vertical_align",
+  "horizontal_align",
+  "column_span",
+  "card_borders",
+];
+
+/** Options of the content of a popup or of one of its pages. */
+const validateBodyStructure = (body: BodyConfig, path = "") => {
+  if (body.cards !== undefined && !Array.isArray(body.cards)) {
+    throw new Error(`"${path}cards" must be a list`);
+  }
+  assertOneOf(`${path}layout`, body.layout, LAYOUTS);
+  validateZoneStructure("header", body.header, path);
+  validateZoneStructure("footer", body.footer, path);
+  assertOneOf(`${path}vertical_align`, body.vertical_align, VERTICAL);
+  assertOneOf(`${path}horizontal_align`, body.horizontal_align, HORIZONTAL);
+  if (
+    body.card_borders !== undefined &&
+    typeof body.card_borders !== "boolean"
+  ) {
+    throw new Error(`"${path}card_borders" must be true or false`);
+  }
+  if (
+    body.column_span !== undefined &&
+    (!Number.isInteger(body.column_span) ||
+      body.column_span < 1 ||
+      body.column_span > 4)
+  ) {
+    throw new Error(`"${path}column_span" must be an integer between 1 and 4`);
+  }
+};
+
+const validatePagesStructure = (pages: unknown) => {
+  if (pages === undefined) return;
+  if (!Array.isArray(pages)) throw new Error('"pages" must be a list');
+  pages.forEach((page: unknown, index) => {
+    if (typeof page === "string") {
+      assertOneOf(`pages[${index}]`, page, RESERVED_PAGE_IDS);
+      return;
+    }
+    if (!page || typeof page !== "object" || Array.isArray(page)) {
+      throw new Error(
+        `"pages[${index}]" must be ${RESERVED_PAGE_IDS.join(", ")} or a page with its cards`,
+      );
+    }
+    const path = `pages[${index}].`;
+    const unknown = Object.keys(page).find((key) => !PAGE_KEYS.includes(key));
+    if (unknown) {
+      throw new Error(
+        `Unknown "${path}${unknown}"; a page has: ${PAGE_KEYS.join(", ")}`,
+      );
+    }
+    const p = page as PopupPageConfig;
+    assertText(`${path}id`, p.id);
+    assertText(`${path}name`, p.name);
+    assertText(`${path}icon`, p.icon);
+    if (p.visibility !== undefined && !Array.isArray(p.visibility)) {
+      throw new Error(`"${path}visibility" must be a list`);
+    }
+    validateBodyStructure(p, path);
+  });
+};
+
+const validatePages = (pages: PopupPage[]) => {
+  const seen = new Set<string>();
+  pages.forEach((page, index) => {
+    const id = typeof page === "string" ? page : page.id;
+    if (typeof page !== "string") {
+      const reserved = (RESERVED_PAGE_IDS as readonly unknown[]).includes(id);
+      if (id && (reserved || !POPUP_ID_PATTERN.test(id))) {
+        throw new Error(
+          reserved
+            ? `"pages[${index}].id" can't be ${id}: it is a page of Home Assistant`
+            : `"pages[${index}].id" may only contain lowercase letters, digits, "_" and "-"`,
+        );
+      }
+      assertLength(
+        `pages[${index}].header.min_height`,
+        page.header?.min_height,
+      );
+      assertLength(
+        `pages[${index}].footer.min_height`,
+        page.footer?.min_height,
+      );
+    }
+    if (!id) return;
+    if (seen.has(id)) throw new Error(`"pages" has ${id} more than once`);
+    seen.add(id);
+  });
 };
 
 const MATCH_KEYS = [
@@ -251,31 +384,19 @@ export const validateStructure = (config: unknown): PopupCardConfig => {
     throw new Error('"entity" must be an entity ID');
   }
   validateMatchStructure(c.match);
-  if (c.cards !== undefined && !Array.isArray(c.cards)) {
-    throw new Error('"cards" must be a list');
+  validateBodyStructure(c);
+  validatePagesStructure(c.pages);
+  if (c.show_menu !== undefined && typeof c.show_menu !== "boolean") {
+    throw new Error('"show_menu" must be true or false');
   }
   assertOneOf("scope", c.scope, SCOPES);
   assertOneOf("mode", c.mode, MODES);
   assertOneOf("width", c.width, WIDTHS);
   assertOneOf("height", c.height, HEIGHTS);
   assertOneOf("nested_more_info", c.nested_more_info, NESTED);
-  assertOneOf("layout", c.layout, LAYOUTS);
-  validateZoneStructure("header", c.header);
-  validateZoneStructure("footer", c.footer);
-  assertOneOf("vertical_align", c.vertical_align, VERTICAL);
-  assertOneOf("horizontal_align", c.horizontal_align, HORIZONTAL);
-  if (c.card_borders !== undefined && typeof c.card_borders !== "boolean") {
-    throw new Error('"card_borders" must be true or false');
-  }
   assertText("custom_width", c.custom_width);
   assertText("min_height", c.min_height);
   assertText("max_height", c.max_height);
-  if (
-    c.column_span !== undefined &&
-    (!Number.isInteger(c.column_span) || c.column_span < 1 || c.column_span > 4)
-  ) {
-    throw new Error('"column_span" must be an integer between 1 and 4');
-  }
   if (c.auto_close !== undefined && typeof c.auto_close !== "number") {
     throw new Error('"auto_close" must be a positive number of seconds');
   }
@@ -307,6 +428,7 @@ export const validateConfig = (config: unknown): PopupCardConfig => {
   assertLength("max_height", c.max_height);
   assertLength("header.min_height", c.header?.min_height);
   assertLength("footer.min_height", c.footer?.min_height);
+  if (c.pages) validatePages(c.pages);
   if (c.auto_close !== undefined && c.auto_close < 0) {
     throw new Error('"auto_close" must be a positive number of seconds');
   }

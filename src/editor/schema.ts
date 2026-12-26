@@ -2,16 +2,23 @@ import {
   mdiCogOutline,
   mdiDockWindow,
   mdiFilterVariant,
+  mdiLinkVariant,
   mdiPaletteSwatchOutline,
   mdiViewSplitHorizontal,
 } from "@mdi/js";
-import { activeLayout, type PopupCardConfig, type PopupScope } from "../config";
+import {
+  activeLayout,
+  type PopupCardConfig,
+  type PopupPageConfig,
+  type PopupScope,
+} from "../config";
 import type { MatchFormData } from "../match";
 import type { HomeAssistant } from "../ha/types";
+import { DEFAULT_PAGE_ICON } from "../pages";
 import { allCards, type BodyConfig, type ZoneId } from "../zones";
 import { localize, type TranslationKey } from "../localize/localize";
 
-type Schema = Record<string, unknown>;
+export type Schema = Record<string, unknown>;
 
 const options = (hass: HomeAssistant, key: string, values: string[]) =>
   values.map((value) => ({
@@ -112,7 +119,7 @@ const matchSchema = (
  * with more than one card; if it already was, it stays enabled because
  * `ha-form` draws a disabled option as not selected.
  */
-const layoutOptions = (hass: HomeAssistant, config: PopupFormData) => [
+const layoutOptions = (hass: HomeAssistant, config: BodyConfig) => [
   ...options(hass, "layout", ["single", "zones"]),
   {
     value: "panel",
@@ -121,6 +128,41 @@ const layoutOptions = (hass: HomeAssistant, config: PopupFormData) => [
       localize(hass, "editor.layout.panel"),
     disabled: config.layout !== "panel" && allCards(config).length > 1,
   },
+];
+
+/** Appearance of the content: the same for the popup and for its pages. */
+const bodyFields = (hass: HomeAssistant, body: BodyConfig): Schema[] => [
+  ...(activeLayout(body) === "panel"
+    ? []
+    : [
+        {
+          name: "column_span",
+          selector: {
+            number: {
+              min: 1,
+              max: 4,
+              step: 1,
+              mode: "slider",
+              slider_ticks: true,
+            },
+          },
+        },
+      ]),
+  {
+    name: "layout",
+    selector: {
+      select: {
+        mode: "list",
+        options: layoutOptions(hass, body),
+      },
+    },
+  },
+  // With zones, each zone has its alignment in the Zones section. The card
+  // of a panel has nothing to align, nor a border.
+  ...(activeLayout(body) === "single" ? [alignSchema(hass)] : []),
+  ...(activeLayout(body) === "panel"
+    ? []
+    : [{ name: "card_borders", selector: { boolean: {} } }]),
 ];
 
 /** Built per config, like native editors do, to show dependent fields only when relevant. */
@@ -245,40 +287,7 @@ export const buildSchema = (
             },
           ]
         : []),
-      ...(activeLayout(config) === "panel"
-        ? []
-        : [
-            {
-              name: "column_span",
-              selector: {
-                number: {
-                  min: 1,
-                  max: 4,
-                  step: 1,
-                  mode: "slider",
-                  slider_ticks: true,
-                },
-              },
-            },
-          ]),
-      {
-        name: "layout",
-        selector: {
-          select: {
-            mode: "list",
-            options: layoutOptions(hass, config),
-          },
-        },
-      },
-      // With zones, each zone has its alignment in the Zones section. The card
-      // of a panel has nothing to align, nor a border.
-      ...(activeLayout(config) === "single" ? [alignSchema(hass)] : []),
-      ...(activeLayout(config) === "panel"
-        ? []
-        : [{ name: "card_borders", selector: { boolean: {} } }]),
-      ...(config.entity || config.match
-        ? [{ name: "show_header_actions", selector: { boolean: {} } }]
-        : []),
+      ...bodyFields(hass, config),
     ],
   },
   ...(config.layout === "zones" ? [zonesSchema(hass)] : []),
@@ -320,6 +329,55 @@ export const buildSchema = (
       { name: "keep_alive", selector: { boolean: {} } },
     ],
   },
+];
+
+/** Options of a page: its name and icon, then what the popup has for its cards. */
+export const buildPageSchema = (
+  hass: HomeAssistant,
+  page: PopupPageConfig,
+): Schema[] => [
+  {
+    name: "",
+    type: "grid",
+    schema: [
+      { name: "name", selector: { text: {} } },
+      {
+        name: "icon",
+        selector: { icon: { placeholder: DEFAULT_PAGE_ICON } },
+      },
+    ],
+  },
+  {
+    name: "appearance",
+    type: "expandable",
+    flatten: true,
+    iconPath: mdiPaletteSwatchOutline,
+    title: localize(hass, "editor.section.appearance"),
+    schema: bodyFields(hass, page),
+  },
+  ...(page.layout === "zones" ? [zonesSchema(hass)] : []),
+];
+
+/** How to open the popup on a page, below its other options. */
+export const pageLinkSchema = (
+  hass: HomeAssistant,
+  popupId: string,
+): Schema[] => [
+  {
+    name: "link",
+    type: "expandable",
+    flatten: true,
+    iconPath: mdiLinkVariant,
+    title: localize(hass, "editor.section.link"),
+    schema: [
+      { name: "id", selector: { text: { prefix: `#${popupId || "…"}/` } } },
+    ],
+  },
+];
+
+/** The ⋮ menu, below the list of pages. */
+export const menuSchema: Schema[] = [
+  { name: "show_menu", selector: { boolean: {} } },
 ];
 
 const alignSchema = (hass: HomeAssistant, withHeight = false) => ({
@@ -411,7 +469,7 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   vertical_align: "editor.vertical_align",
   horizontal_align: "editor.horizontal_align",
   card_borders: "editor.card_borders",
-  show_header_actions: "editor.show_header_actions",
+  show_menu: "editor.show_menu",
   replace_more_info: "editor.replace_more_info",
   integration: "editor.match_integration",
   domain: "editor.match_domain",
@@ -436,7 +494,7 @@ export const computeLabel =
   };
 
 /** What the layout does and, with more cards, why it can't be a panel. */
-const layoutHelper = (hass: HomeAssistant, config: PopupCardConfig): string => {
+const layoutHelper = (hass: HomeAssistant, config: BodyConfig): string => {
   const count = allCards(config).length;
   const panel = config.layout === "panel";
   if (count < 2) {
@@ -462,6 +520,28 @@ export const computeHelper =
     if (schema.name === "popup_id") {
       return localize(hass, "editor.popup_id_helper", {
         id: config.popup_id || "…",
+      });
+    }
+    const key = HELPERS[schema.name];
+    return key ? localize(hass, key) : undefined;
+  };
+
+/** Labels of the options that mean something else in a page. */
+export const pageLabel =
+  (hass: HomeAssistant) =>
+  (schema: { name: string; title?: string }): string => {
+    if (schema.name === "name") return localize(hass, "editor.page_name");
+    if (schema.name === "id") return localize(hass, "editor.page_id");
+    return computeLabel(hass)(schema);
+  };
+
+export const pageHelper =
+  (hass: HomeAssistant, page: PopupPageConfig, popupId: string) =>
+  (schema: { name: string }): string | undefined => {
+    if (schema.name === "layout") return layoutHelper(hass, page);
+    if (schema.name === "id") {
+      return localize(hass, "editor.page_id_helper", {
+        id: `${popupId || "…"}/${page.id || "…"}`,
       });
     }
     const key = HELPERS[schema.name];

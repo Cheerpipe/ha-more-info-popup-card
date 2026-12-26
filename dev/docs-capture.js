@@ -55,6 +55,11 @@ window.__doc = {
     } else if (ex.setup === "select") {
       const menu = this.deepAll(d.shadowRoot, "ha-control-select-menu")[0];
       menu?.shadowRoot?.querySelector("button")?.click();
+    } else if (ex.setup.startsWith("button:")) {
+      this.deepAll(
+        d.shadowRoot,
+        "ha-icon-button[slot=headerActionItems], ha-icon-button[slot=actionItems]",
+      )[Number(ex.setup.slice(7))]?.click();
     } else if (ex.setup.startsWith("nested:")) {
       d.shadowRoot.querySelector(".content")?.dispatchEvent(
         new CustomEvent("hass-more-info", {

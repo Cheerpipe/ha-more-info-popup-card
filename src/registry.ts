@@ -6,7 +6,7 @@
  * A single instance is shared even if the bundle is loaded twice.
  */
 import { DIALOG_TAG, type ResolvedPopupConfig } from "./config";
-import { decodeHash, popHashEntry, stripHash } from "./history";
+import { parsePopupHash, popHashEntry, stripHash } from "./history";
 import type {
   HomeAssistant,
   MoreInfoEventDetail,
@@ -18,6 +18,8 @@ import { getActivePopup } from "./state";
 
 export interface OpenOptions {
   view?: MoreInfoView;
+  /** A page of the popup, by its `id`, or `history` or `settings`. */
+  page?: string;
   /** Entity the popup is opened for (template popups, `entity: this`). */
   entity?: string;
 }
@@ -43,7 +45,13 @@ export interface PopupHost extends HTMLElement {
 interface CustomActionDetail {
   more_info_popup?:
     | string
-    | { open?: string; close?: string; toggle?: string; entity?: string };
+    | {
+        open?: string;
+        close?: string;
+        toggle?: string;
+        entity?: string;
+        page?: string;
+      };
 }
 
 /** The closest popup wins: the view, its dashboard, then the library. */
@@ -229,6 +237,13 @@ export class PopupRegistry {
   }
 
   public open(popupId: string, options?: OpenOptions): boolean {
+    // Already on screen: only its page changes.
+    if (
+      options?.page &&
+      getActivePopup()?.showPage?.(popupId, options.page, options.entity)
+    ) {
+      return true;
+    }
     const host = this.get(popupId);
     if (!host && this._libraryPending) {
       this._libraryLoaded().then(() => this.get(popupId)?.openPopup(options));
@@ -243,9 +258,9 @@ export class PopupRegistry {
     if (active && (!popupId || active.popupId === popupId)) active.close();
   }
 
-  public toggle(popupId: string, entity?: string): void {
+  public toggle(popupId: string, entity?: string, page?: string): void {
     if (getActivePopup()?.popupId === popupId) this.close(popupId);
-    else this.open(popupId, { entity });
+    else this.open(popupId, { entity, ...(page ? { page } : {}) });
   }
 
   private _install() {
@@ -265,10 +280,10 @@ export class PopupRegistry {
     this._checkScheduled = true;
     queueMicrotask(() => {
       this._checkScheduled = false;
-      const host = this._hostForHash();
-      if (host && !this._consuming) {
+      const target = this._hashTarget();
+      if (target && !this._consuming) {
         stripHash(this._win);
-        host.openPopup();
+        target.open();
       }
     });
   }
@@ -278,12 +293,13 @@ export class PopupRegistry {
    * card is drawn, the popup of the view would lose to one with the same id
    * from the library, so this waits for it.
    */
-  private _hostForHash(): PopupHost | undefined {
-    const id = decodeHash(this._win.location.hash);
-    if (!id) {
+  private _hashTarget(): { open: () => void } | undefined {
+    const link = parsePopupHash(this._win.location.hash);
+    if (!link) {
       this._hash = undefined;
       return undefined;
     }
+    const { id, page } = link;
     if (this._hash?.id !== id) {
       this._hash = { id, until: Date.now() + VIEW_WAIT };
     }
@@ -291,7 +307,9 @@ export class PopupRegistry {
     const waiting = Date.now() < this._hash.until;
     if (host && !(waiting && this._viewPending(host, id))) {
       this._hash = undefined;
-      return host;
+      return {
+        open: () => (page ? host.openPopup({ page }) : host.openPopup()),
+      };
     }
     if (waiting) {
       clearTimeout(this._hashTimer);
@@ -317,8 +335,8 @@ export class PopupRegistry {
 
   private _onLocationChanged = (ev: Event) => {
     if (this._consuming) return;
-    const host = this._hostForHash();
-    if (!host) return;
+    const target = this._hashTarget();
+    if (!target) return;
     const replace = Boolean(
       (ev as CustomEvent<{ replace?: boolean }>).detail?.replace,
     );
@@ -331,17 +349,17 @@ export class PopupRegistry {
       : Promise.resolve(stripHash(this._win));
     ready.then(() => {
       this._consuming = false;
-      host.openPopup();
+      target.open();
     });
   };
 
   private _onPopState = () => {
     if (this._consuming) return;
     // Forward navigation into a `#popup_id` entry.
-    const host = this._hostForHash();
-    if (host) {
+    const target = this._hashTarget();
+    if (target) {
       stripHash(this._win);
-      host.openPopup();
+      target.open();
     }
   };
 
@@ -352,9 +370,12 @@ export class PopupRegistry {
     if (typeof action === "string") {
       this.open(action);
     } else if (action.open) {
-      this.open(action.open, { entity: action.entity });
+      this.open(action.open, {
+        entity: action.entity,
+        ...(action.page ? { page: action.page } : {}),
+      });
     } else if (action.toggle) {
-      this.toggle(action.toggle, action.entity);
+      this.toggle(action.toggle, action.entity, action.page);
     } else if (action.close !== undefined) {
       this.close(action.close || undefined);
     }

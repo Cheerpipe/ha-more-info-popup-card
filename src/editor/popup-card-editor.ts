@@ -13,14 +13,19 @@
  *   dialog manager keeps one element per tag).
  */
 import {
+  mdiChartBoxOutline,
   mdiCodeBraces,
   mdiContentCopy,
   mdiContentCut,
   mdiContentDuplicate,
+  mdiCogOutline,
   mdiDelete,
+  mdiEyeOutline,
   mdiInformationOutline,
   mdiListBoxOutline,
+  mdiPencil,
   mdiPlus,
+  mdiViewCarouselOutline,
 } from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
@@ -35,13 +40,15 @@ import {
   validateConfig,
   validateStructure,
   type PopupCardConfig,
+  type PopupPage,
+  type PopupPageConfig,
   type PopupZoneConfig,
 } from "../config";
 import { setSectionLayout } from "../grid-align";
 import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "../controls/card-types";
 import { computeStateName } from "../ha/entity";
 import { fireEvent } from "../ha/fire-event";
-import { ensureEditorElements } from "../ha/internals";
+import { ensureDisplayList, ensureEditorElements } from "../ha/internals";
 import type {
   HomeAssistant,
   Lovelace,
@@ -50,7 +57,26 @@ import type {
   LovelaceSectionConfig,
   ShowToastParams,
 } from "../ha/types";
+import {
+  reuseEqualConditions,
+  type VisibilityCondition,
+} from "../ha/visibility";
 import { localize } from "../localize/localize";
+import {
+  bodyAt,
+  DEFAULT_PAGE_ICON,
+  DEFAULT_PAGES,
+  effectivePages,
+  everyCard,
+  isOwnPage,
+  newPageIndex,
+  ownPages,
+  pageName,
+  popupBodies,
+  showsMenu,
+  withBodyAt,
+  withPages,
+} from "../pages";
 import {
   bindEntity,
   bindThis,
@@ -66,11 +92,13 @@ import {
   editingSample,
   previewEntity,
   sampleCandidates,
+  setActivePage,
   setActiveSample,
 } from "../template-sample";
 import {
   addParts,
   BLOCK_ID,
+  historyCards,
   missingParts,
   nativeOffer,
   nativeParts,
@@ -91,6 +119,7 @@ import {
   withZoneCards,
   zoneCards,
   zoneSectionConfig,
+  type BodyConfig,
   type Zone,
   type ZoneId,
 } from "../zones";
@@ -99,10 +128,16 @@ import { getRegistry } from "../registry";
 import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
 import { ignoredParts, setIgnoredParts } from "./ignored-parts";
 import {
+  buildPageSchema,
   buildSchema,
   computeHelper,
   computeLabel,
+  menuSchema,
+  pageHelper,
+  pageLabel,
+  pageLinkSchema,
   type PopupFormData,
+  type Schema,
 } from "./schema";
 import {
   CARD_CLIPBOARD_KEY,
@@ -122,9 +157,27 @@ type SubView =
 type ZoneCards = Partial<Record<ZoneId, LovelaceCardConfig[]>>;
 
 interface UndoStep {
-  cards: ZoneCards;
+  /** Puts back what the step changed, and nothing else. */
+  restore: (config: PopupCardConfig) => PopupCardConfig;
+  /** Page that was being edited. */
+  page: number | undefined;
   ignored: [NativeTarget, ReadonlySet<string>][];
 }
+
+/** Row of `ha-items-display-editor`. */
+interface DisplayItem {
+  value: string;
+  label: string;
+  description?: string;
+  icon?: string;
+  iconPath?: string;
+  disableHiding?: boolean;
+}
+
+/** The visibility editor of the cards (Visibility tab). */
+const VISIBILITY_EDITOR = "hui-card-visibility-editor";
+
+const PAGES_KEYS = ["pages", "show_menu", "show_header_actions"] as const;
 
 type SectionElement = HTMLElement & {
   hass?: HomeAssistant;
@@ -200,6 +253,37 @@ const cleanZone = (
   return Object.keys(next).length ? (next as PopupZoneConfig) : undefined;
 };
 
+/**
+ * What the form gives back for the content of a popup or of a page, without
+ * defaults or empty values: the YAML only has what was changed.
+ */
+const cleanBody = (next: Record<string, unknown>): void => {
+  for (const [key, defaultValue] of Object.entries(DEFAULTS)) {
+    if (next[key] === defaultValue) delete next[key];
+  }
+  for (const key of Object.keys(next)) {
+    if (next[key] === "" || next[key] === undefined) delete next[key];
+  }
+  for (const zone of ["header", "footer"] as const) {
+    const cleaned = cleanZone(next[zone] as PopupZoneConfig | undefined);
+    if (cleaned) next[zone] = cleaned;
+    else delete next[zone];
+  }
+};
+
+/** `config` with the pages and the menu it had in `before`. */
+const restorePages = (
+  config: PopupCardConfig,
+  before: PopupCardConfig,
+): PopupCardConfig => {
+  const restored: PopupCardConfig = { ...config };
+  for (const key of PAGES_KEYS) {
+    delete restored[key];
+    if (key in before) restored[key as string] = before[key];
+  }
+  return restored;
+};
+
 /** Keeps popup ids valid while typing without fighting the user. */
 const sanitizePopupId = (value: string): string =>
   value
@@ -218,6 +302,21 @@ export class MoreInfoPopupCardEditor extends LitElement {
   @state() accessor _config: PopupCardConfig | undefined;
 
   @state() accessor _sub: SubView | undefined;
+
+  /**
+   * Page being edited, by its position in `pages`; undefined for the popup's
+   * main content. Everything about cards below works on `_body`.
+   */
+  @state() accessor _page: number | undefined;
+
+  /** The native list of pages is loaded; false if Home Assistant lacks it. */
+  @state() accessor _displayList: boolean | undefined;
+
+  /** The section of the pages was used: it stays open. */
+  private _pagesOpen = false;
+
+  /** Conditions last given to the native visibility editor of the page. */
+  private _conditions?: VisibilityCondition[];
 
   @state() accessor _ready = false;
 
@@ -266,7 +365,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _undo: UndoStep[] = [];
 
-  @state() accessor _notice: { message: string; undo: boolean } | undefined;
+  @state() accessor _notice:
+    { message: string; undo: boolean; pages?: boolean } | undefined;
 
   private _noticeTimer?: ReturnType<typeof setTimeout>;
 
@@ -276,6 +376,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     validateStructure(config);
     // Configs coming from the edit dialog are deep-frozen.
     this._config = structuredClone(config);
+    if (this._page !== undefined && !this._editedPage) this._showPage();
   }
 
   override connectedCallback(): void {
@@ -284,11 +385,13 @@ export class MoreInfoPopupCardEditor extends LitElement {
       this._ready = true;
     });
     setActiveSample(this._sample);
+    setActivePage(this._page);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     setActiveSample(undefined);
+    setActivePage(undefined);
   }
 
   private _titlesRequested = false;
@@ -298,9 +401,12 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (this.hass && !this._titlesRequested) {
       this._titlesRequested = true;
       this.hass.loadBackendTranslation?.("title");
+      ensureDisplayList(this.hass, this.renderRoot).then((loaded) => {
+        this._displayList = loaded;
+      });
     }
     if (
-      (changed.has("_config") || changed.has("hass")) &&
+      (changed.has("_config") || changed.has("hass") || changed.has("_page")) &&
       this._config &&
       this.hass
     ) {
@@ -356,16 +462,35 @@ export class MoreInfoPopupCardEditor extends LitElement {
   // Config helpers
   // ---------------------------------------------------------------------------
 
+  private get _editedPage(): PopupPageConfig | undefined {
+    const page =
+      this._page === undefined ? undefined : this._config?.pages?.[this._page];
+    return isOwnPage(page) ? page : undefined;
+  }
+
+  /** The content being edited: the popup's main one, or the page's. */
+  private get _body(): BodyConfig {
+    return this._config ? bodyAt(this._config, this._page) : {};
+  }
+
+  /** Cards of the content that is not being edited. */
+  private get _elsewhere(): LovelaceCardConfig[] {
+    const body = this._body;
+    return popupBodies(this._config!)
+      .filter((other) => other !== body)
+      .flatMap(allCards);
+  }
+
   private get _zones(): Zone[] {
-    return this._config ? popupZones(this._config) : [];
+    return this._config ? popupZones(this._body) : [];
   }
 
   private _cards(zone: ZoneId): LovelaceCardConfig[] {
-    return this._config ? zoneCards(this._config, zone) : [];
+    return zoneCards(this._body, zone);
   }
 
   private _zoneSectionConfig(zone: ZoneId): LovelaceSectionConfig {
-    return zoneSectionConfig(this._config ?? {}, this._cards(zone));
+    return zoneSectionConfig(this._body, this._cards(zone));
   }
 
   private _emit(config: PopupCardConfig) {
@@ -373,33 +498,42 @@ export class MoreInfoPopupCardEditor extends LitElement {
     fireEvent(this, "config-changed", { config });
   }
 
-  private _snapshot(): UndoStep {
-    return {
-      cards: Object.fromEntries(
-        this._zones.map((zone) => [zone.id, structuredClone(zone.cards)]),
-      ),
-      ignored: this._nativeTargets().map((target) => [
-        target,
-        this._ignored(target),
-      ]),
-    };
+  private _pushUndo(restore: UndoStep["restore"]) {
+    const ignored = this._nativeTargets().map(
+      (target): UndoStep["ignored"][number] => [target, this._ignored(target)],
+    );
+    this._undo = [...this._undo, { restore, page: this._page, ignored }].slice(
+      -UNDO_LIMIT,
+    );
   }
 
-  /** Replaces the cards of some zones; one undo step. */
-  private _setCards(changes: ZoneCards, undoable = true) {
-    if (!this._config) return;
-    let config = this._config;
+  /** The popup with the cards of some zones of what is edited replaced. */
+  private _withCards(
+    config: PopupCardConfig,
+    changes: ZoneCards,
+    page = this._page,
+  ): PopupCardConfig {
+    let body = bodyAt(config, page);
     for (const [zone, cards] of Object.entries(changes) as [
       ZoneId,
       LovelaceCardConfig[],
     ][]) {
-      config = withZoneCards(config, zone, cards);
+      body = withZoneCards(body, zone, cards);
     }
+    return withBodyAt(config, page, body);
+  }
+
+  /** Replaces the cards of some zones; one undo step. */
+  private _setCards(changes: ZoneCards) {
+    if (!this._config) return;
+    const config = this._withCards(this._config, changes);
     if (JSON.stringify(config) === JSON.stringify(this._config)) return;
-    if (undoable) {
-      this._undo = [...this._undo, this._snapshot()].slice(-UNDO_LIMIT);
-      this._rememberRemoved(config);
-    }
+    const page = this._page;
+    const previous: ZoneCards = Object.fromEntries(
+      this._zones.map((zone) => [zone.id, structuredClone(zone.cards)]),
+    );
+    this._pushUndo((current) => this._withCards(current, previous, page));
+    this._rememberRemoved(config);
     this._emit(config);
   }
 
@@ -408,21 +542,52 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._notice = undefined;
     if (!previous) return;
     this._undo = this._undo.slice(0, -1);
-    this._setCards(previous.cards, false);
+    const config = previous.restore(this._config!);
+    const samePage = previous.page === this._page;
+    const before = this._editedCards;
+    if (!samePage) {
+      this._page = previous.page;
+      setActivePage(previous.page);
+    }
+    if (JSON.stringify(config) !== JSON.stringify(this._config)) {
+      this._emit(config);
+    }
+    this._keepEditing(samePage ? before : undefined);
     for (const [target, parts] of previous.ignored) {
       setIgnoredParts(this._config!.popup_id, target, parts);
     }
   };
 
+  /** The cards of the zone of the card being edited. */
+  private get _editedCards(): LovelaceCardConfig[] | undefined {
+    return this._sub?.kind === "edit" ? this._cards(this._sub.zone) : undefined;
+  }
+
+  /** The card being edited stays open where it is now, or it is closed. */
+  private _keepEditing(before: LovelaceCardConfig[] | undefined) {
+    const sub = this._sub;
+    const cards = this._editedCards;
+    if (sub?.kind !== "edit" || !cards) return;
+    const edited = JSON.stringify(before?.[sub.index]);
+    const isEdited = (card: LovelaceCardConfig | undefined) =>
+      edited !== undefined && JSON.stringify(card) === edited;
+    if (isEdited(cards[sub.index])) return;
+    const index = cards.findIndex(isEdited);
+    if (index >= 0) this._sub = { ...sub, index };
+    // As many cards: what was undone is a change of the one being edited.
+    else if (before?.length !== cards.length) this._returnToCards();
+  }
+
   /**
    * HA toasts live outside the (modal, top-layer) edit dialog, so their
    * buttons are inert while it is open: show the notice inside the editor.
    */
-  private _toast = (params: ShowToastParams) => {
+  private _toast = (params: ShowToastParams, pages = false) => {
     clearTimeout(this._noticeTimer);
     this._notice = {
       message: params.message,
       undo: Boolean(params.action) && this._undo.length > 0,
+      pages,
     };
     this._noticeTimer = setTimeout(
       () => {
@@ -466,7 +631,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       if (target) targets.set(target.entity, target);
     };
     add();
-    for (const card of flattenCards(allCards(this._config!))) {
+    for (const card of flattenCards(everyCard(this._config!))) {
       if (this._isOwnCard(card)) add(this._nativeCardEntity(card));
     }
     return [...targets.values()];
@@ -494,12 +659,13 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   /** What to offer of the target's more-info; a panel has one card only. */
   private _nativeOffer(target?: NativeTarget): NativeOffer | undefined {
-    if (!target || this._config!.layout === "panel") return undefined;
+    if (!target || this._body.layout === "panel") return undefined;
     return nativeOffer(
-      this._config!,
+      this._body,
       this.hass!,
       target,
       this._ignored(target),
+      this._elsewhere,
     );
   }
 
@@ -511,8 +677,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private _rememberRemoved(next: PopupCardConfig) {
     const hass = this.hass;
     if (!hass) return;
+    // Moving a control to another page is not removing it.
+    const before = { cards: everyCard(this._config!) };
+    const after = { cards: everyCard(next) };
     for (const target of this._nativeTargets()) {
-      const { removed, added } = partChanges(this._config!, next, hass, target);
+      const { removed, added } = partChanges(before, after, hass, target);
       if (!removed.length && !added.length) continue;
       const ignored = new Set([...this._ignored(target), ...removed]);
       added.forEach((id) => ignored.delete(id));
@@ -521,7 +690,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
   }
 
   /** Shows the config with new cards; the card being edited stays open. */
-  private _applyCards(next: PopupCardConfig, message: string) {
+  private _applyCards(next: BodyConfig, message: string) {
     const sub = this._sub;
     const edited =
       sub?.kind === "edit" ? this._cards(sub.zone)[sub.index] : undefined;
@@ -547,7 +716,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
   private _addNative(target: NativeTarget, parts: NativePart[]) {
     const hass = this.hass!;
     this._applyCards(
-      addParts(this._config!, hass, target, parts),
+      addParts(this._body, hass, target, parts),
       localize(hass, "native.added", {
         parts: parts.map((part) => partLabel(hass, target, part)).join(", "),
       }),
@@ -556,7 +725,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _splitNative(target: NativeTarget) {
     this._applyCards(
-      splitBlock(this._config!, this.hass!, target),
+      splitBlock(this._body, this.hass!, target, this._elsewhere),
       localize(this.hass, "native.split_done"),
     );
   }
@@ -583,7 +752,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _syncSections() {
     const zones = this._zones;
-    const panel = activeLayout(this._config!) === "panel";
+    const panel = activeLayout(this._body) === "panel";
     const sectionConfigs = zones.map((zone) =>
       this._zoneSectionConfig(zone.id),
     );
@@ -833,7 +1002,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const card = pasted
       ? picked
       : target && this._isOwnCard(picked)
-        ? pickedCard(picked, this._config!, this.hass!, target)
+        ? pickedCard(picked, this._body, this.hass!, target, this._elsewhere)
         : this._config?.match && this._sample
           ? asTemplateCard(picked, this._sample)
           : picked;
@@ -919,13 +1088,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     }
     const next: Record<string, unknown> = { ...this._config, ...value };
     if (!value.scope) delete next.scope;
-    // Keep the YAML minimal: drop defaults and empty values.
-    for (const [key, defaultValue] of Object.entries(DEFAULTS)) {
-      if (next[key] === defaultValue) delete next[key];
-    }
-    for (const key of Object.keys(next)) {
-      if (next[key] === "" || next[key] === undefined) delete next[key];
-    }
+    cleanBody(next);
     if (next.width !== "custom") delete next.custom_width;
     if (next.height !== "custom") {
       delete next.min_height;
@@ -936,11 +1099,6 @@ export class MoreInfoPopupCardEditor extends LitElement {
     else delete next.match;
     if (!next.replace_more_info) delete next.match;
     if (!next.entity && !next.match) delete next.show_header_actions;
-    for (const zone of ["header", "footer"] as const) {
-      const cleaned = cleanZone(next[zone] as PopupZoneConfig | undefined);
-      if (cleaned) next[zone] = cleaned;
-      else delete next[zone];
-    }
     // Nothing to save, but the form may show something else (an ID with
     // characters that are not allowed).
     if (JSON.stringify(next) === JSON.stringify(this._config)) {
@@ -948,6 +1106,394 @@ export class MoreInfoPopupCardEditor extends LitElement {
       return;
     }
     this._emit(next as PopupCardConfig);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Pages
+  // ---------------------------------------------------------------------------
+
+  /** Goes to a page, or back to the popup without one. */
+  private _showPage(index?: number) {
+    this._page = index;
+    this._sub = undefined;
+    this._notice = undefined;
+    this._undo = [];
+    this._showNative = false;
+    this._conditions = undefined;
+    setActivePage(index);
+  }
+
+  private _openPage(index: number) {
+    this._showPage(index);
+    this.updateComplete.then(() => this.scrollIntoView({ block: "start" }));
+  }
+
+  private _closePage = () => {
+    this._showPage();
+    const scroll = () =>
+      this.renderRoot
+        .querySelector(".pages")
+        ?.scrollIntoView({ block: "center" });
+    // The forms above draw their fields in a later frame, and move it down.
+    this.updateComplete.then(() =>
+      requestAnimationFrame(() => requestAnimationFrame(scroll)),
+    );
+  };
+
+  /** Changes the list of pages; one undo step if there is something to say. */
+  private _setPages(
+    changes: { pages?: readonly PopupPage[]; menu?: boolean },
+    message?: string,
+  ) {
+    const before = this._config!;
+    const next = withPages(before, changes);
+    if (JSON.stringify(next) === JSON.stringify(before)) return;
+    // The steps of before were about pages in another position.
+    this._undo = [];
+    this._notice = undefined;
+    this._pagesOpen = true;
+    if (message) {
+      this._pushUndo((config) => restorePages(config, before));
+    }
+    this._emit(next);
+    if (message) {
+      this._toast(
+        {
+          message,
+          action: {
+            text: localize(this.hass, "editor.undo"),
+            action: this._undoLast,
+          },
+        },
+        true,
+      );
+    }
+  }
+
+  private _addPage() {
+    const pages = effectivePages(this._config!);
+    const index = newPageIndex(pages);
+    this._setPages({ pages: pages.toSpliced(index, 0, { cards: [] }) });
+    this._openPage(index);
+  }
+
+  private _deletePage(index: number) {
+    if (this._page !== undefined) this._closePage();
+    this._setPages(
+      { pages: effectivePages(this._config!).toSpliced(index, 1) },
+      localize(this.hass, "editor.page_deleted"),
+    );
+  }
+
+  /** The native pages follow an entity; without one there are none to show. */
+  private get _hasEntity(): boolean {
+    return Boolean(this._config?.entity || this._config?.match);
+  }
+
+  private _pageItems(): DisplayItem[] {
+    const hass = this.hass!;
+    const config = this._config!;
+    const own = effectivePages(config).flatMap((page, index): DisplayItem[] => {
+      if (!isOwnPage(page)) return [];
+      const count = allCards(page).length;
+      return [
+        {
+          value: String(index),
+          label: pageName(hass, config, index),
+          description:
+            count === 1
+              ? localize(hass, "card.cards_count_one")
+              : localize(hass, "card.cards_count", { count }),
+          icon: page.icon || DEFAULT_PAGE_ICON,
+          disableHiding: true,
+        },
+      ];
+    });
+    if (!this._hasEntity) return own;
+    return [
+      ...own,
+      {
+        value: "history",
+        label: hass.localize("ui.dialogs.more_info_control.history"),
+        description: localize(hass, "editor.page_history"),
+        iconPath: mdiChartBoxOutline,
+      },
+      {
+        value: "settings",
+        label: hass.localize("ui.dialogs.more_info_control.settings"),
+        description: localize(hass, "editor.page_settings"),
+        iconPath: mdiCogOutline,
+      },
+    ];
+  }
+
+  private _pagesChanged(ev: CustomEvent<{ value: { order: string[] } }>) {
+    ev.stopPropagation();
+    const pages = effectivePages(this._config!);
+    const { order } = ev.detail.value;
+    const next = order.flatMap((value): PopupPage[] => {
+      const page = pages[Number(value)] ?? value;
+      return isOwnPage(page) || DEFAULT_PAGES.includes(page) ? [page] : [];
+    });
+    this._setPages({
+      pages: this._hasEntity
+        ? next
+        : // Not in the list now, but they are if the popup gets an entity.
+          [...next, ...pages.filter((page) => !isOwnPage(page))],
+    });
+  }
+
+  private _menuChanged(ev: CustomEvent<{ value: { show_menu: boolean } }>) {
+    ev.stopPropagation();
+    this._setPages({ menu: ev.detail.value.show_menu });
+  }
+
+  /** Buttons of the own pages; the native ones only have the eye. */
+  private _renderPageActions = (item: DisplayItem) => {
+    const index = Number(item.value);
+    if (Number.isNaN(index)) return nothing;
+    const hass = this.hass!;
+    // Drawn inside the list, out of reach of the styles of this editor.
+    return html`
+      <div style="display: flex; gap: var(--ha-space-4)">
+        <ha-icon-button
+          .label=${hass.localize("ui.common.edit")}
+          .path=${mdiPencil}
+          @click=${() => this._openPage(index)}
+        ></ha-icon-button>
+        <ha-icon-button
+          .label=${hass.localize("ui.common.delete")}
+          .path=${mdiDelete}
+          @click=${() => this._deletePage(index)}
+        ></ha-icon-button>
+      </div>
+    `;
+  };
+
+  private _renderPages() {
+    const hass = this.hass!;
+    const config = this._config!;
+    const items = this._pageItems();
+    const pages = effectivePages(config);
+    const order = pages.map((page, index) =>
+      isOwnPage(page) ? String(index) : page,
+    );
+    const hidden = items
+      .map(({ value }) => value)
+      .filter((value) => !order.includes(value));
+    return html`
+      <ha-expansion-panel
+        outlined
+        class="pages"
+        .expanded=${this._pagesOpen || ownPages(config).length > 0}
+      >
+        <ha-svg-icon
+          slot="leading-icon"
+          .path=${mdiViewCarouselOutline}
+        ></ha-svg-icon>
+        <div slot="header" role="heading" aria-level="3">
+          ${localize(hass, "editor.section.pages")}
+        </div>
+        <div class="panel-content">
+          <p class="helper">${localize(hass, "editor.pages_helper")}</p>
+          ${this._notice?.pages ? this._renderNotice() : nothing}
+          ${
+            this._displayList === false
+              ? html`<ha-alert alert-type="warning">
+                  ${localize(hass, "editor.pages_missing")}
+                </ha-alert>`
+              : this._displayList && items.length
+                ? html`<ha-items-display-editor
+                    .items=${items}
+                    .value=${{ order, hidden }}
+                    .actionsRenderer=${this._renderPageActions}
+                    @value-changed=${this._pagesChanged}
+                  ></ha-items-display-editor>`
+                : nothing
+          }
+          <ha-button appearance="filled" size="s" @click=${this._addPage}>
+            <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
+            ${localize(hass, "editor.page_add")}
+          </ha-button>
+          ${
+            this._hasEntity
+              ? html`<ha-form
+                  .hass=${hass}
+                  .data=${{ show_menu: showsMenu(config) }}
+                  .schema=${menuSchema}
+                  .computeLabel=${computeLabel(hass)}
+                  @value-changed=${this._menuChanged}
+                ></ha-form>`
+              : nothing
+          }
+        </div>
+      </ha-expansion-panel>
+    `;
+  }
+
+  private _setPage(page: PopupPageConfig) {
+    const config = withBodyAt(this._config!, this._page, page);
+    if (JSON.stringify(config) === JSON.stringify(this._config)) {
+      this.requestUpdate();
+      return;
+    }
+    this._emit(config);
+  }
+
+  private _pageChanged(ev: CustomEvent<{ value: Record<string, unknown> }>) {
+    ev.stopPropagation();
+    if (!this._editedPage) return;
+    const next = { ...this._editedPage, ...ev.detail.value };
+    if (typeof next.id === "string") next.id = sanitizePopupId(next.id);
+    cleanBody(next);
+    this._setPage(next);
+  }
+
+  /** `hui-card-visibility-editor` answers with its config and the conditions. */
+  private _visibilityChanged(
+    ev: CustomEvent<{ value: { visibility?: VisibilityCondition[] } }>,
+  ) {
+    ev.stopPropagation();
+    if (!this._editedPage) return;
+    const { visibility } = ev.detail.value;
+    this._conditions = visibility;
+    const next = { ...this._editedPage };
+    delete next.visibility;
+    if (visibility?.length) next.visibility = this._unbind(visibility);
+    this._setPage(next);
+  }
+
+  private _renderPageVisibility(page: PopupPageConfig) {
+    if (!customElements.get(VISIBILITY_EDITOR)) return nothing;
+    const hass = this.hass!;
+    // The same objects as last time, so that open conditions stay open.
+    this._conditions = reuseEqualConditions(
+      this._bind(page.visibility),
+      this._conditions,
+    );
+    return html`
+      <ha-expansion-panel outlined class="page-visibility">
+        <ha-svg-icon slot="leading-icon" .path=${mdiEyeOutline}></ha-svg-icon>
+        <div slot="header" role="heading" aria-level="3">
+          ${localize(hass, "editor.section.visibility")}
+        </div>
+        <div class="panel-content">
+          <p class="helper">
+            ${localize(hass, "editor.page_visibility_helper")}
+          </p>
+          <hui-card-visibility-editor
+            .hass=${hass}
+            .config=${{ visibility: this._conditions }}
+            .entityId=${this._sample ?? this._config!.entity}
+            @value-changed=${this._visibilityChanged}
+          ></hui-card-visibility-editor>
+        </div>
+      </ha-expansion-panel>
+    `;
+  }
+
+  /** One page: its options and its cards, as in the popup. */
+  private _renderPage(index: number, page: PopupPageConfig) {
+    const hass = this.hass!;
+    const id = this._config!.popup_id;
+    const data = {
+      ...DEFAULTS,
+      ...page,
+      header: { ...ZONE_DEFAULTS, ...page.header },
+      footer: { ...ZONE_DEFAULTS, ...page.footer },
+    };
+    const form = (schema: Schema[]) => html`
+      <ha-form
+        .hass=${hass}
+        .data=${data}
+        .schema=${schema}
+        .computeLabel=${pageLabel(hass)}
+        .computeHelper=${pageHelper(hass, page, id)}
+        @value-changed=${this._pageChanged}
+      ></ha-form>
+    `;
+    return html`
+      <div class="sub-header">
+        <ha-icon-button-prev
+          .label=${localize(hass, "editor.back")}
+          @click=${this._closePage}
+        ></ha-icon-button-prev>
+        <span class="sub-title">${pageName(hass, this._config!, index)}</span>
+        <div class="sub-actions">
+          <ha-icon-button
+            .label=${hass.localize("ui.common.delete")}
+            .path=${mdiDelete}
+            @click=${() => this._deletePage(index)}
+          ></ha-icon-button>
+        </div>
+      </div>
+      ${form(buildPageSchema(hass, page))} ${this._renderPageVisibility(page)}
+      ${form(pageLinkSchema(hass, id))} ${this._renderCards()}
+    `;
+  }
+
+  /** What an empty page can start from: the native page it may replace. */
+  private get _historyStart():
+    { target: NativeTarget; cards: LovelaceCardConfig[] } | undefined {
+    const target = this._nativeTarget();
+    if (!this._hasEntity || !target) return undefined;
+    const cards = historyCards(this.hass!, target);
+    return cards.length ? { target, cards } : undefined;
+  }
+
+  /** Copies of the native history that can be changed, in its place. */
+  private _startFromHistory(cards: LovelaceCardConfig[]) {
+    const hass = this.hass!;
+    const before = structuredClone(this._config!);
+    const page = this._page!;
+    const filled = withBodyAt(before, page, {
+      name: hass.localize("ui.dialogs.more_info_control.history"),
+      icon: "mdi:chart-box-outline",
+      ...this._editedPage,
+      cards,
+    } as PopupPageConfig);
+    this._pushUndo((config) => restorePages(config, before));
+    const pages = effectivePages(filled).filter((item) => item !== "history");
+    // The page moves up if the native one was before it.
+    this._page = pages.findIndex(
+      (item) => isOwnPage(item) && item.cards === cards,
+    );
+    setActivePage(this._page);
+    this._emit(withPages(filled, { pages }));
+    this._toast({
+      message: localize(hass, "editor.page_from_history_done"),
+      action: {
+        text: localize(hass, "editor.undo"),
+        action: this._undoLast,
+      },
+    });
+  }
+
+  private _renderHistoryStart({
+    target,
+    cards,
+  }: {
+    target: NativeTarget;
+    cards: LovelaceCardConfig[];
+  }) {
+    const hass = this.hass!;
+    return html`
+      <div class="native">
+        <div class="native-title">
+          ${localize(hass, "editor.page_from_history")}
+        </div>
+        <p>
+          ${localize(hass, "editor.page_from_history_text", {
+            name: this._nativeName(target),
+          })}
+        </p>
+        <div class="native-actions">
+          <ha-button size="s" @click=${() => this._startFromHistory(cards)}>
+            ${localize(hass, "editor.page_from_history_add")}
+          </ha-button>
+        </div>
+      </div>
+    `;
   }
 
   /** The card being edited is in the library, or is being added to it. */
@@ -998,7 +1544,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     fireEvent(this, "show-dialog", {
       dialogTag: DIALOG_TAG,
       dialogImport: () => Promise.resolve(),
-      dialogParams: { config },
+      dialogParams: { config, page: this._page },
       addHistory: true,
     });
   }
@@ -1017,7 +1563,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ) {
       return this._renderEdit(this._sub.zone, this._sub.index);
     }
-    return this._renderMain();
+    const page = this._editedPage;
+    return page ? this._renderPage(this._page!, page) : this._renderMain();
   }
 
   private _renderMain() {
@@ -1046,15 +1593,27 @@ export class MoreInfoPopupCardEditor extends LitElement {
         @value-changed=${this._valueChanged}
       ></ha-form>
     `;
-    const target = this._nativeTarget();
-    const offer = this._nativeOffer(target);
-    const count = allCards(config).length;
-    const empty = !count;
-    const panel = config.layout === "panel";
     return html`
       ${form([general])}
       ${this._wantsLibrary ? this._renderLibraryNotice() : nothing}
-      ${form(rest)}
+      ${form(rest)} ${this._renderPages()} ${this._renderCards()}
+    `;
+  }
+
+  /** The cards of the popup's main content, or of the page being edited. */
+  private _renderCards() {
+    const hass = this.hass!;
+    const config = this._config!;
+    const body = this._body;
+    const onPage = this._editedPage !== undefined;
+    const target = this._nativeTarget();
+    // The more-info is for the main content; a page has the history.
+    const offer = onPage ? undefined : this._nativeOffer(target);
+    const count = allCards(body).length;
+    const empty = !count;
+    const panel = body.layout === "panel";
+    const history = onPage && empty && !panel ? this._historyStart : undefined;
+    return html`
       <div class="cards-header">
         <h3>${localize(hass, "editor.tab.cards")}</h3>
         <div class="cards-actions">
@@ -1062,7 +1621,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             offer?.hidden && !this._showNative
               ? html`<ha-button
                   appearance="plain"
-                  size="small"
+                  size="s"
                   @click=${() => {
                     this._showNative = true;
                   }}
@@ -1074,32 +1633,38 @@ export class MoreInfoPopupCardEditor extends LitElement {
                 </ha-button>`
               : nothing
           }
-          <ha-button appearance="plain" size="small" @click=${this._testPopup}>
+          <ha-button appearance="plain" size="s" @click=${this._testPopup}>
             ${localize(hass, "editor.test_popup")}
           </ha-button>
         </div>
       </div>
-      ${this._renderNotice()} ${panel ? this._renderPanelNote(count) : nothing}
-      ${this._renderSample()}
+      ${this._notice?.pages ? nothing : this._renderNotice()}
+      ${panel ? this._renderPanelNote(count) : nothing} ${this._renderSample()}
+      ${history ? this._renderHistoryStart(history) : nothing}
       ${
         target && offer && (!offer.hidden || this._showNative)
           ? this._renderNativeOffer(target, offer)
           : nothing
       }
       ${
-        empty && !config.match && !target && !panel
+        empty && !onPage && !config.match && !target && !panel
           ? this._renderNativeStart()
           : nothing
       }
       ${
-        config.layout === "zones"
+        body.layout === "zones"
           ? html`<div class="zones">
               ${this._zones.map((zone) => this._renderZone(zone))}
             </div>`
           : html`
               ${
-                empty && (config.match || panel) && !offer
-                  ? html`<p class="empty">${localize(hass, "editor.empty")}</p>`
+                empty && (onPage || config.match || panel) && !offer
+                  ? html`<p class="empty">
+                      ${localize(
+                        hass,
+                        onPage ? "editor.page_empty" : "editor.empty",
+                      )}
+                    </p>`
                   : nothing
               }
               ${this._renderGrid("main")}
@@ -1118,7 +1683,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? html`<ha-button
                 slot="action"
                 appearance="plain"
-                size="small"
+                size="s"
                 @click=${this._undoLast}
               >
                 ${localize(this.hass, "editor.undo")}
@@ -1182,7 +1747,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
           </p>
           <div class="native-actions">
             <ha-button
-              size="small"
+              size="s"
               @click=${() => this._addNative(target, offer.parts)}
             >
               ${localize(hass, "native.add")}
@@ -1196,7 +1761,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       ? html`
           <ha-button
             appearance="plain"
-            size="small"
+            size="s"
             @click=${() => {
               this._showNative = false;
             }}
@@ -1207,7 +1772,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       : html`
           <ha-button
             appearance="plain"
-            size="small"
+            size="s"
             @click=${() => this._ignoreNative(target, offer)}
           >
             ${localize(hass, "native.ignore")}
@@ -1220,7 +1785,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
           <div class="native-actions">
             <ha-button
               appearance="filled"
-              size="small"
+              size="s"
               @click=${() => this._splitNative(target)}
             >
               ${localize(hass, "native.split")}
@@ -1246,7 +1811,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     return html`
       <ha-button
         appearance="filled"
-        size="small"
+        size="s"
         @click=${() => this._addNative(target, parts)}
       >
         ${localize(this.hass, "native.add_all")}
@@ -1263,7 +1828,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             <ha-button
               appearance="outlined"
               variant="neutral"
-              size="small"
+              size="s"
               @click=${() => this._addNative(target, [part])}
             >
               <ha-svg-icon slot="start" .path=${mdiPlus}></ha-svg-icon>
@@ -1278,8 +1843,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
   /** While adding a card: the native parts the popup doesn't have. */
   private _renderSuggested() {
     const target = this._nativeTarget();
-    if (!target || this._config!.layout === "panel") return nothing;
-    const parts = missingParts(this._config!, this.hass!, target);
+    if (!target || this._body.layout === "panel") return nothing;
+    const parts = missingParts(this._body, this.hass!, target, this._elsewhere);
     if (!parts.length) return nothing;
     return html`
       <div class="native">
@@ -1344,7 +1909,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? html`<ha-button
                 slot="action"
                 appearance="plain"
-                size="small"
+                size="s"
                 .loading=${this._addingToLibrary}
                 @click=${this._addToLibrary}
               >
@@ -1425,7 +1990,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
             ? nothing
             : html`<ha-button
                 appearance="plain"
-                size="small"
+                size="s"
                 @click=${this._followEntity}
               >
                 ${localize(this.hass, "editor.follow_entity")}
@@ -1444,7 +2009,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
   }
 
   private _renderGrid(zone: ZoneId) {
-    const config = this._config!;
+    const config = this._body;
     return html`
       <div
         class=${classMap({
@@ -1653,6 +2218,34 @@ export class MoreInfoPopupCardEditor extends LitElement {
     }
     .sample-note ha-button {
       flex: none;
+    }
+    /* The expandable sections of ha-form. */
+    ha-expansion-panel {
+      display: block;
+      margin-top: var(--ha-space-6);
+      --expansion-panel-content-padding: 0;
+      border-radius: var(--ha-border-radius-md);
+      --ha-card-border-radius: var(--ha-border-radius-md);
+    }
+    ha-expansion-panel > ha-svg-icon {
+      color: var(--secondary-text-color);
+    }
+    .panel-content {
+      padding: var(--ha-space-3);
+    }
+    .panel-content .helper {
+      margin: 0 0 var(--ha-space-3);
+      color: var(--secondary-text-color);
+    }
+    .pages .panel-content > ha-button {
+      margin: var(--ha-space-3) 0;
+    }
+    /* The gap ha-form leaves for a field below. */
+    .pages .panel-content > ha-form {
+      margin-bottom: calc(-1 * var(--ha-space-6));
+    }
+    .page-visibility {
+      margin: var(--ha-space-6) 0;
     }
     .empty {
       color: var(--secondary-text-color);

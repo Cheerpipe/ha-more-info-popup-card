@@ -347,13 +347,17 @@ const cardHas = (
   );
 };
 
-/** The native parts a popup doesn't show, wherever it could have them. */
+/**
+ * The native parts a popup doesn't show, wherever it could have them.
+ * `elsewhere`: the cards of its other pages, when `config` is only one.
+ */
 export const missingParts = (
   config: BodyConfig,
   hass: HomeAssistant,
   target: NativeTarget,
+  elsewhere: LovelaceCardConfig[] = [],
 ): NativePart[] => {
-  const cards = flattenCards(allCards(config));
+  const cards = flattenCards([...allCards(config), ...elsewhere]);
   return nativeParts(hass, target).filter(
     (part) => !cards.some((card) => cardHas(card, target, part, hass)),
   );
@@ -616,6 +620,7 @@ export const splitBlock = <T extends BodyConfig>(
   config: T,
   hass: HomeAssistant,
   target: NativeTarget,
+  elsewhere: LovelaceCardConfig[] = [],
 ): T => {
   let result = config;
   const block = flattenCards(allCards(config)).find((card) =>
@@ -633,7 +638,12 @@ export const splitBlock = <T extends BodyConfig>(
       replaceCard(cards, block, { ...rest, ...nativeStateCard(hass, target) }),
     );
   }
-  return addParts(result, hass, target, missingParts(result, hass, target));
+  return addParts(
+    result,
+    hass,
+    target,
+    missingParts(result, hass, target, elsewhere),
+  );
 };
 
 /** Cards of a popup that looks like the entity's native more-info. */
@@ -643,6 +653,25 @@ export const nativeCards = (
 ): LovelaceCardConfig[] =>
   addParts({ cards: [] } as BodyConfig, hass, target, nativeParts(hass, target))
     .cards ?? [];
+
+/**
+ * Cards of a page that looks like the entity's native history, to change it.
+ * With several entities, what any of them has.
+ */
+export const historyCards = (
+  hass: HomeAssistant,
+  target: NativeTarget,
+): LovelaceCardConfig[] =>
+  [
+    { control: "history", shown: showHistoryComponent },
+    { control: "logbook", shown: showLogbookComponent },
+  ]
+    .filter(({ shown }) => target.entities.some((id) => shown(hass, id)))
+    .map(({ control }) => ({
+      type: `custom:${STATE_CARD_TYPE}`,
+      entity: target.entity,
+      control,
+    }));
 
 /** What the editor offers about the native more-info. */
 export interface NativeOffer {
@@ -661,16 +690,17 @@ export const nativeOffer = (
   hass: HomeAssistant,
   target: NativeTarget,
   ignored: ReadonlySet<string>,
+  elsewhere: LovelaceCardConfig[] = [],
 ): NativeOffer | undefined => {
   const cards = flattenCards(allCards(config));
   if (!cards.length) {
-    const parts = nativeParts(hass, target);
+    const parts = missingParts(config, hass, target, elsewhere);
     return parts.length ? { kind: "start", parts, hidden: false } : undefined;
   }
   if (hasClosedBlock(config, hass, target)) {
     return { kind: "block", parts: [], hidden: ignored.has(BLOCK_ID) };
   }
-  const missing = missingParts(config, hass, target);
+  const missing = missingParts(config, hass, target, elsewhere);
   if (!missing.length) return undefined;
   // Our state card looks like the more-info, so what it lacks is a surprise.
   // With other cards nobody expects these controls.
@@ -717,8 +747,9 @@ export const pickedCard = (
   config: BodyConfig,
   hass: HomeAssistant,
   target: NativeTarget,
+  elsewhere: LovelaceCardConfig[] = [],
 ): LovelaceCardConfig => {
-  const missing = missingParts(config, hass, target);
+  const missing = missingParts(config, hass, target, elsewhere);
   if (isStateCard(card)) {
     return missing.some(({ kind }) => kind === "state")
       ? nativeStateCard(hass, target)
