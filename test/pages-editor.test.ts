@@ -206,6 +206,117 @@ describe("pages in the editor", () => {
   });
 });
 
+describe("pages with conditions in the editor", () => {
+  const usage = { name: "Usage", cards: [{ type: "tile" }] };
+  const visibility = [{ condition: "state", entity: "sun.sun", state: "on" }];
+  const history = { page: "history" as const, visibility };
+
+  const set = (conditions: unknown) =>
+    new CustomEvent("value-changed", {
+      detail: { value: { visibility: conditions } },
+    });
+
+  beforeEach(() => vi.useFakeTimers());
+
+  it("adds and removes the ones of an own page", () => {
+    const { editor, changed } = open(popup({ pages: [usage, "history"] }));
+    editor._openPage(0);
+    editor._visibilityChanged(set(visibility));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      { ...usage, visibility },
+      "history",
+    ]);
+    editor._visibilityChanged(set([]));
+    expect(changed.mock.lastCall![0].pages).toEqual([usage, "history"]);
+  });
+
+  it("writes a native page as an object only while it has some", () => {
+    const { editor, changed } = open(popup());
+    // The default pages are not in the config.
+    editor._openPage(1);
+    editor._visibilityChanged(set(visibility));
+    expect(changed).toHaveBeenLastCalledWith(
+      popup({ pages: ["history", { page: "settings", visibility }] }),
+    );
+    expect(editor._page).toBe(1);
+    editor._visibilityChanged(set([]));
+    expect(changed).toHaveBeenLastCalledWith(popup());
+    // The list is the default one again, and the page is still open.
+    expect(editor._page).toBe(1);
+  });
+
+  it("keeps them when the pages are ordered or hidden", () => {
+    const { editor, changed } = open(
+      popup({ pages: [usage, history, "settings"] }),
+    );
+    editor._pagesChanged(order("history", "0", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      history,
+      usage,
+      "settings",
+    ]);
+    editor._pagesChanged(order("1", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([usage, "settings"]);
+    editor._pagesChanged(order("0", "history", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      usage,
+      history,
+      "settings",
+    ]);
+  });
+
+  it("says in the list which pages have them", () => {
+    const { editor } = open(
+      popup({ pages: [{ ...usage, visibility }, usage, history, "settings"] }),
+    );
+    const marked = editor
+      ._pageItems()
+      .map(({ description }: { description: string }) =>
+        description.endsWith(" · tab_visibility"),
+      );
+    expect(marked).toEqual([true, false, true, false]);
+  });
+
+  it("passes the ones of the history to the page that replaces it", () => {
+    const { editor, changed } = open(
+      popup({ pages: [{ cards: [] }, history] }),
+    );
+    editor._openPage(0);
+    editor._startFromHistory(editor._historyStart.cards);
+    const { pages } = changed.mock.lastCall![0];
+    expect(pages).toHaveLength(1);
+    expect(pages![0]).toMatchObject({ name: "history", visibility });
+  });
+
+  it("writes the opened entity in a popup for several", () => {
+    const config = popup({
+      replace_more_info: true,
+      match: { entities: ["climate.boiler", "climate.other"] },
+    });
+    delete config.entity;
+    const { editor, changed } = open(config);
+    editor._openPage(0);
+    editor._sample = "climate.boiler";
+    const own = (entity: string) => [
+      { condition: "state", entity, state: "on" },
+    ];
+    editor._visibilityChanged(set(own("climate.boiler")));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      { page: "history", visibility: own("this") },
+      "settings",
+    ]);
+  });
+
+  it("closes the page when another one takes its place", () => {
+    const { editor } = open(popup({ pages: [history, "settings"] }));
+    editor._openPage(0);
+    editor.setConfig(popup({ pages: ["history", "settings"] }));
+    expect(editor._page).toBe(0);
+    editor.setConfig(popup({ pages: ["settings", history] }));
+    expect(editor._page).toBeUndefined();
+  });
+});
+
 describe("undo with a card open", () => {
   const cards = ["a", "b", "c"].map((content) => ({
     type: "markdown",
