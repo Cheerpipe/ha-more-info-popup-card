@@ -66,6 +66,8 @@ export const ensureDialogElements = (): Promise<string[]> => {
         "[more-info-popup-card] Missing Home Assistant elements:",
         missing.join(", "),
       );
+      // Perhaps only slow to load: the next popup looks again.
+      dialogReady = undefined;
     }
     return missing;
   })();
@@ -131,11 +133,11 @@ export const ensureDisplayList = (
       hidden: true,
     });
     parent.append(selector);
-    try {
-      return await whenDefined(DISPLAY_LIST);
-    } finally {
-      selector.remove();
-    }
+    const loaded = await whenDefined(DISPLAY_LIST);
+    selector.remove();
+    // Perhaps only slow to load: the next editor looks again.
+    if (!loaded) displayListReady = undefined;
+    return loaded;
   })();
   return displayListReady;
 };
