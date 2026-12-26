@@ -83,6 +83,15 @@ describe("popups made before there were pages", () => {
     expect(headerButtons(hass(), {}, undefined)).toEqual([]);
   });
 
+  it.each([null, 0, ""])(
+    "hides them with an empty show_header_actions (%j), as before",
+    (value) => {
+      const config = { show_header_actions: value } as never;
+      expect(effectivePages(config)).toEqual([]);
+      expect(showsMenu(config)).toBe(false);
+    },
+  );
+
   it("keep `show_header_actions: false`", () => {
     const config = { show_header_actions: false };
     expect(values(config)).toEqual([]);

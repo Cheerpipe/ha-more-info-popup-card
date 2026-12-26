@@ -27,15 +27,20 @@ export const isOwnPage = (
   page: PopupPage | undefined,
 ): page is PopupPageConfig => typeof page === "object" && page !== null;
 
+/** The older option: anything but unset or true hides all of them. */
+const showsNativeActions = ({
+  show_header_actions: show = true,
+}: PagesConfig): boolean => Boolean(show);
+
 /**
  * The pages with an icon, in order. Without a list they are the native ones,
  * unless they were hidden with the older `show_header_actions: false`.
  */
 export const effectivePages = (config: PagesConfig): readonly PopupPage[] =>
-  config.pages ?? (config.show_header_actions === false ? [] : DEFAULT_PAGES);
+  config.pages ?? (showsNativeActions(config) ? DEFAULT_PAGES : []);
 
 export const showsMenu = (config: PagesConfig): boolean =>
-  config.show_menu ?? config.show_header_actions !== false;
+  config.show_menu ?? showsNativeActions(config);
 
 /** The popup's own pages, with their position in `pages`. */
 export const ownPages = (
