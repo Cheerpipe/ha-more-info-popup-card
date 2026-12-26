@@ -35,6 +35,7 @@ import {
 import { panelCardBox } from "./grid-align";
 import { editPopup } from "./edit-popup";
 import { haNavigate } from "./ha/actions";
+import { DirtyStateProvider } from "./ha/dirty-state";
 import { remeasureLists } from "./ha/lists";
 import {
   computeDomain,
@@ -163,6 +164,11 @@ export class MoreInfoPopupDialog extends LitElement {
 
   /** Body of the last popup, kept up to date while closed (`keep_alive`). */
   private _idle?: ZoneSections;
+
+  /** Unsaved changes of the settings view. */
+  private readonly _dirty = new DirtyStateProvider(this, () =>
+    this.requestUpdate(),
+  );
 
   private readonly _childViews = new WeakMap<ChildView, HTMLElement>();
 
@@ -335,7 +341,22 @@ export class MoreInfoPopupDialog extends LitElement {
     }
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
       this._syncPageWatchers();
+      const shown = this._settingsShown();
+      if (shown !== this._settings) {
+        this._settings = shown;
+        this._dirty.reset();
+      }
     }
+  }
+
+  private _settings?: string;
+
+  /** The settings on screen; another value each time they are drawn anew. */
+  private _settingsShown(): string | undefined {
+    const frame = this._frame;
+    return frame?.view === "settings"
+      ? `${this._stack.length}:${frame.entityId}`
+      : undefined;
   }
 
   protected override updated(changed: PropertyValues<this>): void {
@@ -891,8 +912,12 @@ export class MoreInfoPopupDialog extends LitElement {
     const frame = this._frame;
     if (!config || !frame || !this.hass) return nothing;
 
+    // As in the native dialog, unsaved settings are not lost by accident.
+    const unsaved =
+      (frame.view === "settings" || frame.children.length > 0) &&
+      this._dirty.isDirty;
     const preventScrimClose =
-      !config.dismissable || frame.view === "settings" || !this._escapeEnabled;
+      !config.dismissable || unsaved || !this._escapeEnabled;
     const style = styleMap(sizeStyles(config));
     const content = this._renderContent(frame);
 
