@@ -5,6 +5,8 @@
  * with the native icons.
  */
 import {
+  isOwnPage,
+  nativePageOf,
   RESERVED_PAGE_IDS,
   type NativePage,
   type PopupCardConfig,
@@ -12,8 +14,11 @@ import {
   type PopupPageConfig,
 } from "./config";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
+import type { VisibilityCondition } from "./ha/visibility";
 import { localize } from "./localize/localize";
 import { allCards, type BodyConfig } from "./zones";
+
+export { isOwnPage, nativePageOf };
 
 /** The part of the config that decides what the header offers. */
 export type PagesConfig = Pick<
@@ -22,10 +27,6 @@ export type PagesConfig = Pick<
 >;
 
 export const DEFAULT_PAGES: readonly NativePage[] = RESERVED_PAGE_IDS;
-
-export const isOwnPage = (
-  page: PopupPage | undefined,
-): page is PopupPageConfig => typeof page === "object" && page !== null;
 
 /** The older option: anything but unset or true hides all of them. */
 const showsNativeActions = ({
@@ -75,6 +76,18 @@ export const pageName = (
   // The main page is the first one.
   return localize(hass, "page.unnamed", { number: number + 1 });
 };
+
+/** The conditions of a page, if it has any. */
+export const pageConditions = (
+  page: PopupPage | undefined,
+): VisibilityCondition[] | undefined => {
+  const conditions = typeof page === "object" ? page.visibility : undefined;
+  return conditions?.length ? conditions : undefined;
+};
+
+/** Position of a native page in `pages`; -1 if it is not in the list. */
+export const nativePageIndex = (config: PagesConfig, id: string): number =>
+  config.pages?.findIndex((page) => nativePageOf(page) === id) ?? -1;
 
 /** A page asked for from outside: a native one, or the position of an own. */
 export const findPage = (
@@ -155,6 +168,21 @@ export const bodyAt = (
 ): BodyConfig => {
   const page = index === undefined ? undefined : config.pages?.[index];
   return isOwnPage(page) ? page : config;
+};
+
+/** A page with other conditions; a native one without them is only its name. */
+export const withConditions = (
+  page: PopupPage,
+  conditions: VisibilityCondition[] | undefined,
+): PopupPage => {
+  const visibility = conditions?.length ? { visibility: conditions } : {};
+  if (isOwnPage(page)) {
+    const next = { ...page, ...visibility };
+    if (!conditions?.length) delete next.visibility;
+    return next;
+  }
+  const native = nativePageOf(page)!;
+  return conditions?.length ? { page: native, ...visibility } : native;
 };
 
 /** The opposite of `bodyAt`: the popup with that content changed. */

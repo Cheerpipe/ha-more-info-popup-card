@@ -39,20 +39,26 @@ export interface PopupZoneConfig {
 /** The views of the entity that have an icon in the native header. */
 export type NativePage = "history" | "settings";
 
+/** A native page with conditions; without them, only its name is written. */
+export interface NativePageConfig {
+  page: NativePage;
+  visibility?: VisibilityCondition[];
+}
+
 /** A page of the popup's own (`pages.ts`): its content, but not the dialog. */
 export interface PopupPageConfig extends BodyConfig {
   /** For links to the page (`#popup_id/page_id`) and for its styles. */
   id?: string;
   name?: string;
   icon?: string;
-  /** When its icon is shown. */
+  /** When there is such a page: its icon, and what opens it. */
   visibility?: VisibilityCondition[];
   /** UIX styles of the popup while this page is on screen. */
   uix?: unknown;
   card_mod?: unknown;
 }
 
-export type PopupPage = NativePage | PopupPageConfig;
+export type PopupPage = NativePage | NativePageConfig | PopupPageConfig;
 
 export interface PopupCardConfig extends LovelaceCardConfig {
   type: `custom:${typeof CARD_TYPE}`;
@@ -219,7 +225,22 @@ const validateZoneStructure = (
   assertText(`${key}.min_height`, z.min_height);
 };
 
+/** The native page an entry of `pages` is; undefined for an own one. */
+export const nativePageOf = (
+  page: PopupPage | undefined,
+): NativePage | undefined => {
+  if (typeof page === "string") return page;
+  return page && "page" in page ? page.page : undefined;
+};
+
+export const isOwnPage = (
+  page: PopupPage | undefined,
+): page is PopupPageConfig =>
+  typeof page === "object" && page !== null && !("page" in page);
+
 export const RESERVED_PAGE_IDS: readonly NativePage[] = ["history", "settings"];
+
+const NATIVE_PAGE_KEYS = ["page", "visibility"];
 
 const PAGE_KEYS = [
   "id",
@@ -278,19 +299,24 @@ const validatePagesStructure = (pages: unknown) => {
       );
     }
     const path = `pages[${index}].`;
-    const unknown = Object.keys(page).find((key) => !PAGE_KEYS.includes(key));
+    const native = "page" in page;
+    if (native) assertOneOf(`${path}page`, page.page, RESERVED_PAGE_IDS);
+    const keys = native ? NATIVE_PAGE_KEYS : PAGE_KEYS;
+    const unknown = Object.keys(page).find((key) => !keys.includes(key));
     if (unknown) {
       throw new Error(
-        `Unknown "${path}${unknown}"; a page has: ${PAGE_KEYS.join(", ")}`,
+        `Unknown "${path}${unknown}"; ${native ? "a page of Home Assistant" : "a page"} has: ${keys.join(", ")}`,
       );
     }
+    const { visibility } = page as PopupPageConfig;
+    if (visibility !== undefined && !Array.isArray(visibility)) {
+      throw new Error(`"${path}visibility" must be a list`);
+    }
+    if (native) return;
     const p = page as PopupPageConfig;
     assertText(`${path}id`, p.id);
     assertText(`${path}name`, p.name);
     assertText(`${path}icon`, p.icon);
-    if (p.visibility !== undefined && !Array.isArray(p.visibility)) {
-      throw new Error(`"${path}visibility" must be a list`);
-    }
     validateBodyStructure(p, path);
   });
 };
@@ -298,8 +324,9 @@ const validatePagesStructure = (pages: unknown) => {
 const validatePages = (pages: PopupPage[]) => {
   const seen = new Set<string>();
   pages.forEach((page, index) => {
-    const id = typeof page === "string" ? page : page.id;
-    if (typeof page !== "string") {
+    const own = isOwnPage(page) ? page : undefined;
+    const id = own ? own.id : nativePageOf(page);
+    if (own) {
       const reserved = (RESERVED_PAGE_IDS as readonly unknown[]).includes(id);
       if (id && (reserved || !POPUP_ID_PATTERN.test(id))) {
         throw new Error(
@@ -308,14 +335,8 @@ const validatePages = (pages: PopupPage[]) => {
             : `"pages[${index}].id" may only contain lowercase letters, digits, "_" and "-"`,
         );
       }
-      assertLength(
-        `pages[${index}].header.min_height`,
-        page.header?.min_height,
-      );
-      assertLength(
-        `pages[${index}].footer.min_height`,
-        page.footer?.min_height,
-      );
+      assertLength(`pages[${index}].header.min_height`, own.header?.min_height);
+      assertLength(`pages[${index}].footer.min_height`, own.footer?.min_height);
     }
     if (!id) return;
     if (seen.has(id)) throw new Error(`"pages" has ${id} more than once`);

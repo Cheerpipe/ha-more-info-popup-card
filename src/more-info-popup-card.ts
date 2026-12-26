@@ -51,6 +51,7 @@ import {
   findPage,
   headerSlots,
   isOwnPage,
+  pageConditions,
   pageName,
   popupBodies,
   showsMenu,
@@ -280,11 +281,14 @@ export class MoreInfoPopupCard
       }
       // Cards whose chunks are still loading draw empty: the popup would open
       // short and then grow. Usually already preloaded (`_schedulePreload`).
-      const shown = page === undefined ? config : config.pages![page];
-      await preloadPopupWithin(
-        shown as BodyConfig,
-        this.hass,
-        OPEN_PRELOAD_TIMEOUT,
+      const asked = page === undefined ? undefined : config.pages![page];
+      const shown: BodyConfig[] = isOwnPage(asked) ? [asked] : [config];
+      // A page with conditions may not be there: then the main one is shown.
+      if (asked && pageConditions(asked)) shown.push(config);
+      await Promise.all(
+        shown.map((body) =>
+          preloadPopupWithin(body, this.hass, OPEN_PRELOAD_TIMEOUT),
+        ),
       );
       fireEvent(this, "show-dialog", {
         dialogTag: DIALOG_TAG,

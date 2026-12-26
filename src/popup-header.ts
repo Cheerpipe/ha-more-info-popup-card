@@ -16,6 +16,7 @@ import {
   DEFAULT_PAGE_ICON,
   effectivePages,
   isOwnPage,
+  nativePageOf,
   pageName,
   type PagesConfig,
 } from "./pages";
@@ -200,26 +201,26 @@ export const headerButtons = (
   } = {},
 ): HeaderButton[] =>
   effectivePages(config).flatMap((page, index): HeaderButton[] => {
+    if (options.isHidden?.(index)) return [];
     if (isOwnPage(page)) {
-      return options.isHidden?.(index)
-        ? []
-        : [
-            {
-              value: `${PAGE_PREFIX}${index}`,
-              page: String(page.id ?? ""),
-              native: false,
-              label: pageName(hass, config, index),
-              icon: page.icon || DEFAULT_PAGE_ICON,
-            },
-          ];
+      return [
+        {
+          value: `${PAGE_PREFIX}${index}`,
+          page: String(page.id ?? ""),
+          native: false,
+          label: pageName(hass, config, index),
+          icon: page.icon || DEFAULT_PAGE_ICON,
+        },
+      ];
     }
     if (!entityId) return [];
-    if (page === "history") {
+    const id = nativePageOf(page)!;
+    if (id === "history") {
       return shouldShowHistory(hass, entityId, options.strict ?? false)
         ? [
             {
-              value: page,
-              page,
+              value: id,
+              page: id,
               native: true,
               label: hass.localize("ui.dialogs.more_info_control.history"),
               iconPath: mdiChartBoxOutline,
@@ -230,8 +231,8 @@ export const headerButtons = (
     return isAdmin(hass)
       ? [
           {
-            value: page,
-            page,
+            value: id,
+            page: id,
             native: true,
             label: hass.localize("ui.dialogs.more_info_control.settings"),
             iconPath: mdiCogOutline,

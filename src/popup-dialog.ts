@@ -29,7 +29,6 @@ import {
   dialogWidth,
   sizeStyles,
   type NativePage,
-  type PopupPageConfig,
   type ResolvedPopupConfig,
 } from "./config";
 import { panelCardBox } from "./grid-align";
@@ -64,19 +63,24 @@ import type {
   MoreInfoEventDetail,
   MoreInfoView,
 } from "./ha/types";
-import { VisibilityWatcher } from "./ha/visibility";
 import { localize } from "./localize/localize";
 import { bindEntity } from "./match";
 import {
   findPage,
   headerSlots,
   isOwnPage,
+  nativePageIndex,
   ownPages,
   pageName,
   showsMenu,
   splitButtons,
 } from "./pages";
-import { OPEN_PRELOAD_TIMEOUT, preloadPopupWithin } from "./preload";
+import {
+  CONDITIONS_TIMEOUT,
+  pageOfFrame,
+  PagesVisibility,
+} from "./page-visibility";
+import { OPEN_PRELOAD_TIMEOUT, preloadPopupWithin, within } from "./preload";
 import {
   computeHeaderInfo,
   frameBody,
@@ -109,6 +113,8 @@ export interface PopupDialogParams {
   page?: number;
   /** Link to the dashboard view that defines the popup, in edit mode. */
   editPath?: string;
+  /** The page asked for is not there now: the main one is shown. */
+  onPageHidden?: () => void;
 }
 
 /** A state card (`popupFills`, `popupFill`). */
@@ -216,6 +222,25 @@ export class MoreInfoPopupDialog extends LitElement {
   // ---------------------------------------------------------------------------
 
   public showDialog(params: PopupDialogParams): void {
+    const { config } = params;
+    this._opening = params;
+    const known = this._pagesKnown(config);
+    if (!known) {
+      this._show(params);
+      return;
+    }
+    // Then nothing in it appears late, or is there only for a moment.
+    known.then(() => {
+      if (this._opening === params) this._show(params);
+      this._known(config);
+    });
+  }
+
+  /** The popup that waits for the conditions of its pages. */
+  private _opening?: PopupDialogParams;
+
+  private _show(params: PopupDialogParams) {
+    this._opening = undefined;
     if (this._params && (!this._open || this._hiding)) {
       // Still closing: its `closed` event would empty the new popup.
       this._next = params;
@@ -232,6 +257,9 @@ export class MoreInfoPopupDialog extends LitElement {
         popup: this._createBody(config, editPath),
       },
     ];
+    // `_leaveHiddenPages` goes back to the main one before anything is drawn.
+    const asked = page ?? (view ? nativePageIndex(config, view) : -1);
+    if (this._isPageHidden(config, asked)) params.onPageHidden?.();
     const pageFrame = page === undefined ? undefined : this._pageFrame(page);
     if (pageFrame) {
       this._stack = [...this._stack, pageFrame];
@@ -267,7 +295,13 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   public closeDialog(): boolean {
+    const opening = this._opening;
+    this._opening = undefined;
     this._open = false;
+    // Never shown: there is no closing animation to wait for.
+    if (opening && !this._params) {
+      fireEvent(this, "dialog-closed", { dialog: this.localName });
+    }
     return true;
   }
 
@@ -287,6 +321,8 @@ export class MoreInfoPopupDialog extends LitElement {
     window.removeEventListener("dialog-closed", this._enableEscape);
     window.removeEventListener("show-dialog", this._disableEscape);
     setActivePopup(undefined);
+    this._next ??= this._opening;
+    this._opening = undefined;
     fireEvent(this, "dialog-closed", { dialog: this.localName });
     if (this._next) {
       const dialogParams = this._next;
@@ -337,8 +373,6 @@ export class MoreInfoPopupDialog extends LitElement {
     this._resizeObserver?.disconnect();
     this._widthObserver?.disconnect();
     this._widthObserver = undefined;
-    this._pageWatchers.forEach(({ watcher }) => watcher.stop());
-    this._pageWatchers.clear();
     this._clearAutoClose();
   }
 
@@ -356,12 +390,11 @@ export class MoreInfoPopupDialog extends LitElement {
         if (page) page.zones.hass = this.hass;
       }
       if (this._idle) this._idle.hass = this.hass;
-      for (const { watcher } of this._pageWatchers.values()) {
-        watcher.hass = this.hass;
-      }
+      for (const pages of this._pages.values()) pages.hass = this.hass;
     }
+    this._leaveHiddenPages();
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
-      this._syncPageWatchers();
+      this._syncPages();
       this.pageId = pageIdOf(this._frame);
       const shown = this._settingsShown();
       if (shown !== this._settings) {
@@ -453,43 +486,70 @@ export class MoreInfoPopupDialog extends LitElement {
     this._widthObserver.observe(wrapper);
   }
 
-  /** Visibility conditions of the pages of the open popups. */
-  private readonly _pageWatchers = new Map<
-    PopupPageConfig,
-    { watcher: VisibilityWatcher; known: boolean }
-  >();
+  // ---------------------------------------------------------------------------
+  // Pages with conditions (`page-visibility.ts`)
+  // ---------------------------------------------------------------------------
 
-  private _syncPageWatchers() {
-    const wanted = new Set(
-      this._stack
-        .flatMap(({ popup }) => (popup ? ownPages(popup.config) : []))
-        .map(({ page }) => page)
-        .filter(({ visibility }) => visibility?.length),
+  /** The ones of the popups in the stack and of the ones about to open. */
+  private readonly _pages = new Map<ResolvedPopupConfig, PagesVisibility>();
+
+  private readonly _coming = new Set<ResolvedPopupConfig>();
+
+  /**
+   * Before a popup is shown: resolves once it is known which pages it has.
+   * Undefined if none has conditions. `_known` goes after it.
+   */
+  private _pagesKnown(config: ResolvedPopupConfig): Promise<void> | undefined {
+    const pages = PagesVisibility.of(config, this.hass, this, () =>
+      this.requestUpdate(),
     );
-    for (const [page, { watcher }] of this._pageWatchers) {
-      if (wanted.has(page)) continue;
-      watcher.stop();
-      this._pageWatchers.delete(page);
-    }
-    for (const page of wanted) {
-      if (this._pageWatchers.has(page)) continue;
-      const watcher = new VisibilityWatcher(page.visibility!, this, () =>
-        this.requestUpdate(),
-      );
-      watcher.hass = this.hass;
-      const entry = { watcher, known: false };
-      this._pageWatchers.set(page, entry);
-      watcher.ready.then(() => {
-        entry.known = true;
-        this.requestUpdate();
-      });
+    if (!pages) return undefined;
+    this._pages.get(config)?.stop();
+    this._pages.set(config, pages);
+    this._coming.add(config);
+    return within(pages.ready, CONDITIONS_TIMEOUT);
+  }
+
+  private _known(config: ResolvedPopupConfig) {
+    this._coming.delete(config);
+    this._syncPages();
+  }
+
+  /** Stops watching the pages of the popups that are gone. */
+  private _syncPages() {
+    for (const [config, pages] of this._pages) {
+      if (
+        this._coming.has(config) ||
+        this._stack.some(({ popup }) => popup?.config === config)
+      ) {
+        continue;
+      }
+      pages.stop();
+      this._pages.delete(config);
     }
   }
 
   private _isPageHidden(config: ResolvedPopupConfig, index: number): boolean {
-    const page = config.pages?.[index];
-    const entry = isOwnPage(page) ? this._pageWatchers.get(page) : undefined;
-    return entry !== undefined && !(entry.known && entry.watcher.visible);
+    return this._pages.get(config)?.isHidden(index) ?? false;
+  }
+
+  /**
+   * The only gate of the pages with conditions, before each render: one that
+   * is not there is never drawn, whatever opened it, and it goes away at once
+   * when they are no longer met, as a card does. What was opened over it
+   * stays, and ← skips the page.
+   */
+  private _leaveHiddenPages() {
+    for (;;) {
+      const frame = this._frame;
+      const config = this._popup?.config;
+      const index = pageOfFrame(this._stack);
+      if (!frame || !config || index === undefined) return;
+      if (frame.children.length || !this._isPageHidden(config, index)) return;
+      // Changes that are not saved are not lost by accident.
+      if (frame.view === "settings" && this._dirty.isDirty) return;
+      this._stack = this._stack.slice(0, -1);
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -772,14 +832,19 @@ export class MoreInfoPopupDialog extends LitElement {
     }
     const from = this._stack;
     // Same as opening it: its cards are drawn once they have loaded.
-    preloadPopupWithin(config, this.hass, OPEN_PRELOAD_TIMEOUT).then(() => {
-      if (!this._open || this._stack !== from) return;
-      this._pushFrame({
-        entityId,
-        view: "root",
-        children: [],
-        popup: this._createBody(config, host.popupEditPath),
-      });
+    Promise.all([
+      preloadPopupWithin(config, this.hass, OPEN_PRELOAD_TIMEOUT),
+      this._pagesKnown(config),
+    ]).then(() => {
+      if (this._open && this._stack === from) {
+        this._pushFrame({
+          entityId,
+          view: "root",
+          children: [],
+          popup: this._createBody(config, host.popupEditPath),
+        });
+      }
+      this._known(config);
     });
     return true;
   }
