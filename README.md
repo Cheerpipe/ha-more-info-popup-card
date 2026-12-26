@@ -359,14 +359,16 @@ See [docs/editor.md](docs/editor.md).
 Details and theme keys: [docs/uix.md](docs/uix.md).
 
 Everything can be styled with [UIX](https://github.com/Lint-Free-Technology/uix)
-(and legacy `card_mod`):
+(and with the older `card_mod:`):
 
-- **Cards** (popup children, state and controls cards): the usual `uix:` key on
-  each card, applied by UIX like on any native card.
-- **The popup:** `uix:` on the popup card styles the dialog of that popup. Theme keys:
-  `uix-more-info-popup` / `uix-more-info-popup-yaml` for all popups, and your existing
-  `uix-more-info` theme applies too, so popups match the native more-info.
-  UIX's generic `uix-dialog` also applies (class `type-more-info-popup-dialog`).
+- **Cards** (the ones in the popup, the state and controls cards): the usual `uix:`
+  key on each card, applied by UIX like on any native card.
+- **The popup:** `uix:` on the popup card styles its window, its title and its
+  buttons. `ha-icon-button[data-page="…"]` is the button of a page.
+- **A page:** its own `uix:` is applied while it is open.
+- **Themes:** `uix-more-info-popup` for all the popups and
+  `uix-more-info-popup-page` for their pages. Your `uix-more-info` and `uix-dialog`
+  also apply, so popups match the native more-info.
 
 ```yaml
 type: custom:more-info-popup-card
@@ -377,7 +379,19 @@ uix:
       --ha-dialog-surface-background: rgba(20, 20, 30, 0.85);
       --ha-dialog-surface-backdrop-filter: blur(12px);
     }
+    ha-icon-button[data-page="climate"] {
+      color: {{ 'orange' if is_state('climate.ecobee', 'heat') else 'inherit' }};
+    }
 cards: []
+pages:
+  - id: climate
+    name: Climate
+    cards: []
+    uix:
+      style: |
+        .title .main {
+          color: orange !important;
+        }
 ```
 
 ## Documentation
