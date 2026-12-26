@@ -81,6 +81,7 @@ import {
   computeHeaderInfo,
   frameBody,
   headerButtons,
+  pageIdOf,
   pageOfButton,
   renderHeaderButton,
   renderTitle,
@@ -140,6 +141,10 @@ export class MoreInfoPopupDialog extends LitElement {
 
   @property({ type: Boolean, reflect: true, attribute: "fixed-top" })
   accessor fixedTop = true;
+
+  /** The page on screen, for the styles of UIX. */
+  @property({ reflect: true, attribute: "data-page" })
+  accessor pageId: string | undefined;
 
   @state() accessor _params: PopupDialogParams | undefined;
 
@@ -357,6 +362,7 @@ export class MoreInfoPopupDialog extends LitElement {
     }
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
       this._syncPageWatchers();
+      this.pageId = pageIdOf(this._frame);
       const shown = this._settingsShown();
       if (shown !== this._settings) {
         this._settings = shown;
@@ -535,8 +541,10 @@ export class MoreInfoPopupDialog extends LitElement {
           "ha-adaptive-dialog, ha-dialog, ha-bottom-sheet",
         ),
         wrapper: this.renderRoot.querySelector(".content-wrapper"),
+        content: this.renderRoot.querySelector(".content"),
         params,
         nested: nested === params.config ? undefined : nested,
+        page: this._frame?.page,
       },
     );
   }
@@ -1186,8 +1194,8 @@ export class MoreInfoPopupDialog extends LitElement {
     if (!buttons.length) return nothing;
     return html`
       ${buttons.map(
-        ({ value, label, icon, iconPath }) => html`
-          <ha-dropdown-item value=${value}>
+        ({ value, page, label, icon, iconPath }) => html`
+          <ha-dropdown-item value=${value} data-page=${page}>
             ${
               icon
                 ? html`<ha-icon slot="icon" .icon=${icon}></ha-icon>`
@@ -1309,7 +1317,8 @@ export class MoreInfoPopupDialog extends LitElement {
       this._stack.length,
       frame.entityId,
       frame.view,
-      frame.page?.index ?? frame.popup?.config.popup_id,
+      this._popup?.config.popup_id,
+      frame.page?.index,
     ].join(":");
     // The zones body draws its own fades around the main zone.
     const ownFades =

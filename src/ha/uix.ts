@@ -11,6 +11,7 @@
  *
  * - The dialog: the theme, and the popup that was opened.
  * - `.content-wrapper`: a popup opened inside it.
+ * - `.content`: a page.
  */
 import type { ResolvedPopupConfig } from "../config";
 import { viewTheme } from "./dashboards";
@@ -94,7 +95,7 @@ class StyledElement {
   private _nodes: UixNode[] = [];
 
   /**
-   * `source`: what has the `uix:` of the popup on screen.
+   * `source`: what has the `uix:` of the popup or page on screen.
    * `popup`: the one it belongs to.
    */
   public update(
@@ -206,10 +207,12 @@ const dialogLayers = (
 export interface StyledPopup {
   dialog: Element | null;
   wrapper: Element | null;
+  content: Element | null;
   /** Parameters of the dialog, with the popup that was opened. */
   params: { config: ResolvedPopupConfig };
   /** The popup opened inside it. */
   nested?: ResolvedPopupConfig;
+  page?: { name: string; config: UixStyled };
 }
 
 /** The styles of the popup dialog; nothing without UIX. */
@@ -218,10 +221,12 @@ export class PopupStyles {
 
   private readonly _wrapper = new StyledElement();
 
+  private readonly _content = new StyledElement();
+
   /** `shown`: undefined once the popup is closed. */
   public update(shown: StyledPopup | undefined): void {
     if (!uixNode()) return;
-    const { params, nested } = shown ?? {};
+    const { params, nested, page } = shown ?? {};
     const opened = params?.config;
     this._dialog.update(shown?.dialog, opened, opened, () =>
       dialogLayers(shown!.dialog!, params!),
@@ -234,11 +239,24 @@ export class PopupStyles {
         variables: popupVariables(nested!),
       },
     ]);
+    const popup = nested ?? opened;
+    this._content.update(shown?.content, page?.config, popup, () => [
+      {
+        type: "more-info-popup-page",
+        cls: "type-more-info-popup-page",
+        config: uixConfigOf(page!.config),
+        variables: {
+          ...popupVariables(popup!),
+          page: { ...page!.config, name: page!.name },
+        },
+      },
+    ]);
   }
 
   /** The popup shows other things: the paths may lead to new elements. */
   public refresh(): void {
     this._dialog.refresh();
     this._wrapper.refresh();
+    this._content.refresh();
   }
 }

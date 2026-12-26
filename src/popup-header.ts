@@ -1,6 +1,10 @@
 import { mdiChartBoxOutline, mdiCogOutline } from "@mdi/js";
 import { html, nothing, type TemplateResult } from "lit";
-import type { ResolvedPopupConfig } from "./config";
+import {
+  RESERVED_PAGE_IDS,
+  type PopupPageConfig,
+  type ResolvedPopupConfig,
+} from "./config";
 import {
   computeEntityNameList,
   computeRTL,
@@ -15,7 +19,7 @@ import {
   pageName,
   type PagesConfig,
 } from "./pages";
-import type { BodyConfig, SectionElement, ZoneId, ZoneSections } from "./zones";
+import type { SectionElement, ZoneId, ZoneSections } from "./zones";
 
 export interface Frame {
   entityId?: string;
@@ -47,7 +51,7 @@ export interface PageBody {
   /** Its position in `pages`. */
   index: number;
   name: string;
-  config: BodyConfig;
+  config: PopupPageConfig;
   zones: ZoneSections;
   sections: Map<ZoneId, SectionElement>;
 }
@@ -57,6 +61,17 @@ export const frameBody = (
   frame: Frame | undefined,
 ): Pick<PageBody, "config" | "sections"> | undefined =>
   frame?.view === "page" ? frame.page : frame?.popup;
+
+/**
+ * The page a frame shows, as its buttons name it (`data-page`): `history`,
+ * `settings` or the ID of an own one, which is empty when it has none.
+ */
+export const pageIdOf = (frame: Frame | undefined): string | undefined => {
+  if (frame?.view === "page") return String(frame.page?.config.id ?? "");
+  return (RESERVED_PAGE_IDS as readonly unknown[]).includes(frame?.view)
+    ? frame!.view
+    : undefined;
+};
 
 export interface HeaderInfo {
   title: string;
@@ -156,6 +171,8 @@ export const renderTitle = (
 export interface HeaderButton {
   /** `history`, `settings`, or `page:` and the position of an own page. */
   value: string;
+  /** The page it opens (`pageIdOf`). */
+  page: string;
   native: boolean;
   label: string;
   icon?: string;
@@ -189,6 +206,7 @@ export const headerButtons = (
         : [
             {
               value: `${PAGE_PREFIX}${index}`,
+              page: String(page.id ?? ""),
               native: false,
               label: pageName(hass, config, index),
               icon: page.icon || DEFAULT_PAGE_ICON,
@@ -201,6 +219,7 @@ export const headerButtons = (
         ? [
             {
               value: page,
+              page,
               native: true,
               label: hass.localize("ui.dialogs.more_info_control.history"),
               iconPath: mdiChartBoxOutline,
@@ -212,6 +231,7 @@ export const headerButtons = (
       ? [
           {
             value: page,
+            page,
             native: true,
             label: hass.localize("ui.dialogs.more_info_control.settings"),
             iconPath: mdiCogOutline,
@@ -227,6 +247,7 @@ export const renderHeaderButton = (
 ): TemplateResult => html`
   <ha-icon-button
     slot=${slot}
+    data-page=${button.page}
     .label=${button.label}
     .path=${button.iconPath}
     @click=${() => onClick?.(button.value)}
