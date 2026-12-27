@@ -2415,7 +2415,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
     }
     ha-form + ha-form,
     .library,
-    .library + ha-form {
+    .library + ha-form,
+    .open-when ha-form {
       display: block;
       margin-top: var(--ha-space-6);
     }
@@ -2471,7 +2472,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       margin: var(--ha-space-3) 0;
     }
     /* The gap ha-form leaves for a field below. */
-    .panel-content > ha-form {
+    .pages .panel-content > ha-form {
       margin-bottom: calc(-1 * var(--ha-space-6));
     }
     /* As in hui-card-element-editor. */
