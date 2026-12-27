@@ -6,7 +6,7 @@
 //   node dev/perf.mjs compare a.json b.json   two results, side by side
 //   node dev/perf.mjs look <folder>           screenshots and DOM of each surface;
 //                                             two builds have to give the same
-//   node dev/perf.mjs clean                   removes what a stopped run left
+//   node dev/perf.mjs clean                   removes what a killed run left
 //
 //   --bundle <file>   measures another build instead of dist/
 //   --json <file>     saves the results, for `compare`
@@ -17,9 +17,10 @@
 //   --only <text>     scenarios with that text in their name
 //   --uix             with UIX, which patches every card (blocked otherwise)
 //
-// It signs in with dev/.credentials.json (dev/onboard.mjs), creates dashboards
-// and a helper whose names start with `perf-` / `perf_`, and removes them at
-// the end. Chromium: CHROME=<path>, or the one of Playwright or Google Chrome.
+// It uses the session in dev/.credentials.json (dev/onboard.mjs), creates
+// dashboards and a helper whose names start with `perf-` / `perf_`, and removes
+// them at the end, also with Ctrl+C. Chromium: CHROME=<path>, or the one of
+// Playwright or Google Chrome.
 import { spawn } from "node:child_process";
 import {
   existsSync,
@@ -72,20 +73,27 @@ const range = (n) => Array.from({ length: n }, (_, i) => i);
 // Home Assistant
 // ---------------------------------------------------------------------------
 
-const credentials = () =>
-  JSON.parse(readFileSync(new URL("dev/.credentials.json", ROOT), "utf8"));
-
-const connect = async () => {
+/** What the frontend keeps when it is signed in. */
+const signIn = async () => {
+  const { refresh_token } = JSON.parse(
+    readFileSync(new URL("dev/.credentials.json", ROOT), "utf8"),
+  );
+  const clientId = `${HA}/`;
   const response = await fetch(`${HA}/auth/token`, {
     method: "POST",
     body: new URLSearchParams({
       grant_type: "refresh_token",
-      refresh_token: credentials().refresh_token,
-      client_id: `${HA}/`,
+      refresh_token,
+      client_id: clientId,
     }),
   });
   if (!response.ok) throw new Error(`Sign in failed (${response.status})`);
-  const { access_token } = await response.json();
+  const tokens = await response.json();
+  const expires = Date.now() + tokens.expires_in * 1000;
+  return { ...tokens, refresh_token, clientId, hassUrl: HA, expires };
+};
+
+const connect = async ({ access_token }) => {
   const socket = new WebSocket(`${HA.replace(/^http/, "ws")}/api/websocket`);
   const pending = new Map();
   let last = 0;
@@ -258,10 +266,8 @@ const helpers = (count) => {
     },
     root,
     wait,
-    frame,
     drawn,
     deep,
-    until,
     dialog,
     ready: async () => {
       await until(() => root().hass.states && root().hass.panels);
@@ -294,11 +300,10 @@ const helpers = (count) => {
     },
     shown: () => until(() => dialog()?._seen && dialog()._open),
     closed: () => until(() => !dialog()?._params),
-    count: (selector) => deep(document, selector).length,
   };
 };
 
-const browse = async () => {
+const browse = async (tokens) => {
   const profile = mkdtempSync(join(tmpdir(), "perf-popup-"));
   const child = spawn(
     chrome(),
@@ -318,9 +323,6 @@ const browse = async () => {
     rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
   };
   process.on("exit", stop);
-  // Without this, a stopped run leaves its browser open.
-  for (const signal of ["SIGINT", "SIGTERM"])
-    process.on(signal, () => process.exit(1));
   const url = await new Promise((resolve, reject) => {
     let text = "";
     child.stderr.on("data", (data) => {
@@ -375,7 +377,6 @@ const browse = async () => {
     await send(`${domain}.enable`);
   const page = {
     send,
-    listeners,
     errors: [],
     /** Messages sent to Home Assistant, by type. */
     sent: new Map(),
@@ -469,30 +470,11 @@ const browse = async () => {
       ...(options.uix ? [] : [{ urlPattern: "*/uix/uix.js*" }]),
     ],
   });
-  // Signs in as the login form does; the tokens stay in this profile.
+  // The session of the tool: one of its own would stay in the user's list.
   await page.goto("/static/icons/favicon.ico");
-  const { username, password } = credentials();
-  await page.eval(`
-    const post = async (url, body) =>
-      (await fetch(url, { method: "POST", body })).json();
-    const id = ${JSON.stringify(`${HA}/`)};
-    const flow = await post("/auth/login_flow", JSON.stringify({
-      client_id: id, handler: ["homeassistant", null], redirect_uri: id,
-    }));
-    const { result } = await post("/auth/login_flow/" + flow.flow_id,
-      JSON.stringify({
-        client_id: id,
-        username: ${JSON.stringify(username)},
-        password: ${JSON.stringify(password)},
-      }));
-    const tokens = await post("/auth/token", new URLSearchParams({
-      client_id: id, code: result, grant_type: "authorization_code",
-    }));
-    localStorage.setItem("hassTokens", JSON.stringify({
-      ...tokens, hassUrl: location.origin, clientId: id,
-      expires: Date.now() + tokens.expires_in * 1000,
-    }));
-  `);
+  await page.eval(
+    `localStorage.setItem("hassTokens", ${JSON.stringify(JSON.stringify(tokens))})`,
+  );
   await send("Page.addScriptToEvaluateOnNewDocument", {
     source: `(${helpers})(${STATES})`,
   });
@@ -980,9 +962,8 @@ const SUITES = {
       if (!wanted(name)) continue;
       await ha.save(DASHBOARD, [view("main", [card])]);
       const samples = await repeat(RUNS, async () => {
-        await tab.goto("/static/icons/favicon.ico");
-        await tab.goto(`${MAIN}?edit=1`);
-        await tab.eval("await P.ready(); await P.wait(2500)");
+        await tab.open(`${MAIN}?edit=1`);
+        await tab.eval("await P.wait(2500)");
         await tab.cpu(CPU);
         const opened = await tab.measure(() =>
           tab.eval(`${openEditor(-1)}; await P.wait(2500)`),
@@ -1222,7 +1203,6 @@ const look = async (ha, tab, folder) => {
       mobile: width < 600,
     });
   const signal = `input_boolean.${HELPER}`;
-  const never = { condition: "state", entity: signal, state: "perf" };
   await ha.save(DASHBOARD, [
     view("main", [
       popup(0),
@@ -1248,18 +1228,17 @@ const look = async (ha, tab, folder) => {
   ]) {
     await size(...at);
     const goto = async (path) => {
-      await tab.goto("/static/icons/favicon.ico");
-      await tab.goto(path);
-      await tab.eval("await P.ready(); await P.wait(3000)");
+      await tab.open(path);
+      await tab.eval("await P.wait(3000)");
     };
     await goto(MAIN);
     await shoot(`${screen}-view`);
     for (const [name, id] of [
       ["popup", "perf_0"],
       ["pages", "perf_7"],
-      ["library", "library_1"],
+      ["library", "perf_library_1"],
     ]) {
-      await tab.eval(open(`"${id === "library_1" ? "perf_library_1" : id}"`));
+      await tab.eval(open(`"${id}"`));
       await shoot(`${screen}-popup-${name}`);
       await tab.eval(`${close}; await P.wait(500)`);
     }
@@ -1295,36 +1274,34 @@ const main = async () => {
     compare(before.results, after.results);
     return;
   }
-  const ha = await connect();
-  if (command === "clean") {
-    await ha.clean();
-    ha.close();
-    return;
-  }
-  if (command === "look") {
-    await ha.helper();
-    const tab = await browse();
-    try {
-      await look(ha, tab, rest[0] ?? "look");
-    } finally {
-      tab.close();
-      await ha.clean();
-      ha.close();
-    }
-    return;
-  }
   const names = positionals.length ? positionals : Object.keys(SUITES);
-  const unknown = names.find((name) => !SUITES[name]);
+  const isSuite = command !== "clean" && command !== "look";
+  const unknown = isSuite && names.find((name) => !SUITES[name]);
   if (unknown) throw new Error(`Unknown suite: ${unknown}`);
-  await ha.helper();
-  const tab = await browse();
+  const stopped = new Promise((_, reject) => {
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+      process.once(signal, () => reject(new Error(`Stopped (${signal})`)));
+  });
+  const tokens = await signIn();
+  const ha = await connect(tokens);
+  let tab;
+  const run = async () => {
+    if (command === "clean") return;
+    await ha.helper();
+    tab = await browse(tokens);
+    if (command === "look") await look(ha, tab, rest[0] ?? "look");
+    else for (const name of names) await SUITES[name](ha, tab);
+  };
   try {
-    for (const name of names) await SUITES[name](ha, tab);
+    await Promise.race([run(), stopped]);
   } finally {
-    tab.close();
+    // Without a page nothing goes on, but for what was being saved.
+    tab?.close();
+    await sleep(500);
     await ha.clean();
     ha.close();
   }
+  if (!isSuite) return;
   print(results);
   if (tab.errors.length) console.log("\nErrors in the page:", tab.errors);
   if (options.json) {
