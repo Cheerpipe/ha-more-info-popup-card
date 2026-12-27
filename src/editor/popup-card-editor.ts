@@ -13,6 +13,7 @@
  *   dialog manager keeps one element per tag).
  */
 import {
+  mdiAutoMode,
   mdiChartBoxOutline,
   mdiCodeBraces,
   mdiContentCopy,
@@ -134,6 +135,7 @@ import { ignoredParts, setIgnoredParts } from "./ignored-parts";
 import {
   buildPageSchema,
   buildSchema,
+  closeSchema,
   computeHelper,
   computeLabel,
   menuSchema,
@@ -329,6 +331,12 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   /** Conditions last given to the native visibility editor of the page. */
   private _conditions?: VisibilityCondition[];
+
+  /** The section that opens and closes by itself was used: it stays open. */
+  private _openWhenOpen = false;
+
+  /** Conditions last given to its native visibility editor. */
+  private _openConditions?: VisibilityCondition[];
 
   @state() accessor _ready = false;
 
@@ -1150,6 +1158,83 @@ export class MoreInfoPopupCardEditor extends LitElement {
   }
 
   // ---------------------------------------------------------------------------
+  // Open and close automatically
+  // ---------------------------------------------------------------------------
+
+  private _setOpenWhen(changes: Partial<PopupCardConfig>) {
+    const next: Record<string, unknown> = { ...this._config, ...changes };
+    cleanBody(next);
+    if (!next.open_when) delete next.close_when_unmet;
+    if (JSON.stringify(next) === JSON.stringify(this._config)) return;
+    this._openWhenOpen = true;
+    this._emit(next as PopupCardConfig);
+  }
+
+  private _openWhenChanged(
+    ev: CustomEvent<{ value: { visibility?: VisibilityCondition[] } }>,
+  ) {
+    ev.stopPropagation();
+    const { visibility } = ev.detail.value;
+    this._openConditions = visibility;
+    this._setOpenWhen({ open_when: visibility });
+  }
+
+  private _closeChanged(ev: CustomEvent<{ value: Partial<PopupCardConfig> }>) {
+    ev.stopPropagation();
+    const { on_close: action, ...value } = ev.detail.value;
+    this._setOpenWhen({ ...value, on_close: this._unbind(action) });
+  }
+
+  private _renderOpenWhen() {
+    const hass = this.hass!;
+    const { open_when, close_when_unmet, on_close, entity } = this._config!;
+    // About the popup's own entity, not the example: with several, there is
+    // none until one is opened.
+    this._openConditions = reuseEqualConditions(
+      open_when,
+      this._openConditions,
+    );
+    return html`
+      <ha-expansion-panel
+        outlined
+        class="open-when"
+        .expanded=${this._openWhenOpen || Boolean(open_when || on_close)}
+      >
+        <ha-svg-icon slot="leading-icon" .path=${mdiAutoMode}></ha-svg-icon>
+        <div slot="header" role="heading" aria-level="3">
+          ${localize(hass, "editor.section.open_when")}
+        </div>
+        <div class="panel-content">
+          <p class="helper">${localize(hass, "editor.open_when_helper")}</p>
+          ${
+            this._hasVisibility
+              ? html`<hui-card-visibility-editor
+                  .hass=${hass}
+                  .config=${{ visibility: this._openConditions }}
+                  .entityId=${entity}
+                  @value-changed=${this._openWhenChanged}
+                ></hui-card-visibility-editor>`
+              : html`<ha-alert alert-type="warning">
+                  ${localize(hass, "editor.open_when_missing")}
+                </ha-alert>`
+          }
+          <ha-form
+            .hass=${hass}
+            .data=${{
+              close_when_unmet: close_when_unmet ?? DEFAULTS.close_when_unmet,
+              on_close: this._bind(on_close),
+            }}
+            .schema=${closeSchema(Boolean(open_when?.length))}
+            .computeLabel=${computeLabel(hass)}
+            .computeHelper=${computeHelper(hass, this._config!)}
+            @value-changed=${this._closeChanged}
+          ></ha-form>
+        </div>
+      </ha-expansion-panel>
+    `;
+  }
+
+  // ---------------------------------------------------------------------------
   // Pages
   // ---------------------------------------------------------------------------
 
@@ -1662,6 +1747,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
       config,
       previewEntity(config, this.hass!, this._sample),
     );
+    // A test changes nothing in the house, nor counts as having been shown.
+    config = { ...config, open_when: undefined, on_close: undefined };
     fireEvent(this, "show-dialog", {
       dialogTag: DIALOG_TAG,
       dialogImport: () => Promise.resolve(),
@@ -1734,7 +1821,8 @@ export class MoreInfoPopupCardEditor extends LitElement {
     return html`
       ${form([general])}
       ${this._wantsLibrary ? this._renderLibraryNotice() : nothing}
-      ${form(rest)} ${this._renderPages()} ${this._renderCards()}
+      ${form(rest)} ${this._renderOpenWhen()} ${this._renderPages()}
+      ${this._renderCards()}
     `;
   }
 
@@ -2383,7 +2471,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
       margin: var(--ha-space-3) 0;
     }
     /* The gap ha-form leaves for a field below. */
-    .pages .panel-content > ha-form {
+    .panel-content > ha-form {
       margin-bottom: calc(-1 * var(--ha-space-6));
     }
     /* As in hui-card-element-editor. */
