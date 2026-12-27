@@ -130,8 +130,6 @@ export class MoreInfoPopupCard
     };
   }
 
-  @property({ attribute: false }) accessor hass: HomeAssistant | undefined;
-
   @property({ attribute: false }) accessor layout: string | undefined;
 
   @state() accessor _config: ResolvedPopupConfig | undefined;
@@ -140,6 +138,8 @@ export class MoreInfoPopupCard
 
   /** Set on copies of a card of another view (`sources.ts`). */
   public popupOrigin?: PopupOrigin;
+
+  private _hass?: HomeAssistant;
 
   private _visibility?: Watched;
 
@@ -166,6 +166,44 @@ export class MoreInfoPopupCard
 
   private _unsubSample?: () => void;
 
+  public get hass(): HomeAssistant | undefined {
+    return this._hass;
+  }
+
+  /**
+   * Every card gets a new one each time anything changes in the home, and a
+   * popup card almost never has anything to draw. It is decided here and not
+   * in `shouldUpdate`, which would also drop the `requestUpdate()` of
+   * `popupsChanged` if both come together.
+   */
+  public set hass(hass: HomeAssistant | undefined) {
+    const previous = this._hass;
+    this._hass = hass;
+    if (this._needs(hass, previous)) this.requestUpdate("hass", previous);
+  }
+
+  /**
+   * Whether there is something to do with a new `hass`. All that the
+   * placeholder reads from it has to be here; the rest, in `popupsChanged`.
+   */
+  private _needs(
+    hass: HomeAssistant | undefined,
+    previous: HomeAssistant | undefined,
+  ): boolean {
+    // `willUpdate` gives it to the conditions, and starts the preload.
+    if (this._visibility || this._openWhen) return true;
+    if (this._preloaded !== this._config) return true;
+    if (this._surface !== "placeholder") return this._surface === "preview";
+    const entity = this._config?.entity;
+    return (
+      (entity !== undefined &&
+        hass?.states[entity] !== previous?.states[entity]) ||
+      hass?.entities !== previous?.entities ||
+      hass?.language !== previous?.language ||
+      hass?.config !== previous?.config
+    );
+  }
+
   public get preview(): boolean {
     return this._preview;
   }
@@ -174,6 +212,8 @@ export class MoreInfoPopupCard
     this._preview = Boolean(value);
     this._syncSurface();
     this._syncVisibility();
+    // In the library it can be tapped, but not in edit mode.
+    this.popupsChanged();
   }
 
   public get popupConfig(): ResolvedPopupConfig | undefined {
@@ -229,7 +269,7 @@ export class MoreInfoPopupCard
     if (this.isConnected && this.popupRemote) getRegistry().changed();
   }
 
-  /** From the registry: what the placeholder says may be out of date. */
+  /** Something that the placeholder shows, and is not in `hass`, changed. */
   public popupsChanged(): void {
     if (this._surface === "placeholder") this.requestUpdate();
   }
@@ -352,6 +392,8 @@ export class MoreInfoPopupCard
       if (this._surface === "preview") this.requestUpdate();
     });
     this._syncSurface();
+    // It is not told while its view is out of the page.
+    this.popupsChanged();
   }
 
   override disconnectedCallback(): void {
