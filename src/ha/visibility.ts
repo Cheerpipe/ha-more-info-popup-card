@@ -79,11 +79,8 @@ export class VisibilityWatcher {
     if (isDefined(CARD)) return;
     // The popups of the library are mounted before any dashboard is drawn.
     customElements.whenDefined(CARD).then(() => this._start());
-    // A frontend change never hides things for good.
     setTimeout(() => {
-      if (isDefined(CARD) || this._stopped) return;
-      this._setVisible(true);
-      this._resolve();
+      if (!isDefined(CARD) && !this._stopped) this._giveUp();
     }, LOAD_TIMEOUT);
   }
 
@@ -110,15 +107,28 @@ export class VisibilityWatcher {
 
   private _start() {
     if (this._stopped || this._card || !this._hass || !isDefined(CARD)) return;
-    this._card = this._create(this._conditions);
-    this._opposite = this._create([
-      { condition: "not", conditions: this._conditions },
-    ]);
+    try {
+      this._card = this._create(this._conditions);
+      this._opposite = this._create([
+        { condition: "not", conditions: this._conditions },
+      ]);
+    } catch (err) {
+      console.warn("[more-info-popup-card] Visibility not available", err);
+      this.stop();
+      this._giveUp();
+      return;
+    }
     // The entity counts from their first update on.
     Promise.all([
       this._card.updateComplete,
       this._opposite.updateComplete,
     ]).then(this._update);
+  }
+
+  /** A frontend change never hides things for good. */
+  private _giveUp() {
+    this._setVisible(true);
+    this._resolve();
   }
 
   private _create(visibility: VisibilityCondition[]): HuiCard {

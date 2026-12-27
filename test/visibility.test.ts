@@ -96,6 +96,18 @@ describe("VisibilityWatcher", () => {
     expect(watcher.visible).toBe(false);
   });
 
+  it("hides nothing if the card of Home Assistant has changed", async () => {
+    vi.spyOn(console, "warn").mockReturnValueOnce(undefined);
+    vi.spyOn(FakeHuiCard.prototype, "load").mockImplementationOnce(() => {
+      throw new TypeError("load is not a function");
+    });
+    const { watcher, changed, ready } = await watch(isOn, undefined, "off");
+    expect(watcher.visible).toBe(true);
+    expect(changed).toHaveBeenCalledOnce();
+    expect(ready).toHaveBeenCalled();
+    expect(container.childElementCount).toBe(0);
+  });
+
   it("knows what the current entity is", async () => {
     expect((await watch(currentIsOn, "light.a")).watcher.visible).toBe(true);
     const other = await watch(currentIsOn, "light.a", "off");
