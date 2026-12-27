@@ -415,7 +415,7 @@ export class MoreInfoPopupDialog extends LitElement {
   /** Closes the popup that its conditions opened once they are not met. */
   private _closeUnmet() {
     if (this._params?.isWanted?.() !== false) return;
-    if (!this._seen || !this._open || this._hiding) return;
+    if (!this._seen || this._hiding) return;
     // Changes that are not saved are not lost by accident.
     if (this._dirty.isDirty) return;
     this._unmet = true;
