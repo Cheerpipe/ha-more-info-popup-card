@@ -17,7 +17,7 @@ only holds popups disappears completely outside edit mode.
 
 Click a placeholder to open the editor. The popup options are grouped like the
 tile card editor: **General** (id, entity, title, icon, where it works),
-**Appearance**, **Behavior** and **Pages**. The preview on the right shows the popup
+**Appearance**, **Behavior**, **Open and close automatically** and **Pages**. The preview on the right shows the popup
 surface itself, with the buttons of its header.
 
 ![Editor: general options](images/editor_form.png)
@@ -39,6 +39,24 @@ The cards of such a popup show the entity you open. While you edit, they use an
 **example entity**, which you can change above the cards. In the entity picker of
 a card, choose **The entity that is opened** (`entity: this` in YAML). If a card
 has a fixed entity, a notice says so, and has a button to change it.
+
+## Open and close automatically
+
+The conditions that open the popup by itself. It is the same editor as in the
+**Visibility** tab of a card, with whether they are met now. Without conditions it
+says _Visible_, but the popup only opens by hand.
+
+![Editor: open and close automatically](images/editor_open_when.png)
+
+- **Close it when they are no longer met** is there once there are conditions.
+- **When it closes** performs an action when someone closes the popup. It should
+  turn off what opens it.
+- **Test popup** opens the popup without its conditions, and does not perform the
+  action.
+
+While you edit the dashboard no popup opens by itself. Examples, and what to know
+with several screens:
+[Opening and closing by itself](popup-card.md#opening-and-closing-by-itself).
 
 ## Pages
 

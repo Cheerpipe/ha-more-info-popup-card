@@ -593,6 +593,154 @@ export const PAGES = [
         ],
       },
       {
+        title: "Opening and closing by itself",
+        text: "With `open_when`, a popup opens by itself, for example when someone rings the doorbell. In the editor it is **Open and close automatically**.",
+        examples: [
+          {
+            id: "auto_basics",
+            kind: "text",
+            title: "With conditions",
+            text: [
+              "`open_when` takes the same conditions as the `visibility` of a card: state, numeric state, template, user, screen, time… The popup opens when all of them are met, also if they already are when the page loads.",
+              "",
+              "- It opens **once each time**. If you close it, it does not come back until the conditions stop being met and are met again.",
+              "- When they are no longer met, it closes. With `close_when_unmet: false` it stays. A popup that you opened yourself is never closed by them.",
+              "- `on_close` performs an action when the popup closes: with the ✕, Esc, a click outside, a swipe, Back, `auto_close`, leaving the view, or another popup taking its place. It is not performed when the conditions are what closes it. It also works in a popup without `open_when`.",
+              "- `on_close` should turn off what opens the popup, as here. It is what tells Home Assistant that someone has seen it.",
+            ].join("\n"),
+            yaml: {
+              type: POPUP,
+              popup_id: "doorbell",
+              name: "Doorbell",
+              open_when: [
+                {
+                  condition: "state",
+                  entity: "input_boolean.popup_doorbell",
+                  state: "on",
+                },
+              ],
+              on_close: {
+                action: "perform-action",
+                perform_action: "input_boolean.turn_off",
+                target: { entity_id: "input_boolean.popup_doorbell" },
+              },
+              cards: [],
+            },
+          },
+          {
+            id: "auto_script",
+            kind: "text",
+            title: "From a script or an automation",
+            text: "Create a toggle helper (`input_boolean`) for the popup above. The script opens the popup by turning it on, waits until someone closes it, and goes on. To close the popup from the script, turn the helper off.\n\nThe last step is needed: if no screen had a dashboard open, nobody closed the popup and the helper is still on. Turning it on again would change nothing, and the popup would not open the next time.",
+            yaml: {
+              script: {
+                show_doorbell: {
+                  alias: "Show the doorbell",
+                  mode: "restart",
+                  sequence: [
+                    {
+                      action: "input_boolean.turn_on",
+                      target: { entity_id: "input_boolean.popup_doorbell" },
+                    },
+                    {
+                      wait_for_trigger: [
+                        {
+                          trigger: "state",
+                          entity_id: "input_boolean.popup_doorbell",
+                          to: "off",
+                        },
+                      ],
+                      timeout: { minutes: 2 },
+                    },
+                    {
+                      action: "input_boolean.turn_off",
+                      target: { entity_id: "input_boolean.popup_doorbell" },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+          {
+            id: "auto_short",
+            kind: "text",
+            title: "With a short signal",
+            text: "Some sensors are only on for a moment. `close_when_unmet: false` keeps the popup open after it, and `auto_close` closes it when nobody touches it. There is nothing to turn off, so it needs no `on_close`.",
+            yaml: {
+              type: POPUP,
+              popup_id: "entrance",
+              name: "Someone is at the door",
+              open_when: [
+                {
+                  condition: "state",
+                  entity: "binary_sensor.entrance_motion",
+                  state: "on",
+                },
+              ],
+              close_when_unmet: false,
+              auto_close: 30,
+              cards: [],
+            },
+          },
+          {
+            id: "auto_event",
+            kind: "text",
+            title: "With a doorbell that is an event",
+            text: "The state of an `event` entity is the date of the last event, so it is compared with a template. This one opens the popup when the doorbell rings, and closes it 30 seconds later. If it rings again in that time it stays open longer, but if you had closed it, it does not come back.",
+            yaml: {
+              type: POPUP,
+              popup_id: "doorbell",
+              name: "Doorbell",
+              open_when: [
+                {
+                  condition: "template",
+                  value_template:
+                    "{{ has_value('event.doorbell') and now() - states('event.doorbell') | as_datetime < timedelta(seconds=30) }}",
+                },
+              ],
+              cards: [],
+            },
+          },
+          {
+            id: "auto_screens",
+            kind: "text",
+            title: "On one screen only",
+            text: [
+              "The conditions are about the house, not about a browser: the popup opens **on every screen** that has it available. If `on_close` turns off what opens it, closing it on one screen closes it on all of them, also when it is the `auto_close` of a screen that nobody is looking at.",
+              "",
+              "To choose the screen, add a condition that only that one meets: a `user` for the tablet on the wall, or `screen` for its size. Two tablets with the same user and the same size can't be told apart.",
+            ].join("\n"),
+            yaml: {
+              type: POPUP,
+              popup_id: "doorbell",
+              open_when: [
+                {
+                  condition: "state",
+                  entity: "input_boolean.popup_doorbell",
+                  state: "on",
+                },
+                { condition: "user", users: ["<user id of the tablet>"] },
+              ],
+              cards: [],
+            },
+          },
+          {
+            id: "auto_limits",
+            kind: "text",
+            title: "Where and when it opens",
+            text: [
+              "- It opens where the popup works: on its view, on its dashboard with `scope: dashboard`, or on every dashboard from the [library](scopes.md#4-every-dashboard). Not in Settings, History or other pages: there it waits until you go back to a dashboard.",
+              "- A popup of a **view** is only watched while that view is on screen. If its conditions stop being met and are met again while you are on another view, it is taken as the same time, and it does not open again when you come back. With `scope: dashboard` it is watched from all the views.",
+              "- If two popups are met, the last one is shown, and the other one opens when it closes if nobody had seen it yet. A popup that you had open is replaced, unless it has settings that are not saved.",
+              "- Nothing opens while you edit the dashboard. It opens when you finish, if the conditions are still met.",
+              "- An entity that is not available does not meet its conditions, and neither does a condition that is not complete.",
+              "- `entity: this`, or **Current entity**, is the `entity` of the popup. With `match`, a popup is not opened for each of the entities.",
+              "- **Test popup** does not perform `on_close`.",
+            ].join("\n"),
+          },
+        ],
+      },
+      {
         title: "Behavior",
         examples: [
           {

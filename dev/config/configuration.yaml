@@ -9,6 +9,12 @@ demo:
 logger:
   default: warning
 
+# Opens and closes a popup from the server (`open_when`).
+input_boolean:
+  popup_doorbell:
+    name: Doorbell popup
+    icon: mdi:doorbell
+
 # One-shot entities for the state card `trigger` control.
 script:
   movie_night:
