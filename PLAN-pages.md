@@ -1,6 +1,6 @@
 # Páginas propias en el popup — Plan
 
-> Estado: **implementado en 0.22.0** · Base: versión 0.21.4 y Home Assistant 2026.12
+> Estado: **implementado en 0.22.0**; las condiciones de las páginas, en 0.24.0 · Base: versión 0.21.4 y Home Assistant 2026.12
 > Contrastado con `home-assistant/frontend@20261125.7` y medido en Home Assistant 2026.12.3 (`dev/`).
 
 ---
@@ -64,7 +64,7 @@ pages:
 | G10 | **Reemplazar el historial es ocultarlo y agregar una página.** En una página vacía el editor ofrece «Partir del historial de la entidad»: pone copias editables, igual que con los controles nativos, y oculta el original. Sin una clave `replaces`.                                                            |
 | G11 | **Un control nativo que está en una página no falta.** El aviso de «no están en este popup» revisa todas las páginas.                                                                                                                                                                                            |
 | G12 | **`id` es opcional y solo sirve para enlazar.** `history` y `settings` están reservados.                                                                                                                                                                                                                         |
-| G13 | **`visibility` decide si se ve el icono,** con las mismas condiciones que las cards. No es una medida de seguridad: un enlace directo abre la página igual.                                                                                                                                                      |
+| G13 | **`visibility` decide si la página existe,** el icono y la página, con las mismas condiciones que las cards. También en `history` y `settings`, como `page: history`. Si no se cumplen, se abre la principal. No es una medida de seguridad.                                                                     |
 
 | De cada página                        | Solo del popup                                   |
 | ------------------------------------- | ------------------------------------------------ |
@@ -77,15 +77,17 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 
 ## 5. Popup
 
-| Situación                                    | Qué pasa                                                                              |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Popup sin entidad                            | Se ven sus páginas propias. `history` y `settings` se ignoran                         |
-| Usuario sin permisos de administrador        | Ve las páginas propias y el historial; Ajustes sigue siendo solo para administradores |
-| Entidad abierta desde una página             | Se abre dentro del popup, y ← vuelve a la página                                      |
-| Popup abierto dentro de otro                 | Cada uno muestra sus propias páginas                                                  |
-| Página sin `icon` o sin `name`               | Icono genérico y «Página 2»: nunca un botón vacío                                     |
-| Piden el historial desde fuera y está oculto | Se abre el nativo: ocultar quita el icono, no la vista                                |
-| Volver a abrir una página en el mismo popup  | Conserva su estado; con `keep_alive`, también después de cerrarlo                     |
+| Situación                                                | Qué pasa                                                                               |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Popup sin entidad                                        | Se ven sus páginas propias. `history` y `settings` se ignoran                          |
+| Usuario sin permisos de administrador                    | Ve las páginas propias y el historial; Ajustes sigue siendo solo para administradores  |
+| Entidad abierta desde una página                         | Se abre dentro del popup, y ← vuelve a la página                                       |
+| Popup abierto dentro de otro                             | Cada uno muestra sus propias páginas                                                   |
+| Página sin `icon` o sin `name`                           | Icono genérico y «Página 2»: nunca un botón vacío                                      |
+| Piden el historial desde fuera y está oculto             | Se abre el nativo: ocultar quita el icono, no la vista                                 |
+| Piden una página cuyas condiciones no se cumplen         | Se abre la principal, también si es el historial o los ajustes de la entidad del popup |
+| Las condiciones dejan de cumplirse con la página abierta | Se vuelve a la anterior al instante. Lo que esté abierto encima se queda, y ← la salta |
+| Volver a abrir una página en el mismo popup              | Conserva su estado; con `keep_alive`, también después de cerrarlo                      |
 
 **Enlaces**
 
@@ -97,7 +99,7 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 
 **Sección «Páginas»**, después de Comportamiento:
 
-- La lista, con un icono, el nombre y el número de tarjetas. Las propias tienen lápiz y papelera; las nativas, el ojo.
+- La lista, con un icono, el nombre y el número de tarjetas. Las propias tienen lápiz y papelera; las nativas, el lápiz (solo su visibilidad) y el ojo.
 - **Agregar página** la crea antes de las nativas y la abre.
 - **Mostrar menú ⋮**, que solo aparece si el popup tiene entidad, como hoy.
 - Reemplaza a «Mostrar historial, ajustes y menú» en Apariencia.
@@ -106,7 +108,7 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 
 - Nombre e icono.
 - Apariencia: distribución, alineación, ancho de la rejilla y bordes. Los mismos campos que el popup.
-- Visibilidad: el editor nativo de condiciones.
+- Visibilidad: una pestaña, como en las cards, con el editor nativo de condiciones.
 - Avanzado: el `id` para enlaces.
 - Tarjetas: la misma rejilla. Copiar y pegar funciona entre páginas.
 - **Probar popup** abre el popup en esa página.
@@ -160,7 +162,15 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 
 **Cambios respecto al plan:**
 
-- La visibilidad y el enlace de una página son secciones propias, después de Apariencia.
+- El enlace de una página es una sección propia, después de Apariencia.
 - `vitest.config.ts` compila los componentes con esbuild, para poder probar el editor. Antes ningún test podía importarlos.
 
 **Sin comprobar:** arrastrar la lista de páginas con el dedo. Es la lista nativa de Home Assistant.
+
+**Páginas condicionales (después de la 0.23.0):**
+
+- Antes `visibility` solo quitaba el icono, y un enlace abría la página igual. Ahora la página no existe mientras no se cumple.
+- Las condiciones las evalúa `hui-card`, el elemento que dibuja cada card. Así valen lo mismo que en una card, también «Entidad actual», que en la 0.23.0 nunca se cumplía. Las de los controles y las de los popups de otras vistas usan lo mismo.
+- Las que evalúa el servidor (plantilla, sol) tardan. El popup espera su respuesta antes de abrir, como máximo 500 ms, para que nada aparezca después. Sin condiciones no espera nada.
+- Los ajustes con cambios sin guardar no se cierran solos.
+- Los controles propios de HA (`info`), abiertos dentro del popup, conservan sus botones: no son páginas del popup.

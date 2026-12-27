@@ -1,3 +1,4 @@
+import { nothing } from "lit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PopupCardConfig } from "../src/config";
 import { MoreInfoPopupCardEditor } from "../src/editor/popup-card-editor";
@@ -202,6 +203,174 @@ describe("pages in the editor", () => {
     const { editor } = open(popup({ pages: [usage] }));
     editor._openPage(0);
     editor.setConfig(popup());
+    expect(editor._page).toBeUndefined();
+  });
+});
+
+describe("pages with conditions in the editor", () => {
+  const usage = { name: "Usage", cards: [{ type: "tile" }] };
+  const visibility = [{ condition: "state", entity: "sun.sun", state: "on" }];
+  const history = { page: "history" as const, visibility };
+
+  const set = (conditions: unknown) =>
+    new CustomEvent("value-changed", {
+      detail: { value: { visibility: conditions } },
+    });
+
+  beforeEach(() => vi.useFakeTimers());
+
+  it("adds and removes the ones of an own page", () => {
+    const { editor, changed } = open(popup({ pages: [usage, "history"] }));
+    editor._openPage(0);
+    editor._visibilityChanged(set(visibility));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      { ...usage, visibility },
+      "history",
+    ]);
+    editor._visibilityChanged(set([]));
+    expect(changed.mock.lastCall![0].pages).toEqual([usage, "history"]);
+  });
+
+  it("writes a native page as an object only while it has some", () => {
+    const { editor, changed } = open(popup());
+    // The default pages are not in the config.
+    editor._openPage(1);
+    editor._visibilityChanged(set(visibility));
+    expect(changed).toHaveBeenLastCalledWith(
+      popup({ pages: ["history", { page: "settings", visibility }] }),
+    );
+    expect(editor._page).toBe(1);
+    editor._visibilityChanged(set([]));
+    expect(changed).toHaveBeenLastCalledWith(popup());
+    // The list is the default one again, and the page is still open.
+    expect(editor._page).toBe(1);
+  });
+
+  it("keeps them when the pages are ordered or hidden", () => {
+    const { editor, changed } = open(
+      popup({ pages: [usage, history, "settings"] }),
+    );
+    editor._pagesChanged(order("history", "0", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      history,
+      usage,
+      "settings",
+    ]);
+    editor._pagesChanged(order("1", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([usage, "settings"]);
+    editor._pagesChanged(order("0", "history", "settings"));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      usage,
+      history,
+      "settings",
+    ]);
+  });
+
+  it("says in the list which pages have them", () => {
+    const { editor } = open(
+      popup({ pages: [{ ...usage, visibility }, usage, history, "settings"] }),
+    );
+    const marked = editor
+      ._pageItems()
+      .map(({ description }: { description: string }) =>
+        description.endsWith(" · tab_visibility"),
+      );
+    expect(marked).toEqual([true, false, true, false]);
+  });
+
+  it("passes the ones of the history to the page that replaces it", () => {
+    const { editor, changed } = open(
+      popup({ pages: [{ cards: [] }, history] }),
+    );
+    editor._openPage(0);
+    editor._startFromHistory(editor._historyStart.cards);
+    const { pages } = changed.mock.lastCall![0];
+    expect(pages).toHaveLength(1);
+    expect(pages![0]).toMatchObject({ name: "history", visibility });
+  });
+
+  it("writes the opened entity in a popup for several", () => {
+    const config = popup({
+      replace_more_info: true,
+      match: { entities: ["climate.boiler", "climate.other"] },
+    });
+    delete config.entity;
+    const { editor, changed } = open(config);
+    editor._openPage(0);
+    editor._sample = "climate.boiler";
+    const own = (entity: string) => [
+      { condition: "state", entity, state: "on" },
+    ];
+    editor._visibilityChanged(set(own("climate.boiler")));
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      { page: "history", visibility: own("this") },
+      "settings",
+    ]);
+  });
+
+  it("has a pencil for the native pages in the list, if there is an editor", () => {
+    const { editor } = open(popup({ pages: ["history"] }));
+    const pencil = (value: string) => editor._renderPageActions({ value });
+    expect(pencil("history")).toBe(nothing);
+    customElements.define(
+      "hui-card-visibility-editor",
+      class extends HTMLElement {},
+    );
+    expect(pencil("history")).not.toBe(nothing);
+    // Hidden with the eye: there is nowhere to write.
+    expect(pencil("settings")).toBe(nothing);
+  });
+
+  it("changes between the tabs of an own page only", async () => {
+    vi.useRealTimers();
+    const { editor } = open(popup({ pages: [usage, "history"] }));
+    document.body.append(editor as unknown as HTMLElement);
+    editor._ready = true;
+    const root = () => editor.renderRoot as ShadowRoot;
+    const drawn = async () => {
+      await editor.updateComplete;
+      return ["ha-tab-group", "ha-form", "hui-card-visibility-editor"].map(
+        (tag) => Boolean(root().querySelector(tag)),
+      );
+    };
+    editor._openPage(0);
+    expect(await drawn()).toEqual([true, true, false]);
+    root()
+      .querySelector("ha-tab-group")!
+      .dispatchEvent(
+        new CustomEvent("wa-tab-show", { detail: { name: "visibility" } }),
+      );
+    expect(await drawn()).toEqual([true, false, true]);
+    editor._openPage(1);
+    expect(await drawn()).toEqual([false, false, true]);
+    // The next one starts at its first tab.
+    editor._openPage(0);
+    expect(await drawn()).toEqual([true, true, false]);
+    (editor as unknown as HTMLElement).remove();
+  });
+
+  it("says why the test opens the main page", () => {
+    const { editor } = open(popup({ pages: [{ ...usage, visibility }] }));
+    editor._openPage(0);
+    const shown = vi.fn<(ev: Event) => void>();
+    const told = vi.fn<(ev: Event) => void>();
+    editor.addEventListener("show-dialog", shown);
+    editor.addEventListener("hass-notification", told);
+    editor._testPopup();
+    const { dialogParams } = (shown.mock.calls[0]![0] as CustomEvent).detail;
+    expect(dialogParams.page).toBe(0);
+    dialogParams.onPageHidden();
+    expect((told.mock.calls[0]![0] as CustomEvent).detail.message).toBe(
+      "Usage: supporting",
+    );
+  });
+
+  it("closes the page when another one takes its place", () => {
+    const { editor } = open(popup({ pages: [history, "settings"] }));
+    editor._openPage(0);
+    editor.setConfig(popup({ pages: ["history", "settings"] }));
+    expect(editor._page).toBe(0);
+    editor.setConfig(popup({ pages: ["settings", history] }));
     expect(editor._page).toBeUndefined();
   });
 });

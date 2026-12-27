@@ -474,7 +474,7 @@ export const PAGES = [
             id: "pages_visibility",
             kind: "text",
             title: "When a page is shown",
-            text: "`visibility` takes the same conditions as a card, and decides if the button of the page is shown. In a popup for many entities, `entity: this` is the one that was opened. A link opens the page anyway.",
+            text: "`visibility` takes the same conditions as a card. While they are not met the page is not there: neither its button nor its link, which opens the main page of the popup instead. If that happens with the page on screen, the popup goes back. In a popup for many entities, `entity: this` is the one that was opened.\n\nHistory and settings can have conditions too, written as `page: history`. Settings are for administrators only in any case.\n\nAs with the cards of Home Assistant, this is not a security measure: whoever can open the dashboard can still read its configuration and the entities.",
             yaml: {
               type: POPUP,
               popup_id: "boiler",
@@ -487,7 +487,12 @@ export const PAGES = [
                   visibility: [{ condition: "user", users: ["<user id>"] }],
                   cards: [],
                 },
-                "history",
+                {
+                  page: "history",
+                  visibility: [
+                    { condition: "screen", media_query: "(min-width: 768px)" },
+                  ],
+                },
                 "settings",
               ],
             },
@@ -1261,7 +1266,7 @@ export const PAGES = [
       },
       {
         title: "Visibility",
-        text: "Each item takes `visibility`: the same conditions as a card's Visibility tab (entity state and numeric state, screen, user, time, location, and / or / not, and the other types of your Home Assistant version), edited with the same native editor below each item's form. Home Assistant evaluates them with its own `conditional` card logic, so they update the same way (an entity changes, the screen is resized, the time passes). While the dashboard is edited every item shows, like hidden cards do. A row or the button group left without items is not drawn, nor the card when every item is hidden.",
+        text: "Each item takes `visibility`: the same conditions as a card's Visibility tab (entity state and numeric state, screen, user, time, location, and / or / not, and the other types of your Home Assistant version), edited with the same native editor below each item's form. Home Assistant evaluates them as it does for a card, so they mean the same and update the same way (an entity changes, the screen is resized, the time passes). A condition without `entity` is about the entity of the item. While the dashboard is edited every item shows, like hidden cards do. A row or the button group left without items is not drawn, nor the card when every item is hidden.",
         examples: [
           snippet(
             "controls_visibility",

@@ -20,7 +20,6 @@ import {
   mdiContentDuplicate,
   mdiCogOutline,
   mdiDelete,
-  mdiEyeOutline,
   mdiInformationOutline,
   mdiListBoxOutline,
   mdiPencil,
@@ -39,6 +38,7 @@ import {
   resolveConfig,
   validateConfig,
   validateStructure,
+  type NativePage,
   type PopupCardConfig,
   type PopupPage,
   type PopupPageConfig,
@@ -69,12 +69,15 @@ import {
   effectivePages,
   everyCard,
   isOwnPage,
+  nativePageOf,
   newPageIndex,
   ownPages,
+  pageConditions,
   pageName,
   popupBodies,
   showsMenu,
   withBodyAt,
+  withConditions,
   withPages,
 } from "../pages";
 import {
@@ -124,6 +127,7 @@ import {
   type ZoneId,
 } from "../zones";
 import { dashboardPanel, isEditableDashboard } from "../ha/dashboards";
+import type { PopupDialogParams } from "../popup-dialog";
 import { getRegistry } from "../registry";
 import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
 import { ignoredParts, setIgnoredParts } from "./ignored-parts";
@@ -176,6 +180,9 @@ interface DisplayItem {
 
 /** The visibility editor of the cards (Visibility tab). */
 const VISIBILITY_EDITOR = "hui-card-visibility-editor";
+
+/** The tabs of a page, as the ones of a card. */
+const PAGE_TABS = ["config", "visibility"] as const;
 
 const PAGES_KEYS = ["pages", "show_menu", "show_header_actions"] as const;
 
@@ -309,8 +316,13 @@ export class MoreInfoPopupCardEditor extends LitElement {
    */
   @state() accessor _page: number | undefined;
 
+  @state() accessor _pageTab: (typeof PAGE_TABS)[number] = "config";
+
   /** The native list of pages is loaded; false if Home Assistant lacks it. */
   @state() accessor _displayList: boolean | undefined;
+
+  /** Native pages as they were, to show them again with their conditions. */
+  private readonly _nativePages = new Map<string, PopupPage>();
 
   /** The section of the pages was used: it stays open. */
   private _pagesOpen = false;
@@ -374,9 +386,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     // Not `validateConfig`: a value may be empty or half typed. The card itself
     // shows that error in the preview.
     validateStructure(config);
+    const before = this._pageAt;
     // Configs coming from the edit dialog are deep-frozen.
     this._config = structuredClone(config);
-    if (this._page !== undefined && !this._editedPage) this._showPage();
+    const page = this._pageAt;
+    if (
+      this._page !== undefined &&
+      (!page || nativePageOf(page) !== nativePageOf(before))
+    ) {
+      this._showPage();
+    }
   }
 
   override connectedCallback(): void {
@@ -462,9 +481,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
   // Config helpers
   // ---------------------------------------------------------------------------
 
+  /** The page being edited, own or native. */
+  private get _pageAt(): PopupPage | undefined {
+    return this._page === undefined || !this._config
+      ? undefined
+      : effectivePages(this._config)[this._page];
+  }
+
+  /** The page being edited, if it has content to edit. */
   private get _editedPage(): PopupPageConfig | undefined {
-    const page =
-      this._page === undefined ? undefined : this._config?.pages?.[this._page];
+    const page = this._pageAt;
     return isOwnPage(page) ? page : undefined;
   }
 
@@ -1135,6 +1161,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._undo = [];
     this._showNative = false;
     this._conditions = undefined;
+    this._pageTab = "config";
     setActivePage(index);
   }
 
@@ -1205,9 +1232,19 @@ export class MoreInfoPopupCardEditor extends LitElement {
     return Boolean(this._config?.entity || this._config?.match);
   }
 
+  private _nativePageIndex(id: string): number {
+    return effectivePages(this._config!).findIndex(
+      (page) => nativePageOf(page) === id,
+    );
+  }
+
   private _pageItems(): DisplayItem[] {
     const hass = this.hass!;
     const config = this._config!;
+    const describe = (text: string, page: PopupPage | undefined) =>
+      pageConditions(page)
+        ? `${text} · ${hass.localize("ui.panel.lovelace.editor.edit_card.tab_visibility")}`
+        : text;
     const own = effectivePages(config).flatMap((page, index): DisplayItem[] => {
       if (!isOwnPage(page)) return [];
       const count = allCards(page).length;
@@ -1215,28 +1252,38 @@ export class MoreInfoPopupCardEditor extends LitElement {
         {
           value: String(index),
           label: pageName(hass, config, index),
-          description:
+          description: describe(
             count === 1
               ? localize(hass, "card.cards_count_one")
               : localize(hass, "card.cards_count", { count }),
+            page,
+          ),
           icon: page.icon || DEFAULT_PAGE_ICON,
           disableHiding: true,
         },
       ];
     });
     if (!this._hasEntity) return own;
+    const native = (id: NativePage) =>
+      effectivePages(config)[this._nativePageIndex(id)];
     return [
       ...own,
       {
         value: "history",
         label: hass.localize("ui.dialogs.more_info_control.history"),
-        description: localize(hass, "editor.page_history"),
+        description: describe(
+          localize(hass, "editor.page_history"),
+          native("history"),
+        ),
         iconPath: mdiChartBoxOutline,
       },
       {
         value: "settings",
         label: hass.localize("ui.dialogs.more_info_control.settings"),
-        description: localize(hass, "editor.page_settings"),
+        description: describe(
+          localize(hass, "editor.page_settings"),
+          native("settings"),
+        ),
         iconPath: mdiCogOutline,
       },
     ];
@@ -1246,9 +1293,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ev.stopPropagation();
     const pages = effectivePages(this._config!);
     const { order } = ev.detail.value;
+    for (const page of pages) {
+      const id = nativePageOf(page);
+      if (id) this._nativePages.set(id, page);
+    }
     const next = order.flatMap((value): PopupPage[] => {
-      const page = pages[Number(value)] ?? value;
-      return isOwnPage(page) || DEFAULT_PAGES.includes(page) ? [page] : [];
+      const page =
+        pages[Number(value)] ??
+        this._nativePages.get(value) ??
+        DEFAULT_PAGES.find((id) => id === value);
+      return page ? [page] : [];
     });
     this._setPages({
       pages: this._hasEntity
@@ -1263,10 +1317,14 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._setPages({ menu: ev.detail.value.show_menu });
   }
 
-  /** Buttons of the own pages; the native ones only have the eye. */
+  /** The bin is for the own pages; the native ones have the eye. */
   private _renderPageActions = (item: DisplayItem) => {
-    const index = Number(item.value);
-    if (Number.isNaN(index)) return nothing;
+    const native = Number.isNaN(Number(item.value));
+    const index = native
+      ? this._nativePageIndex(item.value)
+      : Number(item.value);
+    // A hidden one is not in the config: there is nowhere to write.
+    if (index < 0 || (native && !this._hasVisibility)) return nothing;
     const hass = this.hass!;
     // Drawn inside the list, out of reach of the styles of this editor.
     return html`
@@ -1276,11 +1334,15 @@ export class MoreInfoPopupCardEditor extends LitElement {
           .path=${mdiPencil}
           @click=${() => this._openPage(index)}
         ></ha-icon-button>
-        <ha-icon-button
-          .label=${hass.localize("ui.common.delete")}
-          .path=${mdiDelete}
-          @click=${() => this._deletePage(index)}
-        ></ha-icon-button>
+        ${
+          native
+            ? nothing
+            : html`<ha-icon-button
+                .label=${hass.localize("ui.common.delete")}
+                .path=${mdiDelete}
+                @click=${() => this._deletePage(index)}
+              ></ha-icon-button>`
+        }
       </div>
     `;
   };
@@ -1291,7 +1353,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const items = this._pageItems();
     const pages = effectivePages(config);
     const order = pages.map((page, index) =>
-      isOwnPage(page) ? String(index) : page,
+      isOwnPage(page) ? String(index) : nativePageOf(page)!,
     );
     const hidden = items
       .map(({ value }) => value)
@@ -1369,41 +1431,77 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ev: CustomEvent<{ value: { visibility?: VisibilityCondition[] } }>,
   ) {
     ev.stopPropagation();
-    if (!this._editedPage) return;
+    const page = this._pageAt;
+    if (!page) return;
     const { visibility } = ev.detail.value;
     this._conditions = visibility;
-    const next = { ...this._editedPage };
-    delete next.visibility;
-    if (visibility?.length) next.visibility = this._unbind(visibility);
-    this._setPage(next);
+    const next = withConditions(page, this._unbind(visibility));
+    if (isOwnPage(next)) {
+      this._setPage(next);
+      return;
+    }
+    const pages = effectivePages(this._config!).with(this._page!, next);
+    this._emit(withPages(this._config!, { pages }));
   }
 
-  private _renderPageVisibility(page: PopupPageConfig) {
-    if (!customElements.get(VISIBILITY_EDITOR)) return nothing;
-    const hass = this.hass!;
+  private get _hasVisibility(): boolean {
+    return Boolean(customElements.get(VISIBILITY_EDITOR));
+  }
+
+  /** The content of the Visibility tab of a card. */
+  private _renderPageVisibility(page: PopupPage) {
     // The same objects as last time, so that open conditions stay open.
     this._conditions = reuseEqualConditions(
-      this._bind(page.visibility),
+      this._bind(pageConditions(page)),
       this._conditions,
     );
     return html`
-      <ha-expansion-panel outlined class="page-visibility">
-        <ha-svg-icon slot="leading-icon" .path=${mdiEyeOutline}></ha-svg-icon>
-        <div slot="header" role="heading" aria-level="3">
-          ${localize(hass, "editor.section.visibility")}
-        </div>
-        <div class="panel-content">
-          <p class="helper">
-            ${localize(hass, "editor.page_visibility_helper")}
-          </p>
-          <hui-card-visibility-editor
-            .hass=${hass}
-            .config=${{ visibility: this._conditions }}
-            .entityId=${this._sample ?? this._config!.entity}
-            @value-changed=${this._visibilityChanged}
-          ></hui-card-visibility-editor>
-        </div>
-      </ha-expansion-panel>
+      <hui-card-visibility-editor
+        .hass=${this.hass}
+        .config=${{ visibility: this._conditions }}
+        .entityId=${this._sample ?? this._config!.entity}
+        @value-changed=${this._visibilityChanged}
+      ></hui-card-visibility-editor>
+    `;
+  }
+
+  private _pageTabChanged(
+    ev: CustomEvent<{ name: MoreInfoPopupCardEditor["_pageTab"] }>,
+  ) {
+    ev.stopPropagation();
+    this._pageTab = ev.detail.name;
+  }
+
+  /** The tabs of `hui-card-element-editor`. */
+  private _renderPageTabs() {
+    return html`
+      <ha-tab-group @wa-tab-show=${this._pageTabChanged}>
+        ${PAGE_TABS.map(
+          (tab) => html`
+            <ha-tab-group-tab
+              slot="nav"
+              .active=${this._pageTab === tab}
+              panel=${tab}
+            >
+              ${this.hass!.localize(`ui.panel.lovelace.editor.edit_card.tab_${tab}`)}
+            </ha-tab-group-tab>
+          `,
+        )}
+      </ha-tab-group>
+    `;
+  }
+
+  /** A page of Home Assistant: only when it is there can be changed. */
+  private _renderNativePage(page: PopupPage) {
+    return html`
+      ${this._renderSubHeader(
+        this.hass!.localize(
+          `ui.dialogs.more_info_control.${nativePageOf(page)}`,
+        ),
+        nothing,
+        this._closePage,
+      )}
+      ${this._renderPageVisibility(page)}
     `;
   }
 
@@ -1427,23 +1525,26 @@ export class MoreInfoPopupCardEditor extends LitElement {
         @value-changed=${this._pageChanged}
       ></ha-form>
     `;
+    const tabs = this._hasVisibility;
     return html`
-      <div class="sub-header">
-        <ha-icon-button-prev
-          .label=${localize(hass, "editor.back")}
-          @click=${this._closePage}
-        ></ha-icon-button-prev>
-        <span class="sub-title">${pageName(hass, this._config!, index)}</span>
-        <div class="sub-actions">
-          <ha-icon-button
-            .label=${hass.localize("ui.common.delete")}
-            .path=${mdiDelete}
-            @click=${() => this._deletePage(index)}
-          ></ha-icon-button>
-        </div>
-      </div>
-      ${form(buildPageSchema(hass, page))} ${this._renderPageVisibility(page)}
-      ${form(pageLinkSchema(hass, id))} ${this._renderCards()}
+      ${this._renderSubHeader(
+        pageName(hass, this._config!, index),
+        html`<ha-icon-button
+          .label=${hass.localize("ui.common.delete")}
+          .path=${mdiDelete}
+          @click=${() => this._deletePage(index)}
+        ></ha-icon-button>`,
+        this._closePage,
+      )}
+      ${tabs ? this._renderPageTabs() : nothing}
+      ${
+        tabs && this._pageTab === "visibility"
+          ? this._renderPageVisibility(page)
+          : html`
+              ${form(buildPageSchema(hass, page))}
+              ${form(pageLinkSchema(hass, id))} ${this._renderCards()}
+            `
+      }
     `;
   }
 
@@ -1461,14 +1562,19 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const hass = this.hass!;
     const before = structuredClone(this._config!);
     const page = this._page!;
+    const replaced = this._nativePageIndex("history");
+    const visibility = pageConditions(effectivePages(before)[replaced]);
     const filled = withBodyAt(before, page, {
+      ...(visibility ? { visibility } : {}),
       name: hass.localize("ui.dialogs.more_info_control.history"),
       icon: "mdi:chart-box-outline",
       ...this._editedPage,
       cards,
     } as PopupPageConfig);
     this._pushUndo((config) => restorePages(config, before));
-    const pages = effectivePages(filled).filter((item) => item !== "history");
+    const pages = effectivePages(filled).filter(
+      (item) => nativePageOf(item) !== "history",
+    );
     // The page moves up if the native one was before it.
     this._page = pages.findIndex(
       (item) => isOwnPage(item) && item.cards === cards,
@@ -1559,8 +1665,22 @@ export class MoreInfoPopupCardEditor extends LitElement {
     fireEvent(this, "show-dialog", {
       dialogTag: DIALOG_TAG,
       dialogImport: () => Promise.resolve(),
-      dialogParams: { config, page: this._page },
+      dialogParams: {
+        config,
+        page: this._page,
+        onPageHidden: () => this._tellHidden(),
+      } satisfies PopupDialogParams,
       addHistory: true,
+    });
+  }
+
+  /** Test popup, on a page that is not there now: why it shows the main one. */
+  private _tellHidden() {
+    const hass = this.hass!;
+    fireEvent(this, "hass-notification", {
+      message: `${pageName(hass, this._config!, this._page!)}: ${hass.localize(
+        "ui.panel.lovelace.editor.condition-editor.visibility_status.hidden.supporting",
+      )}`,
     });
   }
 
@@ -1578,8 +1698,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
     ) {
       return this._renderEdit(this._sub.zone, this._sub.index);
     }
-    const page = this._editedPage;
-    return page ? this._renderPage(this._page!, page) : this._renderMain();
+    const page = this._pageAt;
+    if (!page) return this._renderMain();
+    return isOwnPage(page)
+      ? this._renderPage(this._page!, page)
+      : this._renderNativePage(page);
   }
 
   private _renderMain() {
@@ -2064,12 +2187,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     `;
   }
 
-  private _renderSubHeader(title: string, actions: unknown = nothing) {
+  private _renderSubHeader(
+    title: string,
+    actions: unknown = nothing,
+    back = this._back,
+  ) {
     return html`
       <div class="sub-header">
         <ha-icon-button-prev
           .label=${localize(this.hass, "editor.back")}
-          @click=${this._back}
+          @click=${back}
         ></ha-icon-button-prev>
         <span class="sub-title">${title}</span>
         <div class="sub-actions">${actions}</div>
@@ -2259,8 +2386,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
     .pages .panel-content > ha-form {
       margin-bottom: calc(-1 * var(--ha-space-6));
     }
-    .page-visibility {
-      margin: var(--ha-space-6) 0;
+    /* As in hui-card-element-editor. */
+    ha-tab-group {
+      margin-bottom: 16px;
+    }
+    ha-tab-group-tab {
+      flex: 1;
+    }
+    ha-tab-group-tab::part(base) {
+      width: 100%;
+      justify-content: center;
     }
     .empty {
       color: var(--secondary-text-color);

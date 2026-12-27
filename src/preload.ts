@@ -109,17 +109,23 @@ export const preloadPopup = async (
   await Promise.allSettled(loads);
 };
 
-/** `preloadPopup`, waiting at most `timeout` ms. */
-export const preloadPopupWithin = (
-  config: BodyConfig,
-  hass: HomeAssistant | undefined,
+/** Waits for something, at most `timeout` ms. */
+export const within = (
+  promise: Promise<unknown>,
   timeout: number,
 ): Promise<void> => {
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
-    preloadPopup(config, hass),
+    promise.then(() => undefined),
     new Promise<void>((resolve) => {
       timer = setTimeout(resolve, timeout);
     }),
   ]).finally(() => clearTimeout(timer));
 };
+
+/** `preloadPopup`, waiting at most `timeout` ms. */
+export const preloadPopupWithin = (
+  config: BodyConfig,
+  hass: HomeAssistant | undefined,
+  timeout: number,
+): Promise<void> => within(preloadPopup(config, hass), timeout);

@@ -95,9 +95,6 @@ export class MoreInfoControlsCard extends LitElement {
     { key: string; watcher: VisibilityWatcher }
   >();
 
-  /** Hidden home of the watchers' probes (kept out of Lit's template). */
-  private _probes?: HTMLElement;
-
   /** Optimistic values while a number change is pending. */
   @state() accessor _pending: Record<number, number> = {};
 
@@ -138,30 +135,33 @@ export class MoreInfoControlsCard extends LitElement {
 
   /** Starts, keeps or stops the visibility watcher of each item. */
   private _syncWatchers() {
-    const wanted = new Map<number, VisibilityCondition[]>();
-    this._config?.controls.forEach((item, index) => {
-      if (Array.isArray(item.visibility) && item.visibility.length) {
-        wanted.set(index, item.visibility);
+    const wanted = new Map<
+      number,
+      { key: string; conditions: VisibilityCondition[]; entity?: string }
+    >();
+    this._config?.controls.forEach(({ visibility, entity }, index) => {
+      if (Array.isArray(visibility) && visibility.length) {
+        wanted.set(index, {
+          key: JSON.stringify([visibility, entity]),
+          conditions: visibility,
+          entity,
+        });
       }
     });
     for (const [index, { key, watcher }] of this._watchers) {
-      const conditions = wanted.get(index);
-      if (!conditions || JSON.stringify(conditions) !== key) {
+      if (wanted.get(index)?.key !== key) {
         watcher.stop();
         this._watchers.delete(index);
       }
     }
-    if (!this._probes) {
-      this._probes = document.createElement("div");
-      this._probes.hidden = true;
-    }
-    for (const [index, conditions] of wanted) {
+    for (const [index, { key, conditions, entity }] of wanted) {
       if (this._watchers.has(index)) continue;
-      const watcher = new VisibilityWatcher(conditions, this._probes, () =>
+      // Not next to what Lit draws, which it empties when all are hidden.
+      const watcher = new VisibilityWatcher(conditions, entity, this, () =>
         this._updateHidden(),
       );
       watcher.hass = this.hass;
-      this._watchers.set(index, { key: JSON.stringify(conditions), watcher });
+      this._watchers.set(index, { key, watcher });
     }
     this._updateHidden();
   }
@@ -183,11 +183,6 @@ export class MoreInfoControlsCard extends LitElement {
         watcher.hass = this.hass;
       }
     }
-  }
-
-  protected override firstUpdated(): void {
-    // Next to Lit's content: the probes must be connected to be evaluated.
-    if (this._probes) this.renderRoot.appendChild(this._probes);
   }
 
   override connectedCallback(): void {

@@ -10,7 +10,6 @@ import type { ResolvedPopupConfig } from "./config";
 import { computeDomain, computeStateName } from "./ha/entity";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
 import { localize } from "./localize/localize";
-import { ownPages } from "./pages";
 import {
   bindThis,
   matchingEntities,
@@ -19,12 +18,12 @@ import {
   unbindThis,
 } from "./match";
 
-/** What names entities in a popup: its cards and its own pages. */
+/** What names entities in a popup: its cards and its pages. */
 const popupContents = (config: ResolvedPopupConfig): unknown[] => [
   ...config.cards,
   ...(config.header?.cards ?? []),
   ...(config.footer?.cards ?? []),
-  ...ownPages(config).map(({ page }) => page),
+  ...(config.pages ?? []),
 ];
 
 export const usesThis = (config: ResolvedPopupConfig): boolean =>

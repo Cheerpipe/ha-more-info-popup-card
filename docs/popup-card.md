@@ -563,7 +563,11 @@ pages:
 
 ### When a page is shown
 
-`visibility` takes the same conditions as a card, and decides if the button of the page is shown. In a popup for many entities, `entity: this` is the one that was opened. A link opens the page anyway.
+`visibility` takes the same conditions as a card. While they are not met the page is not there: neither its button nor its link, which opens the main page of the popup instead. If that happens with the page on screen, the popup goes back. In a popup for many entities, `entity: this` is the one that was opened.
+
+History and settings can have conditions too, written as `page: history`. Settings are for administrators only in any case.
+
+As with the cards of Home Assistant, this is not a security measure: whoever can open the dashboard can still read its configuration and the entities.
 
 ```yaml
 type: custom:more-info-popup-card
@@ -578,7 +582,10 @@ pages:
         users:
           - "<user id>"
     cards: []
-  - history
+  - page: history
+    visibility:
+      - condition: screen
+        media_query: "(min-width: 768px)"
   - settings
 ```
 

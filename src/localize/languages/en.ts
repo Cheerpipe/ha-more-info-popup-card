@@ -110,7 +110,6 @@ export const en = {
     "For rows narrower than the grid (cards with fewer columns in Layout).",
   "editor.card_borders": "Show card borders",
   "editor.section.pages": "Pages",
-  "editor.section.visibility": "Visibility",
   "editor.section.link": "Link",
   "editor.pages_helper":
     "They open with an icon at the top of the popup. The popup's main content is below, in Cards.",
@@ -124,8 +123,6 @@ export const en = {
   "editor.page_id": "Page ID",
   "editor.page_id_helper":
     "Optional, to open the popup on this page with a Navigate action to #{id}",
-  "editor.page_visibility_helper":
-    "When its icon is shown. A link opens the page anyway.",
   "editor.page_empty": "This page has no cards yet.",
   "editor.page_from_history": "Start from the entity's history",
   "editor.page_from_history_text":

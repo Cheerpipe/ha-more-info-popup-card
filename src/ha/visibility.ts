@@ -1,13 +1,13 @@
 /**
- * Visibility conditions of something that is not a card (an item of the
- * controls card), evaluated by Home Assistant itself. The frontend keeps its
- * condition logic private (`validate-condition.ts`), but the `conditional`
- * card runs it with all its listeners (state, numeric state, screen, user,
- * time, location, and / or / not). A hidden `conditional` card around an
- * empty probe card reports the result: its `hidden` attribute, and
- * `card-visibility-changed` whenever it flips.
+ * Visibility conditions of something that is not a card (a page of a popup, an
+ * item of the controls card, a popup of another view), evaluated by Home
+ * Assistant itself. The frontend keeps its condition logic private
+ * (`validate-condition.ts`), but `hui-card`, which draws every card, runs it
+ * with all its listeners: its `hidden` attribute is the result, and
+ * `card-visibility-changed` tells whenever it flips.
  */
-import type { HomeAssistant } from "./types";
+import { isDefined } from "./internals";
+import type { HomeAssistant, LovelaceCardConfig } from "./types";
 
 /** Same shape as a card's `visibility` (the Visibility tab). */
 export type VisibilityCondition = Record<string, unknown>;
@@ -27,96 +27,144 @@ if (!customElements.get(VISIBILITY_PROBE_TYPE)) {
   customElements.define(VISIBILITY_PROBE_TYPE, VisibilityProbeCard);
 }
 
-type ConditionalCard = HTMLElement & { hass?: HomeAssistant };
+const CARD = "hui-card";
 
-/** How long to wait for the `conditional` card chunk before giving up. */
-const LOAD_TIMEOUT_MS = 8000;
+type HuiCard = HTMLElement & {
+  hass?: HomeAssistant;
+  config?: LovelaceCardConfig;
+  load(): void;
+  updateComplete: Promise<unknown>;
+};
+
+/** How long to wait for `hui-card` before giving up (ms). */
+const LOAD_TIMEOUT = 8000;
 
 /**
- * Watches one list of conditions. `onChange` gets the visibility each time
- * it changes. Until Home Assistant answers (or if it can't), the item counts
- * as visible, so a frontend change never hides things for good.
+ * Watches one list of conditions with a hidden `hui-card` around the probe. So
+ * they mean the same as in the Visibility tab of a card, also "Current entity"
+ * (a condition without `entity`), and what can't be evaluated is not met.
+ *
+ * `hui-card` is hidden too while Home Assistant has not answered (templates,
+ * sun). A second one with the opposite conditions tells both cases apart: the
+ * answer is known once one of them is shown.
  */
 export class VisibilityWatcher {
-  private _card?: ConditionalCard;
-  private _visible = true;
+  private _card?: HuiCard;
+
+  private _opposite?: HuiCard;
+
   private _hass?: HomeAssistant;
+
+  private _visible = false;
+
+  private _started = false;
+
   private _stopped = false;
 
-  /** Resolves with the first answer (or when there will be none). */
-  public readonly ready: Promise<void>;
+  private _resolve!: () => void;
+
+  /** Resolves with the first answer; it may never come. */
+  public readonly ready = new Promise<void>((resolve) => {
+    this._resolve = resolve;
+  });
 
   public constructor(
-    conditions: VisibilityCondition[],
-    /** Where the hidden probe lives (must stay connected while watched). */
-    container: HTMLElement,
-    private readonly _onChange: (visible: boolean) => void,
+    private readonly _conditions: VisibilityCondition[],
+    /** What "Current entity" is. */
+    private readonly _entity: string | undefined,
+    /** Where the hidden cards live (must stay connected while watched). */
+    private readonly _container: HTMLElement,
+    private readonly _onChange: () => void,
   ) {
-    this.ready = this._create(conditions, container);
+    if (isDefined(CARD)) return;
+    // The popups of the library are mounted before any dashboard is drawn.
+    customElements.whenDefined(CARD).then(() => this._start());
+    setTimeout(() => {
+      if (!isDefined(CARD) && !this._stopped) this._giveUp();
+    }, LOAD_TIMEOUT);
   }
 
+  /** The conditions are met, as far as is known. */
   public get visible(): boolean {
     return this._visible;
   }
 
   public set hass(hass: HomeAssistant | undefined) {
     this._hass = hass;
-    if (this._card && hass) this._card.hass = hass;
+    if (!hass) return;
+    if (this._card) this._card.hass = hass;
+    else this._start();
+    if (this._opposite) this._opposite.hass = hass;
   }
 
   public stop(): void {
     this._stopped = true;
     this._card?.remove();
+    this._opposite?.remove();
     this._card = undefined;
+    this._opposite = undefined;
   }
 
-  private async _create(
-    conditions: VisibilityCondition[],
-    container: HTMLElement,
-  ) {
+  private _start() {
+    if (this._stopped || this._card || !this._hass || !isDefined(CARD)) return;
     try {
-      const helpers = await window.loadCardHelpers?.();
-      if (!helpers?.createCardElement || this._stopped) return;
-      const card = helpers.createCardElement({
-        type: "conditional",
-        conditions,
-        card: { type: `custom:${VISIBILITY_PROBE_TYPE}` },
-      }) as ConditionalCard;
-      // Built-in cards outside the main chunk are defined once loaded.
-      const loaded = await Promise.race([
-        customElements.whenDefined(card.localName).then(() => true),
-        new Promise<boolean>((resolve) =>
-          setTimeout(() => resolve(false), LOAD_TIMEOUT_MS),
-        ),
+      this._card = this._create(this._conditions);
+      this._opposite = this._create([
+        { condition: "not", conditions: this._conditions },
       ]);
-      if (
-        !loaded ||
-        this._stopped ||
-        card.localName !== "hui-conditional-card"
-      ) {
-        return;
-      }
-      card.addEventListener("card-visibility-changed", (ev) => {
-        // Our own card's visibility is not affected.
-        ev.stopPropagation();
-        this._update();
-      });
-      this._card = card;
-      if (this._hass) card.hass = this._hass;
-      container.appendChild(card);
-      await (card as unknown as { updateComplete?: Promise<unknown> })
-        .updateComplete;
-      this._update();
     } catch (err) {
       console.warn("[more-info-popup-card] Visibility not available", err);
+      this.stop();
+      this._giveUp();
+      return;
     }
+    // The entity counts from their first update on.
+    Promise.all([
+      this._card.updateComplete,
+      this._opposite.updateComplete,
+    ]).then(this._update);
   }
 
-  private _update() {
-    const visible = !this._card?.hidden;
+  /** A frontend change never hides things for good. */
+  private _giveUp() {
+    this._setVisible(true);
+    this._resolve();
+  }
+
+  private _create(visibility: VisibilityCondition[]): HuiCard {
+    const card = document.createElement(CARD) as HuiCard;
+    card.hass = this._hass;
+    card.config = {
+      type: `custom:${VISIBILITY_PROBE_TYPE}`,
+      ...(this._entity ? { entity: this._entity } : {}),
+      visibility,
+    };
+    card.load();
+    card.addEventListener("card-visibility-changed", (ev) => {
+      // Not about the card that holds them.
+      ev.stopPropagation();
+      if (this._started) this._update();
+    });
+    this._container.append(card);
+    return card;
+  }
+
+  private _update = () => {
+    if (!this._card) return;
+    this._started = true;
+    const visible = !this._card.hidden;
+    if (this._opposite && (visible || !this._opposite.hidden)) {
+      this._opposite.remove();
+      this._opposite = undefined;
+      this._resolve();
+    }
+    this._setVisible(visible);
+  };
+
+  private _setVisible(visible: boolean) {
     if (visible === this._visible) return;
     this._visible = visible;
-    this._onChange(visible);
+    this._onChange();
   }
 }
 

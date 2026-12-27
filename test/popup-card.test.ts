@@ -196,6 +196,29 @@ describe("opening", () => {
     expect(await params(await draw(popup()), options)).toMatchObject(expected);
   });
 
+  it("also loads the main page if the one asked for may not be there", async () => {
+    const preload = vi.fn<() => void>();
+    customElements.define(
+      "x-main-card",
+      class extends HTMLElement {
+        static preload = preload;
+      },
+    );
+    const main = { type: "custom:x-main-card" };
+    const open = async (page: object) => {
+      const config = popup({ cards: [main], pages: [{ id: "air", ...page }] });
+      const card = await draw(config);
+      // The first load is while the dashboard is idle.
+      await vi.advanceTimersByTimeAsync(10_000);
+      preload.mockClear();
+      await params(card, { page: "air" });
+      return preload.mock.calls.length;
+    };
+    const visibility = [{ condition: "user", users: ["a"] }];
+    expect(await open({ cards: [tile] })).toBe(0);
+    expect(await open({ cards: [tile], visibility })).toBe(1);
+  });
+
   it("fills `this` in the pages with the entity that is opened", async () => {
     const template = popup({
       entity: undefined,

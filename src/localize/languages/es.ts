@@ -112,7 +112,6 @@ export const es: Record<keyof typeof en, string> = {
     "Para filas más estrechas que la rejilla (tarjetas con menos columnas en Diseño).",
   "editor.card_borders": "Mostrar bordes de las tarjetas",
   "editor.section.pages": "Páginas",
-  "editor.section.visibility": "Visibilidad",
   "editor.section.link": "Enlace",
   "editor.pages_helper":
     "Se abren con un icono en la parte de arriba del popup. El contenido principal está más abajo, en Tarjetas.",
@@ -126,8 +125,6 @@ export const es: Record<keyof typeof en, string> = {
   "editor.page_id": "ID de la página",
   "editor.page_id_helper":
     "Opcional, para abrir el popup en esta página con una acción Navegar a #{id}",
-  "editor.page_visibility_helper":
-    "Cuándo se ve su icono. Un enlace abre la página igualmente.",
   "editor.page_empty": "Esta página todavía no tiene tarjetas.",
   "editor.page_from_history": "Partir del historial de la entidad",
   "editor.page_from_history_text":
