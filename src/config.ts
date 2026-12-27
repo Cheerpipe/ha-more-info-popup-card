@@ -63,8 +63,8 @@ export type PopupPage = NativePage | NativePageConfig | PopupPageConfig;
 /** The only action when closing: the other ones would open something else. */
 export interface CloseAction extends ActionConfig {
   action: "perform-action";
-  /** `domain.action` */
-  perform_action: string;
+  /** `domain.action`; without one it does nothing, as in Home Assistant. */
+  perform_action?: string;
   data?: Record<string, unknown>;
   target?: Record<string, unknown>;
 }
@@ -435,7 +435,7 @@ const validateCloseAction = ({ action, perform_action }: CloseAction) => {
   if (action !== "perform-action") {
     throw new Error('"on_close.action" must be perform-action');
   }
-  if (!/^[a-z0-9_]+\.[a-z0-9_]+$/.test(String(perform_action))) {
+  if (perform_action && !/^[a-z0-9_]+\.[a-z0-9_]+$/.test(perform_action)) {
     throw new Error(
       '"on_close.perform_action" must be an action such as input_boolean.turn_off',
     );

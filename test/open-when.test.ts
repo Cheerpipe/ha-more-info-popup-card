@@ -63,14 +63,19 @@ describe("config of open_when", () => {
   it.each([
     [{ action: "navigate", navigation_path: "/" }, /on_close.action"/],
     [{ action: "more-info" }, /on_close.action"/],
-    [{ action: "perform-action" }, /on_close.perform_action"/],
-    [{ ...turnOff, perform_action: "" }, /on_close.perform_action"/],
     [{ ...turnOff, perform_action: "turn_off" }, /on_close.perform_action"/],
   ])("lets %j be half written in the editor", (action, message) => {
     const value = popup({ on_close: action });
     expect(() => validateStructure(value)).not.toThrow();
     expect(() => validateConfig(value)).toThrow(message);
   });
+
+  it.each([{ action: "perform-action" }, { ...turnOff, perform_action: "" }])(
+    "takes %j as nothing to do, as Home Assistant does",
+    (action) => {
+      expect(() => validateConfig(popup({ on_close: action }))).not.toThrow();
+    },
+  );
 });
 
 describe("openConditions", () => {

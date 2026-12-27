@@ -423,7 +423,7 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _runOnClose({ on_close: action }: ResolvedPopupConfig) {
-    if (!action) return;
+    if (!action?.perform_action) return;
     const [domain, service] = action.perform_action.split(".");
     this.hass
       .callService(domain!, service!, action.data, action.target)

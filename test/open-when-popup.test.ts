@@ -524,6 +524,17 @@ describe("conditions that change while it opens or closes", () => {
   });
 });
 
+it("does nothing when it closes if the action is not chosen yet", async () => {
+  add(popup({ on_close: { action: "perform-action" } }));
+  set({ [DOOR]: "on" });
+  await wait();
+  expect(shown()).toBe("door");
+  dialog.closeDialog();
+  await wait(1000);
+  expect(shown()).toBeUndefined();
+  expect(callService).not.toHaveBeenCalled();
+});
+
 describe("several popups", () => {
   const other = (patch: object = {}) =>
     popup({
