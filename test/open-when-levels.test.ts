@@ -84,15 +84,25 @@ describe("open_when with the same ID in the view and in the library", () => {
     expect(library.openPopup).toHaveBeenCalledOnce();
   });
 
-  it("opens the library if the card of the view is never drawn", async () => {
-    const library = card("library");
-    await wait(4000);
-    expect(library.openPopup).not.toHaveBeenCalled();
-    // Another view takes its time too.
-    win.dispatchEvent(new CustomEvent("location-changed"));
-    await wait(4000);
-    expect(library.openPopup).not.toHaveBeenCalled();
-    await wait(1200);
-    expect(library.openPopup).toHaveBeenCalledOnce();
+  it.each(["location-changed", "popstate"])(
+    "opens the library if the card of the view is never drawn (%s)",
+    async (type) => {
+      const library = card("library");
+      await wait(4000);
+      expect(library.openPopup).not.toHaveBeenCalled();
+      // Another view takes its time too.
+      win.dispatchEvent(new CustomEvent(type));
+      await wait(4000);
+      expect(library.openPopup).not.toHaveBeenCalled();
+      await wait(1200);
+      expect(library.openPopup).toHaveBeenCalledOnce();
+    },
+  );
+
+  it("waits only once for all of them", async () => {
+    card("library");
+    card("library", { popup_id: "bell" });
+    await wait(1000);
+    expect(vi.getTimerCount()).toBe(1);
   });
 });

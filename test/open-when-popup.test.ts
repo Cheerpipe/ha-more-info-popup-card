@@ -680,6 +680,22 @@ describe("several popups", () => {
     expect(services()).toEqual(["input_boolean.turn_off"]);
   });
 
+  it("opens the slower one if the last one is being closed", async () => {
+    add(popup());
+    const tapped = add(
+      other({ open_when: undefined, cards: [{ type: "custom:slow-card" }] }),
+    );
+    await wait();
+    tapped.openPopup();
+    await wait(100);
+    set({ [DOOR]: "on" });
+    await wait(850);
+    expect(shown()).toBe("door");
+    native().hide();
+    await wait(1000);
+    expect(shown()).toBe("other");
+  });
+
   it("opens the slower one if the last one did not get to open", async () => {
     const slow = { cards: [{ type: "custom:slow-card" }] };
     add(popup(slow));
@@ -892,6 +908,18 @@ describe("on_close", () => {
     expect(services()).toEqual(["input_boolean.turn_off"]);
   });
 
+  it("runs the next time if they ended while someone closed it", async () => {
+    add(popup());
+    for (const times of [1, 2]) {
+      set({ [DOOR]: "on" });
+      await wait(ANIMATION);
+      native().hide();
+      set({ [DOOR]: "off" });
+      await wait(1000);
+      expect(callService).toHaveBeenCalledTimes(times);
+    }
+  });
+
   it("runs if the conditions end at the same time", async () => {
     const open_when = [{ condition: "template", value_template: "t" }];
     add(popup({ open_when }));
@@ -1031,6 +1059,22 @@ describe("other views", () => {
     add(popup());
     await wait(1000);
     expect(shown()).toBeUndefined();
+  });
+
+  it("opens for another entity in another view", async () => {
+    const open_when = [
+      { condition: "state", entity: "this", state: "on" },
+    ] as PopupCardConfig["open_when"];
+    const first = add(popup({ entity: "light.a", open_when }));
+    set({ "light.a": "on", "light.b": "on" });
+    await wait(ANIMATION);
+    dialog.closeDialog();
+    await wait(1000);
+    remove(first);
+    add(popup({ entity: "light.b", open_when }));
+    await wait(1000);
+    expect(shown()).toBe("door");
+    expect(getActivePopup()!.config!.entity).toBe("light.b");
   });
 
   it("is ready for the next time if they ended meanwhile", async () => {
