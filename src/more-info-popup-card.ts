@@ -284,7 +284,8 @@ export class MoreInfoPopupCard
   }
 
   public getGridOptions(): LovelaceGridOptions {
-    if (this._computeSurface() === "preview") {
+    // The sections ask every card with each state: first what is cheap.
+    if (this._preview && this._computeSurface() === "preview") {
       return { columns: "full", rows: "auto" };
     }
     return { columns: 6, rows: 1, min_columns: 3, max_rows: 1 };
