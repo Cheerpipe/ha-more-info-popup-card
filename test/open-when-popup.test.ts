@@ -51,6 +51,11 @@ class FakeNativeDialog extends HTMLElement {
       });
   }
 
+  /** Out of the page it closes all the same. */
+  public disconnectedCallback() {
+    this.open = false;
+  }
+
   /** Also with Esc, a tap outside or a swipe. */
   public hide() {
     this._shown = false;
@@ -504,6 +509,25 @@ describe("several popups", () => {
     await wait(1000);
     expect(shown()).toBe("other");
   });
+
+  it.each(["dialog", "bottom_sheet", "top_sheet"])(
+    "stays on screen if it needs another element (%s)",
+    async (mode) => {
+      add(popup());
+      add(other({ mode }));
+      set({ [DOOR]: "on" });
+      await wait();
+      set({ "light.a": "on" });
+      await wait(1000);
+      expect(shown()).toBe("other");
+      expect(services()).toEqual(["input_boolean.turn_off"]);
+      expect(closed).not.toHaveBeenCalled();
+      native().hide();
+      await wait(1000);
+      expect(services()).toEqual(["input_boolean.turn_off", "light.turn_off"]);
+      expect(closed).toHaveBeenCalledOnce();
+    },
+  );
 
   it("opens the one a person asks for, and waits", async () => {
     add(popup({ cards: [{ type: "custom:slow-card" }] }));

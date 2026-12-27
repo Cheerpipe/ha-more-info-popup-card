@@ -127,6 +127,13 @@ const SCROLL_FADE_THRESHOLD = 24;
 const SCROLL_FADE_SAFE_AREA = 4;
 const AUTO_CLOSE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
 
+/**
+ * From the native dialog on screen: not from one inside, nor from the one that
+ * another mode has replaced, which finishes its closing out of the page.
+ */
+const isOwn = (ev: Event) =>
+  ev.target === ev.currentTarget && (ev.target as Node).isConnected;
+
 /** Native `withViewTransition` (`common/util/view-transition.ts`). */
 const withViewTransition = (update: () => void) => {
   const doc = document as Document & {
@@ -302,9 +309,7 @@ export class MoreInfoPopupDialog extends LitElement {
   private _hiding = false;
 
   private _dialogHide(ev: Event) {
-    if (ev.target === ev.currentTarget && !ev.defaultPrevented) {
-      this._hiding = true;
-    }
+    if (isOwn(ev) && !ev.defaultPrevented) this._hiding = true;
   }
 
   public closeDialog(): boolean {
@@ -329,7 +334,7 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _dialogClosed(ev: Event) {
-    if (ev.target !== ev.currentTarget) return;
+    if (!isOwn(ev)) return;
     this._hiding = false;
     this._opened = false;
     if (this._config && !this._unmet) this._runOnClose(this._config);
@@ -365,7 +370,7 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _dialogOpened(ev: Event) {
-    if (ev.target !== ev.currentTarget) return;
+    if (!isOwn(ev)) return;
     this._hiding = false;
     this._opened = true;
     this._closeUnmet();
