@@ -135,12 +135,7 @@ export class MoreInfoPopupCard
   /** Set on copies of a card of another view (`sources.ts`). */
   public popupOrigin?: PopupOrigin;
 
-  private _visibility?: {
-    key: string;
-    watcher: VisibilityWatcher;
-    /** Home Assistant has answered; before that the popup does not apply. */
-    known: boolean;
-  };
+  private _visibility?: { key: string; watcher: VisibilityWatcher };
 
   /** Keep connected while hidden so triggers stay registered (like `conditional`). */
   public connectedWhileHidden = true;
@@ -196,8 +191,7 @@ export class MoreInfoPopupCard
    * On its own view a popup always opens, as it has always done.
    */
   public get popupEnabled(): boolean {
-    if (!this._visibility) return true;
-    return this._visibility.known && this._visibility.watcher.visible;
+    return this._visibility?.watcher.visible ?? true;
   }
 
   public get popupReady(): Promise<unknown> | undefined {
@@ -236,20 +230,18 @@ export class MoreInfoPopupCard
           (this._config as { visibility?: VisibilityCondition[] } | undefined)
             ?.visibility ??
           []);
-    const key = JSON.stringify(conditions);
+    const entity = this._config?.entity;
+    const key = JSON.stringify([conditions, entity]);
     if (this._visibility?.key === key) return;
     this._visibility?.watcher.stop();
     this._visibility = undefined;
     if (!conditions.length) return;
-    const watcher = new VisibilityWatcher(conditions, this, () => undefined);
-    watcher.hass = this.hass;
-    const visibility = { key, watcher, known: false };
-    this._visibility = visibility;
-    watcher.ready.then(() => {
-      visibility.known = true;
+    const watcher = new VisibilityWatcher(conditions, entity, this, () =>
       // A link with its hash may have been waiting for it.
-      if (this._visibility === visibility) getRegistry().checkLocation();
-    });
+      getRegistry().checkLocation(),
+    );
+    watcher.hass = this.hass;
+    this._visibility = { key, watcher };
   }
 
   public getCardSize(): number {

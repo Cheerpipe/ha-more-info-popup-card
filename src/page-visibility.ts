@@ -5,7 +5,7 @@
  */
 import type { ResolvedPopupConfig } from "./config";
 import type { HomeAssistant } from "./ha/types";
-import { CardVisibilityWatcher } from "./ha/visibility";
+import { VisibilityWatcher } from "./ha/visibility";
 import { nativePageIndex, pageConditions } from "./pages";
 import type { Frame } from "./popup-header";
 
@@ -18,7 +18,7 @@ export const CONDITIONS_TIMEOUT = 500;
 
 export class PagesVisibility {
   /** By position in `pages`. */
-  private readonly _watchers = new Map<number, CardVisibilityWatcher>();
+  private readonly _watchers = new Map<number, VisibilityWatcher>();
 
   /** Resolves once it is known which pages there are. */
   public readonly ready: Promise<unknown>;
@@ -44,16 +44,14 @@ export class PagesVisibility {
     config.pages!.forEach((page, index) => {
       const conditions = pageConditions(page);
       if (!conditions) return;
-      this._watchers.set(
-        index,
-        new CardVisibilityWatcher(
-          conditions,
-          config.entity,
-          hass,
-          container,
-          onChange,
-        ),
+      const watcher = new VisibilityWatcher(
+        conditions,
+        config.entity,
+        container,
+        onChange,
       );
+      watcher.hass = hass;
+      this._watchers.set(index, watcher);
     });
     this.ready = Promise.all(
       [...this._watchers.values()].map(({ ready }) => ready),

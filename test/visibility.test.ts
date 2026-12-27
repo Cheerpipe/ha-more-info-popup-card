@@ -1,113 +1,241 @@
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { MoreInfoControlsCard } from "../src/controls/controls-card";
+import type { ControlItemConfig } from "../src/controls/items";
 import { reuseEqualConditions, VisibilityWatcher } from "../src/ha/visibility";
 import type { HomeAssistant } from "../src/ha/types";
-
-/**
- * Stand-in for HA's `hui-conditional-card`: visible while `light.a` is on,
- * like a `state` condition, and fires `card-visibility-changed` on flips.
- */
-class FakeConditionalCard extends HTMLElement {
-  public config?: { conditions: unknown[]; card: { type: string } };
-
-  public updateComplete = Promise.resolve(true);
-
-  public set hass(hass: HomeAssistant) {
-    const visible = hass.states["light.a"]?.state === "on";
-    if (this.hidden === !visible) return;
-    this.hidden = !visible;
-    this.dispatchEvent(
-      new CustomEvent("card-visibility-changed", {
-        detail: { value: visible },
-        bubbles: true,
-        composed: true,
-      }),
-    );
-  }
-}
+import { MoreInfoPopupCard } from "../src/more-info-popup-card";
+import type { PopupOrigin } from "../src/sources";
+import { answer, FakeHuiCard, templates, watched } from "./fake-hui-card";
 
 const hass = (state: string) =>
   ({
+    language: "en",
+    localize: (key: string) => key,
+    config: { version: "2026.12.3" },
     states: { "light.a": { entity_id: "light.a", state, attributes: {} } },
   }) as unknown as HomeAssistant;
 
-const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const isOn = [{ condition: "state", entity: "light.a", state: "on" }];
+/** What the editor of Home Assistant writes for "Current entity". */
+const currentIsOn = [{ condition: "state", state: "on" }];
+const template = [{ condition: "template", value_template: "t" }];
+
+const flush = () => new Promise((resolve) => setTimeout(resolve));
+
+const container = document.createElement("div");
+document.body.append(container);
+
+beforeEach(() => templates.clear());
+
+afterEach(() => container.replaceChildren());
+
+const watch = async (
+  conditions: Record<string, unknown>[],
+  entity?: string,
+  state = "on",
+) => {
+  const changed = vi.fn<() => void>();
+  const ready = vi.fn<() => void>();
+  const watcher = new VisibilityWatcher(conditions, entity, container, changed);
+  watcher.ready.then(ready);
+  watcher.hass = hass(state);
+  await flush();
+  return { watcher, changed, ready };
+};
+
+/** The first ones: `hui-card` is not defined yet. */
+describe("VisibilityWatcher without hui-card", () => {
+  it("waits for it, and then hides nothing for good", async () => {
+    vi.useFakeTimers();
+    const changed = vi.fn<() => void>();
+    const watcher = new VisibilityWatcher(isOn, undefined, container, changed);
+    watcher.hass = hass("off");
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(watcher.visible).toBe(false);
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(watcher.visible).toBe(true);
+    expect(changed).toHaveBeenCalledOnce();
+    await watcher.ready;
+    watcher.stop();
+    vi.useRealTimers();
+  });
+
+  it("starts when a dashboard brings it", async () => {
+    const { watcher, ready } = await watch(isOn);
+    const stopped = await watch(isOn);
+    stopped.watcher.stop();
+    expect(ready).not.toHaveBeenCalled();
+    customElements.define("hui-card", FakeHuiCard);
+    await flush();
+    expect(ready).toHaveBeenCalled();
+    expect(watcher.visible).toBe(true);
+    expect(stopped.watcher.visible).toBe(false);
+    expect(watched()).toBe(1);
+  });
+});
 
 describe("VisibilityWatcher", () => {
-  const created: FakeConditionalCard[] = [];
-
-  beforeAll(() => {
-    customElements.define("hui-conditional-card", FakeConditionalCard);
-  });
-
-  afterEach(() => {
-    created.length = 0;
-    delete window.loadCardHelpers;
-  });
-
-  const withHelpers = () => {
-    window.loadCardHelpers = async () => ({
-      createCardElement: (config) => {
-        const card = document.createElement(
-          "hui-conditional-card",
-        ) as FakeConditionalCard;
-        card.config = config as unknown as FakeConditionalCard["config"];
-        created.push(card);
-        return card;
-      },
-    });
-  };
-
-  it("follows the conditional card evaluated by Home Assistant", async () => {
-    withHelpers();
-    const container = document.createElement("div");
-    document.body.appendChild(container);
-    const onChange = vi.fn();
-    const conditions = [{ condition: "state", entity: "light.a", state: "on" }];
-    const watcher = new VisibilityWatcher(conditions, container, onChange);
-    watcher.hass = hass("off");
-    await flush();
-    expect(created[0]!.config).toMatchObject({
-      type: "conditional",
-      conditions,
-      card: { type: "custom:more-info-popup-visibility-probe" },
-    });
-    expect(container.contains(created[0]!)).toBe(true);
-    expect(watcher.visible).toBe(false);
-    watcher.hass = hass("on");
+  it("follows the conditions, and tells only about changes", async () => {
+    const { watcher, changed, ready } = await watch(isOn);
     expect(watcher.visible).toBe(true);
-    expect(onChange.mock.calls.map(([visible]) => visible)).toEqual([
-      false,
-      true,
-    ]);
+    expect(ready).toHaveBeenCalled();
+    // Only one card is left once the answer is known.
+    expect(container.childElementCount).toBe(1);
+    watcher.hass = hass("off");
+    expect(watcher.visible).toBe(false);
+    watcher.hass = hass("off");
+    expect(changed).toHaveBeenCalledTimes(2);
     watcher.stop();
-    expect(container.contains(created[0]!)).toBe(false);
+    expect(container.childElementCount).toBe(0);
   });
 
-  it("keeps the event from reaching the card that holds the item", async () => {
-    withHelpers();
-    const container = document.createElement("div");
-    const outer = vi.fn();
-    container.addEventListener("card-visibility-changed", outer);
-    document.body.appendChild(container);
-    const watcher = new VisibilityWatcher([{}], container, () => undefined);
+  it("knows that they are not met", async () => {
+    const { watcher, ready } = await watch(isOn, undefined, "off");
+    expect(ready).toHaveBeenCalled();
+    expect(watcher.visible).toBe(false);
+  });
+
+  it("knows what the current entity is", async () => {
+    expect((await watch(currentIsOn, "light.a")).watcher.visible).toBe(true);
+    const other = await watch(currentIsOn, "light.a", "off");
+    expect(other.watcher.visible).toBe(false);
+    expect(other.ready).toHaveBeenCalled();
+    expect((await watch(currentIsOn)).watcher.visible).toBe(false);
+  });
+
+  it("has no answer before the card knows its entity", async () => {
+    const watcher = new VisibilityWatcher(
+      currentIsOn,
+      "light.a",
+      container,
+      () => undefined,
+    );
     watcher.hass = hass("on");
-    await flush();
+    await watcher.ready;
+    expect(watcher.visible).toBe(true);
+  });
+
+  it("starts with the first hass", async () => {
+    const watcher = new VisibilityWatcher(
+      isOn,
+      undefined,
+      container,
+      () => undefined,
+    );
+    watcher.hass = undefined;
+    expect(container.childElementCount).toBe(0);
+    watcher.hass = hass("on");
+    await watcher.ready;
+    expect(watcher.visible).toBe(true);
+  });
+
+  it("waits for the server, hidden meanwhile", async () => {
+    const { watcher, changed, ready } = await watch(template);
+    expect(watcher.visible).toBe(false);
+    expect(ready).not.toHaveBeenCalled();
+    answer("t", true);
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalled();
+    expect(watcher.visible).toBe(true);
+    expect(changed).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the event from reaching what is around", async () => {
+    const outer = vi.fn<() => void>();
+    container.addEventListener("card-visibility-changed", outer);
+    const { watcher } = await watch(isOn);
     watcher.hass = hass("off");
     expect(outer).not.toHaveBeenCalled();
-    watcher.stop();
+    container.removeEventListener("card-visibility-changed", outer);
+  });
+});
+
+describe("items of the controls card with conditions", () => {
+  const draw = async (controls: ControlItemConfig[], state = "on") => {
+    const card = new MoreInfoControlsCard();
+    card.setConfig({ type: "", controls });
+    card.hass = hass(state);
+    container.append(card);
+    await flush();
+    return card;
+  };
+  const item = (
+    visibility: ControlItemConfig["visibility"],
+    entity = "light.a",
+  ): ControlItemConfig => ({ type: "action", entity, visibility });
+
+  it("are about the entity of the item, as in a card", async () => {
+    const card = await draw([
+      item(currentIsOn),
+      item(isOn, "light.b"),
+      item(currentIsOn, "light.b"),
+      { type: "action", name: "No entity", visibility: currentIsOn },
+      item(undefined),
+    ]);
+    expect([...card._hiddenItems]).toEqual([2, 3]);
+    card.hass = hass("off");
+    await flush();
+    expect([...card._hiddenItems]).toEqual([0, 1, 2, 3]);
   });
 
-  it("stays visible when the conditional card is not available", async () => {
-    const onChange = vi.fn();
-    const watcher = new VisibilityWatcher(
-      [{ condition: "state" }],
-      document.createElement("div"),
-      onChange,
-    );
-    watcher.hass = hass("off");
+  it("are still followed after all of them were hidden", async () => {
+    const card = await draw([item(template)]);
+    expect(card._hiddenItems.size).toBe(1);
+    for (const met of [true, false, true]) {
+      answer("t", met);
+      await flush();
+      expect(card._hiddenItems.size).toBe(met ? 0 : 1);
+      expect(watched()).toBe(1);
+    }
+  });
+
+  it("follow a change of the entity only", async () => {
+    const card = await draw([item(currentIsOn, "light.b")]);
+    expect(card._hiddenItems.size).toBe(1);
+    card.setConfig({ type: "", controls: [item(currentIsOn)] });
     await flush();
-    expect(watcher.visible).toBe(true);
-    expect(onChange).not.toHaveBeenCalled();
+    expect(card._hiddenItems.size).toBe(0);
+    expect(watched()).toBe(1);
+  });
+});
+
+describe("conditions of a popup of another view", () => {
+  const mount = async (visibility: Record<string, unknown>[], state = "on") => {
+    const card = new MoreInfoPopupCard();
+    card.setConfig({
+      type: "custom:more-info-popup-card",
+      popup_id: "a",
+      entity: "light.a",
+      cards: [],
+    });
+    card.popupOrigin = {
+      level: "library",
+      urlPath: "more-info-popups",
+      viewPath: "0",
+      visibility,
+    } satisfies PopupOrigin;
+    card.hass = hass(state);
+    container.append(card);
+    await flush();
+    return card;
+  };
+
+  it("are about its entity, as in a card", async () => {
+    expect((await mount([])).popupEnabled).toBe(true);
+    expect((await mount(currentIsOn, "off")).popupEnabled).toBe(false);
+    const card = await mount(currentIsOn);
+    expect(card.popupEnabled).toBe(true);
+    card.hass = hass("off");
+    await card.updateComplete;
+    expect(card.popupEnabled).toBe(false);
+  });
+
+  it("does not apply before the server answers", async () => {
+    const card = await mount(template);
+    expect(card.popupEnabled).toBe(false);
+    answer("t", true);
+    await card.popupReady;
+    expect(card.popupEnabled).toBe(true);
   });
 });
 
