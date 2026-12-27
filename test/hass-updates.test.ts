@@ -242,6 +242,14 @@ describe("the preview of the editor", () => {
     expect((section as MoreInfoPopupCard | null)?.hass).toBe(last);
   });
 
+  // The sections ask for the size with every `hass` too.
+  it("takes the whole width, unlike the others", async () => {
+    const size = async (where: Where) => (await draw(where)).getGridOptions();
+    expect(await size("preview")).toEqual({ columns: "full", rows: "auto" });
+    expect(await size("placeholder")).toMatchObject({ columns: 6, rows: 1 });
+    expect(await size("hidden")).toMatchObject({ columns: 6, rows: 1 });
+  });
+
   it("has the last one after being a placeholder", async () => {
     const card = await draw("preview");
     const last = withState(first, OTHER, "New");
