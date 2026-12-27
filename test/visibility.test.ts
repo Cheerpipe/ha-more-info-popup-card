@@ -4,6 +4,7 @@ import type { ControlItemConfig } from "../src/controls/items";
 import { reuseEqualConditions, VisibilityWatcher } from "../src/ha/visibility";
 import type { HomeAssistant } from "../src/ha/types";
 import { MoreInfoPopupCard } from "../src/more-info-popup-card";
+import { getRegistry } from "../src/registry";
 import type { PopupOrigin } from "../src/sources";
 import { answer, FakeHuiCard, templates, watched } from "./fake-hui-card";
 
@@ -129,6 +130,20 @@ describe("VisibilityWatcher", () => {
     expect(watcher.visible).toBe(true);
   });
 
+  it("knows it once the entity is there", async () => {
+    const { watcher, ready } = await watch(
+      [{ condition: "state", entity: "light.new", state: "on" }],
+      undefined,
+    );
+    expect(ready).not.toHaveBeenCalled();
+    const next = hass("on");
+    next.states["light.new"] = { state: "off" } as never;
+    watcher.hass = next;
+    await Promise.resolve();
+    expect(ready).toHaveBeenCalled();
+    expect(watcher.visible).toBe(false);
+  });
+
   it("waits for the server, hidden meanwhile", async () => {
     const { watcher, changed, ready } = await watch(template);
     expect(watcher.visible).toBe(false);
@@ -233,9 +248,12 @@ describe("conditions of a popup of another view", () => {
   it("does not apply before the server answers", async () => {
     const card = await mount(template);
     expect(card.popupEnabled).toBe(false);
+    // A link with its hash may be waiting for it.
+    const check = vi.spyOn(getRegistry(), "checkLocation");
     answer("t", true);
     await card.popupReady;
     expect(card.popupEnabled).toBe(true);
+    expect(check).toHaveBeenCalledOnce();
   });
 });
 

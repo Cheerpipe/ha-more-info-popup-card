@@ -265,6 +265,14 @@ describe("pages with conditions in the popup", () => {
     expect(onPageHidden).toHaveBeenCalledOnce();
   });
 
+  it("knows what the current entity is", async () => {
+    const visibility = [{ condition: "state", state: "on" }];
+    await show({ pages: [{ ...air, visibility }] });
+    expect(buttons()).toEqual(["Air"]);
+    await lamp("off");
+    expect(buttons()).toEqual([]);
+  });
+
   it("says nothing about a page that is there", async () => {
     const onPageHidden = vi.fn<() => void>();
     await show({}, { page: 1, onPageHidden });
@@ -452,6 +460,18 @@ describe("pages with conditions in the popup", () => {
       await vi.advanceTimersByTimeAsync(CONDITIONS_TIMEOUT);
       expect(dialog._config.popup_id).toBe("two");
       expect(watched()).toBe(0);
+    });
+
+    it("goes on waiting while the open popup is used", async () => {
+      await show({ popup_id: "one", pages: [free] });
+      await show({ popup_id: "two", pages: [asked] });
+      dialog._openPage(0);
+      await settle();
+      expect(views()).toEqual(["root", "page"]);
+      answer("t", true);
+      await settle();
+      expect(dialog._config.popup_id).toBe("two");
+      expect(buttons()).toEqual(["Air"]);
     });
 
     it("opens after the popup that closes meanwhile", async () => {

@@ -1,3 +1,4 @@
+import { nothing } from "lit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { PopupCardConfig } from "../src/config";
 import { MoreInfoPopupCardEditor } from "../src/editor/popup-card-editor";
@@ -305,6 +306,63 @@ describe("pages with conditions in the editor", () => {
       { page: "history", visibility: own("this") },
       "settings",
     ]);
+  });
+
+  it("has a pencil for the native pages in the list, if there is an editor", () => {
+    const { editor } = open(popup({ pages: ["history"] }));
+    const pencil = (value: string) => editor._renderPageActions({ value });
+    expect(pencil("history")).toBe(nothing);
+    customElements.define(
+      "hui-card-visibility-editor",
+      class extends HTMLElement {},
+    );
+    expect(pencil("history")).not.toBe(nothing);
+    // Hidden with the eye: there is nowhere to write.
+    expect(pencil("settings")).toBe(nothing);
+  });
+
+  it("changes between the tabs of an own page only", async () => {
+    vi.useRealTimers();
+    const { editor } = open(popup({ pages: [usage, "history"] }));
+    document.body.append(editor as unknown as HTMLElement);
+    editor._ready = true;
+    const root = () => editor.renderRoot as ShadowRoot;
+    const drawn = async () => {
+      await editor.updateComplete;
+      return ["ha-tab-group", "ha-form", "hui-card-visibility-editor"].map(
+        (tag) => Boolean(root().querySelector(tag)),
+      );
+    };
+    editor._openPage(0);
+    expect(await drawn()).toEqual([true, true, false]);
+    root()
+      .querySelector("ha-tab-group")!
+      .dispatchEvent(
+        new CustomEvent("wa-tab-show", { detail: { name: "visibility" } }),
+      );
+    expect(await drawn()).toEqual([true, false, true]);
+    editor._openPage(1);
+    expect(await drawn()).toEqual([false, false, true]);
+    // The next one starts at its first tab.
+    editor._openPage(0);
+    expect(await drawn()).toEqual([true, true, false]);
+    (editor as unknown as HTMLElement).remove();
+  });
+
+  it("says why the test opens the main page", () => {
+    const { editor } = open(popup({ pages: [{ ...usage, visibility }] }));
+    editor._openPage(0);
+    const shown = vi.fn<(ev: Event) => void>();
+    const told = vi.fn<(ev: Event) => void>();
+    editor.addEventListener("show-dialog", shown);
+    editor.addEventListener("hass-notification", told);
+    editor._testPopup();
+    const { dialogParams } = (shown.mock.calls[0]![0] as CustomEvent).detail;
+    expect(dialogParams.page).toBe(0);
+    dialogParams.onPageHidden();
+    expect((told.mock.calls[0]![0] as CustomEvent).detail.message).toBe(
+      "Usage: supporting",
+    );
   });
 
   it("closes the page when another one takes its place", () => {
