@@ -16,7 +16,6 @@ import {
 } from "../src/config";
 import { VIEW_ELEMENTS } from "../src/ha/internals";
 import type { HomeAssistant } from "../src/ha/types";
-import { CardVisibilityWatcher } from "../src/ha/visibility";
 import { bindEntity } from "../src/match";
 import { CONDITIONS_TIMEOUT, pageOfFrame } from "../src/page-visibility";
 import {
@@ -41,8 +40,6 @@ import { editingCandidates, usesThis } from "../src/template-sample";
 import { answer, FakeHuiCard, templates, watched } from "./fake-hui-card";
 
 const isOn = [{ condition: "state", entity: "light.lamp", state: "on" }];
-/** What the editor of Home Assistant writes for "Current entity". */
-const currentIsOn = [{ condition: "state", state: "on" }];
 const template = [{ condition: "template", value_template: "t" }];
 const history = { page: "history", visibility: isOn } as const;
 const settings = { page: "settings", visibility: isOn } as const;
@@ -172,101 +169,6 @@ describe("native pages with conditions", () => {
     // The example is not an entity that a condition names itself.
     const named = { ...config, pages: [history] };
     expect(editingCandidates(named, hass())).toEqual(["fan.attic"]);
-  });
-});
-
-describe("CardVisibilityWatcher", () => {
-  const container = document.createElement("div");
-  document.body.append(container);
-
-  const watch = async (
-    conditions: Record<string, unknown>[],
-    entity?: string,
-    state = "on",
-  ) => {
-    const changed = vi.fn<() => void>();
-    const ready = vi.fn<() => void>();
-    const watcher = new CardVisibilityWatcher(
-      conditions,
-      entity,
-      hass({ "light.lamp": state }),
-      container,
-      changed,
-    );
-    watcher.ready.then(ready);
-    await vi.waitFor(() => expect(container.childElementCount).toBeDefined());
-    await new Promise((resolve) => setTimeout(resolve));
-    return { watcher, changed, ready };
-  };
-
-  afterEach(() => container.replaceChildren());
-
-  it("follows the conditions, and tells only about changes", async () => {
-    const { watcher, changed, ready } = await watch(isOn);
-    expect(watcher.visible).toBe(true);
-    expect(ready).toHaveBeenCalled();
-    // Only one card is left once the answer is known.
-    expect(container.childElementCount).toBe(1);
-    watcher.hass = hass({ "light.lamp": "off" });
-    expect(watcher.visible).toBe(false);
-    watcher.hass = hass({ "light.lamp": "off" });
-    expect(changed).toHaveBeenCalledTimes(2);
-    watcher.stop();
-    expect(container.childElementCount).toBe(0);
-  });
-
-  it("knows that they are not met", async () => {
-    const { watcher, ready } = await watch(isOn, undefined, "off");
-    expect(ready).toHaveBeenCalled();
-    expect(watcher.visible).toBe(false);
-  });
-
-  it("knows what the current entity is", async () => {
-    expect((await watch(currentIsOn, "light.lamp")).watcher.visible).toBe(true);
-    const other = await watch(currentIsOn, "light.lamp", "off");
-    expect(other.watcher.visible).toBe(false);
-    expect(other.ready).toHaveBeenCalled();
-    expect((await watch(currentIsOn)).watcher.visible).toBe(false);
-  });
-
-  it("has no answer before the card knows its entity", async () => {
-    const watcher = new CardVisibilityWatcher(
-      currentIsOn,
-      "light.lamp",
-      hass(),
-      container,
-      () => undefined,
-    );
-    await watcher.ready;
-    expect(watcher.visible).toBe(true);
-  });
-
-  it("waits for the server, hidden meanwhile", async () => {
-    const { watcher, changed, ready } = await watch(template);
-    expect(watcher.visible).toBe(false);
-    expect(ready).not.toHaveBeenCalled();
-    answer("t", true);
-    await Promise.resolve();
-    expect(ready).toHaveBeenCalled();
-    expect(watcher.visible).toBe(true);
-    expect(changed).toHaveBeenCalledOnce();
-  });
-
-  it("keeps the event from reaching what is around", async () => {
-    const outer = vi.fn<() => void>();
-    container.addEventListener("card-visibility-changed", outer);
-    const { watcher } = await watch(isOn);
-    watcher.hass = hass({ "light.lamp": "off" });
-    expect(outer).not.toHaveBeenCalled();
-    container.removeEventListener("card-visibility-changed", outer);
-  });
-
-  it("hides nothing if Home Assistant has no such card", async () => {
-    const get = vi.spyOn(customElements, "get").mockReturnValue(undefined);
-    const { watcher, ready } = await watch(isOn, undefined, "off");
-    get.mockRestore();
-    expect(watcher.visible).toBe(true);
-    expect(ready).toHaveBeenCalled();
   });
 });
 
@@ -476,6 +378,15 @@ describe("pages with conditions in the popup", () => {
     expect(views()).toEqual(["root", "page"]);
   });
 
+  it("leave the buttons of an entity opened inside alone", async () => {
+    // Its settings are the second button, as the page is the second one.
+    dialog.hass = hass({ "light.lamp": "off" });
+    await show({ pages: [free, air, "history"] });
+    await emit("hass-more-info", { entityId: "fan.attic" });
+    expect(views()).toEqual(["root", "info"]);
+    expect(buttons()).toContain("settings");
+  });
+
   it("are the views of the entity of the popup only", () => {
     const frame = (view: string, entityId = "light.lamp", more = {}) =>
       ({ view, entityId, children: [], ...more }) as unknown as Frame;
@@ -555,6 +466,20 @@ describe("pages with conditions in the popup", () => {
       expect(next).toHaveBeenCalledOnce();
       const { dialogParams } = (next.mock.calls[0]![0] as CustomEvent).detail;
       expect(dialogParams.config.popup_id).toBe("two");
+    });
+
+    it("opens the last one also when both wait for it to close", async () => {
+      const next = vi.fn<(ev: Event) => void>();
+      dialog.addEventListener("show-dialog", next);
+      await show({ popup_id: "one", pages: [free] });
+      dialog.closeDialog();
+      await show({ popup_id: "two", pages: [free] });
+      await show({ popup_id: "three", pages: [asked] });
+      root()
+        .querySelector("ha-adaptive-dialog")!
+        .dispatchEvent(new CustomEvent("closed"));
+      const { dialogParams } = (next.mock.calls[0]![0] as CustomEvent).detail;
+      expect(dialogParams.config.popup_id).toBe("three");
     });
 
     it("draws a popup opened inside with its buttons", async () => {

@@ -321,7 +321,8 @@ export class MoreInfoPopupDialog extends LitElement {
     window.removeEventListener("dialog-closed", this._enableEscape);
     window.removeEventListener("show-dialog", this._disableEscape);
     setActivePopup(undefined);
-    this._next ??= this._opening;
+    // The last one that was asked for.
+    this._next = this._opening ?? this._next;
     this._opening = undefined;
     fireEvent(this, "dialog-closed", { dialog: this.localName });
     if (this._next) {
@@ -1210,7 +1211,7 @@ export class MoreInfoPopupDialog extends LitElement {
     // An entity opened inside has the native buttons, whatever the popup has.
     const buttons = headerButtons(hass, isRoot ? popup : {}, entityId, {
       strict: !isRoot,
-      isHidden: (index) => this._isPageHidden(popup, index),
+      isHidden: (index) => isRoot && this._isPageHidden(popup, index),
     });
     const showMenu = !isRoot || showsMenu(popup);
     // As in the native dialog, the menu is for administrators. A popup without
