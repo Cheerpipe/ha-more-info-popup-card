@@ -258,10 +258,13 @@ export class MoreInfoPopupDialog extends LitElement {
       return;
     }
     const { config, view, page, editPath } = params;
-    const replaced = this._config;
-    if (replaced && !isSamePopup(replaced, config)) this._runOnClose(replaced);
+    const replaced = this._params;
+    if (replaced && !isSamePopup(replaced.config, config)) {
+      if (this._seen) this._runOnClose(replaced.config);
+      else getRegistry().openWhen.unseen(replaced);
+    }
     // Another native element has to open.
-    if (replaced?.mode !== config.mode) this._opened = false;
+    if (replaced?.config.mode !== config.mode) this._seen = false;
     this._idle = undefined;
     this._params = params;
     this._stack = [
@@ -336,7 +339,6 @@ export class MoreInfoPopupDialog extends LitElement {
   private _dialogClosed(ev: Event) {
     if (!isOwn(ev)) return;
     this._hiding = false;
-    this._opened = false;
     if (this._config && !this._unmet) this._runOnClose(this._config);
     this._unmet = false;
     const last = this._stack[0]?.popup;
@@ -372,8 +374,6 @@ export class MoreInfoPopupDialog extends LitElement {
   private _dialogOpened(ev: Event) {
     if (!isOwn(ev)) return;
     this._hiding = false;
-    this._opened = true;
-    this._closeUnmet();
     window.addEventListener("dialog-closed", this._enableEscape);
     window.addEventListener("show-dialog", this._disableEscape);
   }
@@ -392,8 +392,11 @@ export class MoreInfoPopupDialog extends LitElement {
   // Conditions that open it (`open-when.ts`)
   // ---------------------------------------------------------------------------
 
-  /** The native dialog is open: before that it does not tell that it closes. */
-  private _opened = false;
+  /**
+   * The native dialog has finished opening. Before that nobody has seen what
+   * it has, and if it has not even begun, it does not tell that it closes.
+   */
+  private _seen = false;
 
   /** Its conditions are what has closed it. */
   private _unmet = false;
@@ -401,7 +404,7 @@ export class MoreInfoPopupDialog extends LitElement {
   /** Closes the popup that its conditions opened once they are not met. */
   private _closeUnmet() {
     if (this._params?.isWanted?.() !== false) return;
-    if (!this._opened || !this._open || this._hiding) return;
+    if (!this._seen || !this._open || this._hiding) return;
     // Changes that are not saved are not lost by accident.
     if (this._dirty.isDirty) return;
     this._unmet = true;
@@ -1048,8 +1051,11 @@ export class MoreInfoPopupDialog extends LitElement {
   };
 
   /** The open animation has ended: what was measured during it is wrong. */
-  private _afterShow = () => {
+  private _afterShow = (ev: Event) => {
     if (this._observedContent) void remeasureLists(this._observedContent);
+    if (!isOwn(ev)) return;
+    this._seen = true;
+    this._closeUnmet();
   };
 
   // ---------------------------------------------------------------------------

@@ -136,6 +136,12 @@ export class OpenWhen {
     if (signal) signal.shown = true;
   }
 
+  /** Another one took its place before it was seen: it waits for its turn. */
+  public unseen(request: PopupRequest): void {
+    const signal = this._signals.get(keyOf(request.config));
+    if (signal && request.isWanted) signal.shown = false;
+  }
+
   /** It will not be on screen. */
   public dropped(request: PopupRequest): void {
     if (this._asked?.request === request) this._asked = undefined;

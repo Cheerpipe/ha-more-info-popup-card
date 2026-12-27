@@ -23,6 +23,9 @@ import { drawDashboard } from "./fake-dashboard";
 import { answer, FakeHuiCard, templates, watched } from "./fake-hui-card";
 import { FakeWindow } from "./fake-window";
 
+/** Of a native dialog, both ways (ms). */
+const ANIMATION = 200;
+
 /**
  * Stand-in for the dialogs of Home Assistant: they open a moment after they
  * are told, and one that has not opened does not say that it closes.
@@ -48,6 +51,7 @@ class FakeNativeDialog extends HTMLElement {
         }
         this._shown = true;
         this._emit("opened");
+        setTimeout(() => this._shown && this._emit("after-show"), ANIMATION);
       });
   }
 
@@ -60,7 +64,7 @@ class FakeNativeDialog extends HTMLElement {
   public hide() {
     this._shown = false;
     this._emit("wa-hide");
-    setTimeout(() => this._emit("closed"), 200);
+    setTimeout(() => this._emit("closed"), ANIMATION);
   }
 }
 
@@ -218,7 +222,7 @@ describe("a popup with open_when", () => {
     await wait();
     expect(shown()).toBeUndefined();
     set({ [DOOR]: "on" });
-    await wait();
+    await wait(ANIMATION);
     expect(shown()).toBe("door");
     set({ [DOOR]: "off" });
     await wait(200);
@@ -267,7 +271,7 @@ describe("a popup with open_when", () => {
   it("closes if the entity is not available, or is gone", async () => {
     add(popup());
     set({ [DOOR]: "on" });
-    await wait();
+    await wait(ANIMATION);
     expect(shown()).toBe("door");
     set({ [DOOR]: "unavailable" });
     await wait(200);
@@ -381,7 +385,8 @@ describe("conditions that change while it opens or closes", () => {
       answer("t", false);
     };
     answer("t", true);
-    await wait(200);
+    // It finishes opening first.
+    await wait(2 * ANIMATION);
     expect(closed).toHaveBeenCalledOnce();
     expect(getActivePopup()).toBeUndefined();
     expect(callService).not.toHaveBeenCalled();
@@ -444,7 +449,7 @@ describe("conditions that change while it opens or closes", () => {
   it("opens again once it has closed", async () => {
     add(popup());
     set({ [DOOR]: "on" });
-    await wait();
+    await wait(ANIMATION);
     set({ [DOOR]: "off" });
     await wait(100);
     expect(shown()).toBeUndefined();
@@ -495,11 +500,71 @@ describe("several popups", () => {
     expect(services()).toEqual(["light.turn_off", "input_boolean.turn_off"]);
   });
 
+  it.each(["auto", "bottom_sheet"])(
+    "leaves for later the one that nobody could see (%s)",
+    async (mode) => {
+      add(popup());
+      add(other({ mode }));
+      set({ [DOOR]: "on" });
+      await wait();
+      expect(opened).toHaveBeenCalledOnce();
+      // While it was appearing: it has not been shown, nor closed.
+      set({ "light.a": "on" });
+      await wait(1000);
+      expect(shown()).toBe("other");
+      expect(callService).not.toHaveBeenCalled();
+      dialog.closeDialog();
+      await wait(1000);
+      expect(shown()).toBe("door");
+      expect(services()).toEqual(["light.turn_off"]);
+      dialog.closeDialog();
+      await wait(1000);
+      expect(shown()).toBeUndefined();
+      expect(services()).toEqual(["light.turn_off", "input_boolean.turn_off"]);
+    },
+  );
+
+  it("counts what is seen in each native dialog, and not inside it", async () => {
+    const card = add(popup({ popup_id: "a", open_when: undefined }));
+    add(popup({ mode: "bottom_sheet" }));
+    add(other({ mode: "bottom_sheet" }));
+    card.openPopup();
+    await wait(ANIMATION);
+    set({ [DOOR]: "on" });
+    await wait();
+    // The one of the person was seen, and this one was not.
+    expect(callService).toHaveBeenCalledOnce();
+    native().firstElementChild!.dispatchEvent(
+      new CustomEvent("after-show", { bubbles: true }),
+    );
+    set({ "light.a": "on" });
+    await wait(1000);
+    expect(shown()).toBe("other");
+    expect(callService).toHaveBeenCalledOnce();
+  });
+
+  it("does not bring back what a person opened and nobody saw", async () => {
+    const card = add(popup());
+    add(other());
+    set({ [DOOR]: "on" });
+    await wait(ANIMATION);
+    dialog.closeDialog();
+    await wait(1000);
+    card.openPopup();
+    await wait();
+    set({ "light.a": "on" });
+    await wait(1000);
+    expect(shown()).toBe("other");
+    dialog.closeDialog();
+    await wait(1000);
+    expect(shown()).toBeUndefined();
+  });
+
   it("replaces the one on screen, which counts as closed", async () => {
     add(popup());
     add(other());
     set({ [DOOR]: "on" });
-    await wait();
+    await wait(ANIMATION);
     set({ "light.a": "on" });
     await wait();
     expect(shown()).toBe("other");
@@ -516,7 +581,7 @@ describe("several popups", () => {
       add(popup());
       add(other({ mode }));
       set({ [DOOR]: "on" });
-      await wait();
+      await wait(ANIMATION);
       set({ "light.a": "on" });
       await wait(1000);
       expect(shown()).toBe("other");
@@ -656,7 +721,7 @@ describe("a popup that a person opened", () => {
   it("is not closed when it is asked for again", async () => {
     const card = add(popup({ entity: "light.a" }));
     card.openPopup();
-    await wait();
+    await wait(ANIMATION);
     card.openPopup();
     await wait();
     expect(callService).not.toHaveBeenCalled();
