@@ -447,6 +447,7 @@ npm run watch          # rebuilds dist/ on change
 npm run dev:ha         # local Home Assistant 2026.12 on http://localhost:8123
 node dev/onboard.mjs   # creates a test user, the "Popup lab" dashboard and stand-in Apple TV, Samsung, LG and Broadlink devices
 node dev/docs.mjs dashboard   # installs the documentation examples ("Popup docs")
+node dev/perf.mjs             # what many popup cards cost: compare two builds before a change
 npm run typecheck && npm run lint && npm test
 ```
 

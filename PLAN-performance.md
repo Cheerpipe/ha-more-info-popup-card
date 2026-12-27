@@ -1,6 +1,6 @@
 # Muchos popups en una misma vista: rendimiento — Plan
 
-> Estado: **implementado** (M1 a M4) · Ver [Resultado](#13-resultado) para los números y lo que cambió al implementar · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · Cambia dos archivos de `src/` y suma 53 líneas netas
+> Estado: **implementado en 0.25.1** (M1 a M4) · Ver [Resultado](#13-resultado) para los números y lo que cambió al implementar · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · Cambia dos archivos de `src/` y suma 53 líneas netas
 > Medido en la instancia `dev/` con `node dev/perf.mjs`. Contrastado con `home-assistant/frontend@20261125.7` y con `20261125.4`, el que trae Home Assistant 2026.12.0.
 
 ---
