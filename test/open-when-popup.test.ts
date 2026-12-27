@@ -469,8 +469,12 @@ describe("conditions that change while it opens or closes", () => {
     set({ [DOOR]: "off" });
     await wait(1000);
     expect(shown()).toBe("door");
+    // Other changes meanwhile do not leave it half closed.
+    set({ [DOOR]: "off", "light.a": "on" });
+    await wait(1000);
+    expect(shown()).toBe("door");
     native().busy = false;
-    set({ "light.a": "on" });
+    native().dispatchEvent(new CustomEvent("slider-interaction-stop"));
     await wait(1000);
     expect(getActivePopup()).toBeUndefined();
     expect(callService).not.toHaveBeenCalled();

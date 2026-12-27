@@ -317,7 +317,8 @@ export class MoreInfoPopupDialog extends LitElement {
     const unmet = this._unmet;
     this._unmet = false;
     if (ev.defaultPrevented) {
-      // It stays: a sheet does not close while a slider in it is being moved.
+      // It stays: a sheet does not close while the volume of a media player in
+      // it is being moved. It tells when it no longer is.
       this._open = true;
       return;
     }
@@ -1110,6 +1111,7 @@ export class MoreInfoPopupDialog extends LitElement {
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
             @wa-hide=${this._dialogHide}
+            @slider-interaction-stop=${this._closeUnmet}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -1173,6 +1175,7 @@ export class MoreInfoPopupDialog extends LitElement {
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
             @wa-hide=${this._dialogHide}
+            @slider-interaction-stop=${this._closeUnmet}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
