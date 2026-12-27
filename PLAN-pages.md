@@ -170,7 +170,7 @@ Una página que no define una opción usa el valor por defecto, no el de la prin
 **Páginas condicionales (después de la 0.23.0):**
 
 - Antes `visibility` solo quitaba el icono, y un enlace abría la página igual. Ahora la página no existe mientras no se cumple.
-- Las condiciones las evalúa `hui-card`, el elemento que dibuja cada card. Así valen lo mismo que en una card, también «Entidad actual», que en la 0.23.0 nunca se cumplía.
+- Las condiciones las evalúa `hui-card`, el elemento que dibuja cada card. Así valen lo mismo que en una card, también «Entidad actual», que en la 0.23.0 nunca se cumplía. Las de los controles y las de los popups de otras vistas usan lo mismo.
 - Las que evalúa el servidor (plantilla, sol) tardan. El popup espera su respuesta antes de abrir, como máximo 500 ms, para que nada aparezca después. Sin condiciones no espera nada.
 - Los ajustes con cambios sin guardar no se cierran solos.
 - Los controles propios de HA (`info`), abiertos dentro del popup, conservan sus botones: no son páginas del popup.
