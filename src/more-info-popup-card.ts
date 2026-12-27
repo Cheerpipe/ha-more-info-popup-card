@@ -151,6 +151,9 @@ export class MoreInfoPopupCard
 
   private _preview = false;
 
+  /** Out of the page, not just moved to another place of it. */
+  private _away = false;
+
   private _previewZones?: ZoneSections;
 
   /** The popup of the preview, with the entity it is drawn for. */
@@ -393,11 +396,15 @@ export class MoreInfoPopupCard
     });
     this._syncSurface();
     // It is not told while its view is out of the page.
-    this.popupsChanged();
+    if (this._away) this.popupsChanged();
+    this._away = false;
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    // Home Assistant also moves the cards, in several steps, to start editing:
+    // asking for a drawing at the first one would draw a preview for nothing.
+    queueMicrotask(() => (this._away = !this.isConnected));
     getRegistry().unregister(this);
     this._unsubSample?.();
     this._visibility?.watcher.stop();

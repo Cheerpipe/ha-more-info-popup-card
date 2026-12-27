@@ -364,9 +364,24 @@ describe("what the placeholder says of the other popups", () => {
     const parent = card.parentElement!;
     parent.remove();
     history.replaceState(null, "", "/more-info-popups/0");
+    await settle();
     document.body.append(parent);
     await settle();
     expect(hint()).not.toBe(before);
+  });
+
+  // The steps of Home Assistant: it moves the section, and then each card.
+  it("never draws the preview when the library starts to be edited", async () => {
+    history.replaceState(null, "", "/more-info-popups/0");
+    const card = await draw("hidden");
+    const created = vi.spyOn(document, "createElement");
+    place("hidden").append(card);
+    queueMicrotask(() => place("placeholder").append(card));
+    card.preview = true;
+    await settle();
+    expect(created).not.toHaveBeenCalledWith("hui-section");
+    expect(name(card)).toBe("Lamp");
+    created.mockRestore();
   });
 
   it("can be tapped in the library, except while it is edited", async () => {
