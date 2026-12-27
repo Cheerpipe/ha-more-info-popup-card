@@ -1,6 +1,6 @@
 # Muchos popups en una misma vista: rendimiento — Plan
 
-> Estado: **por implementar** · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · El prototipo cambia dos archivos de `src/` y suma 27 líneas netas
+> Estado: **implementado** (M1 a M4) · Ver [Resultado](#13-resultado) para los números y lo que cambió al implementar · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · Cambia dos archivos de `src/` y suma 46 líneas netas
 > Medido en la instancia `dev/` con `node dev/perf.mjs`. Contrastado con `home-assistant/frontend@20261125.7` y con `20261125.4`, el que trae Home Assistant 2026.12.0.
 
 ---
@@ -219,3 +219,59 @@ Exigen cambiar algo del comportamiento, de los tiempos o de la instalación. No 
 - **Lo que cuesta Home Assistant mismo:** repartir el `hass` a cada card, pedir `getGridOptions()` cada vez o revisar las plantillas cada segundo.
 - **Las cards que el usuario pone dentro del popup.** Se dibujan solo al abrirlo.
 - **Otras integraciones que modifican todas las cards**, como UIX.
+
+## 13. Resultado
+
+Las cuatro mejoras están dentro: todas superan la mitad de lo previsto. Cada una medida con y sin ella, una compilación detrás de la otra, con 100 popups:
+
+| #      | Medida, en ms                     | Antes         | Después       | Cambio    | Previsto |
+| ------ | --------------------------------- | ------------- | ------------- | --------- | -------- |
+| **M1** | Entrar en la vista con `match`    | 76,9 ± 5,3    | 36,4 ± 1,6    | **−53 %** | −49 %    |
+|        | Igual, si ninguna entidad cumple  | 75,4 ± 0,1    | 33,1 ± 0,7    | **−56 %** | −54 %    |
+| **M2** | Una actualización en modo edición | 1,30 ± 0,02   | 0,536 ± 0,015 | **−59 %** | −58 %    |
+| **M3** | Una actualización, sobre M4       | 0,242 ± 0,003 | 0,213 ± 0,001 | **−12 %** | −13 %    |
+|        | Igual, copias de otra vista       | 0,139 ± 0,001 | 0,103 ± 0,001 | **−26 %** | −25 %    |
+|        | Igual, copias de la biblioteca    | 0,141 ± 0,001 | 0,103 ± 0,001 | **−27 %** | −25 %    |
+| **M4** | Una actualización, ella sola      | 0,269 ± 0,004 | 0,245 ± 0,002 | **−9 %**  | −10 %    |
+
+**Las cuatro juntas, contra la 0.25.0**
+
+| Medida, en ms                                    | Antes         | Después       | Cambio |
+| ------------------------------------------------ | ------------- | ------------- | ------ |
+| Una actualización, popup                         | 0,256 ± 0,002 | 0,211 ± 0,003 | −17 %  |
+| Popup con páginas                                | 0,262 ± 0,005 | 0,206 ± 0,001 | −21 %  |
+| `open_when` (estado)                             | 0,318 ± 0,001 | 0,294 ± 0,005 | −8 %   |
+| `scope: dashboard`, `visibility` y `open_when`   | 0,492 ± 0,001 | 0,458 ± 0,003 | −7 %   |
+| _Nativa oculta, para comparar_                   | 0,231 ± 0,002 | 0,233 ± 0,001 | igual  |
+| Una actualización, con `--cpu 6`                 | 1,40 ± 0,00   | 1,11 ± 0,01   | −21 %  |
+| Una actualización en modo edición, con `--cpu 6` | 7,37 ± 0,13   | 2,98 ± 0,07   | −60 %  |
+| Entrar en la vista con `match`, con `--cpu 6`    | 312 ± 30      | 125 ± 3       | −60 %  |
+
+Un popup cerrado cuesta menos que una card nativa oculta. Siguen igual `tile`, `state-card`, `controls-card`, entrar en una vista sin `match` y volver a ella, y el número de suscripciones.
+
+**Lo que cambió respecto a las secciones anteriores**
+
+| Tema                        | Decía el plan                                          | Quedó                                                        | Por qué                                                                                                                                                                                                                                                                                                  |
+| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lo que lee el _placeholder_ | `_needs` mira todo lo que lee                          | Dos avisos más: al volver a la página y al cambiar `preview` | Hay datos que no están en `hass`, y dibujarse siempre lo tapaba. HA guarda las vistas en memoria: si la biblioteca cambia mientras se edita otra, nadie avisaba al volver. Y al terminar de editar la biblioteca, sus popups no se podían abrir al tocarlos. Las dos cosas fallan en HA sin estos avisos |
+| `willUpdate`                | `_previewZones` recibe el `hass` siempre, no si cambió | Sin cambios                                                  | Al dibujar la vista previa, `update()` ya le da el último a todas sus zonas. Hay un test                                                                                                                                                                                                                 |
+
+**Qué avisa de cada cosa que muestra el _placeholder_**
+
+| Dato                                                               | Quién avisa                                                |
+| ------------------------------------------------------------------ | ---------------------------------------------------------- |
+| Estado de su entidad, registro de entidades, idioma, versión de HA | `_needs`, con el `hass` nuevo                              |
+| Su configuración, también `scope`, que decide su nivel             | `_config`, propiedad de Lit                                |
+| Popups de la biblioteca que llegan, se van o cambian               | `register`, `unregister` y `setConfig` → `popupsChanged()` |
+| Los mismos, mientras su vista no está en la página                 | `connectedCallback` → `popupsChanged()` (nuevo)            |
+| El dashboard de la URL, que decide su nivel                        | Lo mismo: HA cambia de panel y la card sale de la página   |
+| Si se está editando: en la biblioteca, si se puede tocar           | `preview` → `popupsChanged()` (nuevo)                      |
+
+**Comprobado**
+
+- **Tests:** los 854 que había, sin tocar, y 30 nuevos. `match-score.test.ts` compara la puntuación con la fórmula anterior en 14 400 combinaciones de filtros, 7 entidades y 4 casas. Al quitar cada condición de `_needs` o cada aviso falla al menos un test.
+- **Que no se ve ningún cambio:** `look` da el mismo DOM en las 20 superficies, con y sin UIX. En las imágenes, hasta 88 píxeles que varían como mucho 10 de 255: lo mismo que la 0.25.0 contra sí misma. Las dos pasadas tienen que ser seguidas: el popup muestra «hace 4 horas».
+- **Fugas:** iguales que antes, 0 nodos y 0 _listeners_ de más, y los 7 nodos por apertura de `keep_alive` que son de HA. Con 300 usos, la memoria de JavaScript termina igual: 15 926 y 15 940 KB tras cambiar 300 veces al modo edición. Cambiar de vista mientras se edita deja 292 nodos cada vez con 20 cards, con las dos versiones y también con 20 `tile`: son de HA.
+- **A mano en Home Assistant 2026.12.3:** los puntos 1 a 6 de la [sección 8](#8-verificación), con un script y con UIX. 256 observaciones idénticas en las dos versiones, y las 41 comprobaciones de `open_when`.
+
+**Sin comprobar:** Home Assistant 2026.12.0 en marcha (el punto 7; solo se ha leído su código), una tablet real y otro navegador que no sea Chromium.
