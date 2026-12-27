@@ -35,8 +35,13 @@ class FakeNativeDialog extends HTMLElement {
 
   private _shown = false;
 
+  /** A slider in it is being moved: a sheet does not close then. */
+  public busy = false;
+
   private _emit(type: string) {
-    this.dispatchEvent(new CustomEvent(type, { bubbles: true }));
+    return this.dispatchEvent(
+      new CustomEvent(type, { bubbles: true, cancelable: true }),
+    );
   }
 
   public set open(open: boolean) {
@@ -62,8 +67,18 @@ class FakeNativeDialog extends HTMLElement {
 
   /** Also with Esc, a tap outside or a swipe. */
   public hide() {
+    this.addEventListener(
+      "wa-hide",
+      (ev) => {
+        if (this.busy) ev.preventDefault();
+      },
+      { once: true, capture: true },
+    );
+    if (!this._emit("wa-hide")) {
+      this._wanted = true;
+      return;
+    }
     this._shown = false;
-    this._emit("wa-hide");
     setTimeout(() => this._emit("closed"), ANIMATION);
   }
 }
@@ -444,6 +459,35 @@ describe("conditions that change while it opens or closes", () => {
     dialog.closeDialog();
     await wait(1000);
     expect(callService).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes later if a slider in it is being moved", async () => {
+    add(popup());
+    set({ [DOOR]: "on" });
+    await wait(ANIMATION);
+    native().busy = true;
+    set({ [DOOR]: "off" });
+    await wait(1000);
+    expect(shown()).toBe("door");
+    native().busy = false;
+    set({ "light.a": "on" });
+    await wait(1000);
+    expect(getActivePopup()).toBeUndefined();
+    expect(callService).not.toHaveBeenCalled();
+  });
+
+  it("can be closed by hand after the conditions could not", async () => {
+    add(popup());
+    set({ [DOOR]: "on" });
+    await wait(ANIMATION);
+    native().busy = true;
+    set({ [DOOR]: "off" });
+    await wait(1000);
+    native().busy = false;
+    dialog.closeDialog();
+    await wait(1000);
+    expect(getActivePopup()).toBeUndefined();
+    expect(services()).toEqual(["input_boolean.turn_off"]);
   });
 
   it("opens again once it has closed", async () => {

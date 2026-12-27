@@ -312,7 +312,14 @@ export class MoreInfoPopupDialog extends LitElement {
   private _hiding = false;
 
   private _dialogHide(ev: Event) {
-    if (isOwn(ev) && !ev.defaultPrevented) this._hiding = true;
+    if (!isOwn(ev)) return;
+    if (!ev.defaultPrevented) {
+      this._hiding = true;
+      return;
+    }
+    // It stays: a sheet does not close while a slider in it is being moved.
+    this._open = true;
+    this._unmet = false;
   }
 
   public closeDialog(): boolean {
@@ -459,7 +466,8 @@ export class MoreInfoPopupDialog extends LitElement {
       for (const pages of this._pages.values()) pages.hass = this.hass;
     }
     this._leaveHiddenPages();
-    this._closeUnmet();
+    // Not again right after the native dialog has refused to close.
+    if (!changed.has("_open")) this._closeUnmet();
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
       this._syncPages();
       this.pageId = pageIdOf(this._frame);
