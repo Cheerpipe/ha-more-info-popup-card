@@ -1113,6 +1113,7 @@ describe("other views", () => {
       libraryActive: false,
       libraryLoaded: true,
       syncDashboard: () => undefined,
+      viewDefines: () => false,
     };
     registry.useSources(sources as unknown as PopupSources);
     const card = add(popup(), { popupOrigin: { ...origin, level: "library" } });

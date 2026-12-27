@@ -70,8 +70,9 @@ const LEVEL_RANK: Record<PopupLevel, number> = {
 const LIBRARY_WAIT = 1500;
 
 /**
- * Longest wait of a link with a hash for the popup of its view (ms). Its config
- * says that it is coming; only a hidden section never draws it.
+ * Longest wait for the popup of a view, by a link with a hash or by the ones
+ * that open by themselves (ms). Its config says that it is coming; only a
+ * hidden section never draws it.
  */
 const VIEW_WAIT = 5000;
 
@@ -83,7 +84,7 @@ export class PopupRegistry {
   private readonly _hosts = new Set<PopupHost>();
 
   /** The popups that open by themselves. */
-  public readonly openWhen = new OpenWhen((popupId) => this.get(popupId));
+  public readonly openWhen = new OpenWhen((popupId) => this._closest(popupId));
 
   private _installed = false;
 
@@ -97,6 +98,11 @@ export class PopupRegistry {
   private _hash?: { id: string; until: number };
 
   private _hashTimer?: ReturnType<typeof setTimeout>;
+
+  /** How long to wait for the cards of the view on screen. */
+  private _viewUntil = Date.now() + VIEW_WAIT;
+
+  private _viewTimer?: ReturnType<typeof setTimeout>;
 
   private _sources?: PopupSources;
 
@@ -179,6 +185,27 @@ export class PopupRegistry {
     return this._best((host) =>
       host.popupConfig!.popup_id === popupId ? 1 : 0,
     );
+  }
+
+  /**
+   * The one that opens by itself. After loading the page or changing view, the
+   * library is there before the view is drawn, which may have a closer one.
+   */
+  private _closest(popupId: string): PopupHost | undefined {
+    const host = this.get(popupId);
+    if (
+      !host ||
+      Date.now() >= this._viewUntil ||
+      !this._viewPending(host, popupId)
+    ) {
+      return host;
+    }
+    clearTimeout(this._viewTimer);
+    this._viewTimer = setTimeout(
+      () => this.openWhen.resume(),
+      HASH_CHECK_INTERVAL,
+    );
+    return undefined;
   }
 
   /**
@@ -342,6 +369,7 @@ export class PopupRegistry {
   }
 
   private _onLocationChanged = (ev: Event) => {
+    this._viewUntil = Date.now() + VIEW_WAIT;
     if (this._consuming) return;
     const target = this._hashTarget();
     if (!target) return;
@@ -362,6 +390,7 @@ export class PopupRegistry {
   };
 
   private _onPopState = () => {
+    this._viewUntil = Date.now() + VIEW_WAIT;
     if (this._consuming) return;
     // Forward navigation into a `#popup_id` entry.
     const target = this._hashTarget();
