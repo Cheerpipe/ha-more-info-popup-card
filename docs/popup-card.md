@@ -801,6 +801,7 @@ cards: []
 - If two popups are met, the last one is shown, and the other one opens when it closes if nobody had seen it yet. A popup that you had open is replaced, unless it has settings that are not saved.
 - Nothing opens while you edit the dashboard. It opens when you finish, if the conditions are still met.
 - An entity that is not available does not meet its conditions, and neither does a condition that is not complete.
+- **For at least** (`for`) needs `entity_id` instead of `entity`, as the editor writes it. With `entity` Home Assistant leaves it out, as in the visibility of a card.
 - `entity: this`, or **Current entity**, is the `entity` of the popup. With `match`, a popup is not opened for each of the entities.
 - **Test popup** does not perform `on_close`.
 
