@@ -43,7 +43,11 @@ export interface OpenDashboard {
 
 type LovelacePanelElement = Element & {
   panel?: PanelInfo;
-  lovelace?: { config?: LovelaceConfig; urlPath?: string | null };
+  lovelace?: {
+    config?: LovelaceConfig;
+    urlPath?: string | null;
+    editMode?: boolean;
+  };
 };
 
 /** The dashboard on screen, once it has loaded. */
@@ -56,6 +60,13 @@ export const openDashboard = (
   const urlPath = panel.lovelace?.urlPath ?? panel.panel?.url_path;
   return config && urlPath ? { urlPath, config } : undefined;
 };
+
+/** Whether the dashboard on screen is being edited. */
+export const isEditing = (root = homeAssistantRoot()): boolean =>
+  Boolean(
+    (panelElement(root) as LovelacePanelElement | undefined)?.lovelace
+      ?.editMode,
+  );
 
 /** Theme of the view on screen, if it has its own. */
 export const viewTheme = (root = homeAssistantRoot()): string | undefined => {

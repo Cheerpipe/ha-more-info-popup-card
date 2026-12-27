@@ -109,6 +109,18 @@ export const en = {
   "editor.horizontal_align_helper":
     "For rows narrower than the grid (cards with fewer columns in Layout).",
   "editor.card_borders": "Show card borders",
+  "editor.section.open_when": "Open and close automatically",
+  "editor.open_when_helper":
+    "Opens the popup each time these conditions are met, on every screen where it is available. Without conditions, it only opens by hand.",
+  "editor.open_when_missing":
+    "This version of Home Assistant can't show the conditions. Edit them in the code editor, under open_when.",
+  "editor.close_when_unmet": "Close it when they are no longer met",
+  "editor.on_close": "When it closes",
+  "editor.on_close_helper":
+    "Not if its conditions close it. It should turn off what opens the popup.",
+  "editor.signal_stays_on":
+    "If it is closed by hand, {name} stays on and it would not open again.",
+  "editor.signal_turn_off": "Turn off on close",
   "editor.section.pages": "Pages",
   "editor.section.link": "Link",
   "editor.pages_helper":

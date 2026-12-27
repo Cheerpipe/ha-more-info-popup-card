@@ -492,6 +492,9 @@ It is not shown for YAML dashboards, or with `show_menu: false`.
   In edit mode the card says **Repeated ID** if two have the same one. A popup
   with the ID of one in the library replaces it there, which is useful on
   purpose: the same `#id`, a different popup on one dashboard.
+- **Popups that open by themselves** (`open_when`) do it where they work. One for
+  a view is only watched while that view is on screen: see
+  [Where and when it opens](popup-card.md#where-and-when-it-opens).
 - **Changes are immediate**: when you save the library, the other open
   dashboards use the new version without a reload.
 

@@ -75,6 +75,7 @@ import {
   showsMenu,
   splitButtons,
 } from "./pages";
+import { isSamePopup, type PopupRequest } from "./open-when";
 import {
   CONDITIONS_TIMEOUT,
   pageOfFrame,
@@ -106,8 +107,7 @@ import {
   startTopSheetSwipe,
 } from "./top-sheet";
 
-export interface PopupDialogParams {
-  config: ResolvedPopupConfig;
+export interface PopupDialogParams extends PopupRequest {
   view?: MoreInfoView;
   /** Opens on this page of `pages` instead of on the main one. */
   page?: number;
@@ -126,6 +126,13 @@ type FillCard = HTMLElement & {
 const SCROLL_FADE_THRESHOLD = 24;
 const SCROLL_FADE_SAFE_AREA = 4;
 const AUTO_CLOSE_EVENTS = ["pointerdown", "keydown", "wheel", "touchstart"];
+
+/**
+ * From the native dialog on screen: not from one inside, nor from the one that
+ * another mode has replaced, which finishes its closing out of the page.
+ */
+const isOwn = (ev: Event) =>
+  ev.target === ev.currentTarget && (ev.target as Node).isConnected;
 
 /** Native `withViewTransition` (`common/util/view-transition.ts`). */
 const withViewTransition = (update: () => void) => {
@@ -241,12 +248,23 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _show(params: PopupDialogParams) {
     this._opening = undefined;
+    if (!getRegistry().openWhen.isDue(params)) {
+      this._drop(params);
+      return;
+    }
     if (this._params && (!this._open || this._hiding)) {
       // Still closing: its `closed` event would empty the new popup.
       this._next = params;
       return;
     }
     const { config, view, page, editPath } = params;
+    const replaced = this._params;
+    if (replaced && !isSamePopup(replaced.config, config)) {
+      if (this._seen) this._runOnClose(replaced.config);
+      else getRegistry().openWhen.unseen(replaced);
+    }
+    // Another native element has to open.
+    if (replaced?.config.mode !== config.mode) this._seen = false;
     this._idle = undefined;
     this._params = params;
     this._stack = [
@@ -276,37 +294,63 @@ export class MoreInfoPopupDialog extends LitElement {
     if (config.entity) this._loadEntry(config.entity);
     setActivePopup({
       popupId: config.popup_id,
+      config,
       close: () => this.closeDialog(),
       showPage: this._showPage,
+      isClosing: () => !this._open || this._hiding,
+      isUnsaved: () => this._dirty.isDirty,
+      update: () => this.requestUpdate(),
     });
+    getRegistry().openWhen.shown(params);
     this._armAutoClose();
   }
 
   /** A popup opened during the closing animation; shown when it ends. */
   private _next?: PopupDialogParams;
 
-  /** Closing by itself: with Esc, a tap outside or a swipe. */
+  /** The native dialog has begun to close, also with Esc or a swipe. */
   private _hiding = false;
 
   private _dialogHide(ev: Event) {
-    if (ev.target === ev.currentTarget && !ev.defaultPrevented) {
-      this._hiding = true;
+    // A click outside while it closes tells it again.
+    if (!isOwn(ev) || this._hiding) return;
+    const unmet = this._unmet;
+    this._unmet = false;
+    if (ev.defaultPrevented) {
+      // It stays: a sheet does not close while the volume of a media player in
+      // it is being moved. It tells when it no longer is.
+      this._open = true;
+      return;
     }
+    this._hiding = true;
+    // Not once it has closed: with the page in the background that is when
+    // someone looks at it again, perhaps because it has opened again.
+    if (this._config && !unmet) this._runOnClose(this._config);
   }
 
   public closeDialog(): boolean {
     const opening = this._opening;
     this._opening = undefined;
     this._open = false;
-    // Never shown: there is no closing animation to wait for.
-    if (opening && !this._params) {
-      fireEvent(this, "dialog-closed", { dialog: this.localName });
-    }
+    if (opening) this._drop(opening);
     return true;
   }
 
+  /** A popup that will not be shown. */
+  private _drop(params: PopupDialogParams) {
+    getRegistry().openWhen.dropped(params);
+    // There is no closing animation to wait for.
+    if (!this._params) this._leave();
+  }
+
+  /** Nothing is left on screen. */
+  private _leave() {
+    getRegistry().openWhen.closed();
+    fireEvent(this, "dialog-closed", { dialog: this.localName });
+  }
+
   private _dialogClosed(ev: Event) {
-    if (ev.target !== ev.currentTarget) return;
+    if (!isOwn(ev)) return;
     this._hiding = false;
     const last = this._stack[0]?.popup;
     this._idle = last?.config.keep_alive ? last.zones.main : undefined;
@@ -324,7 +368,7 @@ export class MoreInfoPopupDialog extends LitElement {
     // The last one that was asked for.
     this._next = this._opening ?? this._next;
     this._opening = undefined;
-    fireEvent(this, "dialog-closed", { dialog: this.localName });
+    this._leave();
     if (this._next) {
       const dialogParams = this._next;
       this._next = undefined;
@@ -339,7 +383,7 @@ export class MoreInfoPopupDialog extends LitElement {
   }
 
   private _dialogOpened(ev: Event) {
-    if (ev.target !== ev.currentTarget) return;
+    if (!isOwn(ev)) return;
     this._hiding = false;
     window.addEventListener("dialog-closed", this._enableEscape);
     window.addEventListener("show-dialog", this._disableEscape);
@@ -354,6 +398,38 @@ export class MoreInfoPopupDialog extends LitElement {
   private _disableEscape = () => {
     this._escapeEnabled = false;
   };
+
+  // ---------------------------------------------------------------------------
+  // Conditions that open it (`open-when.ts`)
+  // ---------------------------------------------------------------------------
+
+  /**
+   * The native dialog has finished opening. Before that nobody has seen what
+   * it has, and if it has not even begun, it does not tell that it closes.
+   */
+  private _seen = false;
+
+  /** Its conditions are what has closed it. */
+  private _unmet = false;
+
+  /** Closes the popup that its conditions opened once they are not met. */
+  private _closeUnmet() {
+    if (this._params?.isWanted?.() !== false) return;
+    if (!this._seen || this._hiding) return;
+    // Changes that are not saved are not lost by accident.
+    if (this._dirty.isDirty) return;
+    this._unmet = true;
+    this._open = false;
+  }
+
+  private _runOnClose({ on_close: action }: ResolvedPopupConfig) {
+    if (!action?.perform_action) return;
+    const [domain, service] = action.perform_action.split(".");
+    this.hass
+      .callService(domain!, service!, action.data, action.target)
+      // Home Assistant has already told about it.
+      .catch(() => undefined);
+  }
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -394,6 +470,8 @@ export class MoreInfoPopupDialog extends LitElement {
       for (const pages of this._pages.values()) pages.hass = this.hass;
     }
     this._leaveHiddenPages();
+    // Not again right after the native dialog has refused to close.
+    if (!changed.has("_open")) this._closeUnmet();
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
       this._syncPages();
       this.pageId = pageIdOf(this._frame);
@@ -985,8 +1063,11 @@ export class MoreInfoPopupDialog extends LitElement {
   };
 
   /** The open animation has ended: what was measured during it is wrong. */
-  private _afterShow = () => {
+  private _afterShow = (ev: Event) => {
     if (this._observedContent) void remeasureLists(this._observedContent);
+    if (!isOwn(ev)) return;
+    this._seen = true;
+    this._closeUnmet();
   };
 
   // ---------------------------------------------------------------------------
@@ -1030,6 +1111,7 @@ export class MoreInfoPopupDialog extends LitElement {
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
             @wa-hide=${this._dialogHide}
+            @slider-interaction-stop=${this._closeUnmet}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >
@@ -1093,6 +1175,7 @@ export class MoreInfoPopupDialog extends LitElement {
             @opened=${this._dialogOpened}
             @after-show=${this._afterShow}
             @wa-hide=${this._dialogHide}
+            @slider-interaction-stop=${this._closeUnmet}
             @closed=${this._dialogClosed}
             @show-child-view=${this._showChildView}
           >

@@ -314,18 +314,6 @@ export const buildSchema = (
         },
       },
       { name: "dismissable", selector: { boolean: {} } },
-      {
-        name: "auto_close",
-        selector: {
-          number: {
-            min: 0,
-            max: 3600,
-            step: 5,
-            mode: "box",
-            unit_of_measurement: "s",
-          },
-        },
-      },
       { name: "keep_alive", selector: { boolean: {} } },
     ],
   },
@@ -378,6 +366,31 @@ export const pageLinkSchema = (
 /** The ⋮ menu, below the list of pages. */
 export const menuSchema: Schema[] = [
   { name: "show_menu", selector: { boolean: {} } },
+];
+
+/** Below the conditions that open the popup. */
+export const closeSchema = (withConditions: boolean): Schema[] => [
+  ...(withConditions
+    ? [{ name: "close_when_unmet", selector: { boolean: {} } }]
+    : []),
+  {
+    name: "auto_close",
+    selector: {
+      number: {
+        min: 0,
+        max: 3600,
+        step: 5,
+        mode: "box",
+        unit_of_measurement: "s",
+      },
+    },
+  },
+  {
+    name: "on_close",
+    selector: {
+      ui_action: { actions: ["perform-action"], default_action: "none" },
+    },
+  },
 ];
 
 const alignSchema = (hass: HomeAssistant, withHeight = false) => ({
@@ -449,6 +462,7 @@ const HELPERS: Partial<Record<string, TranslationKey>> = {
   entity_glob: "editor.entity_glob_helper",
   entities: "editor.match_entities_helper",
   exclude_glob: "editor.match_exclude_glob_helper",
+  on_close: "editor.on_close_helper",
 };
 
 const LABELS: Partial<Record<string, TranslationKey>> = {
@@ -482,6 +496,8 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   nested_more_info: "editor.nested_more_info",
   dismissable: "editor.dismissable",
   auto_close: "editor.auto_close",
+  close_when_unmet: "editor.close_when_unmet",
+  on_close: "editor.on_close",
   keep_alive: "editor.keep_alive",
 };
 

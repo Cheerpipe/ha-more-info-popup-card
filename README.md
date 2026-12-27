@@ -98,11 +98,40 @@ and the state and controls cards of that entity. More in
 | Entity more-info (`replace_more_info`) | Any card that opens the entity's more-info opens the popup instead               |
 | `fire-dom-event`                       | `tap_action: { action: fire-dom-event, more_info_popup: { open: living_room } }` |
 | Link / bookmark                        | `/dashboard/view#living_room`                                                    |
+| By itself (`open_when`)                | When its [conditions](#open-and-close-by-itself) are met                         |
 
 `fire-dom-event` also accepts `close` (optionally with an ID) and `toggle`;
 `open` and `toggle` take an optional `entity` for popups that use `entity: this`,
 and an optional `page` to open one of its [pages](docs/popup-card.md#pages), like
 `#living_room/climate` in a link.
+
+### Open and close by itself
+
+With `open_when`, a popup opens each time its conditions are met, for example
+from a script or when someone rings the doorbell. They are the same conditions as
+the ones of a card's visibility, and Home Assistant evaluates them.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: doorbell
+name: Doorbell
+open_when:
+  - condition: state
+    entity: input_boolean.popup_doorbell
+    state: "on"
+on_close: # someone closed it
+  action: perform-action
+  perform_action: input_boolean.turn_off
+  target:
+    entity_id: input_boolean.popup_doorbell
+cards:
+  - type: picture-entity
+    entity: camera.doorbell
+```
+
+It opens on every screen where the popup works, and closes when the conditions
+are no longer met. How to use it from a script, with an `event` entity or on one
+screen only: [docs/popup-card.md](docs/popup-card.md#opening-and-closing-by-itself).
 
 ### Where a popup works
 
@@ -157,6 +186,9 @@ More examples for every option: [docs/popup-card.md](docs/popup-card.md).
 | `nested_more_info`    | `inline`              | Entities opened from inside the popup: `inline` (inside, with their own popup if they have one), `native` (inside, always with Home Assistant's controls) or `dialog`.                                                                                                                                                                                                       |
 | `dismissable`         | `true`                | Close with Esc, clicking outside or swiping down.                                                                                                                                                                                                                                                                                                                            |
 | `auto_close`          | `0`                   | Seconds of inactivity before closing (`0` = never).                                                                                                                                                                                                                                                                                                                          |
+| `open_when`           |                       | Conditions that open the popup by itself, the same as in the `visibility` of a card. See [Open and close by itself](#open-and-close-by-itself).                                                                                                                                                                                                                              |
+| `close_when_unmet`    | `true`                | With `open_when`: close it when the conditions are no longer met.                                                                                                                                                                                                                                                                                                            |
+| `on_close`            |                       | Action (`perform-action`) when the popup closes, unless its conditions are what closes it.                                                                                                                                                                                                                                                                                   |
 | `keep_alive`          | `false`               | Keep the cards loaded while closed for a faster reopen.                                                                                                                                                                                                                                                                                                                      |
 
 ### One popup for many entities

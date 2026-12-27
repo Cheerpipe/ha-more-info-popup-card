@@ -18,12 +18,13 @@ import {
   unbindThis,
 } from "./match";
 
-/** What names entities in a popup: its cards and its pages. */
+/** What names entities in a popup: its cards, its pages and `on_close`. */
 const popupContents = (config: ResolvedPopupConfig): unknown[] => [
   ...config.cards,
   ...(config.header?.cards ?? []),
   ...(config.footer?.cards ?? []),
   ...(config.pages ?? []),
+  config.on_close,
 ];
 
 export const usesThis = (config: ResolvedPopupConfig): boolean =>

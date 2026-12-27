@@ -43,6 +43,13 @@
   - [Any domain or integration](#any-domain-or-integration)
   - [fire-dom-event](#fire-dom-event)
   - [Links and bookmarks](#links-and-bookmarks)
+- [Opening and closing by itself](#opening-and-closing-by-itself)
+  - [With conditions](#with-conditions)
+  - [From a script or an automation](#from-a-script-or-an-automation)
+  - [With a short signal](#with-a-short-signal)
+  - [With a doorbell that is an event](#with-a-doorbell-that-is-an-event)
+  - [On one screen only](#on-one-screen-only)
+  - [Where and when it opens](#where-and-when-it-opens)
 - [Behavior](#behavior)
   - [Closing and lifecycle](#closing-and-lifecycle)
 
@@ -681,6 +688,122 @@ tap_action:
 ### Links and bookmarks
 
 `/dashboard/view#living_room` opens the popup when the view loads. `#living_room/climate` opens it on the [page](#pages) with `id: climate`, and ← goes to the popup; `#living_room/history` and `#living_room/settings` open the native ones.
+
+## Opening and closing by itself
+
+With `open_when`, a popup opens by itself, for example when someone rings the doorbell. In the editor it is **Open and close automatically**.
+
+### With conditions
+
+`open_when` takes the same conditions as the `visibility` of a card: state, numeric state, template, user, screen, time… The popup opens when all of them are met, also if they already are when the page loads.
+
+- It opens **once each time**. If you close it, it does not come back until the conditions stop being met and are met again.
+- When they are no longer met, it closes. With `close_when_unmet: false` it stays. A popup that you opened yourself is never closed by them.
+- `on_close` performs an action when the popup closes: with the ✕, Esc, a click outside, a swipe, Back, `auto_close`, leaving the view, or another popup taking its place. It is not performed when the conditions are what closes it. It also works in a popup without `open_when`.
+- `on_close` should turn off what opens the popup, as here. It is what tells Home Assistant that someone has seen it.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: doorbell
+name: Doorbell
+open_when:
+  - condition: state
+    entity: input_boolean.popup_doorbell
+    state: "on"
+on_close:
+  action: perform-action
+  perform_action: input_boolean.turn_off
+  target:
+    entity_id: input_boolean.popup_doorbell
+cards: []
+```
+
+### From a script or an automation
+
+Create a toggle helper (`input_boolean`) for the popup above. The script opens the popup by turning it on, waits until someone closes it, and goes on. To close the popup from the script, turn the helper off.
+
+The last step is needed: if no screen had a dashboard open, nobody closed the popup and the helper is still on. Turning it on again would change nothing, and the popup would not open the next time.
+
+```yaml
+script:
+  show_doorbell:
+    alias: "Show the doorbell"
+    mode: restart
+    sequence:
+      - action: input_boolean.turn_on
+        target:
+          entity_id: input_boolean.popup_doorbell
+      - wait_for_trigger:
+          - trigger: state
+            entity_id: input_boolean.popup_doorbell
+            to: "off"
+        timeout:
+          minutes: 2
+      - action: input_boolean.turn_off
+        target:
+          entity_id: input_boolean.popup_doorbell
+```
+
+### With a short signal
+
+Some sensors are only on for a moment. `close_when_unmet: false` keeps the popup open after it, and `auto_close` closes it when nobody touches it. There is nothing to turn off, so it needs no `on_close`.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: entrance
+name: "Someone is at the door"
+open_when:
+  - condition: state
+    entity: binary_sensor.entrance_motion
+    state: "on"
+close_when_unmet: false
+auto_close: 30
+cards: []
+```
+
+### With a doorbell that is an event
+
+The state of an `event` entity is the date of the last event, so it is compared with a template. This one opens the popup when the doorbell rings, and closes it 30 seconds later. If it rings again in that time it stays open longer, but if you had closed it, it does not come back.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: doorbell
+name: Doorbell
+open_when:
+  - condition: template
+    value_template: "{{ has_value('event.doorbell') and now() - states('event.doorbell') | as_datetime < timedelta(seconds=30) }}"
+cards: []
+```
+
+### On one screen only
+
+The conditions are about the house, not about a browser: the popup opens **on every screen** that has it available. If `on_close` turns off what opens it, closing it on one screen closes it on all of them, also when it is the `auto_close` of a screen that nobody is looking at.
+
+To choose the screen, add a condition that only that one meets: a `user` for the tablet on the wall, or `screen` for its size. Two tablets with the same user and the same size can't be told apart.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: doorbell
+open_when:
+  - condition: state
+    entity: input_boolean.popup_doorbell
+    state: "on"
+  - condition: user
+    users:
+      - "<user id of the tablet>"
+cards: []
+```
+
+### Where and when it opens
+
+- It opens where the popup works: on its view, on its dashboard with `scope: dashboard`, or on every dashboard from the [library](scopes.md#4-every-dashboard). Not in Settings, History or other pages: there it waits until you go back to a dashboard.
+- A popup of a **view** is only watched while that view is on screen. If its conditions stop being met and are met again while you are on another view, it is taken as the same time, and it does not open again when you come back. With `scope: dashboard` it is watched from all the views.
+- If two popups are met, the last one is shown, and the other one opens when it closes if nobody had seen it yet. A popup that you had open is replaced, unless it has settings that are not saved.
+- Nothing opens while you edit the dashboard. It opens when you finish, if the conditions are still met.
+- An entity that is not available does not meet its conditions, and neither does a condition that is not complete.
+- **For at least** (`for`) needs `entity_id` instead of `entity`, as the editor writes it. With `entity` Home Assistant leaves it out, as in the visibility of a card.
+- `entity: this`, or **Current entity**, is the `entity` of the popup. With `match`, a popup is not opened for each of the entities.
+- **Test popup** does not perform `on_close`.
 
 ## Behavior
 

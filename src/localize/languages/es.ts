@@ -111,6 +111,18 @@ export const es: Record<keyof typeof en, string> = {
   "editor.horizontal_align_helper":
     "Para filas más estrechas que la rejilla (tarjetas con menos columnas en Diseño).",
   "editor.card_borders": "Mostrar bordes de las tarjetas",
+  "editor.section.open_when": "Abrir y cerrar automáticamente",
+  "editor.open_when_helper":
+    "Abre el popup cada vez que se cumplen estas condiciones, en todas las pantallas donde está disponible. Sin condiciones, solo se abre a mano.",
+  "editor.open_when_missing":
+    "Esta versión de Home Assistant no puede mostrar las condiciones. Edítalas en el editor de código, en open_when.",
+  "editor.close_when_unmet": "Cerrar cuando dejen de cumplirse",
+  "editor.on_close": "Al cerrarse",
+  "editor.on_close_helper":
+    "No se ejecuta si lo cierran las condiciones. Debería apagar lo que abre el popup.",
+  "editor.signal_stays_on":
+    "Si se cierra a mano, {name} sigue encendido y no volvería a abrirse.",
+  "editor.signal_turn_off": "Apagar al cerrarse",
   "editor.section.pages": "Páginas",
   "editor.section.link": "Enlace",
   "editor.pages_helper":

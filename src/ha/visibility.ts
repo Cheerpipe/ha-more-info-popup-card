@@ -74,7 +74,9 @@ export class VisibilityWatcher {
     private readonly _entity: string | undefined,
     /** Where the hidden cards live (must stay connected while watched). */
     private readonly _container: HTMLElement,
-    private readonly _onChange: () => void,
+    private readonly _onChange?: () => void,
+    /** `met`, right when Home Assistant says it: also a first "no". */
+    private readonly _onAnswer?: (met: boolean) => void,
   ) {
     if (isDefined(CARD)) return;
     // The popups of the library are mounted before any dashboard is drawn.
@@ -87,6 +89,13 @@ export class VisibilityWatcher {
   /** The conditions are met, as far as is known. */
   public get visible(): boolean {
     return this._visible;
+  }
+
+  /** What Home Assistant has said: undefined for lack of an answer. */
+  public get met(): boolean | undefined {
+    return this._started && this._card && !this._opposite
+      ? this._visible
+      : undefined;
   }
 
   public set hass(hass: HomeAssistant | undefined) {
@@ -159,14 +168,38 @@ export class VisibilityWatcher {
       this._resolve();
     }
     this._setVisible(visible);
+    if (!this._opposite) this._onAnswer?.(visible);
   };
 
   private _setVisible(visible: boolean) {
     if (visible === this._visible) return;
     this._visible = visible;
-    this._onChange();
+    this._onChange?.();
   }
 }
+
+/** Its key is the string itself (`editor/conditions/context.ts`). */
+const ENTITY_CONTEXT = "conditions-entity-context";
+
+/**
+ * Listener of `context-request` for the native conditions editor: what its
+ * "Current entity" is. `hui-card-visibility-editor` tells it for a card, but
+ * it says too whether that card is visible. It is only asked for once.
+ */
+export const provideCurrentEntity =
+  (entityId: string | undefined) =>
+  (ev: Event): void => {
+    const { context, callback } = ev as Event & {
+      context?: unknown;
+      callback?: (value: unknown, unsubscribe: () => void) => void;
+    };
+    if (context !== ENTITY_CONTEXT) return;
+    ev.stopPropagation();
+    callback?.(
+      entityId ? { mode: "current", entityId } : undefined,
+      () => undefined,
+    );
+  };
 
 /**
  * `next` with the condition objects of `previous` wherever they are equal.
