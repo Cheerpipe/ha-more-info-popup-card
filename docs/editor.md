@@ -42,15 +42,17 @@ has a fixed entity, a notice says so, and has a button to change it.
 
 ## Open and close automatically
 
-The conditions that open the popup by itself. It is the same editor as in the
-**Visibility** tab of a card, with whether they are met now. Without conditions it
-says _Visible_, but the popup only opens by hand.
+The conditions that open the popup by itself, with the same editor as in the
+**Visibility** tab of a card. The mark on each one says whether it is met now.
+Without conditions, the popup only opens by hand.
 
 ![Editor: open and close automatically](images/editor_open_when.png)
 
 - **Close it when they are no longer met** is there once there are conditions.
+- **Close automatically after inactivity** also works in a popup that you open.
 - **When it closes** performs an action when someone closes the popup. It should
-  turn off what opens it.
+  turn off what opens it: with a toggle helper, **Turn off on close** writes that
+  action for you.
 - **Test popup** opens the popup without its conditions, and does not perform the
   action.
 
