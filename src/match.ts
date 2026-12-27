@@ -4,6 +4,7 @@
  * the entity that was opened.
  */
 import type { PopupZoneConfig, ResolvedPopupConfig } from "./config";
+import { computeDomain } from "./ha/entity";
 import type { HomeAssistant, LovelaceCardConfig } from "./ha/types";
 
 export interface EntityMatch {
@@ -60,42 +61,47 @@ export const toList = (value: string | string[] | undefined): string[] =>
 const isExcluded = (match: EntityMatch, entityId: string): boolean =>
   toList(match.exclude).some((pattern) => globToRegExp(pattern).test(entityId));
 
-/** One entry per filter that is set: whether it passes and its weight. */
-const filterResults = (
+/**
+ * The weight of the filters that are set, all of them required: -1 as soon as
+ * one is not met, or if there are none. It runs for every entity of the home,
+ * so the cheapest ones go first.
+ */
+const filterScore = (
   match: EntityMatch,
   entityId: string,
   hass: HomeAssistant | undefined,
-): { passes: boolean; weight: number }[] => {
-  const entry = hass?.entities?.[entityId];
-  const device = entry?.device_id
-    ? hass?.devices?.[entry.device_id]
-    : undefined;
-  const results: { passes: boolean; weight: number }[] = [];
-  const add = (passes: boolean, weight = 1) => results.push({ passes, weight });
-  if (match.integration !== undefined) {
-    add(entry?.platform === match.integration);
-  }
+): number => {
+  let score = 0;
   if (match.domain !== undefined) {
-    add(entityId.split(".")[0] === match.domain);
+    if (computeDomain(entityId) !== match.domain) return -1;
+    score += 1;
   }
   if (match.entity_glob !== undefined) {
-    add(globToRegExp(match.entity_glob).test(entityId));
+    if (!globToRegExp(match.entity_glob).test(entityId)) return -1;
+    score += 1;
+  }
+  const entry = hass?.entities?.[entityId];
+  if (match.integration !== undefined) {
+    if (entry?.platform !== match.integration) return -1;
+    score += 1;
   }
   const areas = toList(match.area);
+  const labels = toList(match.label);
+  const device =
+    (areas.length || labels.length) && entry?.device_id
+      ? hass?.devices?.[entry.device_id]
+      : undefined;
   if (areas.length) {
     const area = entry?.area_id || device?.area_id;
-    add(Boolean(area) && areas.includes(area!));
+    if (!area || !areas.includes(area)) return -1;
+    score += 1;
   }
-  const labels = toList(match.label);
   if (labels.length) {
-    add(
-      [...(entry?.labels ?? []), ...(device?.labels ?? [])].some((label) =>
-        labels.includes(label),
-      ),
-      SCORE_LABEL,
-    );
+    const own = [...(entry?.labels ?? []), ...(device?.labels ?? [])];
+    if (!own.some((label) => labels.includes(label))) return -1;
+    score += SCORE_LABEL;
   }
-  return results;
+  return score || -1;
 };
 
 /**
@@ -115,10 +121,7 @@ export const matchScore = (
   const match = config.match;
   if (!match || isExcluded(match, entityId)) return -1;
   if (match.entities?.includes(entityId)) return SCORE_LISTED;
-  const filters = filterResults(match, entityId, hass);
-  return filters.length && filters.every((filter) => filter.passes)
-    ? filters.reduce((total, filter) => total + filter.weight, 0)
-    : -1;
+  return filterScore(match, entityId, hass);
 };
 
 /** Entities of `hass` that a template popup applies to (editor preview). */
