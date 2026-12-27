@@ -73,6 +73,7 @@ export class OpenWhen {
   /** Not by card: the ones of a view are gone while another one is shown. */
   private readonly _signals = new Map<string, Signal>();
 
+  /** The last popup asked for, and how long to wait for it. */
   private _asked?: { request: PopupRequest; until: number };
 
   /**
@@ -119,14 +120,19 @@ export class OpenWhen {
   }
 
   /**
-   * Whether it can be shown, now that it has loaded. What a person asks for
-   * always can; their last one wins over what the conditions had asked for.
+   * Whether it can be shown, now that it has loaded. The last one asked for
+   * wins: what a person asks for only gives way to a popup whose conditions
+   * were met after that, if it is already open.
    */
   public isDue(request: PopupRequest): boolean {
-    return (
-      !request.isWanted ||
-      (request.isWanted() && this._coming === request && this._canOpen())
-    );
+    if (request.isWanted) {
+      return request.isWanted() && this._coming === request && this._canOpen();
+    }
+    const last = this._asked?.request;
+    const active = getActivePopup();
+    const isLate =
+      last?.isWanted && active?.config === last.config && !active.isClosing?.();
+    return !isLate;
   }
 
   /** It is on screen. */
@@ -144,7 +150,7 @@ export class OpenWhen {
 
   /** It will not be on screen. */
   public dropped(request: PopupRequest): void {
-    if (this._asked?.request === request) this._asked = undefined;
+    if (this._asked?.request === request) this._asked.until = 0;
   }
 
   /** There is no popup on screen now. */
@@ -155,7 +161,7 @@ export class OpenWhen {
     this.settled.then(() => this.resume());
   }
 
-  /** The last popup asked for, until it is on screen. It may never be. */
+  /** The one that is on its way to the screen. It may never get there. */
   private get _coming(): PopupRequest | undefined {
     return this._asked && Date.now() < this._asked.until
       ? this._asked.request

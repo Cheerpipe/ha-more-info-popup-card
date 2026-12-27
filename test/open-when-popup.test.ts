@@ -657,6 +657,39 @@ describe("several popups", () => {
     expect(services()).toEqual(["light.turn_off"]);
   });
 
+  it("does not lose the last one to a slower one asked for before", async () => {
+    add(popup());
+    const tapped = add(
+      other({ open_when: undefined, cards: [{ type: "custom:slow-card" }] }),
+    );
+    await wait();
+    tapped.openPopup();
+    await wait(100);
+    set({ [DOOR]: "on" });
+    await wait(3000);
+    expect(shown()).toBe("door");
+    expect(callService).not.toHaveBeenCalled();
+    // The next one is later.
+    tapped.openPopup();
+    await wait(3000);
+    expect(shown()).toBe("other");
+    expect(services()).toEqual(["input_boolean.turn_off"]);
+  });
+
+  it("opens the slower one if the last one did not get to open", async () => {
+    const slow = { cards: [{ type: "custom:slow-card" }] };
+    add(popup(slow));
+    const tapped = add(other({ open_when: undefined, ...slow }));
+    await wait();
+    tapped.openPopup();
+    await wait(100);
+    set({ [DOOR]: "on" });
+    await wait(100);
+    set({ [DOOR]: "off" });
+    await wait(3000);
+    expect(shown()).toBe("other");
+  });
+
   it("leaves the one that opens when another one closes", async () => {
     add(popup());
     const tapped = add(other({ open_when: undefined, pages: [] }));
