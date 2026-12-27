@@ -13,6 +13,7 @@ import type {
   MoreInfoView,
 } from "./ha/types";
 import { matchScore } from "./match";
+import { OpenWhen } from "./open-when";
 import type { PopupLevel, PopupSources } from "./sources";
 import { getActivePopup } from "./state";
 
@@ -22,6 +23,8 @@ export interface OpenOptions {
   page?: string;
   /** Entity the popup is opened for (template popups, `entity: this`). */
   entity?: string;
+  /** Its conditions asked for it (`open-when.ts`). */
+  isWanted?: () => boolean;
 }
 
 export interface PopupHost extends HTMLElement {
@@ -76,6 +79,9 @@ const REGISTRY_KEY = Symbol.for("more-info-popup-card.registry");
 
 export class PopupRegistry {
   private readonly _hosts = new Set<PopupHost>();
+
+  /** The popups that open by themselves. */
+  public readonly openWhen = new OpenWhen((popupId) => this.get(popupId));
 
   private _installed = false;
 

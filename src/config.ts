@@ -1,4 +1,4 @@
-import type { LovelaceCardConfig } from "./ha/types";
+import type { ActionConfig, LovelaceCardConfig } from "./ha/types";
 import type { VisibilityCondition } from "./ha/visibility";
 import type { EntityMatch } from "./match";
 import type { BodyConfig } from "./zones";
@@ -60,6 +60,15 @@ export interface PopupPageConfig extends BodyConfig {
 
 export type PopupPage = NativePage | NativePageConfig | PopupPageConfig;
 
+/** The only action when closing: the other ones would open something else. */
+export interface CloseAction extends ActionConfig {
+  action: "perform-action";
+  /** `domain.action` */
+  perform_action: string;
+  data?: Record<string, unknown>;
+  target?: Record<string, unknown>;
+}
+
 export interface PopupCardConfig extends LovelaceCardConfig {
   type: `custom:${typeof CARD_TYPE}`;
   popup_id: string;
@@ -106,6 +115,12 @@ export interface PopupCardConfig extends LovelaceCardConfig {
   dismissable?: boolean;
   /** Seconds of inactivity before closing; 0 disables it. */
   auto_close?: number;
+  /** Opens by itself each time they are met (`open-when.ts`). */
+  open_when?: VisibilityCondition[];
+  /** false: what opened it does not close it. */
+  close_when_unmet?: boolean;
+  /** Runs when it is closed, unless its conditions closed it. */
+  on_close?: CloseAction;
   keep_alive?: boolean;
   /** UIX styles (https://github.com/Lint-Free-Technology/uix) for the popup. */
   uix?: unknown;
@@ -125,6 +140,8 @@ type OptionalKeys =
   | "footer"
   | "pages"
   | "show_menu"
+  | "open_when"
+  | "on_close"
   | "uix"
   | "card_mod";
 
@@ -149,6 +166,7 @@ export const DEFAULTS = {
   nested_more_info: "inline",
   dismissable: true,
   auto_close: 0,
+  close_when_unmet: true,
   keep_alive: false,
 } as const satisfies Partial<PopupCardConfig>;
 
@@ -394,6 +412,36 @@ const validateMatchStructure = (match: unknown) => {
   }
 };
 
+const validateOpenWhenStructure = (c: PopupCardConfig) => {
+  if (c.open_when !== undefined && !Array.isArray(c.open_when)) {
+    throw new Error('"open_when" must be a list of conditions');
+  }
+  if (
+    c.close_when_unmet !== undefined &&
+    typeof c.close_when_unmet !== "boolean"
+  ) {
+    throw new Error('"close_when_unmet" must be true or false');
+  }
+  const action: unknown = c.on_close;
+  if (
+    action !== undefined &&
+    (!action || typeof action !== "object" || Array.isArray(action))
+  ) {
+    throw new Error('"on_close" must be an action');
+  }
+};
+
+const validateCloseAction = ({ action, perform_action }: CloseAction) => {
+  if (action !== "perform-action") {
+    throw new Error('"on_close.action" must be perform-action');
+  }
+  if (!/^[a-z0-9_]+\.[a-z0-9_]+$/.test(String(perform_action))) {
+    throw new Error(
+      '"on_close.perform_action" must be an action such as input_boolean.turn_off',
+    );
+  }
+};
+
 /**
  * What the visual editor needs to show a config: the type of each option and
  * the fixed choices, but not whether a value is missing or half typed. Home
@@ -426,6 +474,7 @@ export const validateStructure = (config: unknown): PopupCardConfig => {
   if (c.auto_close !== undefined && typeof c.auto_close !== "number") {
     throw new Error('"auto_close" must be a positive number of seconds');
   }
+  validateOpenWhenStructure(c);
   return c;
 };
 
@@ -458,6 +507,7 @@ export const validateConfig = (config: unknown): PopupCardConfig => {
   if (c.auto_close !== undefined && c.auto_close < 0) {
     throw new Error('"auto_close" must be a positive number of seconds');
   }
+  if (c.on_close) validateCloseAction(c.on_close);
   return c;
 };
 

@@ -216,6 +216,10 @@ export const bindEntity = (
           ),
         }
       : {}),
+    // Not `open_when`: it is about the popup, whatever it was opened for.
+    ...(config.on_close && entity
+      ? { on_close: bindThis(config.on_close, entity) }
+      : {}),
   };
 };
 

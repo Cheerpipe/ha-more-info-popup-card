@@ -57,6 +57,8 @@ export class VisibilityWatcher {
 
   private _visible = false;
 
+  private _met?: boolean;
+
   private _started = false;
 
   private _stopped = false;
@@ -74,7 +76,12 @@ export class VisibilityWatcher {
     private readonly _entity: string | undefined,
     /** Where the hidden cards live (must stay connected while watched). */
     private readonly _container: HTMLElement,
-    private readonly _onChange: () => void,
+    private readonly _onChange?: () => void,
+    /**
+     * What Home Assistant has said, right when it says it: also a first "no",
+     * and never for lack of an answer, which leaves things visible.
+     */
+    private readonly _onAnswer?: (met: boolean) => void,
   ) {
     if (isDefined(CARD)) return;
     // The popups of the library are mounted before any dashboard is drawn.
@@ -159,12 +166,15 @@ export class VisibilityWatcher {
       this._resolve();
     }
     this._setVisible(visible);
+    if (this._opposite || visible === this._met) return;
+    this._met = visible;
+    this._onAnswer?.(visible);
   };
 
   private _setVisible(visible: boolean) {
     if (visible === this._visible) return;
     this._visible = visible;
-    this._onChange();
+    this._onChange?.();
   }
 }
 
