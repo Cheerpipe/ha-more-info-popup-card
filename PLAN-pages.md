@@ -1,6 +1,6 @@
 # Páginas propias en el popup — Plan
 
-> Estado: **implementado en 0.22.0** · Base: versión 0.21.4 y Home Assistant 2026.12
+> Estado: **implementado en 0.22.0**; las condiciones de las páginas, en 0.24.0 · Base: versión 0.21.4 y Home Assistant 2026.12
 > Contrastado con `home-assistant/frontend@20261125.7` y medido en Home Assistant 2026.12.3 (`dev/`).
 
 ---
