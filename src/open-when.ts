@@ -95,7 +95,7 @@ export class OpenWhen {
       this._signals.set(key, signal);
     }
     if (signal.met === met) {
-      // From a new card: it is on another view, or no longer being edited.
+      // A new card: back on its view, or no longer being edited.
       this.resume();
       return;
     }
@@ -167,6 +167,8 @@ export class OpenWhen {
     const config = host?.popupConfig;
     // Another popup with its id may be closer.
     if (!config || this._signals.get(keyOf(config)) !== signal) return false;
+    // Its card is a new one: they may have ended while there was none.
+    if (host.popupMet === undefined) return false;
     const active = getActivePopup();
     if (isSamePopup(active?.config, config) && !active!.isClosing?.()) {
       // It still belongs to who opened it.
@@ -175,7 +177,7 @@ export class OpenWhen {
     }
     if (isSamePopup(this._coming?.config, config)) return true;
     if (!this._canOpen()) return false;
-    host!.openPopup({
+    host.openPopup({
       isWanted: () => signal.met || !config.close_when_unmet,
     });
     return true;

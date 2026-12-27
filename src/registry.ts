@@ -38,6 +38,8 @@ export interface PopupHost extends HTMLElement {
   readonly popupIsPreview?: boolean;
   /** false while its visibility conditions are not met. */
   readonly popupEnabled?: boolean;
+  /** Whether its `open_when` is met; undefined until it is known. */
+  readonly popupMet?: boolean;
   /** Link to the view that defines it, in edit mode. */
   readonly popupEditPath?: string;
   openPopup(options?: OpenOptions): void;

@@ -75,6 +75,7 @@ import {
   showsMenu,
   splitButtons,
 } from "./pages";
+import { isSamePopup, type PopupRequest } from "./open-when";
 import {
   CONDITIONS_TIMEOUT,
   pageOfFrame,
@@ -106,8 +107,7 @@ import {
   startTopSheetSwipe,
 } from "./top-sheet";
 
-export interface PopupDialogParams {
-  config: ResolvedPopupConfig;
+export interface PopupDialogParams extends PopupRequest {
   view?: MoreInfoView;
   /** Opens on this page of `pages` instead of on the main one. */
   page?: number;
@@ -241,12 +241,20 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _show(params: PopupDialogParams) {
     this._opening = undefined;
+    if (!getRegistry().openWhen.isDue(params)) {
+      this._drop(params);
+      return;
+    }
     if (this._params && (!this._open || this._hiding)) {
       // Still closing: its `closed` event would empty the new popup.
       this._next = params;
       return;
     }
     const { config, view, page, editPath } = params;
+    const replaced = this._config;
+    if (replaced && !isSamePopup(replaced, config)) this._runOnClose(replaced);
+    // Another native element has to open.
+    if (replaced?.mode !== config.mode) this._opened = false;
     this._idle = undefined;
     this._params = params;
     this._stack = [
@@ -276,9 +284,14 @@ export class MoreInfoPopupDialog extends LitElement {
     if (config.entity) this._loadEntry(config.entity);
     setActivePopup({
       popupId: config.popup_id,
+      config,
       close: () => this.closeDialog(),
       showPage: this._showPage,
+      isClosing: () => !this._open || this._hiding,
+      isUnsaved: () => this._dirty.isDirty,
+      update: () => this.requestUpdate(),
     });
+    getRegistry().openWhen.shown(params);
     this._armAutoClose();
   }
 
@@ -298,16 +311,29 @@ export class MoreInfoPopupDialog extends LitElement {
     const opening = this._opening;
     this._opening = undefined;
     this._open = false;
-    // Never shown: there is no closing animation to wait for.
-    if (opening && !this._params) {
-      fireEvent(this, "dialog-closed", { dialog: this.localName });
-    }
+    if (opening) this._drop(opening);
     return true;
+  }
+
+  /** A popup that will not be shown. */
+  private _drop(params: PopupDialogParams) {
+    getRegistry().openWhen.dropped(params);
+    // There is no closing animation to wait for.
+    if (!this._params) this._leave();
+  }
+
+  /** Nothing is left on screen. */
+  private _leave() {
+    getRegistry().openWhen.closed();
+    fireEvent(this, "dialog-closed", { dialog: this.localName });
   }
 
   private _dialogClosed(ev: Event) {
     if (ev.target !== ev.currentTarget) return;
     this._hiding = false;
+    this._opened = false;
+    if (this._config && !this._unmet) this._runOnClose(this._config);
+    this._unmet = false;
     const last = this._stack[0]?.popup;
     this._idle = last?.config.keep_alive ? last.zones.main : undefined;
     this._params = undefined;
@@ -324,7 +350,7 @@ export class MoreInfoPopupDialog extends LitElement {
     // The last one that was asked for.
     this._next = this._opening ?? this._next;
     this._opening = undefined;
-    fireEvent(this, "dialog-closed", { dialog: this.localName });
+    this._leave();
     if (this._next) {
       const dialogParams = this._next;
       this._next = undefined;
@@ -341,6 +367,8 @@ export class MoreInfoPopupDialog extends LitElement {
   private _dialogOpened(ev: Event) {
     if (ev.target !== ev.currentTarget) return;
     this._hiding = false;
+    this._opened = true;
+    this._closeUnmet();
     window.addEventListener("dialog-closed", this._enableEscape);
     window.addEventListener("show-dialog", this._disableEscape);
   }
@@ -354,6 +382,35 @@ export class MoreInfoPopupDialog extends LitElement {
   private _disableEscape = () => {
     this._escapeEnabled = false;
   };
+
+  // ---------------------------------------------------------------------------
+  // Conditions that open it (`open-when.ts`)
+  // ---------------------------------------------------------------------------
+
+  /** The native dialog is open: before that it does not tell that it closes. */
+  private _opened = false;
+
+  /** Its conditions are what has closed it. */
+  private _unmet = false;
+
+  /** Closes the popup that its conditions opened once they are not met. */
+  private _closeUnmet() {
+    if (this._params?.isWanted?.() !== false) return;
+    if (!this._opened || !this._open || this._hiding) return;
+    // Changes that are not saved are not lost by accident.
+    if (this._dirty.isDirty) return;
+    this._unmet = true;
+    this._open = false;
+  }
+
+  private _runOnClose({ on_close: action }: ResolvedPopupConfig) {
+    if (!action) return;
+    const [domain, service] = action.perform_action.split(".");
+    this.hass
+      .callService(domain!, service!, action.data, action.target)
+      // Home Assistant has already told about it.
+      .catch(() => undefined);
+  }
 
   // ---------------------------------------------------------------------------
   // Lifecycle
@@ -394,6 +451,7 @@ export class MoreInfoPopupDialog extends LitElement {
       for (const pages of this._pages.values()) pages.hass = this.hass;
     }
     this._leaveHiddenPages();
+    this._closeUnmet();
     if ((changed as Map<PropertyKey, unknown>).has("_stack")) {
       this._syncPages();
       this.pageId = pageIdOf(this._frame);

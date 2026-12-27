@@ -67,6 +67,7 @@ import {
 } from "./popup-header";
 import { getRegistry, type OpenOptions, type PopupHost } from "./registry";
 import { bindEntity } from "./match";
+import { openConditions } from "./open-when";
 import {
   activePage,
   activeSample,
@@ -99,6 +100,11 @@ import "./controls/state-card";
 declare const __VERSION__: string;
 
 type Surface = "hidden" | "placeholder" | "preview";
+
+interface Watched {
+  key: string;
+  watcher: VisibilityWatcher;
+}
 
 export class MoreInfoPopupCard
   extends LitElement
@@ -135,7 +141,10 @@ export class MoreInfoPopupCard
   /** Set on copies of a card of another view (`sources.ts`). */
   public popupOrigin?: PopupOrigin;
 
-  private _visibility?: { key: string; watcher: VisibilityWatcher };
+  private _visibility?: Watched;
+
+  /** The conditions that open the popup (`open-when.ts`). */
+  private _openWhen?: Watched;
 
   /** Keep connected while hidden so triggers stay registered (like `conditional`). */
   public connectedWhileHidden = true;
@@ -194,6 +203,10 @@ export class MoreInfoPopupCard
     return this._visibility?.watcher.visible ?? true;
   }
 
+  public get popupMet(): boolean | undefined {
+    return this._openWhen?.watcher.met;
+  }
+
   public get popupReady(): Promise<unknown> | undefined {
     return this._visibility?.watcher.ready;
   }
@@ -230,18 +243,40 @@ export class MoreInfoPopupCard
           (this._config as { visibility?: VisibilityCondition[] } | undefined)
             ?.visibility ??
           []);
-    const entity = this._config?.entity;
-    const key = JSON.stringify([conditions, entity]);
-    if (this._visibility?.key === key) return;
-    this._visibility?.watcher.stop();
-    this._visibility = undefined;
-    if (!conditions.length) return;
-    const watcher = new VisibilityWatcher(conditions, entity, this, () =>
-      // A link with its hash may have been waiting for it.
-      getRegistry().checkLocation(),
+    this._visibility = this._watch(this._visibility, conditions, () => {
+      // A link with its hash may have been waiting for it, or its `open_when`.
+      getRegistry().checkLocation();
+      getRegistry().openWhen.resume();
+    });
+    this._openWhen = this._watch(
+      this._openWhen,
+      this._config && !this._preview ? openConditions(this._config) : [],
+      undefined,
+      (met) => getRegistry().openWhen.answer(this._config!, met),
+    );
+  }
+
+  /** The watcher of some conditions of the popup: a new one if they change. */
+  private _watch(
+    current: Watched | undefined,
+    conditions: VisibilityCondition[],
+    onChange?: () => void,
+    onAnswer?: (met: boolean) => void,
+  ): Watched | undefined {
+    const { popup_id: id, entity } = this._config ?? {};
+    const key = JSON.stringify([id, conditions, entity]);
+    if (current?.key === key) return current;
+    current?.watcher.stop();
+    if (!conditions.length) return undefined;
+    const watcher = new VisibilityWatcher(
+      conditions,
+      entity,
+      this,
+      onChange,
+      onAnswer,
     );
     watcher.hass = this.hass;
-    this._visibility = { key, watcher };
+    return { key, watcher };
   }
 
   public getCardSize(): number {
@@ -261,14 +296,25 @@ export class MoreInfoPopupCard
     const target = options?.page ? findPage(config, options.page) : undefined;
     const page = typeof target === "number" ? target : undefined;
     const view = typeof target === "string" ? target : options?.view;
+    const { openWhen } = getRegistry();
+    const params: PopupDialogParams = {
+      config,
+      view,
+      page,
+      isWanted: options?.isWanted,
+    };
+    openWhen.asked(params);
     ensureDialogElements().then(async (missing) => {
       if (
         missing.includes("ha-adaptive-dialog") ||
         missing.includes("hui-section")
       ) {
+        if (!openWhen.isDue(params)) return;
         fireEvent(this, "hass-notification", {
           message: localize(this.hass, "card.missing_elements"),
         });
+        // Once is enough: its conditions would ask for it again.
+        openWhen.shown(params);
         return;
       }
       // Cards whose chunks are still loading draw empty: the popup would open
@@ -282,15 +328,16 @@ export class MoreInfoPopupCard
           preloadPopupWithin(body, this.hass, OPEN_PRELOAD_TIMEOUT),
         ),
       );
+      if (params.isWanted) await openWhen.settled;
+      if (!this.isConnected || !openWhen.isDue(params)) {
+        openWhen.dropped(params);
+        return;
+      }
+      params.editPath = this.popupEditPath;
       fireEvent(this, "show-dialog", {
         dialogTag: DIALOG_TAG,
         dialogImport: () => Promise.resolve(),
-        dialogParams: {
-          config,
-          view,
-          page,
-          editPath: this.popupEditPath,
-        } satisfies PopupDialogParams,
+        dialogParams: params,
         addHistory: true,
       });
     });
@@ -312,6 +359,8 @@ export class MoreInfoPopupCard
     this._unsubSample?.();
     this._visibility?.watcher.stop();
     this._visibility = undefined;
+    this._openWhen?.watcher.stop();
+    this._openWhen = undefined;
   }
 
   /**
@@ -358,6 +407,10 @@ export class MoreInfoPopupCard
     if (changed.has("hass")) {
       if (this._previewZones) this._previewZones.hass = this.hass;
       if (this._visibility) this._visibility.watcher.hass = this.hass;
+      if (this._openWhen) {
+        this._openWhen.watcher.hass = this.hass;
+        getRegistry().openWhen.resume();
+      }
     }
     if (changed.has("hass") || changed.has("_config")) this._schedulePreload();
   }

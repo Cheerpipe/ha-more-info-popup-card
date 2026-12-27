@@ -17,6 +17,7 @@ import {
 import type { OpenOptions, PopupHost } from "../src/registry";
 import { getActivePopup, setActivePopup, type ActivePopup } from "../src/state";
 import { editingCandidates, usesThis } from "../src/template-sample";
+import { drawDashboard } from "./fake-dashboard";
 import { answer, FakeHuiCard, templates } from "./fake-hui-card";
 
 const isOn = [
@@ -185,6 +186,7 @@ describe("what VisibilityWatcher says of the conditions", () => {
     await vi.advanceTimersByTimeAsync(10000);
     // It has given up, to hide nothing for good.
     expect(watcher.visible).toBe(true);
+    expect(watcher.met).toBeUndefined();
     expect(answered).not.toHaveBeenCalled();
     customElements.define("hui-card", FakeHuiCard);
     await flush();
@@ -207,10 +209,13 @@ describe("what VisibilityWatcher says of the conditions", () => {
   it("waits for the server", async () => {
     const answered = await watch(template);
     expect(answered).not.toHaveBeenCalled();
+    expect(watcher.met).toBeUndefined();
     answer("t", false);
     expect(answered.mock.calls).toEqual([[false]]);
+    expect(watcher.met).toBe(false);
     answer("t", true);
     expect(answered.mock.calls).toEqual([[false], [true]]);
+    expect(watcher.met).toBe(true);
   });
 });
 
@@ -267,8 +272,10 @@ describe("OpenWhen", () => {
     await vi.advanceTimersByTimeAsync(1000);
   };
 
-  const says = (card: Host, met: boolean) =>
+  const says = (card: Host, met: boolean) => {
+    Object.assign(card, { popupMet: met });
     openWhen.answer(card.popupConfig!, met);
+  };
 
   const times = (card: Host) => card.openPopup.mock.calls.length;
 
@@ -286,30 +293,6 @@ describe("OpenWhen", () => {
     document.querySelector("home-assistant")?.remove();
     vi.useRealTimers();
   });
-
-  /** The dashboard on screen, as Home Assistant nests it. */
-  const dashboard = () => {
-    const panel = Object.assign(document.createElement("ha-panel-lovelace"), {
-      lovelace: { editMode: true },
-    });
-    let parent: Element = document.body;
-    for (const tag of [
-      "home-assistant",
-      "home-assistant-main",
-      "partial-panel-resolver",
-    ]) {
-      const element = document.createElement(tag);
-      parent.append(element);
-      parent = element;
-      if (tag !== "partial-panel-resolver") {
-        parent = element.attachShadow({
-          mode: "open",
-        }) as unknown as Element;
-      }
-    }
-    parent.append(panel);
-    return panel;
-  };
 
   it("opens once each time they are met", async () => {
     const card = host();
@@ -461,15 +444,32 @@ describe("OpenWhen", () => {
   it("opens nothing while the dashboard is edited", () => {
     const card = host();
     says(card, true);
-    const panel = dashboard();
+    const panel = drawDashboard({ editMode: true });
     expect(show(card)).toBe(false);
+    panel.lovelace.editMode = false;
+    openWhen.resume();
+    expect(show(card)).toBe(true);
+    setActivePopup(undefined);
+    panel.lovelace.editMode = true;
     says(card, false);
     says(card, true);
     openWhen.resume();
-    expect(times(card)).toBe(1);
+    expect(times(card)).toBe(2);
     panel.lovelace.editMode = false;
     openWhen.resume();
-    expect(times(card)).toBe(2);
+    expect(times(card)).toBe(3);
+  });
+
+  it("waits for a new card of it to know", () => {
+    const old = host();
+    hosts = [];
+    says(old, true);
+    // Back on its view: they may have ended meanwhile.
+    const card = host();
+    openWhen.resume();
+    expect(times(card)).toBe(0);
+    says(card, true);
+    expect(times(card)).toBe(1);
   });
 
   it("only opens the closest popup with that ID", () => {
@@ -478,6 +478,7 @@ describe("OpenWhen", () => {
       open_when: [...isOn, ...isOn],
     });
     const close = host();
+    says(close, false);
     says(far, true);
     expect([times(far), times(close)]).toEqual([0, 0]);
     says(close, true);
