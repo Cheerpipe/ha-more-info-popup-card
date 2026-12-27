@@ -1,6 +1,6 @@
 # Abrir y cerrar el popup según condiciones — Plan
 
-> Estado: **propuesta** · Base: versión 0.24.0 (`0fd40e4`) y Home Assistant 2026.12 · Sale completo en una sola versión, la 0.25.0
+> Estado: **implementado en 0.25.0** · Ver [Resultado](#12-resultado) para lo que cambió al implementar · Base: versión 0.24.0 (`0fd40e4`) y Home Assistant 2026.12 · Sale completo en una sola versión, la 0.25.0
 > Contrastado con `home-assistant/frontend@20261125.7` y `home-assistant/core@2026.12.3`, leyendo el código. Lo que falta medir en una instancia está en [Verificación](#9-verificación).
 
 ---
@@ -195,3 +195,23 @@ Si Home Assistant retira el editor, la sección muestra un aviso para editarlo e
 - **`open_when` por cada entidad de un popup con `match`.** Se abriría uno por entidad y habría que decidir cuál.
 - **`open_when` en una página.** Una página no se abre sola: se abre su popup.
 - **Reiniciar `auto_close` si la señal se repite** con el popup abierto.
+
+## 12. Resultado
+
+Implementado completo en la 0.25.0. Lo que cambió respecto a las secciones anteriores:
+
+| Tema                                         | Decía el plan                             | Quedó                                                                                        | Por qué                                                                                                                                                       |
+| -------------------------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Cuándo se ejecuta `on_close`                 | Al terminar de cerrarse (`_dialogClosed`) | Al empezar a cerrarse (`wa-hide`)                                                            | Con la pestaña en segundo plano la animación no termina hasta que alguien la mira. Entonces apagaba una señal nueva y cerraba el popup en todas las pantallas |
+| Cuándo cuenta como visto                     | Al mostrarse                              | Cuando termina de abrirse (`after-show`)                                                     | Uno que estuvo milisegundos en pantalla antes de ser reemplazado apagaba su señal                                                                             |
+| Después de cerrarse otro                     | Se abre enseguida                         | Espera 500 ms                                                                                | `navigate()` de HA cierra también lo que se abra en ese tiempo                                                                                                |
+| Mismo `popup_id` en la vista y la biblioteca | Decide el más cercano                     | Además, la biblioteca espera a que la vista se dibuje, hasta 5 s                             | Al cargar la página se abrían los dos                                                                                                                         |
+| Popup que pide una persona y tarda en cargar | Gana el último evento                     | Igual, pero si entretanto se abrió otro por sus condiciones, no lo reemplaza                 | Lo pedido antes no debe quitar lo que llegó después                                                                                                           |
+| Hoja con el volumen en movimiento            | No previsto                               | Se cierra al soltarlo                                                                        | HA se niega a cerrarla en ese momento y el popup quedaba atascado                                                                                             |
+| Lectura de las condiciones                   | `met`, `ready` y cada `hass`              | Un aviso inmediato de cada respuesta (`onAnswer`)                                            | Cubre también el primer «no» con menos código                                                                                                                 |
+| Editor de condiciones                        | `hui-card-visibility-editor`              | `ha-card-conditions-editor`, con la «Entidad actual» por el contexto de HA                   | El primero dice «Visibilidad actual: Visible» en un popup que no se abre solo                                                                                 |
+| `auto_close` en el editor                    | En Comportamiento                         | En la sección nueva                                                                          | Todo lo que abre y cierra solo, junto                                                                                                                         |
+| Apagar la entidad al cerrarse                | Un consejo en la ayuda                    | Un aviso con un botón que escribe la acción, si la condición es un `input_boolean` encendido | Es el caso más común y el error más fácil                                                                                                                     |
+| `on_close` sin acción elegida                | Error de configuración                    | No hace nada, como en HA                                                                     | La vista previa daba error a medio rellenar y se podía guardar una card rota                                                                                  |
+
+**Sin comprobar:** las apps de iPhone y Android, dos dispositivos físicos distintos, y UIX en un popup que se abre solo.
