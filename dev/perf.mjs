@@ -313,7 +313,6 @@ const browse = async (tokens) => {
       `--user-data-dir=${profile}`,
       "--no-first-run",
       "--window-size=1280,900",
-      "--js-flags=--expose-gc",
       "about:blank",
     ],
     { stdio: ["ignore", "ignore", "pipe"] },
@@ -724,7 +723,7 @@ const compare = (before, after) => {
           `${digits(now.median)} ± ${digits(now.spread)}`,
           Math.abs(change) <= noise * 2
             ? "="
-            : `${change > 0 ? "+" : ""}${((change / (old.median || 1)) * 100).toFixed(0)}%`,
+            : `${change > 0 ? "+" : ""}${((change / Math.abs(old.median || 1)) * 100).toFixed(0)}%`,
         ]);
       }
     }
@@ -1014,7 +1013,11 @@ const SUITES = {
       [0, ...most()],
     ),
 
-  /** What 50 more uses leave in memory: it has to be about nothing. */
+  /**
+   * What 50 more uses leave in memory: no nodes nor listeners. The heap is only
+   * to compare two builds: the browser also drops the code of the start then,
+   * about 1.8 MB.
+   */
   leaks: async (ha, tab) => {
     const always = { condition: "state", entity: "sun.sun", state_not: "perf" };
     const extra = {
