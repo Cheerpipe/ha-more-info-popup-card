@@ -82,15 +82,23 @@ const open = async (config: PopupCardConfig) => {
     editor,
     changed,
     panel: () => editor.renderRoot.querySelector<Field>(".open-when")!,
-    conditions: () => find("hui-card-visibility-editor"),
+    conditions: () => find("ha-card-conditions-editor"),
     form: () => find("ha-form"),
     find,
-    /** As `hui-card-visibility-editor` tells it. */
-    setConditions: (visibility?: VisibilityCondition[]) =>
-      send(
-        find("hui-card-visibility-editor"),
-        visibility ? { visibility } : {},
-      ),
+    /** As `ha-card-conditions-editor` tells it. */
+    setConditions: (conditions: VisibilityCondition[]) =>
+      send(find("ha-card-conditions-editor"), conditions),
+    /** What "Current entity" is, as a condition of the editor asks for it. */
+    currentEntity: () => {
+      const callback = vi.fn<(value: unknown) => void>();
+      find("ha-card-conditions-editor").dispatchEvent(
+        Object.assign(
+          new Event("context-request", { bubbles: true, composed: true }),
+          { context: "conditions-entity-context", callback, subscribe: true },
+        ),
+      );
+      return callback.mock.lastCall![0];
+    },
     /** As `ha-form` does: with all of its values. */
     setClose: (patch: object) => {
       const form = find("ha-form");
@@ -113,7 +121,7 @@ it("says to use YAML without the native editor, and deletes nothing", async () =
   await setClose({ on_close: turnOff });
   expect(changed.mock.lastCall![0]).toEqual({ ...config, on_close: turnOff });
   customElements.define(
-    "hui-card-visibility-editor",
+    "ha-card-conditions-editor",
     class extends HTMLElement {},
   );
 });
@@ -122,9 +130,9 @@ describe("open and close automatically, in the editor", () => {
   it("is folded when it is not used", async () => {
     const { panel, conditions, form } = await open(popup());
     expect(panel().expanded).toBe(false);
-    expect(conditions().config).toEqual({ visibility: undefined });
+    expect(conditions().conditions).toEqual([]);
     // Without conditions there is nothing that closes it.
-    expect(fields(form())).toEqual(["on_close"]);
+    expect(fields(form())).toEqual(["auto_close", "on_close"]);
     expect((await open(popup({ open_when: [isOn] }))).panel().expanded).toBe(
       true,
     );
@@ -134,9 +142,9 @@ describe("open and close automatically, in the editor", () => {
   });
 
   it("only offers to perform an action when it closes", () => {
-    const [field] = closeSchema(false) as [
-      { name: string; selector: { ui_action: unknown } },
-    ];
+    const field = closeSchema(false).at(-1) as {
+      selector: { ui_action: unknown };
+    };
     expect(field.selector.ui_action).toEqual({
       actions: ["perform-action"],
       default_action: "none",
@@ -159,7 +167,7 @@ describe("open and close automatically, in the editor", () => {
     await editor.updateComplete;
     // The form of the other options gives back everything.
     const [general] = editor.renderRoot.querySelectorAll<Field>("ha-form");
-    expect(conditions().config.visibility).toEqual(config.open_when);
+    expect(conditions().conditions).toEqual(config.open_when ?? []);
     expect(changed).not.toHaveBeenCalled();
     general!.dispatchEvent(
       new CustomEvent("value-changed", {
@@ -179,7 +187,11 @@ describe("open and close automatically, in the editor", () => {
       await open(popup());
     await setConditions([isOn]);
     expect(changed).toHaveBeenLastCalledWith(popup({ open_when: [isOn] }));
-    expect(fields(form())).toEqual(["close_when_unmet", "on_close"]);
+    expect(fields(form())).toEqual([
+      "close_when_unmet",
+      "auto_close",
+      "on_close",
+    ]);
     expect(form().data.close_when_unmet).toBe(true);
     await setClose({ close_when_unmet: false });
     expect(changed).toHaveBeenLastCalledWith(
@@ -188,7 +200,7 @@ describe("open and close automatically, in the editor", () => {
     await setClose({ close_when_unmet: true });
     expect(changed).toHaveBeenLastCalledWith(popup({ open_when: [isOn] }));
     await setClose({ close_when_unmet: false });
-    await setConditions();
+    await setConditions([]);
     expect(changed).toHaveBeenLastCalledWith(popup());
     // It does not fold while it is being used.
     expect(panel().expanded).toBe(true);
@@ -198,14 +210,14 @@ describe("open and close automatically, in the editor", () => {
     const { conditions, setConditions, setClose } = await open(
       popup({ open_when: [isOn] }),
     );
-    const [first] = conditions().config.visibility;
+    const [first] = conditions().conditions;
     await setClose({ on_close: turnOff });
     // Its rows go by identity.
-    expect(conditions().config.visibility[0]).toBe(first);
+    expect(conditions().conditions[0]).toBe(first);
     const second = { ...isLate };
     await setConditions([first, second]);
-    expect(conditions().config.visibility[0]).toBe(first);
-    expect(conditions().config.visibility[1]).toBe(second);
+    expect(conditions().conditions[0]).toBe(first);
+    expect(conditions().conditions[1]).toBe(second);
   });
 
   it("writes and removes the action", async () => {
@@ -223,17 +235,19 @@ describe("open and close automatically, in the editor", () => {
 
   it("is about the entity of the popup in the conditions", async () => {
     const own = await open(popup({ entity: "light.a", open_when: [isOn] }));
-    expect(own.conditions().entityId).toBe("light.a");
+    expect(own.currentEntity()).toEqual({
+      mode: "current",
+      entityId: "light.a",
+    });
     // With several there is none yet: the example is not one.
-    const { editor, changed, conditions, setConditions } = await open(
-      popup(template),
-    );
+    const { editor, changed, conditions, setConditions, currentEntity } =
+      await open(popup(template));
     expect(editor._sample).toBe("light.a");
-    expect(conditions().entityId).toBeUndefined();
+    expect(currentEntity()).toBeUndefined();
     const open_when = [{ ...isOn, entity: "light.a" }];
     await setConditions(open_when);
     expect(changed.mock.lastCall![0].open_when).toEqual(open_when);
-    expect(conditions().config.visibility).toEqual(open_when);
+    expect(conditions().conditions).toEqual(open_when);
   });
 
   it("is about the opened entity in the action", async () => {
@@ -248,6 +262,44 @@ describe("open and close automatically, in the editor", () => {
     await setClose({ on_close: target("light.b") });
     expect(changed.mock.lastCall![0].on_close).toEqual(target("light.b"));
   });
+
+  it("has the time to close with the rest", async () => {
+    const { changed, form, panel, setClose } = await open(
+      popup({ auto_close: 30 }),
+    );
+    expect(panel().expanded).toBe(true);
+    expect(form().data.auto_close).toBe(30);
+    await setClose({ auto_close: 10 });
+    expect(changed).toHaveBeenLastCalledWith(popup({ auto_close: 10 }));
+    await setClose({ auto_close: 0 });
+    expect(changed).toHaveBeenLastCalledWith(popup());
+  });
+
+  it("offers to turn off the helper that opens it", async () => {
+    const { changed, find, setClose } = await open(
+      popup({ open_when: [isOn] }),
+    );
+    expect(find("ha-alert").textContent).toContain("input_boolean.door");
+    find("ha-alert ha-button").click();
+    expect(changed).toHaveBeenLastCalledWith(
+      popup({ open_when: [isOn], on_close: turnOff }),
+    );
+    await Promise.resolve();
+    expect(find("ha-alert")).toBeNull();
+    // It is up to who configures it: another action is fine too.
+    await setClose({
+      on_close: { action: "perform-action", perform_action: "script.bye" },
+    });
+    expect(find("ha-alert")).toBeNull();
+  });
+
+  it.each([[[]], [[isLate]], [[{ ...isOn, entity: "input_boolean.gone" }]]])(
+    "offers nothing without a helper to turn off (%#)",
+    async (open_when) => {
+      const { find } = await open(popup({ open_when }));
+      expect(find("ha-alert")).toBeNull();
+    },
+  );
 
   it("does nothing in the house when the popup is tested", async () => {
     const { editor } = await open(

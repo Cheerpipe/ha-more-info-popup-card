@@ -178,6 +178,29 @@ export class VisibilityWatcher {
   }
 }
 
+/** Its key is the string itself (`editor/conditions/context.ts`). */
+const ENTITY_CONTEXT = "conditions-entity-context";
+
+/**
+ * Listener of `context-request` for the native conditions editor: what its
+ * "Current entity" is. `hui-card-visibility-editor` tells it for a card, but
+ * it says too whether that card is visible. It is only asked for once.
+ */
+export const provideCurrentEntity =
+  (entityId: string | undefined) =>
+  (ev: Event): void => {
+    const { context, callback } = ev as Event & {
+      context?: unknown;
+      callback?: (value: unknown, unsubscribe: () => void) => void;
+    };
+    if (context !== ENTITY_CONTEXT) return;
+    ev.stopPropagation();
+    callback?.(
+      entityId ? { mode: "current", entityId } : undefined,
+      () => undefined,
+    );
+  };
+
 /**
  * `next` with the condition objects of `previous` wherever they are equal.
  * The native conditions editor keys its rows (and their expanded state) by

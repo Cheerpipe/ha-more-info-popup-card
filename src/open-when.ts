@@ -45,6 +45,27 @@ export const openConditions = ({
   return entity ? bindThis(conditions, entity) : conditions;
 };
 
+/**
+ * The helper that opens a popup by being on. If the popup is closed by hand it
+ * stays on, and turning it on again would do nothing.
+ */
+export const signalOf = (
+  conditions: VisibilityCondition[] | undefined,
+): string | undefined =>
+  conditions
+    ?.filter(
+      (condition) =>
+        isActive(condition) &&
+        condition.condition === "state" &&
+        [condition.state].flat().includes("on"),
+    )
+    // The conditions editor of Home Assistant writes `entity_id`.
+    .flatMap(({ entity, entity_id = entity }) => entity_id)
+    .find(
+      (id): id is string =>
+        typeof id === "string" && id.startsWith("input_boolean."),
+    );
+
 /** The same popup, for the same entity. */
 export const isSamePopup = (
   a: ResolvedPopupConfig | undefined,

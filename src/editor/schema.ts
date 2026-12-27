@@ -314,18 +314,6 @@ export const buildSchema = (
         },
       },
       { name: "dismissable", selector: { boolean: {} } },
-      {
-        name: "auto_close",
-        selector: {
-          number: {
-            min: 0,
-            max: 3600,
-            step: 5,
-            mode: "box",
-            unit_of_measurement: "s",
-          },
-        },
-      },
       { name: "keep_alive", selector: { boolean: {} } },
     ],
   },
@@ -385,6 +373,18 @@ export const closeSchema = (withConditions: boolean): Schema[] => [
   ...(withConditions
     ? [{ name: "close_when_unmet", selector: { boolean: {} } }]
     : []),
+  {
+    name: "auto_close",
+    selector: {
+      number: {
+        min: 0,
+        max: 3600,
+        step: 5,
+        mode: "box",
+        unit_of_measurement: "s",
+      },
+    },
+  },
   {
     name: "on_close",
     selector: {

@@ -29,6 +29,7 @@ import {
 } from "@mdi/js";
 import { css, html, LitElement, nothing, type PropertyValues } from "lit";
 import { property, state } from "lit/decorators.js";
+import { keyed } from "lit/directives/keyed.js";
 import { classMap } from "lit/directives/class-map.js";
 import { styleMap } from "lit/directives/style-map.js";
 import {
@@ -59,6 +60,7 @@ import type {
   ShowToastParams,
 } from "../ha/types";
 import {
+  provideCurrentEntity,
   reuseEqualConditions,
   type VisibilityCondition,
 } from "../ha/visibility";
@@ -129,6 +131,7 @@ import {
 } from "../zones";
 import { dashboardPanel, isEditableDashboard } from "../ha/dashboards";
 import type { PopupDialogParams } from "../popup-dialog";
+import { signalOf } from "../open-when";
 import { getRegistry } from "../registry";
 import { addToLibrary, isLibraryPath, LIBRARY_URL_PATH } from "../sources";
 import { ignoredParts, setIgnoredParts } from "./ignored-parts";
@@ -182,6 +185,9 @@ interface DisplayItem {
 
 /** The visibility editor of the cards (Visibility tab). */
 const VISIBILITY_EDITOR = "hui-card-visibility-editor";
+
+/** The conditions inside it, without saying whether a card is visible. */
+const CONDITIONS_EDITOR = "ha-card-conditions-editor";
 
 /** The tabs of a page, as the ones of a card. */
 const PAGE_TABS = ["config", "visibility"] as const;
@@ -1170,13 +1176,11 @@ export class MoreInfoPopupCardEditor extends LitElement {
     this._emit(next as PopupCardConfig);
   }
 
-  private _openWhenChanged(
-    ev: CustomEvent<{ value: { visibility?: VisibilityCondition[] } }>,
-  ) {
+  private _openWhenChanged(ev: CustomEvent<{ value: VisibilityCondition[] }>) {
     ev.stopPropagation();
-    const { visibility } = ev.detail.value;
-    this._openConditions = visibility;
-    this._setOpenWhen({ open_when: visibility });
+    const { value } = ev.detail;
+    this._openConditions = value;
+    this._setOpenWhen({ open_when: value.length ? value : undefined });
   }
 
   private _closeChanged(ev: CustomEvent<{ value: Partial<PopupCardConfig> }>) {
@@ -1187,7 +1191,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
 
   private _renderOpenWhen() {
     const hass = this.hass!;
-    const { open_when, close_when_unmet, on_close, entity } = this._config!;
+    const { open_when, on_close, entity, ...config } = this._config!;
     // About the popup's own entity, not the example: with several, there is
     // none until one is opened.
     this._openConditions = reuseEqualConditions(
@@ -1198,7 +1202,10 @@ export class MoreInfoPopupCardEditor extends LitElement {
       <ha-expansion-panel
         outlined
         class="open-when"
-        .expanded=${this._openWhenOpen || Boolean(open_when || on_close)}
+        .expanded=${
+          this._openWhenOpen ||
+          Boolean(open_when || on_close || config.auto_close)
+        }
       >
         <ha-svg-icon slot="leading-icon" .path=${mdiAutoMode}></ha-svg-icon>
         <div slot="header" role="heading" aria-level="3">
@@ -1207,13 +1214,16 @@ export class MoreInfoPopupCardEditor extends LitElement {
         <div class="panel-content">
           <p class="helper">${localize(hass, "editor.open_when_helper")}</p>
           ${
-            this._hasVisibility
-              ? html`<hui-card-visibility-editor
-                  .hass=${hass}
-                  .config=${{ visibility: this._openConditions }}
-                  .entityId=${entity}
-                  @value-changed=${this._openWhenChanged}
-                ></hui-card-visibility-editor>`
+            customElements.get(CONDITIONS_EDITOR)
+              ? keyed(
+                  entity,
+                  html`<ha-card-conditions-editor
+                    .hass=${hass}
+                    .conditions=${this._openConditions ?? []}
+                    @context-request=${provideCurrentEntity(entity)}
+                    @value-changed=${this._openWhenChanged}
+                  ></ha-card-conditions-editor>`,
+                )
               : html`<ha-alert alert-type="warning">
                   ${localize(hass, "editor.open_when_missing")}
                 </ha-alert>`
@@ -1221,7 +1231,9 @@ export class MoreInfoPopupCardEditor extends LitElement {
           <ha-form
             .hass=${hass}
             .data=${{
-              close_when_unmet: close_when_unmet ?? DEFAULTS.close_when_unmet,
+              close_when_unmet:
+                config.close_when_unmet ?? DEFAULTS.close_when_unmet,
+              auto_close: config.auto_close ?? DEFAULTS.auto_close,
               on_close: this._bind(on_close),
             }}
             .schema=${closeSchema(Boolean(open_when?.length))}
@@ -1229,8 +1241,37 @@ export class MoreInfoPopupCardEditor extends LitElement {
             .computeHelper=${computeHelper(hass, this._config!)}
             @value-changed=${this._closeChanged}
           ></ha-form>
+          ${on_close ? nothing : this._renderSignal(signalOf(open_when))}
         </div>
       </ha-expansion-panel>
+    `;
+  }
+
+  /** What is easy to miss with a helper that opens the popup, solved. */
+  private _renderSignal(entityId: string | undefined) {
+    const stateObj = entityId && this.hass!.states[entityId];
+    if (!stateObj) return nothing;
+    return html`
+      <ha-alert alert-type="info" class="signal">
+        ${localize(this.hass, "editor.signal_stays_on", {
+          name: computeStateName(stateObj),
+        })}
+        <ha-button
+          slot="action"
+          appearance="plain"
+          size="s"
+          @click=${() =>
+            this._setOpenWhen({
+              on_close: {
+                action: "perform-action",
+                perform_action: "input_boolean.turn_off",
+                target: { entity_id: entityId },
+              },
+            })}
+        >
+          ${localize(this.hass, "editor.signal_turn_off")}
+        </ha-button>
+      </ha-alert>
     `;
   }
 
@@ -2421,8 +2462,13 @@ export class MoreInfoPopupCardEditor extends LitElement {
       margin-top: var(--ha-space-6);
     }
     /* The alert makes its action as narrow as the longest word. */
-    .library ha-button {
+    .library ha-button,
+    .signal ha-button {
       min-width: max-content;
+    }
+    .signal {
+      display: block;
+      margin-top: var(--ha-space-3);
     }
     .library + .library {
       margin-top: var(--ha-space-2);

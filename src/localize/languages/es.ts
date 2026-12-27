@@ -120,6 +120,9 @@ export const es: Record<keyof typeof en, string> = {
   "editor.on_close": "Al cerrarse",
   "editor.on_close_helper":
     "No se ejecuta si lo cierran las condiciones. Debería apagar lo que abre el popup.",
+  "editor.signal_stays_on":
+    "Si se cierra a mano, {name} sigue encendido y no volvería a abrirse.",
+  "editor.signal_turn_off": "Apagar al cerrarse",
   "editor.section.pages": "Páginas",
   "editor.section.link": "Enlace",
   "editor.pages_helper":

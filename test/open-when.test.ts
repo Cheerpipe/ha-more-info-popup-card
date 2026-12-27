@@ -9,9 +9,10 @@ import type { HomeAssistant } from "../src/ha/types";
 import { VisibilityWatcher } from "../src/ha/visibility";
 import { bindEntity } from "../src/match";
 import {
+  OpenWhen,
   isSamePopup,
   openConditions,
-  OpenWhen,
+  signalOf,
   type PopupRequest,
 } from "../src/open-when";
 import type { OpenOptions, PopupHost } from "../src/registry";
@@ -76,6 +77,37 @@ describe("config of open_when", () => {
       expect(() => validateConfig(popup({ on_close: action }))).not.toThrow();
     },
   );
+});
+
+describe("signalOf", () => {
+  const on = (patch: object) => ({ condition: "state", state: "on", ...patch });
+
+  it.each([
+    ["entity", [on({ entity: "input_boolean.door" })]],
+    ["entity_id", [on({ entity_id: "input_boolean.door" })]],
+    ["lists", [on({ entity_id: ["input_boolean.door"], state: ["on"] })]],
+    [
+      "one of several",
+      [
+        { condition: "screen", media_query: "(min-width: 768px)" },
+        on({ entity: "binary_sensor.motion" }),
+        on({ entity: "input_boolean.door" }),
+      ],
+    ],
+  ])("is the helper that is on: %s", (_name, conditions) => {
+    expect(signalOf(conditions)).toBe("input_boolean.door");
+  });
+
+  it.each([
+    ["no conditions", undefined],
+    ["something that is not a helper", [on({ entity: "light.door" })]],
+    ["a helper that is off", [on({ entity: "input_boolean.a", state: "off" })]],
+    ["a disabled one", [on({ entity: "input_boolean.a", enabled: false })]],
+    ["the current entity", [on({})]],
+    ["half written", [{ condition: "state" }, null as never]],
+  ])("is none with %s", (_name, conditions) => {
+    expect(signalOf(conditions)).toBeUndefined();
+  });
 });
 
 describe("openConditions", () => {
