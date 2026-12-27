@@ -308,18 +308,23 @@ export class MoreInfoPopupDialog extends LitElement {
   /** A popup opened during the closing animation; shown when it ends. */
   private _next?: PopupDialogParams;
 
-  /** Closing by itself: with Esc, a tap outside or a swipe. */
+  /** The native dialog has begun to close, also with Esc or a swipe. */
   private _hiding = false;
 
   private _dialogHide(ev: Event) {
-    if (!isOwn(ev)) return;
-    if (!ev.defaultPrevented) {
-      this._hiding = true;
+    // A click outside while it closes tells it again.
+    if (!isOwn(ev) || this._hiding) return;
+    const unmet = this._unmet;
+    this._unmet = false;
+    if (ev.defaultPrevented) {
+      // It stays: a sheet does not close while a slider in it is being moved.
+      this._open = true;
       return;
     }
-    // It stays: a sheet does not close while a slider in it is being moved.
-    this._open = true;
-    this._unmet = false;
+    this._hiding = true;
+    // Not once it has closed: with the page in the background that is when
+    // someone looks at it again, perhaps because it has opened again.
+    if (this._config && !unmet) this._runOnClose(this._config);
   }
 
   public closeDialog(): boolean {
@@ -346,8 +351,6 @@ export class MoreInfoPopupDialog extends LitElement {
   private _dialogClosed(ev: Event) {
     if (!isOwn(ev)) return;
     this._hiding = false;
-    if (this._config && !this._unmet) this._runOnClose(this._config);
-    this._unmet = false;
     const last = this._stack[0]?.popup;
     this._idle = last?.config.keep_alive ? last.zones.main : undefined;
     this._params = undefined;

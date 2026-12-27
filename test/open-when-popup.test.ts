@@ -817,6 +817,24 @@ describe("on_close", () => {
     });
   });
 
+  it("runs when it starts to close: nobody may be there to see it", async () => {
+    add(popup());
+    set({ [DOOR]: "on" });
+    await wait(ANIMATION);
+    native().hide();
+    // A click outside while it closes.
+    native().dispatchEvent(new CustomEvent("wa-hide"));
+    expect(services()).toEqual(["input_boolean.turn_off"]);
+    expect(closed).not.toHaveBeenCalled();
+    // Then it does not turn off the next time, which is shown.
+    set({ [DOOR]: "off" });
+    await wait();
+    set({ [DOOR]: "on" });
+    await wait(1000);
+    expect(shown()).toBe("door");
+    expect(callService).toHaveBeenCalledOnce();
+  });
+
   it("works without conditions, for the entity it was opened for", async () => {
     const on_close = { ...turnOff, target: { entity_id: "this" } };
     const card = add(popup({ open_when: undefined, on_close }));
