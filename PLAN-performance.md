@@ -1,6 +1,6 @@
 # Muchos popups en una misma vista: rendimiento — Plan
 
-> Estado: **implementado** (M1 a M4) · Ver [Resultado](#13-resultado) para los números y lo que cambió al implementar · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · Cambia dos archivos de `src/` y suma 46 líneas netas
+> Estado: **implementado** (M1 a M4) · Ver [Resultado](#13-resultado) para los números y lo que cambió al implementar · Base: versión 0.25.0 (`8597368`) y Home Assistant 2026.12.3 · Cambia dos archivos de `src/` y suma 53 líneas netas
 > Medido en la instancia `dev/` con `node dev/perf.mjs`. Contrastado con `home-assistant/frontend@20261125.7` y con `20261125.4`, el que trae Home Assistant 2026.12.0.
 
 ---
@@ -114,7 +114,7 @@ Con 100 popups. «Lenta» es con `--cpu 6` y 3 repeticiones.
 | M1  | Que un popup deje de aplicar a una entidad, o gane otro                  | Test nuevo que compara la puntuación con la fórmula anterior, copiada en el test, en todas las combinaciones de filtros y entidades. `match.test.ts` y `registry.test.ts`, sin tocar                        |
 | M2  | Que un _placeholder_ se quede con un nombre, icono, idioma o nota viejos | Tests nuevos: cambia al cambiar su entidad, el registro de entidades, el idioma o la configuración de HA; no se dibuja con otra entidad; se dibuja si `popupsChanged()` coincide con un `hass` (R3). `look` |
 | M3  | Que algo lea un `hass` viejo, o que falte la precarga                    | Tests nuevos: el `hass` que se lee es el último; la precarga ocurre si llega después de la configuración; oculta → vista previa dibuja con el último. `look`                                                |
-| M4  | Ninguno: sin `_preview`, `_computeSurface()` nunca devuelve `preview`    | Los tests que ya existen                                                                                                                                                                                    |
+| M4  | Ninguno: sin `_preview`, `_computeSurface()` nunca devuelve `preview`    | Test nuevo: la vista previa ocupa todo el ancho; el _placeholder_ y la oculta, no. No lo comprobaba ninguno                                                                                                 |
 
 **Con las cuatro juntas,** un popup cerrado cuesta menos que una card nativa oculta: 0,204 ms contra 0,227. Con `open_when`, 0,310 → 0,291 (−6 %), y con `scope: dashboard` y condiciones, 0,486 → 0,449 (−7 %). Sin cambios, como debe ser: `tile`, `state-card`, el editor, la apertura, la carga de la página y las fugas.
 
@@ -249,29 +249,33 @@ Las cuatro mejoras están dentro: todas superan la mitad de lo previsto. Cada un
 
 Un popup cerrado cuesta menos que una card nativa oculta. Siguen igual `tile`, `state-card`, `controls-card`, entrar en una vista sin `match` y volver a ella, y el número de suscripciones.
 
+**Repetido en la revisión,** con la compilación final: una actualización, 0,262 → 0,208 ms (−21 %); en modo edición, 1,25 → 0,517 (−59 %); entrar en la vista con `match`, 76,0 → 36,6 (−52 %), y si ninguna entidad cumple, 74,3 → 33,8 (−55 %). Con `scope: dashboard`, 0,475 → 0,453: cabe en el ruido.
+
 **Lo que cambió respecto a las secciones anteriores**
 
-| Tema                        | Decía el plan                                          | Quedó                                                        | Por qué                                                                                                                                                                                                                                                                                                  |
-| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Lo que lee el _placeholder_ | `_needs` mira todo lo que lee                          | Dos avisos más: al volver a la página y al cambiar `preview` | Hay datos que no están en `hass`, y dibujarse siempre lo tapaba. HA guarda las vistas en memoria: si la biblioteca cambia mientras se edita otra, nadie avisaba al volver. Y al terminar de editar la biblioteca, sus popups no se podían abrir al tocarlos. Las dos cosas fallan en HA sin estos avisos |
-| `willUpdate`                | `_previewZones` recibe el `hass` siempre, no si cambió | Sin cambios                                                  | Al dibujar la vista previa, `update()` ya le da el último a todas sus zonas. Hay un test                                                                                                                                                                                                                 |
+| Tema                        | Decía el plan                                          | Quedó                                                        | Por qué                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------ | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lo que lee el _placeholder_ | `_needs` mira todo lo que lee                          | Dos avisos más: al volver a la página y al cambiar `preview` | Hay datos que no están en `hass`, y dibujarse siempre lo tapaba. HA guarda las vistas en memoria: si la biblioteca cambia mientras se edita otra, nadie avisaba al volver. Y al terminar de editar la biblioteca, sus popups no se podían abrir al tocarlos. Las dos cosas fallan en HA sin estos avisos; la segunda ya fallaba en la 0.25.0, hasta que cambiaba un estado |
+| Aviso al volver a la página | Nada; al implementar, en cada `connectedCallback`      | Solo si la card estuvo fuera de verdad (`_away`)             | HA también mueve las cards, en varios pasos, al empezar a editar. Avisar en el primero dibujaba la vista previa entera de cada popup de la biblioteca, para nada. Con 50 popups: 155 ms en la 0.25.0, 222 con el aviso siempre y 156 así; y 31 899, 48 650 y 31 899 nodos. Hay un test                                                                                     |
+| `willUpdate`                | `_previewZones` recibe el `hass` siempre, no si cambió | Sin cambios                                                  | Al dibujar la vista previa, `update()` ya le da el último a todas sus zonas. Hay un test                                                                                                                                                                                                                                                                                   |
 
 **Qué avisa de cada cosa que muestra el _placeholder_**
 
-| Dato                                                               | Quién avisa                                                |
-| ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Estado de su entidad, registro de entidades, idioma, versión de HA | `_needs`, con el `hass` nuevo                              |
-| Su configuración, también `scope`, que decide su nivel             | `_config`, propiedad de Lit                                |
-| Popups de la biblioteca que llegan, se van o cambian               | `register`, `unregister` y `setConfig` → `popupsChanged()` |
-| Los mismos, mientras su vista no está en la página                 | `connectedCallback` → `popupsChanged()` (nuevo)            |
-| El dashboard de la URL, que decide su nivel                        | Lo mismo: HA cambia de panel y la card sale de la página   |
-| Si se está editando: en la biblioteca, si se puede tocar           | `preview` → `popupsChanged()` (nuevo)                      |
+| Dato                                                               | Quién avisa                                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| Estado de su entidad, registro de entidades, idioma, versión de HA | `_needs`, con el `hass` nuevo                                              |
+| Su configuración, también `scope`, que decide su nivel             | `_config`, propiedad de Lit                                                |
+| Popups de la biblioteca que llegan, se van o cambian               | `register`, `unregister` y `setConfig` → `popupsChanged()`                 |
+| Los mismos, mientras su vista no está en la página                 | `connectedCallback` → `popupsChanged()`, si de verdad estuvo fuera (nuevo) |
+| El dashboard de la URL, que decide su nivel                        | Lo mismo: HA cambia de panel y la card sale de la página                   |
+| Si se está editando: en la biblioteca, si se puede tocar           | `preview` → `popupsChanged()` (nuevo)                                      |
 
 **Comprobado**
 
-- **Tests:** los 854 que había, sin tocar, y 30 nuevos. `match-score.test.ts` compara la puntuación con la fórmula anterior en 14 400 combinaciones de filtros, 7 entidades y 4 casas. Al quitar cada condición de `_needs` o cada aviso falla al menos un test.
-- **Que no se ve ningún cambio:** `look` da el mismo DOM en las 20 superficies, con y sin UIX. En las imágenes, hasta 88 píxeles que varían como mucho 10 de 255: lo mismo que la 0.25.0 contra sí misma. Las dos pasadas tienen que ser seguidas: el popup muestra «hace 4 horas».
+- **Tests:** los 854 que había, sin tocar, y 32 nuevos. `match-score.test.ts` compara la puntuación con la fórmula anterior en 14 400 combinaciones de filtros, 7 entidades y 4 casas. Aparte, la función de la 0.25.0 contra la nueva con las 183 entidades de `dev/`: 6,77 millones de comparaciones y ninguna diferencia. Solo cambia un ID de entidad sin punto igual al dominio (`light` con `domain: light`), que no es válido: antes sumaba y ahora no. Al quitar cada condición de `_needs` o cada aviso falla al menos un test.
+- **Que no se ve ningún cambio:** `look` da el mismo DOM en las 20 superficies, con y sin UIX. En las imágenes, hasta 135 píxeles que varían como mucho 18 de 255, en el borde de los iconos. Los que más varían son de `tile` nativas: en 10 cargas de cada versión salen las mismas dos imágenes, 9 veces una y 1 la otra, y los popups, siempre la misma. Las dos pasadas tienen que ser seguidas: el popup muestra «hace 4 horas».
 - **Fugas:** iguales que antes, 0 nodos y 0 _listeners_ de más, y los 7 nodos por apertura de `keep_alive` que son de HA. Con 300 usos, la memoria de JavaScript termina igual: 15 926 y 15 940 KB tras cambiar 300 veces al modo edición. Cambiar de vista mientras se edita deja 292 nodos cada vez con 20 cards, con las dos versiones y también con 20 `tile`: son de HA.
-- **A mano en Home Assistant 2026.12.3:** los puntos 1 a 6 de la [sección 8](#8-verificación), con un script y con UIX. 256 observaciones idénticas en las dos versiones, y las 41 comprobaciones de `open_when`.
+- **Editar la biblioteca sí deja nodos, y ya pasaba en la 0.25.0.** Con 20 popups y 50 entradas al modo edición: en `sections`, 20 262 con las dos versiones y también con 20 `tile`. En `masonry`, 186 000 y 166 000 en la 0.25.0, 124 000 y 194 000 ahora, y 23 000 con `tile`. Se liberan al recargar. No se ha buscado la causa.
+- **A mano en Home Assistant 2026.12.3:** los puntos 1 a 6 de la [sección 8](#8-verificación), con un script y con UIX. De 256 observaciones, 251 idénticas en las dos versiones y 5 distintas, todas del mismo fallo de la 0.25.0 que aquí se corrige: tras editar la biblioteca, sus popups no se abrían al tocarlos. Además, las 41 comprobaciones de `open_when` y otras 47 de secuencias rápidas y combinaciones, también en teléfono y en oscuro.
 
 **Sin comprobar:** Home Assistant 2026.12.0 en marcha (el punto 7; solo se ha leído su código), una tablet real y otro navegador que no sea Chromium.
