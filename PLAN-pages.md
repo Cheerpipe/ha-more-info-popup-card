@@ -65,13 +65,14 @@ pages:
 | G11 | **Un control nativo que está en una página no falta.** El aviso de «no están en este popup» revisa todas las páginas.                                                                                                                                                                                            |
 | G12 | **`id` es opcional y solo sirve para enlazar.** `history` y `settings` están reservados.                                                                                                                                                                                                                         |
 | G13 | **`visibility` decide si la página existe,** el icono y la página, con las mismas condiciones que las cards. También en `history` y `settings`, como `page: history`. Si no se cumplen, se abre la principal. No es una medida de seguridad.                                                                     |
+| G14 | **`show_button: false` quita solo el botón,** como `visible: false` y `subview` en las vistas de HA: el enlace sigue abriendo la página. Solo en las propias; las nativas ya se comportan así fuera de la lista. Pedido en el issue 10.                                                                          |
 
-| De cada página                        | Solo del popup                                   |
-| ------------------------------------- | ------------------------------------------------ |
-| `name`, `icon`, `id`, `visibility`    | `popup_id`, `entity`, `match`, `scope`           |
-| `cards`, `layout`, `header`, `footer` | `mode`, `width`, `height` y sus medidas          |
-| `vertical_align`, `horizontal_align`  | `dismissable`, `auto_close`, `keep_alive`        |
-| `column_span`, `card_borders`         | `nested_more_info`, `replace_more_info`, estilos |
+| De cada página                                    | Solo del popup                                   |
+| ------------------------------------------------- | ------------------------------------------------ |
+| `name`, `icon`, `id`, `show_button`, `visibility` | `popup_id`, `entity`, `match`, `scope`           |
+| `cards`, `layout`, `header`, `footer`             | `mode`, `width`, `height` y sus medidas          |
+| `vertical_align`, `horizontal_align`              | `dismissable`, `auto_close`, `keep_alive`        |
+| `column_span`, `card_borders`                     | `nested_more_info`, `replace_more_info`, estilos |
 
 Una página que no define una opción usa el valor por defecto, no el de la principal.
 

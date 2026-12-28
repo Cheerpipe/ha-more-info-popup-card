@@ -1368,9 +1368,15 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const hass = this.hass!;
     const config = this._config!;
     const describe = (text: string, page: PopupPage | undefined) =>
-      pageConditions(page)
-        ? `${text} · ${hass.localize("ui.panel.lovelace.editor.edit_card.tab_visibility")}`
-        : text;
+      [
+        text,
+        ...(isOwnPage(page) && page.show_button === false
+          ? [localize(hass, "editor.page_no_button")]
+          : []),
+        ...(pageConditions(page)
+          ? [hass.localize("ui.panel.lovelace.editor.edit_card.tab_visibility")]
+          : []),
+      ].join(" · ");
     const own = effectivePages(config).flatMap((page, index): DisplayItem[] => {
       if (!isOwnPage(page)) return [];
       const count = allCards(page).length;
@@ -1548,6 +1554,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     if (!this._editedPage) return;
     const next = { ...this._editedPage, ...ev.detail.value };
     if (typeof next.id === "string") next.id = sanitizePopupId(next.id);
+    if (next.show_button) delete next.show_button;
     cleanBody(next);
     this._setPage(next);
   }
@@ -1637,6 +1644,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
     const id = this._config!.popup_id;
     const data = {
       ...DEFAULTS,
+      show_button: true,
       ...page,
       header: { ...ZONE_DEFAULTS, ...page.header },
       footer: { ...ZONE_DEFAULTS, ...page.footer },
@@ -1668,7 +1676,15 @@ export class MoreInfoPopupCardEditor extends LitElement {
           ? this._renderPageVisibility(page)
           : html`
               ${form(buildPageSchema(hass, page))}
-              ${form(pageLinkSchema(hass, id))} ${this._renderCards()}
+              ${form(pageLinkSchema(hass, id))}
+              ${
+                page.show_button === false && !page.id
+                  ? html`<ha-alert class="unreachable" alert-type="warning">
+                      ${localize(hass, "editor.page_unreachable")}
+                    </ha-alert>`
+                  : nothing
+              }
+              ${this._renderCards()}
             `
       }
     `;
@@ -2460,6 +2476,10 @@ export class MoreInfoPopupCardEditor extends LitElement {
     .open-when ha-form {
       display: block;
       margin-top: var(--ha-space-6);
+    }
+    .unreachable {
+      display: block;
+      margin-top: var(--ha-space-4);
     }
     /* The alert makes its action as narrow as the longest word. */
     .library ha-button,

@@ -230,7 +230,8 @@ uix:
   the inside of the header.
 - The `theme` of a page is for its content. The window keeps the popup's.
 - To show a button only when something happens, a page has its own
-  [conditions](popup-card.md#pages), without UIX.
+  [conditions](popup-card.md#pages), without UIX. To never show it, use
+  [`show_button: false`](popup-card.md#a-page-without-a-button).
 
 ## Popups opened inside another
 

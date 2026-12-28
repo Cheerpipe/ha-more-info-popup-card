@@ -135,6 +135,12 @@ export const en = {
   "editor.page_id": "Page ID",
   "editor.page_id_helper":
     "Optional, to open the popup on this page with a Navigate action to #{id}",
+  "editor.show_button": "Show its button in the popup",
+  "editor.show_button_helper":
+    "Without it, the page opens only with its link, for example from another card.",
+  "editor.page_no_button": "No button",
+  "editor.page_unreachable":
+    "Nothing can open this page: show its button, or give it a page ID in Link.",
   "editor.page_empty": "This page has no cards yet.",
   "editor.page_from_history": "Start from the entity's history",
   "editor.page_from_history_text":

@@ -118,6 +118,7 @@ describe("validation of pages", () => {
     const config = popup({
       pages: [
         { ...page, id: "usage", layout: "zones", header: { cards: [] } },
+        { ...page, id: "air", show_button: false },
         "settings",
         "history",
       ],
@@ -137,6 +138,11 @@ describe("validation of pages", () => {
     [{ pages: [{ footer: { size: 2 } }] }, /Unknown "pages\[0\].footer.size"/],
     [{ pages: [{ column_span: 9 }] }, /pages\[0\].column_span/],
     [{ pages: [{ visibility: {} }] }, /pages\[0\].visibility/],
+    [{ pages: [{ show_button: "no" }] }, /pages\[0\].show_button/],
+    [
+      { pages: [{ page: "history", show_button: false }] },
+      /Unknown "pages\[0\].show_button"/,
+    ],
     [{ show_menu: "no" }, /show_menu/],
   ])("rejects %j in the editor too", (patch, message) => {
     expect(() => validateStructure({ ...popup(), ...patch })).toThrow(message);
@@ -194,6 +200,19 @@ describe("list of pages", () => {
       { isHidden: (index) => index === 0 },
     );
     expect(buttons.map(({ value }) => value)).toEqual(["page:1", "history"]);
+  });
+
+  it("leaves out the ones without a button, which keep their place", () => {
+    const pages: PopupPage[] = [
+      { ...page, id: "air", show_button: false },
+      { ...page, show_button: true },
+      "history",
+    ];
+    expect(values({ pages })).toEqual(["page:1", "history"]);
+    expect(findPage({ pages }, "air")).toBe(0);
+    // They take no room from the other buttons.
+    const buttons = headerButtons(hass(), { pages }, "climate.boiler");
+    expect(splitButtons(buttons, false, 2).rest).toEqual([]);
   });
 
   it("numbers the pages without a name and gives them an icon", () => {
