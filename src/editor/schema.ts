@@ -359,6 +359,7 @@ export const pageLinkSchema = (
     title: localize(hass, "editor.section.link"),
     schema: [
       { name: "id", selector: { text: { prefix: `#${popupId || "…"}/` } } },
+      { name: "show_button", selector: { boolean: {} } },
     ],
   },
 ];
@@ -463,6 +464,7 @@ const HELPERS: Partial<Record<string, TranslationKey>> = {
   entities: "editor.match_entities_helper",
   exclude_glob: "editor.match_exclude_glob_helper",
   on_close: "editor.on_close_helper",
+  show_button: "editor.show_button_helper",
 };
 
 const LABELS: Partial<Record<string, TranslationKey>> = {
@@ -484,6 +486,7 @@ const LABELS: Partial<Record<string, TranslationKey>> = {
   horizontal_align: "editor.horizontal_align",
   card_borders: "editor.card_borders",
   show_menu: "editor.show_menu",
+  show_button: "editor.show_button",
   replace_more_info: "editor.replace_more_info",
   integration: "editor.match_integration",
   domain: "editor.match_domain",

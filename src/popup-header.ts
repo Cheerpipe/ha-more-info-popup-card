@@ -188,7 +188,10 @@ export const pageOfButton = (value: string | undefined): number | undefined =>
     ? Number(value.slice(PAGE_PREFIX.length))
     : undefined;
 
-/** The pages the user can open, in order; the native ones need an entity. */
+/**
+ * The pages with a button that the user can open, in order; the native ones
+ * need an entity.
+ */
 export const headerButtons = (
   hass: HomeAssistant,
   config: PagesConfig,
@@ -203,6 +206,7 @@ export const headerButtons = (
   effectivePages(config).flatMap((page, index): HeaderButton[] => {
     if (options.isHidden?.(index)) return [];
     if (isOwnPage(page)) {
+      if (page.show_button === false) return [];
       return [
         {
           value: `${PAGE_PREFIX}${index}`,

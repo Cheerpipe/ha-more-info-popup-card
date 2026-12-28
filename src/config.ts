@@ -51,6 +51,8 @@ export interface PopupPageConfig extends BodyConfig {
   id?: string;
   name?: string;
   icon?: string;
+  /** false: no button in the header; links and actions still open the page. */
+  show_button?: boolean;
   /** When there is such a page: its icon, and what opens it. */
   visibility?: VisibilityCondition[];
   /** UIX styles of the popup while this page is on screen. */
@@ -264,6 +266,7 @@ const PAGE_KEYS = [
   "id",
   "name",
   "icon",
+  "show_button",
   "visibility",
   "cards",
   "layout",
@@ -335,6 +338,9 @@ const validatePagesStructure = (pages: unknown) => {
     assertText(`${path}id`, p.id);
     assertText(`${path}name`, p.name);
     assertText(`${path}icon`, p.icon);
+    if (p.show_button !== undefined && typeof p.show_button !== "boolean") {
+      throw new Error(`"${path}show_button" must be true or false`);
+    }
     validateBodyStructure(p, path);
   });
 };

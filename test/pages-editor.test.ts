@@ -183,6 +183,36 @@ describe("pages in the editor", () => {
     ]);
   });
 
+  it("writes the button of a page only when it is hidden", () => {
+    const { editor, changed } = open(popup({ pages: [usage] }));
+    const change = (value: Record<string, unknown>) =>
+      editor._pageChanged(
+        new CustomEvent("value-changed", { detail: { value } }),
+      );
+    editor._openPage(0);
+    change({ ...usage, show_button: true });
+    expect(changed).not.toHaveBeenCalled();
+    change({ ...usage, show_button: false });
+    expect(changed.mock.lastCall![0].pages).toEqual([
+      { ...usage, show_button: false },
+    ]);
+    change({ ...usage, show_button: true });
+    expect(changed.mock.lastCall![0].pages).toEqual([usage]);
+  });
+
+  it("says in the list which pages have no button", () => {
+    const { editor } = open(
+      popup({ pages: [{ ...usage, show_button: false }, usage] }),
+    );
+    const marked = editor
+      ._pageItems()
+      .slice(0, 2)
+      .map(({ description }: { description: string }) =>
+        description.endsWith(" · No button"),
+      );
+    expect(marked).toEqual([true, false]);
+  });
+
   it("fills an empty page with the history, in place of the native one", () => {
     const config = popup({ pages: ["history", { cards: [] }, "settings"] });
     const { editor, changed } = open(config);
@@ -462,7 +492,9 @@ describe("form of a page", () => {
   });
 
   it("has its texts in both languages", () => {
-    const keys = Object.keys(en).filter((key) => /page|show_menu/.test(key));
+    const keys = Object.keys(en).filter((key) =>
+      /page|show_menu|show_button/.test(key),
+    );
     expect(keys.length).toBeGreaterThan(15);
     for (const key of keys) expect(es).toHaveProperty([key]);
   });

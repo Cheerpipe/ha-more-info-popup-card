@@ -137,6 +137,12 @@ export const es: Record<keyof typeof en, string> = {
   "editor.page_id": "ID de la página",
   "editor.page_id_helper":
     "Opcional, para abrir el popup en esta página con una acción Navegar a #{id}",
+  "editor.show_button": "Mostrar su botón en el popup",
+  "editor.show_button_helper":
+    "Sin él, la página solo se abre con su enlace, por ejemplo desde otra tarjeta.",
+  "editor.page_no_button": "Sin botón",
+  "editor.page_unreachable":
+    "Nada puede abrir esta página: muestra su botón o ponle un ID en Enlace.",
   "editor.page_empty": "Esta página todavía no tiene tarjetas.",
   "editor.page_from_history": "Partir del historial de la entidad",
   "editor.page_from_history_text":

@@ -291,6 +291,32 @@ describe("pages with conditions in the popup", () => {
     expect(views()).toEqual(["root", "page"]);
   });
 
+  it("opens a page without a button, and ← goes to the main one", async () => {
+    const quiet = { ...free, show_button: false } as PopupPage;
+    await show({ pages: [quiet, history] }, { page: 0 });
+    expect(views()).toEqual(["root", "page"]);
+    expect(dialog.pageId).toBe("free");
+    await back();
+    expect(views()).toEqual(["root"]);
+    expect(buttons()).toHaveLength(1);
+    await ask("free");
+    expect(dialog.pageId).toBe("free");
+  });
+
+  it("does not open one without a button if they are not met", async () => {
+    const quiet = { ...air, show_button: false } as PopupPage;
+    await show({ pages: [quiet] });
+    expect(buttons()).toEqual([]);
+    await ask("air");
+    expect(dialog.pageId).toBe("air");
+    await lamp("off");
+    expect(views()).toEqual(["root"]);
+    await ask("air");
+    expect(views()).toEqual(["root"]);
+    await show({ pages: [quiet] }, { page: 0 });
+    expect(views()).toEqual(["root"]);
+  });
+
   it.each(["air", "history", "settings"])(
     "leaves %s when they are no longer met, and stays out",
     async (id) => {
