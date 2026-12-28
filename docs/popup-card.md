@@ -35,6 +35,7 @@
   - [Your own history](#your-own-history)
   - [Pages without an entity](#pages-without-an-entity)
   - [When a page is shown](#when-a-page-is-shown)
+  - [A page without a button](#a-page-without-a-button)
   - [Without the ⋮ menu](#without-the--menu)
 - [Opening a popup](#opening-a-popup)
   - [Navigate action](#navigate-action)
@@ -594,6 +595,30 @@ pages:
       - condition: screen
         media_query: "(min-width: 768px)"
   - settings
+```
+
+### A page without a button
+
+With `show_button: false` a page has no button, neither in the header nor in the ⋮ menu, but its [link](#opening-a-popup) still opens it, and ← goes to the main page. It is what `visible: false` does with the tab of a view in Home Assistant. Use it for a page that is opened from somewhere else, like a card of the dashboard or a card of the popup itself. The page needs an `id`: here the link is `#living_room/climate`.
+
+It is not the same as `visibility`, which decides whether the page is there at all. A page can have both: while its conditions are not met, the link does not open it either.
+
+History and settings don't need this option: without them in `pages` they have no button, and `#living_room/history` still opens the history if the popup has an entity.
+
+```yaml
+type: custom:more-info-popup-card
+popup_id: living_room
+name: "Living room"
+cards:
+  - type: tile
+    entity: light.living_room_rgbww_lights
+pages:
+  - id: climate
+    name: Climate
+    show_button: false
+    cards:
+      - type: tile
+        entity: climate.ecobee
 ```
 
 ### Without the ⋮ menu

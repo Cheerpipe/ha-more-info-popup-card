@@ -83,7 +83,9 @@ popup. The preview shows that page, and **Test popup** opens the popup on it.
 
 - An empty page offers **Start from the entity's history**: it adds the history
   and the activity as cards that you can change, and hides the original page.
-- **Link** has the ID to open the popup on that page: `#popup_id/page_id`.
+- **Link** has the ID to open the popup on that page: `#popup_id/page_id`. Turn off
+  **Show its button in the popup** for a page that is only opened with that link; the
+  list of pages then says **No button**.
 - To move a card to another page, cut it and paste it there.
 - The size and the behavior are the same for all the pages, so the popup doesn't
   change its shape when you go from one to another.
