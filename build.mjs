@@ -15,7 +15,14 @@ const options = {
   target: "es2022",
   minify: !watch,
   sourcemap: "linked",
-  legalComments: "none",
+  // The licenses of what is bundled ask to keep their notices.
+  banner: {
+    js: `/*! More-Info Popup Card, MIT License. Contains code derived from the Home
+ * Assistant frontend (modified) and Material Design Icons, both under the
+ * Apache License 2.0. See NOTICE and LICENSE-APACHE in
+ * https://github.com/Cheerpipe/ha-more-info-popup-card */`,
+  },
+  legalComments: "eof",
   define: { __VERSION__: JSON.stringify(pkg.version) },
   logLevel: "info",
 };

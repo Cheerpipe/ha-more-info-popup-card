@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * `more-info-cover` since Home Assistant 2026.12: one drawing of the cover
  * that is dragged, its open / stop / close buttons and its favorites, for the

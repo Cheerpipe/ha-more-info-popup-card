@@ -168,7 +168,7 @@ export const isSupportedHaVersion = (version: string | undefined): boolean => {
  * (siren advanced controls, vacuum clean areas): only that element knows how
  * to import it. The method runs on a hidden stand-in carrying `props`, placed
  * inside `host` so the event bubbles from where the user clicked.
- * Returns false when the method is gone (frontend refactor).
+ * Returns false when the method is gone or fails (frontend refactor).
  */
 export const runNativeMethod = (
   host: ShadowRoot,
@@ -188,6 +188,9 @@ export const runNativeMethod = (
   host.appendChild(standIn);
   try {
     fn.call(standIn);
+  } catch (err) {
+    console.warn("[more-info-popup-card] Failed", `${tag}.${method}`, err);
+    return false;
   } finally {
     standIn.remove();
   }

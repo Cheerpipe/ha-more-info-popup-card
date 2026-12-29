@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * `trigger` control of the state card: one-shot entities (scripts, buttons,
  * automations) have no big control in more-info, only plain buttons. This

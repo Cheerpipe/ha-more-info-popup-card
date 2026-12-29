@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * `custom:more-info-state-card`: the top of a native more-info dialog — the
  * state header ("Off · 3 hours ago") and the big control (toggle, brightness
@@ -1075,12 +1079,16 @@ export class MoreInfoStateCard extends LitElement {
       supports(stateObj, SirenFeature.VOLUME_SET | SirenFeature.DURATION);
     const more = (ev: Event) => {
       ev.stopPropagation();
-      runNativeMethod(
+      const ran = runNativeMethod(
         this.shadowRoot!,
         "more-info-siren",
         "_showAdvancedControlsDialog",
         { stateObj },
       );
+      // The native more-info has the button too.
+      if (!ran) {
+        fireEvent(this, "hass-more-info", { entityId: stateObj.entity_id });
+      }
     };
     return html`
       ${element}

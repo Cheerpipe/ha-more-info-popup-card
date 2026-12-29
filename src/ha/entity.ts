@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * Entity helpers replicating the rules of the native more-info dialog
  * (`src/dialogs/more-info/ha-more-info-dialog.ts` and `const.ts`).

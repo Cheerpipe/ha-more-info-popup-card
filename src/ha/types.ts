@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * Minimal subset of the Home Assistant frontend types this card relies on.
  * Mirrors `src/types.ts` and `src/panels/lovelace/types.ts` of the HA frontend.
