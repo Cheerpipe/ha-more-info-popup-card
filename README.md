@@ -30,10 +30,11 @@ captured examples](docs/README.md)**.
 
 ## Installation
 
-**HACS:** add this repository as a custom repository (type _Dashboard_),
-install _More-Info Popup Card_ and reload the browser. To try the latest
-changes before a release, open the card in HACS, choose _Redownload_ and pick
-`main` in the version list (`dist/` is always built on `main`).
+**HACS:** search for _More-Info Popup Card_, install it and reload the browser.
+If it does not show up, add `https://github.com/Cheerpipe/ha-more-info-popup-card`
+as a custom repository (type _Dashboard_) first. To try the latest changes before
+a release, open the card in HACS, choose _Redownload_ and pick `main` in the
+version list (`dist/` is always built on `main`).
 
 **Manual:** copy `dist/ha-more-info-popup-card.js` to `config/www/` and add it as a
 dashboard resource (`/local/ha-more-info-popup-card.js`, type _JavaScript module_).
@@ -458,4 +459,6 @@ a frontend change is easy to spot. See [PLAN.md](PLAN.md) for the design.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE), except for the code derived from the Home Assistant frontend,
+which is licensed under the [Apache License 2.0](LICENSE-APACHE). See
+[NOTICE](NOTICE) for the list of files.

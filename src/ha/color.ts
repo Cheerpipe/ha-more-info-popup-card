@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * User colors (`ui_color` selector values or any CSS color) and the state
  * color variables the native controls read (`stateColorCss`,

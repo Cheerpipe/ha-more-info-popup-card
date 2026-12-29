@@ -1,3 +1,7 @@
+// Contains code derived from the Home Assistant frontend, licensed under the
+// Apache License 2.0. This file has been modified. See NOTICE and
+// LICENSE-APACHE in https://github.com/Cheerpipe/ha-more-info-popup-card
+
 /**
  * Layout of the grid of a popup zone. `hui-grid-section` lays its cards on a
  * fixed 12-column grid inside its shadow root:

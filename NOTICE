@@ -1,0 +1,41 @@
+More-Info Popup Card
+Copyright (c) 2026 Felipe Urzúa
+
+This project is licensed under the MIT License (see LICENSE), except for the
+portions described below.
+
+It includes code derived from the Home Assistant frontend:
+https://github.com/home-assistant/frontend
+
+The Home Assistant frontend is licensed under the Apache License, Version 2.0.
+A copy of that license is included in LICENSE-APACHE.
+
+The following files, in src/, contain code derived from it and have been
+modified. dist/ha-more-info-popup-card.js is built from them.
+
+- controls/attributes.ts        Modes, icons and labels of the attributes
+- controls/controls-card.ts     Styles of the select container and the buttons
+- controls/controls-editor.ts   Styles of the list and the item editor
+- controls/cover-control.ts     Modes, actions and requests of a cover
+- controls/media-time.ts        Position of a media player
+- controls/native-helpers.ts    Feature flags, state colors and entity helpers
+- controls/state-card.ts        Content and styles of the more-info controls
+- controls/state-controls.ts    Domains and control of each more-info
+- controls/styles.ts            Styles of the select menu
+- controls/trigger-control.ts   Styles of the toggle, and script helpers
+- editor/popup-card-editor.ts   Styles of the tabs of the card editor
+- grid-align.ts                 Styles of the panel view and the stack card
+- ha/color.ts                   Theme colors and state colors
+- ha/entity.ts                  Domains and entity helpers of the more-info
+- ha/fire-event.ts              Event helper
+- ha/styles.ts                  Styles of the dialogs and the more-info
+- ha/types.ts                   Types
+- popup-dialog.ts               Header, menu and views of the more-info dialog
+- popup-header.ts               Title and breadcrumb of the more-info dialog
+
+dist/ha-more-info-popup-card.js also includes:
+
+- Lit (https://lit.dev), Copyright Google LLC, BSD-3-Clause. Its notices are at
+  the end of the file.
+- Icons of Material Design Icons (https://pictogrammers.com), Apache License,
+  Version 2.0.
