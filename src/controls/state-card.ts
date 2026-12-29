@@ -1075,12 +1075,16 @@ export class MoreInfoStateCard extends LitElement {
       supports(stateObj, SirenFeature.VOLUME_SET | SirenFeature.DURATION);
     const more = (ev: Event) => {
       ev.stopPropagation();
-      runNativeMethod(
+      const ran = runNativeMethod(
         this.shadowRoot!,
         "more-info-siren",
         "_showAdvancedControlsDialog",
         { stateObj },
       );
+      // The native more-info has the button too.
+      if (!ran) {
+        fireEvent(this, "hass-more-info", { entityId: stateObj.entity_id });
+      }
     };
     return html`
       ${element}
