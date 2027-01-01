@@ -167,7 +167,14 @@ const MACHINE = svg`
 export class MoreInfoPopupWasherControl extends LitElement {
   @property() accessor phase: WasherPhase = "ready";
 
+  /** Color of the phase. */
   @property() accessor color = "";
+
+  /**
+   * Color of the machine, to leave the one of the phase to what moves behind
+   * the glass. Without it the whole drawing has the color of the phase.
+   */
+  @property() accessor baseColor: string | undefined;
 
   /** What the drawing shows, for a screen reader. */
   @property() accessor label = "";
@@ -176,7 +183,10 @@ export class MoreInfoPopupWasherControl extends LitElement {
     return html`
       <svg
         class=${this.phase}
-        style=${styleMap({ "--washer-color": this.color })}
+        style=${styleMap({
+          "--washer-accent": this.color,
+          "--washer-base": this.baseColor || this.color,
+        })}
         viewBox="0 0 240 240"
         role="img"
         aria-label=${this.label}
@@ -193,10 +203,30 @@ export class MoreInfoPopupWasherControl extends LitElement {
       justify-content: center;
     }
     svg {
+      --washer-color: var(--washer-base);
       width: 200px;
       height: 200px;
       max-width: 100%;
       overflow: visible;
+    }
+
+    /* What tells the phase; the machine and the clothes keep the base color. */
+    #fog,
+    .led,
+    .spun,
+    .water,
+    .bubbles,
+    .drops,
+    .sun,
+    .steam,
+    .cool,
+    .scan,
+    .clock,
+    .pause,
+    .check,
+    .alert,
+    .error .glow {
+      --washer-color: var(--washer-accent);
     }
 
     .line {

@@ -312,6 +312,11 @@ describe("state card", () => {
     expect(options({}).has("washer_states")).toBe(true);
     expect(options({}).has("icon")).toBe(false);
     expect(options({}).has("color")).toBe(true);
+    expect(options({}).has("washer_colors")).toBe(true);
+    expect(options({ control: "auto" }).has("washer_colors")).toBe(false);
+    expect(
+      STATE_CARD_DEFAULTS.strip({ ...config, washer_colors: "accent" }, hass),
+    ).toEqual(config);
     expect(options({ show_last_changed: false }).has("time_entity")).toBe(
       false,
     );
@@ -456,6 +461,21 @@ describe("state card", () => {
       expect(washer().color).toBe("var(--pink-color)");
       expect(vi.getTimerCount()).toBe(0);
     });
+
+    it("one color for all of it, or a grey machine with an accent", async () => {
+      const full = await mount("drying", { washer_colors: "full" });
+      expect(full.washer().color).toBe("var(--orange-color)");
+      expect(full.washer().baseColor).toBeUndefined();
+      const accent = await mount("drying", {});
+      expect(accent.washer().color).toBe("var(--orange-color)");
+      expect(accent.washer().baseColor).toBe("var(--state-inactive-color)");
+      const own = await mount("drying", {
+        color: "pink",
+        color_off: "#123456",
+      });
+      expect(own.washer().color).toBe("var(--pink-color)");
+      expect(own.washer().baseColor).toBe("#123456");
+    });
   });
 });
 
@@ -476,6 +496,27 @@ describe("drawing", () => {
     expect(washer.shadowRoot!.querySelector("svg")).toBe(svg);
     expect(svg.getAttribute("class")).toBe("drying");
     expect(svg.querySelectorAll("*")).toHaveLength(parts);
+    washer.remove();
+  });
+
+  it("the machine has the color of the phase, unless it has its own", async () => {
+    const washer = document.createElement(
+      "more-info-popup-washer-control",
+    ) as HTMLElement & {
+      color: string;
+      baseColor?: string;
+      updateComplete: Promise<boolean>;
+    };
+    washer.color = "orange";
+    document.body.append(washer);
+    await washer.updateComplete;
+    const { style } = washer.shadowRoot!.querySelector("svg")!;
+    expect(style.getPropertyValue("--washer-accent")).toBe("orange");
+    expect(style.getPropertyValue("--washer-base")).toBe("orange");
+    washer.baseColor = "grey";
+    await washer.updateComplete;
+    expect(style.getPropertyValue("--washer-accent")).toBe("orange");
+    expect(style.getPropertyValue("--washer-base")).toBe("grey");
     washer.remove();
   });
 });

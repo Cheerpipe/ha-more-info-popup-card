@@ -23,6 +23,7 @@
   - [water_heater](#water_heater)
   - [vacuum_status](#vacuum_status)
   - [washer](#washer)
+  - [Washer in full color](#washer-in-full-color)
   - [Washers with other states](#washers-with-other-states)
   - [state_row, history, logbook](#state_row-history-logbook)
 - [Remote](#remote)
@@ -257,7 +258,7 @@ entity: vacuum.demo_vacuum_0_ground_floor
 
 ### washer
 
-A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated and takes the color of what the machine is doing; `color` sets one color for everything but an error.
+A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated, white and grey like a vacuum in its dock, with the color of what the machine is doing in the drum and in the light of the panel. In an error the circle behind is red too. `color` sets one color for everything but an error, and `color_off` changes the grey. To have the whole washer in color, see [Washer in full color](#washer-in-full-color).
 
 `time_entity` is a sensor with the time at which the cycle ends, or with how long is left. It goes under the state during a cycle, in the place of the last change.
 
@@ -274,6 +275,22 @@ type: custom:more-info-state-card
 entity: sensor.washer
 control: washer
 time_entity: sensor.washer_end
+```
+
+### Washer in full color
+
+`washer_colors: full` draws the whole washer in the color of what it is doing, like a vacuum that is cleaning. By default (`accent`) only the drum and the light of the panel have it. In the editor it is **Color mode**, which shows only with the washer.
+
+![Washer in full color](images/state_washer_full.png)
+
+<sub>Shown inside a popup bound to `sensor.washer`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: washer
+time_entity: sensor.washer_end
+washer_colors: full
 ```
 
 ### Washers with other states
