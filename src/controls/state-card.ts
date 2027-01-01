@@ -188,6 +188,11 @@ export interface StateCardConfig extends LovelaceCardConfig {
    */
   seek_color?: string;
   /**
+   * Color of the remote's power button while the device is on: a theme /
+   * CSS color (default `primary`).
+   */
+  power_color?: string;
+  /**
    * Washer: sensor with the time the cycle ends, or how long is left. Under
    * the state during a cycle, in the place of the last change.
    */
@@ -1518,6 +1523,7 @@ export class MoreInfoStateCard extends LitElement {
       .haptics=${config.haptics !== false}
       .audioEntity=${config.audio_entity}
       .seekColor=${config.seek_color ?? "theme"}
+      .powerColor=${config.power_color}
     ></more-info-popup-remote-control>`;
   }
 

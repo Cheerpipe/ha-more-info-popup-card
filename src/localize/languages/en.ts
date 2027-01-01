@@ -349,6 +349,9 @@ export const en = {
   "controls.remote_view.remote": "Remote",
   "controls.haptics": "Haptic feedback",
   "controls.haptics_helper": "Vibration of the remote keys and gestures.",
+  "controls.power_color": "Power button color",
+  "controls.power_color_helper":
+    "Remote view: color of the power button while the device is on (any CSS color or a theme color).",
   "controls.seek_color": "Seek slider color",
   "controls.seek_color_helper":
     "Remote view: the theme color, the dominant color of the cover, or type a color.",

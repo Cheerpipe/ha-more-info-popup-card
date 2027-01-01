@@ -21,6 +21,7 @@ import { computeDomain } from "../ha/entity";
 import { DEVICE_PLATFORMS, integrationName, presetFor } from "./remote-keymap";
 import {
   companionMediaPlayer,
+  DEFAULT_POWER_COLOR,
   platformOf,
   remoteChoices,
   remoteTarget,
@@ -246,6 +247,7 @@ export const stateCardOptions = (
     ["remote_view", control === "media_player" && withRemote],
     ["audio_entity", withRemote],
     ["haptics", withRemote],
+    ["power_color", withRemote],
     ["seek_color", withRemote],
   ];
   return new Set([
@@ -390,8 +392,19 @@ const stateCardSchema = (
     ],
   },
   {
-    name: "seek_color",
-    selector: select(["theme", "art"], "controls.seek_color", true),
+    name: "",
+    type: "grid",
+    schema: [
+      // The picker shows the default and leaves the option out when chosen.
+      {
+        name: "power_color",
+        selector: { ui_color: { default_color: DEFAULT_POWER_COLOR } },
+      },
+      {
+        name: "seek_color",
+        selector: select(["theme", "art"], "controls.seek_color", true),
+      },
+    ],
   },
   APPEARANCE,
 ];

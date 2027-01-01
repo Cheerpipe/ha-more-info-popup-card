@@ -304,6 +304,9 @@ export const remoteChoices = (hass: HomeAssistant): string[] =>
     })
     .sort();
 
+/** `power_color` when unset: the color of the seek slider and the mute key. */
+export const DEFAULT_POWER_COLOR = "primary";
+
 /** Media player of the device of a remote (now playing, power, mute). */
 export const companionMediaPlayer = (
   hass: HomeAssistant,

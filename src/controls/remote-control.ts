@@ -38,7 +38,11 @@ import {
   resolveKeymap,
   type Keymap,
 } from "./remote-keymap";
-import type { RemoteKey, RemoteOptions } from "./remote-profiles";
+import {
+  DEFAULT_POWER_COLOR,
+  type RemoteKey,
+  type RemoteOptions,
+} from "./remote-profiles";
 
 export const REMOTE_CONTROL_TAG = "more-info-popup-remote-control";
 
@@ -140,6 +144,9 @@ export class MoreInfoRemoteControl extends LitElement {
   @property({ attribute: false }) accessor haptics = true;
 
   @property({ attribute: false }) accessor seekColor: SeekColor = "theme";
+
+  /** Power button while the device is on (`ui_color` or CSS). */
+  @property({ attribute: false }) accessor powerColor: string | undefined;
 
   /** Seek slider being dragged: the position under the finger (s). */
   @state() accessor _seekDrag: number | undefined;
@@ -704,6 +711,17 @@ export class MoreInfoRemoteControl extends LitElement {
     return keys.power_off ? "power_off" : undefined;
   }
 
+  /**
+   * The device is known to be on. Without a media player only a remote that
+   * tells on from off counts: the state of an IR remote with a power toggle
+   * isn't the one of the device.
+   */
+  private _isOn(key: RemoteKey | undefined): boolean {
+    const media = this._mediaObj;
+    if (media) return !this._off(media);
+    return key === "power_off" && this._remoteObj?.state === "on";
+  }
+
   private _powerButton(keymap: Keymap, extraClass: string) {
     const key = this._powerKey(keymap);
     const hass = this.hass!;
@@ -713,7 +731,12 @@ export class MoreInfoRemoteControl extends LitElement {
     }
     const label = hass.localize("ui.card.media_player.power");
     return html`<button
-      class="key ${extraClass}"
+      class=${classMap({ key: true, [extraClass]: true, "power-on": this._isOn(key) })}
+      style=${styleMap({
+        "--power-color": computeCssColor(
+          this.powerColor || DEFAULT_POWER_COLOR,
+        ),
+      })}
       aria-label=${label}
       title=${label}
       .disabled=${!key || this._keyDisabled(key, keymap)}
@@ -1412,6 +1435,33 @@ export class MoreInfoRemoteControl extends LitElement {
     }
     .key.on {
       color: var(--primary-color);
+    }
+    /* Power while the device is on: filled, like an active native button. */
+    .key.power-on {
+      color: var(--text-primary-color, #fff);
+    }
+    /*
+     * The color is free, so the icon is white only where it gets a contrast
+     * of 3:1 (luminance up to 0.3) and black on anything lighter.
+     */
+    @supports (color: color(from red xyz-d65 x y z)) {
+      .key.power-on {
+        --on-power: clamp(0, (0.3 - y) * 1000, 1);
+        color: color(
+          from var(--power-color) xyz-d65 calc(0.9505 * var(--on-power))
+            var(--on-power) calc(1.089 * var(--on-power)) / 1
+        );
+      }
+    }
+    .key.power-on::before {
+      background: var(--power-color);
+      opacity: 1;
+    }
+    .key.power-on:not(:disabled):hover::before {
+      opacity: 0.9;
+    }
+    .key.power-on:not(:disabled):active::before {
+      opacity: 0.8;
     }
     .key.small {
       flex: none;

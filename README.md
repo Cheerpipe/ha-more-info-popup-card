@@ -315,6 +315,7 @@ remote_device: tv # optional: device of every command (Harmony, Broadlink)
 remote_view: now_playing # view a media player with a remote opens on: now_playing | remote
 audio_entity: media_player.receiver # remote volume and mute go to this media player (AVR)
 haptics: true # haptic feedback of the remote
+power_color: primary # power button of the remote while the device is on: theme color name or any CSS color
 seek_color: theme # seek slider of the remote: theme | art (cover color) | any color
 appearance: plain # plain (like more-info) | card
 ```

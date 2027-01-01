@@ -354,6 +354,9 @@ export const es: Record<keyof typeof en, string> = {
   "controls.remote_view.remote": "Remoto",
   "controls.haptics": "Respuesta háptica",
   "controls.haptics_helper": "Vibración de las teclas y gestos del remoto.",
+  "controls.power_color": "Color del botón de encendido",
+  "controls.power_color_helper":
+    "Vista Remoto: color del botón mientras el dispositivo está encendido (cualquier color CSS o del tema).",
   "controls.seek_color": "Color del slider de avance",
   "controls.seek_color_helper":
     "Vista Remoto: el color del tema, el color dominante de la carátula, o escribe un color.",
