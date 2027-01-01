@@ -305,7 +305,7 @@ button_layout: vertical # push only: vertical | horizontal | square | circle
 show_cancel: true # Cancel button under a running script (trigger, push)
 show_clean_areas: true # vacuums: "Cleaning by area" under the commands
 time_entity: sensor.washer_end # washer: sensor with the time the cycle ends, or how long is left
-washer_states: # washer, optional (YAML): drawing of other states, e.g. Lavando: washing
+washer_states: # washer, optional: drawing of other states, e.g. Lavando: washing
 remote: auto # media players: auto | none | remote.<id> | media_player.<id> (its device's remote, for universal players) — adds a Now playing / Remote switch
 remote_profile: auto # key preset: auto | apple_tv | samsungtv | androidtv_remote | androidtv | roku | webostv | none
 remote_keys: # optional (YAML): keys of your own, e.g. home: { command: KEY_HOME, hold: KEY_SOURCE }

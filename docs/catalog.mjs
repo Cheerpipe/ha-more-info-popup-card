@@ -905,7 +905,7 @@ export const PAGES = [
             [
               "A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated and takes the color of what the machine is doing; `color` sets one color for everything but an error.",
               "`time_entity` is a sensor with the time at which the cycle ends, or with how long is left. It goes under the state during a cycle, in the place of the last change.",
-              "It knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool; a binary sensor that is on is a machine that washes. For a sensor with other states, `washer_states` (YAML) gives each one its drawing: `off`, `ready`, `delayed`, `detecting`, `washing`, `rinsing`, `spinning`, `drying`, `steaming`, `cooling`, `paused`, `done` or `error`. For example, `washer_states: { Lavando: washing }`. A state without one is a machine at rest.",
+              "It knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool; a binary sensor that is on is a machine that washes. For a sensor with other states, `washer_states` gives each one its drawing (**Drawing of other states** in the editor): `off`, `ready`, `delayed`, `detecting`, `washing`, `rinsing`, `spinning`, `drying`, `steaming`, `cooling`, `paused`, `done` or `error`. For example, `washer_states: { Lavando: washing }`. A state without one is a machine at rest.",
               "The buttons and settings of the machine, which each brand has its own, go under it in a [controls card](controls-card.md).",
             ].join("\n\n"),
             "sensor.washer",

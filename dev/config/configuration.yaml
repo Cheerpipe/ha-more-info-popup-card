@@ -43,6 +43,8 @@ template:
         unique_id: washer
         icon: mdi:washing-machine
         state: "{{ states('input_select.washer_state') }}"
+        attributes:
+          options: "{{ state_attr('input_select.washer_state', 'options') }}"
   - triggers:
       - trigger: homeassistant
         event: start
