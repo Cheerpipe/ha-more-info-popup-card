@@ -145,6 +145,82 @@ export const washerPhase = (
   return knownPhase(stateObj) ?? "ready";
 };
 
+/** Entities whose only states are on and off. */
+const ON_OFF_DOMAINS = ["binary_sensor", "switch", "input_boolean"];
+
+/** The entity has, or can have, states that only `washer_states` can draw. */
+export const hasUnknownStates = (stateObj: HassEntity): boolean => {
+  const { options } = stateObj.attributes;
+  return Array.isArray(options)
+    ? options.some((state) => !PHASE_OF.has(stateKey(String(state))))
+    : !ON_OFF_DOMAINS.includes(computeDomain(stateObj.entity_id));
+};
+
+/**
+ * The sensor of a washing machine: it spins, which a dishwasher or a dryer
+ * don't, and it washes, which tells it from any other thing that spins.
+ */
+export const isWasher = (stateObj: HassEntity): boolean => {
+  const { options } = stateObj.attributes;
+  // A select with the same options chooses a cycle.
+  if (computeDomain(stateObj.entity_id) !== "sensor") return false;
+  if (!Array.isArray(options)) return false;
+  const phases = options.map((state) => PHASE_OF.get(stateKey(String(state))));
+  return phases.includes("spinning") && phases.includes("washing");
+};
+
+/** Sensor with the end time of the same machine, when there is only one. */
+export const washerTimeEntity = (
+  hass: HomeAssistant,
+  entityId: string,
+): string | undefined => {
+  const device = hass.entities[entityId]?.device_id;
+  if (!device) return undefined;
+  const times = Object.values(hass.entities).filter(
+    (entry) =>
+      entry.device_id === device &&
+      !entry.hidden &&
+      computeDomain(entry.entity_id) === "sensor" &&
+      isEndTime(hass.states[entry.entity_id]),
+  );
+  return times.length === 1 ? times[0]!.entity_id : undefined;
+};
+
+/** Name of a phase in the visual editor. */
+const phaseName = (phase: WasherPhase): string =>
+  localize(undefined, `washer.phase.${phase}` as TranslationKey);
+
+export const washerPhaseNames = (): string[] => WASHER_PHASES.map(phaseName);
+
+/**
+ * A row of `washer_states` in the visual editor. It has the name of the phase
+ * and not its id: Home Assistant 2026.12 lists the value of each row as it is,
+ * and not its label as 2027.1 does.
+ */
+export interface WasherStateRow {
+  state?: string;
+  phase?: string;
+}
+
+export const washerStateRows = (
+  states: Record<string, WasherPhase>,
+): WasherStateRow[] =>
+  Object.entries(states).map(([state, phase]) => ({
+    state,
+    phase: phaseName(phase),
+  }));
+
+/** The rows as they are saved; undefined when none is complete. */
+export const washerStatesOf = (
+  rows: WasherStateRow[],
+): Record<string, WasherPhase> | undefined => {
+  const entries = rows.flatMap(({ state, phase: name }) => {
+    const phase = WASHER_PHASES.find((id) => phaseName(id) === name);
+    return state && phase ? [[state, phase] as const] : [];
+  });
+  return entries.length ? Object.fromEntries(entries) : undefined;
+};
+
 /** CSS color of a phase. `color` replaces all but the one of an error. */
 export const washerColor = (
   phase: WasherPhase,

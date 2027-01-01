@@ -35,6 +35,7 @@ import {
   STATE_CONTROLS,
   type StateControlName,
 } from "./state-controls";
+import { hasUnknownStates, washerPhaseNames } from "./washer";
 
 const lang = () => undefined;
 
@@ -216,7 +217,8 @@ export const stateCardOptions = (
     [
       "washer_states",
       control === "washer" &&
-        Object.keys(config.washer_states ?? {}).length > 0,
+        (hasUnknownStates(stateObj) ||
+          Object.keys(config.washer_states ?? {}).length > 0),
     ],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
@@ -254,6 +256,35 @@ export const stateCardOptions = (
     ...options.filter(([, shown]) => shown).map(([name]) => name),
   ]);
 };
+
+/** Rows of a state of the entity and its drawing (`editor-defaults.ts`). */
+const washerStatesSelector = (entity: string | undefined) => ({
+  object: {
+    multiple: true,
+    reorder: false,
+    label_field: "state",
+    description_field: "phase",
+    fields: {
+      state: {
+        label: label("washer_state"),
+        required: true,
+        selector: {
+          state: {
+            entity_id: entity,
+            hide_states: ["unavailable", "unknown"],
+          },
+        },
+      },
+      phase: {
+        label: label("washer_phase"),
+        required: true,
+        selector: {
+          select: { mode: "dropdown", options: washerPhaseNames() },
+        },
+      },
+    },
+  },
+});
 
 interface FormField {
   name: string;
@@ -319,11 +350,7 @@ const stateCardSchema = (
     ],
   },
   { name: "time_entity", selector: { entity: { domain: "sensor" } } },
-  {
-    name: "washer_states",
-    type: "constant",
-    value: Object.keys(config.washer_states ?? {}).join(", "),
-  },
+  { name: "washer_states", selector: washerStatesSelector(config.entity) },
   { name: "state_override", selector: { text: {} } },
   {
     name: "",

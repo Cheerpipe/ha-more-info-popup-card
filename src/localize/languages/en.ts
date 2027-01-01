@@ -418,7 +418,7 @@ export const en = {
   "controls.time_entity": "Time left",
   "controls.time_entity_helper":
     "Sensor with the time at which the cycle ends, or how long is left. It is shown under the state during the cycle.",
-  "controls.washer_states": "States set in YAML",
-  "controls.washer_states_helper":
-    "These states have a drawing set in the code editor (washer_states).",
+  "controls.washer_states": "Drawing of other states",
+  "controls.washer_state": "State",
+  "controls.washer_phase": "Drawing",
 } as const;

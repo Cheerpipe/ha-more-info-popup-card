@@ -223,8 +223,12 @@ describe("washerStateText", () => {
     }
   });
 
-  it("has a name for every phase", () => {
+  it("has a name for every phase, and never the same one", () => {
     for (const language of ["en", "es"]) {
+      const names = WASHER_PHASES.map((phase) =>
+        localize(fakeHass(language), `washer.phase.${phase}` as TranslationKey),
+      );
+      expect(new Set(names).size).toBe(WASHER_PHASES.length);
       for (const phase of WASHER_PHASES) {
         const key = `washer.phase.${phase}` as TranslationKey;
         expect(localize(fakeHass(language), key)).toBeTruthy();
@@ -267,7 +271,8 @@ describe("state card", () => {
     const options = (extra: Record<string, unknown>) =>
       stateCardOptions({ ...config, ...extra }, hass)!;
     expect(options({}).has("time_entity")).toBe(true);
-    expect(options({}).has("washer_states")).toBe(false);
+    // No list of its states: any could be one that nobody knows.
+    expect(options({}).has("washer_states")).toBe(true);
     expect(options({}).has("icon")).toBe(false);
     expect(options({}).has("color")).toBe(true);
     expect(options({ show_last_changed: false }).has("time_entity")).toBe(
@@ -279,6 +284,50 @@ describe("state card", () => {
       options({ washer_states: { a: "washing" } }).has("washer_states"),
     ).toBe(true);
     expect(STATE_CARD_DEFAULTS.strip(config, hass)).toEqual(config);
+  });
+
+  it("the editor offers the drawing of states only if it can be needed", () => {
+    const shown = (stateObj: HassEntity) =>
+      stateCardOptions(
+        { ...config, entity: stateObj.entity_id },
+        fakeHass("en", {}, {
+          states: { [stateObj.entity_id]: stateObj },
+        } as never),
+      )!.has("washer_states");
+    const washer = entity("drying");
+    const enumOf = (options: string[]) => ({
+      ...washer,
+      attributes: { ...washer.attributes, options },
+    });
+    expect(shown(enumOf(["running", "cool_down", "end"]))).toBe(false);
+    expect(shown(enumOf(["running", "Lavando"]))).toBe(true);
+    expect(
+      shown({ ...washer, entity_id: "binary_sensor.washer", state: "on" }),
+    ).toBe(false);
+  });
+
+  it("the editor shows the states as rows and saves them as they were", () => {
+    const states = { Lavando: "washing", Listo: "done" } as const;
+    const filled = STATE_CARD_DEFAULTS.fill(
+      { ...config, washer_states: states },
+      undefined,
+    );
+    expect(filled.washer_states).toEqual([
+      { state: "Lavando", phase: "Washing" },
+      { state: "Listo", phase: "Finished" },
+    ]);
+    expect(STATE_CARD_DEFAULTS.strip(filled, undefined)).toEqual({
+      ...config,
+      washer_states: states,
+    });
+    for (const rows of [[], [{ state: "Lavando" }]]) {
+      expect(
+        STATE_CARD_DEFAULTS.strip(
+          { ...config, washer_states: rows as never },
+          undefined,
+        ),
+      ).toEqual(config);
+    }
   });
 
   describe("drawn", () => {

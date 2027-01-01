@@ -423,7 +423,7 @@ export const es: Record<keyof typeof en, string> = {
   "controls.time_entity": "Tiempo restante",
   "controls.time_entity_helper":
     "Sensor con la hora a la que termina el ciclo, o con cuánto falta. Se muestra bajo el estado durante el ciclo.",
-  "controls.washer_states": "Estados definidos en YAML",
-  "controls.washer_states_helper":
-    "Estos estados tienen un dibujo definido en el editor de código (washer_states).",
+  "controls.washer_states": "Dibujo de otros estados",
+  "controls.washer_state": "Estado",
+  "controls.washer_phase": "Dibujo",
 };
