@@ -79,7 +79,7 @@ describe("suggestPopup", () => {
   });
 });
 
-describe("suggestStateCard for a washer", () => {
+describe("suggestStateCard for an appliance", () => {
   const sensor = (id: string, attributes: Record<string, unknown>) => ({
     entity_id: id,
     state: "unknown",
@@ -108,7 +108,9 @@ describe("suggestStateCard for a washer", () => {
       config: {
         type: "custom:more-info-state-card",
         entity: "sensor.washer",
-        control: "washer",
+        control: "appliance",
+        // Nobody says it: it is told by what it does.
+        appliance: "washer",
         time_entity: "sensor.end",
       },
     });
@@ -126,7 +128,30 @@ describe("suggestStateCard for a washer", () => {
     expect(suggestStateCard(select, "select.washer")).toBeNull();
   });
 
-  it("is not for a dryer or a dishwasher", () => {
+  it("leaves the type out when the integration says it", () => {
+    const options = ["run", "drying", "cooling", "finished"];
+    const known = withSensors(sensor("sensor.dryer", { options }));
+    known.entities["sensor.dryer"]!.translation_key = "dryer_job_state";
+    expect(suggestStateCard(known, "sensor.dryer")?.config).toEqual({
+      type: "custom:more-info-state-card",
+      entity: "sensor.dryer",
+      control: "appliance",
+    });
+  });
+
+  it("finds the time by its name, in minutes or among others", () => {
+    const named = withSensors(
+      washer,
+      sensor("sensor.left", {}),
+      end("sensor.start"),
+    );
+    named.entities["sensor.left"]!.translation_key = "remaining_time";
+    expect(suggestStateCard(named, "sensor.washer")?.config.time_entity).toBe(
+      "sensor.left",
+    );
+  });
+
+  it("is not for a dryer or a dishwasher that nobody names", () => {
     for (const options of [
       ["running", "drying", "cooling", "end"],
       ["running", "rinsing", "drying", "end"],

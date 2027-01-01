@@ -69,7 +69,7 @@ import { computeCssColor, stateColorVars } from "../ha/color";
 import { resolveIconPath } from "../ha/icons";
 import "./trigger-control";
 import "./remote-control";
-import "./washer-control";
+import "./appliance-control";
 import { localize } from "../localize/localize";
 import type { RemoteKeyValue } from "./remote-keymap";
 import {
@@ -118,15 +118,22 @@ import {
 import { STATE_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, type CardAppearance } from "./styles";
 import {
-  assertWasherStates,
+  applianceColor,
+  appliancePhase,
+  applianceStateText,
+  applianceTimeLeft,
+  applianceTimeRunning,
+  assertAppliance,
+  assertApplianceStates,
+  configAppliance,
+  configStates,
+  cycleStart,
+  isAppliance,
   isEndTime,
   loadEnglishStates,
-  washerColor,
-  washerPhase,
-  washerStateText,
-  washerTimeLeft,
-  type WasherStates,
-} from "./washer";
+  type Appliance,
+  type ApplianceStates,
+} from "./appliance";
 
 export interface StateCardConfig extends LovelaceCardConfig {
   entity: string;
@@ -193,15 +200,22 @@ export interface StateCardConfig extends LovelaceCardConfig {
    */
   power_color?: string;
   /**
-   * Washer: sensor with the time the cycle ends, or how long is left. Under
+   * Appliance: what it is. Automatic (default) for the integrations that let
+   * it be known.
+   */
+  appliance?: Appliance | "auto";
+  /**
+   * Appliance: sensor with the time the cycle ends, or how long is left. Under
    * the state during a cycle, in the place of the last change.
    */
   time_entity?: string;
   /**
-   * Washer: what a state is, for the ones that no integration has. The phase
-   * to draw, or `{ phase, name }` to set its text too.
+   * Appliance: what a state is, for the ones that no integration has. The
+   * phase to draw, or `{ phase, name }` to set its text too.
    */
-  washer_states?: WasherStates;
+  appliance_states?: ApplianceStates;
+  /** The same, from when there were only washers. */
+  washer_states?: ApplianceStates;
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -274,7 +288,7 @@ const OPEN_DONE_SECONDS = 2;
 
 const ignore = () => undefined;
 
-/** The time left of a washer is in minutes. */
+/** The times of an appliance are in minutes. */
 const CLOCK_MS = 30_000;
 
 const SCRIPT_MAX_MODES = ["queued", "parallel"];
@@ -401,7 +415,9 @@ export class MoreInfoStateCard extends LitElement {
     ) {
       throw new Error(`Unknown control "${config.control}"`);
     }
-    assertWasherStates(config.washer_states);
+    assertAppliance(config.appliance);
+    assertApplianceStates(config.appliance_states);
+    assertApplianceStates(config.washer_states);
     const prev = this._config;
     this._config = config;
     if (prev?.icon !== config.icon || prev?.icon_off !== config.icon_off) {
@@ -442,18 +458,19 @@ export class MoreInfoStateCard extends LitElement {
   private _clock?: ReturnType<typeof setTimeout>;
 
   protected override updated(): void {
+    this._updateCycle();
     clearTimeout(this._clock);
-    if (!this.isConnected || !this._showsEndTime()) return;
+    if (!this.isConnected || !this._showsClock()) return;
     this._clock = setTimeout(() => this.requestUpdate(), CLOCK_MS);
   }
 
-  private _showsEndTime(): boolean {
+  private _showsClock(): boolean {
     const stateObj = this._stateObj;
     const timeObj = this.hass?.states[this._config?.time_entity ?? ""];
     return Boolean(
       stateObj &&
-      isEndTime(timeObj) &&
-      this._washerHeader(stateObj)?.changedTextOverride,
+      (isEndTime(timeObj) || this._showRunning) &&
+      this._applianceHeader(stateObj)?.changedTextOverride,
     );
   }
 
@@ -599,7 +616,7 @@ export class MoreInfoStateCard extends LitElement {
       ></ha-more-info-logbook>`;
     }
     if (name === "remote") return this._remote(stateObj);
-    if (name === "washer") return this._washer(stateObj);
+    if (isAppliance(name)) return this._appliance(stateObj);
     const domain = computeDomain(stateObj.entity_id);
     if (domain === "cover" && COVER_CONTROLS.includes(name)) {
       return this._coverControls(stateObj);
@@ -1733,47 +1750,111 @@ export class MoreInfoStateCard extends LitElement {
     `;
   }
 
-  private _washer(stateObj: HassEntity) {
-    const { color, washer_states } = this._config!;
-    const colorOff =
-      this._config!.color_off && computeCssColor(this._config!.color_off);
-    const phase = washerPhase(stateObj, washer_states);
-    return html`<more-info-popup-washer-control
+  private _appliance(stateObj: HassEntity) {
+    const config = this._config!;
+    const color = config.color && computeCssColor(config.color);
+    const colorOff = config.color_off && computeCssColor(config.color_off);
+    const { appliance, phase, text } = this._applianceState(stateObj);
+    return html`<more-info-popup-appliance-control
+      .appliance=${appliance}
       .phase=${phase}
-      .color=${washerColor(phase, color && computeCssColor(color), colorOff)}
-      .baseColor=${washerColor("off", undefined, colorOff)}
+      .color=${applianceColor(phase, color, colorOff)}
+      .baseColor=${applianceColor("off", undefined, colorOff)}
       .label=${
-        this._config!.state_override ||
-        (washerStateText(this.hass!, stateObj, washer_states) ??
-          this.hass!.formatEntityState(stateObj))
+        config.state_override ||
+        (text ?? this.hass!.formatEntityState(stateObj))
       }
-    ></more-info-popup-washer-control>`;
+    ></more-info-popup-appliance-control>`;
   }
 
-  /** Texts of the header that `control: washer` changes. */
-  private _washerHeader(stateObj: HassEntity) {
-    if (this._controlName !== "washer") return undefined;
+  private _applianceState(stateObj: HassEntity) {
     const hass = this.hass!;
-    const { time_entity: timeEntity, washer_states: states } = this._config!;
+    const config = this._config!;
+    const states = configStates(config);
+    const appliance = configAppliance(hass, config);
+    return {
+      appliance,
+      phase: appliancePhase(stateObj, appliance, states),
+      text: applianceStateText(hass, stateObj, appliance, states),
+    };
+  }
+
+  /** Under the state, how long it has been running and not how long is left. */
+  @state() accessor _showRunning = false;
+
+  /** Start of the cycle under way; without `start`, it is not known (yet). */
+  private _cycle?: { entity: string; start?: number };
+
+  /** Texts of the header that `control: appliance` changes. */
+  private _applianceHeader(stateObj: HassEntity) {
+    if (!isAppliance(this._controlName)) return undefined;
+    const hass = this.hass!;
+    const { time_entity: timeEntity } = this._config!;
     loadEnglishStates(hass, stateObj).then(
       (loaded) => loaded && this.requestUpdate(),
     );
+    const { phase, text } = this._applianceState(stateObj);
+    const left = timeEntity
+      ? applianceTimeLeft(hass, phase, hass.states[timeEntity])
+      : undefined;
+    const start = this._cycle?.start;
     return {
-      stateOverride: washerStateText(hass, stateObj, states),
-      changedTextOverride: timeEntity
-        ? washerTimeLeft(
-            hass,
-            washerPhase(stateObj, states),
-            hass.states[timeEntity],
-          )
-        : undefined,
+      stateOverride: text,
+      changedTextOverride:
+        left && start && this._showRunning
+          ? applianceTimeRunning(hass, start)
+          : left,
     };
+  }
+
+  /** Looks for the start of the cycle once, when there is a time to change. */
+  private _updateCycle(): void {
+    const stateObj = this._stateObj;
+    const hasTime =
+      stateObj &&
+      this._showState &&
+      this._config?.show_last_changed !== false &&
+      this._applianceHeader(stateObj)?.changedTextOverride;
+    if (!hasTime) {
+      this._cycle = undefined;
+      this._showRunning = false;
+    } else if (this._cycle?.entity !== stateObj.entity_id) {
+      const cycle = { entity: stateObj.entity_id };
+      this._cycle = cycle;
+      const { appliance } = this._applianceState(stateObj);
+      cycleStart(this.hass!, stateObj, (state) =>
+        appliancePhase(
+          { ...stateObj, state },
+          appliance,
+          configStates(this._config!),
+        ),
+      ).then((start) => {
+        if (!start || this._cycle !== cycle) return;
+        this._cycle = { ...cycle, start };
+        this.requestUpdate();
+      });
+    }
+    // The native text has no pointer, because it does nothing there.
+    const time = this.renderRoot
+      .querySelector("ha-more-info-state-header")
+      ?.shadowRoot?.querySelector<HTMLElement>(".last-changed.secondary");
+    if (time) time.style.cursor = this._cycle?.start ? "pointer" : "";
+  }
+
+  private _toggleTime(ev: Event): void {
+    const onTime = ev
+      .composedPath()
+      .some(
+        (el) =>
+          el instanceof HTMLElement && el.matches(".last-changed.secondary"),
+      );
+    if (onTime && this._cycle?.start) this._showRunning = !this._showRunning;
   }
 
   private _header(stateObj: HassEntity) {
     const config = this._config!;
     if (!this._showState) return nothing;
-    const washer = this._washerHeader(stateObj);
+    const appliance = this._applianceHeader(stateObj);
     const cover =
       computeDomain(stateObj.entity_id) === "cover"
         ? this._cover.header(this.hass!, stateObj)
@@ -1781,7 +1862,7 @@ export class MoreInfoStateCard extends LitElement {
     const override =
       config.state_override ||
       (cover?.stateOverride ??
-        washer?.stateOverride ??
+        appliance?.stateOverride ??
         autoStateOverride(this.hass!, stateObj));
     if (config.show_last_changed === false) {
       return html`<p
@@ -1796,9 +1877,10 @@ export class MoreInfoStateCard extends LitElement {
         .stateObj=${stateObj}
         .stateOverride=${override}
         .changedTextOverride=${
-          cover?.changedTextOverride ?? washer?.changedTextOverride
+          cover?.changedTextOverride ?? appliance?.changedTextOverride
         }
         .stateAccent=${cover?.stateAccent ?? false}
+        @click=${this._toggleTime}
         .changedOverride=${
           ["script", "automation"].includes(computeDomain(stateObj.entity_id))
             ? stateObj.attributes.last_triggered || 0

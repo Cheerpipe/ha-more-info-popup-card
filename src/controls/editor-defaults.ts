@@ -6,7 +6,13 @@ import type { HomeAssistant } from "../ha/types";
 import { defaultShowArrow, type ControlsCardConfig } from "./items";
 import type { StateCardConfig } from "./state-card";
 import { defaultShowState, resolveStateControl } from "./state-controls";
-import { washerStateRows, washerStatesOf, type WasherStateRow } from "./washer";
+import {
+  applianceStateRows,
+  applianceStatesOf,
+  configAppliance,
+  detectAppliance,
+  type ApplianceStateRow,
+} from "./appliance";
 
 export interface EditorDefaults<C> {
   /** Config as shown: options left unset get the value the card uses. */
@@ -39,6 +45,10 @@ const stateCardValues = (
         ),
       }
     : {}),
+  ...(config.control === "appliance" &&
+  detectAppliance(hass, config.entity)?.sure
+    ? { appliance: "auto" }
+    : {}),
   show_last_changed: true,
   show_cancel: true,
   show_clean_areas: true,
@@ -49,29 +59,69 @@ const stateCardValues = (
   seek_color: "theme",
 });
 
-/** `washer_states` is a list of rows in the form (the `object` selector). */
-const withStateRows = (config: StateCardConfig): StateCardConfig =>
-  config.washer_states && !Array.isArray(config.washer_states)
-    ? {
-        ...config,
-        washer_states: washerStateRows(config.washer_states) as never,
-      }
-    : config;
+/** Lists of rows in the form (the `object` selector). */
+const STATE_ROWS = ["appliance_states", "washer_states"] as const;
+
+const withStateRows = (
+  config: StateCardConfig,
+  hass: HomeAssistant | undefined,
+): StateCardConfig => {
+  const result = { ...config };
+  for (const key of STATE_ROWS) {
+    const states = result[key];
+    if (states && !Array.isArray(states)) {
+      result[key] = applianceStateRows(
+        states,
+        configAppliance(hass, config),
+      ) as never;
+    }
+  }
+  return result;
+};
 
 const withoutStateRows = (config: StateCardConfig): StateCardConfig => {
-  if (!Array.isArray(config.washer_states)) return config;
-  const { washer_states: rows, ...rest } = config;
-  const states = washerStatesOf(rows as WasherStateRow[]);
-  return (states ? { ...rest, washer_states: states } : rest) as never;
+  const result = { ...config };
+  for (const key of STATE_ROWS) {
+    const rows: unknown = result[key];
+    if (!Array.isArray(rows)) continue;
+    const states = applianceStatesOf(rows as ApplianceStateRow[]);
+    if (states) result[key] = states;
+    else delete result[key];
+  }
+  return result;
+};
+
+/**
+ * An appliance that is only guessed is saved, because what it is guessed from
+ * can change. Without a guess, the field is empty until one is chosen.
+ */
+const withAppliance = (
+  config: StateCardConfig,
+  hass: HomeAssistant | undefined,
+): StateCardConfig => {
+  const detected = detectAppliance(hass, config.entity);
+  if (
+    config.control !== "appliance" ||
+    (config.appliance && config.appliance !== "auto") ||
+    detected?.sure
+  ) {
+    return config;
+  }
+  const rest = { ...config };
+  delete rest.appliance;
+  return detected ? { ...rest, appliance: detected.appliance } : rest;
 };
 
 export const STATE_CARD_DEFAULTS: EditorDefaults<StateCardConfig> = {
   fill: (config, hass) => ({
     ...stateCardValues(config, hass),
-    ...withStateRows(config),
+    ...withStateRows(withAppliance(config, hass), hass),
   }),
   strip: (config, hass) =>
-    stripDefaults(withoutStateRows(config), stateCardValues(config, hass)),
+    stripDefaults(
+      withAppliance(withoutStateRows(config), hass),
+      stateCardValues(config, hass),
+    ),
 };
 
 type ControlItem = ControlsCardConfig["controls"][number];

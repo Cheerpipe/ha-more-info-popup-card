@@ -28,6 +28,7 @@ export interface DeviceRegistryEntry {
   labels?: string[];
   name: string | null;
   name_by_user: string | null;
+  model?: string | null;
   area_id: string | null;
   entry_type: "service" | null;
   parent_device_id?: string | null;
