@@ -102,7 +102,7 @@ import {
 } from "./popup-header";
 import { getRegistry } from "./registry";
 import { setActivePopup } from "./state";
-import { POPUP_FILL_EVENT } from "./controls/state-card";
+import { POPUP_FILL_EVENT, shareFill, type FillCard } from "./popup-fill";
 import { renderBody, zoneStyles, ZoneSections } from "./zones";
 import { PopupStyles } from "./ha/uix";
 import {
@@ -120,12 +120,6 @@ export interface PopupDialogParams extends PopupRequest {
   /** The page asked for is not there now: the main one is shown. */
   onPageHidden?: () => void;
 }
-
-/** A state card (`popupFills`, `popupFill`). */
-type FillCard = HTMLElement & {
-  readonly popupFills: boolean;
-  popupFill: number;
-};
 
 const SCROLL_FADE_THRESHOLD = 24;
 const SCROLL_FADE_SAFE_AREA = 4;
@@ -201,7 +195,7 @@ export class MoreInfoPopupDialog extends LitElement {
 
   private _resizeObserver?: ResizeObserver;
 
-  /** State cards in the popup body, in attach order (`POPUP_FILL_EVENT`). */
+  /** State and controls cards of the body, in attach order (`popup-fill.ts`). */
   private readonly _fillCards = new Set<FillCard>();
 
   constructor() {
@@ -1027,31 +1021,22 @@ export class MoreInfoPopupDialog extends LitElement {
     this._updateFill();
   };
 
-  /**
-   * On a full-height sheet the native more-info centers the main control in
-   * the free space. Grid cards size to their content, so give that space to
-   * the first state card instead. Measured with the fill removed so a
-   * content-sized dialog never keeps a stale fill.
-   */
+  /** The free height of a full-height sheet, shared out by `popup-fill.ts`. */
   private _updateFill() {
     for (const card of this._fillCards) {
       if (!card.isConnected) this._fillCards.delete(card);
     }
-    const target = [...this._fillCards].find((card) => card.popupFills);
-    for (const card of this._fillCards) if (card !== target) card.popupFill = 0;
-    if (!target) return;
-    // With zones the main zone takes the free height itself, and in a panel
-    // the card does.
-    const shown = frameBody(this._frame) ?? this._popup;
-    if (shown && activeLayout(shown.config) !== "single") {
-      target.popupFill = 0;
-      return;
-    }
-    target.popupFill = 0;
-    const content = this._observedContent;
-    const body = content?.firstElementChild as HTMLElement | null | undefined;
-    if (!content || !body || !frameBody(this._frame)) return;
-    target.popupFill = Math.floor(content.clientHeight - body.offsetHeight);
+    shareFill(this._fillCards, () => {
+      const content = this._observedContent;
+      const body = content?.firstElementChild as HTMLElement | null | undefined;
+      if (!content || !body || !frameBody(this._frame)) return 0;
+      const free = content.clientHeight - body.offsetHeight;
+      // With zones the main zone takes the free height itself, and in a panel
+      // the card does.
+      const shown = frameBody(this._frame) ?? this._popup;
+      const single = !shown || activeLayout(shown.config) === "single";
+      return single ? free : Math.min(0, free);
+    });
   }
 
   // ---------------------------------------------------------------------------

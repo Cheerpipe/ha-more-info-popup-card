@@ -49,6 +49,7 @@ import type {
   LovelaceGridOptions,
 } from "../ha/types";
 import { fireEvent } from "../ha/fire-event";
+import { POPUP_FILL_EVENT } from "../popup-fill";
 import { isDefined, runNativeMethod } from "../ha/internals";
 import { supportsCleanArea } from "./attributes";
 import { STATE_CARD_TYPE } from "./card-types";
@@ -126,12 +127,6 @@ import {
   washerTimeLeft,
   type WasherStates,
 } from "./washer";
-
-/**
- * Fired when the card is attached so a containing popup can hand it the free
- * height of a full-height sheet (see `popupFill`).
- */
-export const POPUP_FILL_EVENT = "more-info-popup-fill";
 
 export interface StateCardConfig extends LovelaceCardConfig {
   entity: string;
@@ -472,6 +467,31 @@ export class MoreInfoStateCard extends LitElement {
   /** The popup may give this card its free height (`popupFill`). */
   public get popupFills(): boolean {
     return fillsHeight(this._controlName, this._stateObj);
+  }
+
+  /**
+   * The buttons of a controls card go right under the control, like the ones
+   * of a vacuum, or in its place without one. Not after something else of this
+   * card, nor with a box of its own.
+   */
+  public get popupTakesButtons(): "center" | "top" | undefined {
+    const controls = this.renderRoot.querySelector(".controls");
+    if (
+      !controls ||
+      controls.nextElementSibling ||
+      controls.matches(".more-info, .row") ||
+      this._config?.appearance === "card"
+    )
+      return undefined;
+    return controls.matches(".top") ? "top" : "center";
+  }
+
+  public get popupJoined(): boolean {
+    return this.hasAttribute("popup-joined");
+  }
+
+  public set popupJoined(joined: boolean) {
+    this.toggleAttribute("popup-joined", joined);
   }
 
   /**
@@ -1926,6 +1946,10 @@ export class MoreInfoStateCard extends LitElement {
         align-items: center;
         justify-content: center;
         flex: 1;
+      }
+      /* The buttons of the next card are part of the centered block. */
+      :host([popup-joined]) .controls {
+        justify-content: flex-end;
       }
       /* more-info-script.ts is the one that isn't centered. */
       .controls.top {

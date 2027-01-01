@@ -4,6 +4,8 @@
 
 `custom:more-info-controls-card` renders the row of chips at the bottom of a native more-info, and the command buttons above it. Item `type` is inferred when omitted: `select` for select entities and attributes, `number` for number entities, `toggle` for toggleable entities, `action` otherwise. A chip of an attribute that the entity doesn't have is not drawn, so a popup for many entities (`entity: this`) can have the chips of all of them.
 
+In a popup, right after a [state card](state-card.md), the buttons go under its control and the chips at the bottom of a full-height sheet, like in the more-info of a vacuum. There is nothing to set. Cards with `appearance: card` keep their own place.
+
 [← Documentation index](README.md)
 
 - [Select chips](#select-chips)

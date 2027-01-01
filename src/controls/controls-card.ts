@@ -16,6 +16,7 @@ import { styleMap } from "lit/directives/style-map.js";
 import { computeDomain, computeStateName } from "../ha/entity";
 import { computeCssColor } from "../ha/color";
 import { fireEvent } from "../ha/fire-event";
+import { POPUP_FILL_EVENT } from "../popup-fill";
 import type {
   ActionConfig,
   HassEntity,
@@ -192,6 +193,27 @@ export class MoreInfoControlsCard extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this._load();
+    fireEvent(this, POPUP_FILL_EVENT);
+  }
+
+  private _hadButtons = false;
+
+  /** The popup puts the buttons under the control of a state card. */
+  public get popupHasButtons(): boolean {
+    return (
+      this._config?.appearance !== "card" &&
+      Boolean(this.renderRoot.querySelector(".buttons"))
+    );
+  }
+
+  public set popupJoined(joined: boolean) {
+    this.toggleAttribute("popup-joined", joined);
+  }
+
+  /** Free height of the popup, under the buttons (`popup-fill.ts`). */
+  public set popupFill(px: number) {
+    if (px > 0) this.style.setProperty("--popup-fill", `${px}px`);
+    else this.style.removeProperty("--popup-fill");
   }
 
   private _load() {
@@ -222,6 +244,11 @@ export class MoreInfoControlsCard extends LitElement {
       container.requestUpdate?.();
     this._chipCount = count;
     this._syncHidden();
+    const buttons = this.popupHasButtons;
+    if (buttons !== this._hadButtons) {
+      this._hadButtons = buttons;
+      fireEvent(this, POPUP_FILL_EVENT);
+    }
   }
 
   /**
@@ -840,10 +867,20 @@ export class MoreInfoControlsCard extends LitElement {
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: var(--ha-space-3);
+        /* Free height of the popup (popup-fill.ts): before the chips. */
+        margin-bottom: calc(var(--ha-space-3) + var(--popup-fill, 0px));
       }
       .buttons:not(:last-child) {
-        margin-bottom: var(--ha-space-6);
+        margin-bottom: calc(var(--ha-space-6) + var(--popup-fill, 0px));
+      }
+      /* Under the control of a state card: the spaces of more-info-vacuum.ts. */
+      :host([popup-joined]) .buttons {
+        padding-block: var(--ha-space-2);
+      }
+      :host([popup-joined]) .buttons:not(:last-child) {
+        margin-bottom: calc(
+          var(--ha-space-3) + var(--ha-space-6) + var(--popup-fill, 0px)
+        );
       }
       ha-control-button-group {
         --control-button-group-thickness: 48px;
