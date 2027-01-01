@@ -202,6 +202,11 @@ export interface StateCardConfig extends LovelaceCardConfig {
    * to draw, or `{ phase, name }` to set its text too.
    */
   washer_states?: WasherStates;
+  /**
+   * Washer: `full` (default) draws all of it in the color of the phase;
+   * `accent` leaves the machine grey and colors only what moves in the drum.
+   */
+  washer_colors?: "full" | "accent";
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -1734,15 +1739,18 @@ export class MoreInfoStateCard extends LitElement {
   }
 
   private _washer(stateObj: HassEntity) {
-    const { color, color_off: colorOff, washer_states } = this._config!;
+    const { color, washer_states, washer_colors: colors } = this._config!;
+    const colorOff =
+      this._config!.color_off && computeCssColor(this._config!.color_off);
     const phase = washerPhase(stateObj, washer_states);
     return html`<more-info-popup-washer-control
       .phase=${phase}
-      .color=${washerColor(
-        phase,
-        color && computeCssColor(color),
-        colorOff && computeCssColor(colorOff),
-      )}
+      .color=${washerColor(phase, color && computeCssColor(color), colorOff)}
+      .baseColor=${
+        colors === "accent"
+          ? washerColor("off", undefined, colorOff)
+          : undefined
+      }
       .label=${
         this._config!.state_override ||
         (washerStateText(this.hass!, stateObj, washer_states) ??

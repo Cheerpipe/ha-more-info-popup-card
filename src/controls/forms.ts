@@ -221,6 +221,7 @@ export const stateCardOptions = (
         (hasUnknownStates(stateObj) ||
           Object.keys(config.washer_states ?? {}).length > 0),
     ],
+    ["washer_colors", control === "washer"],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
     ["icon_off", control === "toggle"],
@@ -363,6 +364,10 @@ const stateCardSchema = (
       { name: "color", selector: { ui_color: {} } },
       { name: "color_off", selector: { ui_color: {} } },
     ],
+  },
+  {
+    name: "washer_colors",
+    selector: select(["full", "accent"], "controls.washer_colors"),
   },
   {
     name: "button_layout",

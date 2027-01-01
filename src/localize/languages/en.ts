@@ -424,4 +424,7 @@ export const en = {
   "controls.washer_states": "Drawing of other states",
   "controls.washer_state": "State",
   "controls.washer_phase": "Drawing",
+  "controls.washer_colors": "Colors of the drawing",
+  "controls.washer_colors.full": "The whole washer in color",
+  "controls.washer_colors.accent": "Grey washer, color in the drum",
 } as const;
