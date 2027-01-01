@@ -203,10 +203,10 @@ export interface StateCardConfig extends LovelaceCardConfig {
    */
   washer_states?: WasherStates;
   /**
-   * Washer: `full` (default) draws all of it in the color of the phase;
-   * `accent` leaves the machine grey and colors only what moves in the drum.
+   * Washer: `accent` (default) leaves the machine grey and colors only what
+   * moves in the drum; `full` draws all of it in the color of the phase.
    */
-  washer_colors?: "full" | "accent";
+  washer_colors?: "accent" | "full";
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -1747,9 +1747,7 @@ export class MoreInfoStateCard extends LitElement {
       .phase=${phase}
       .color=${washerColor(phase, color && computeCssColor(color), colorOff)}
       .baseColor=${
-        colors === "accent"
-          ? washerColor("off", undefined, colorOff)
-          : undefined
+        colors === "full" ? undefined : washerColor("off", undefined, colorOff)
       }
       .label=${
         this._config!.state_override ||

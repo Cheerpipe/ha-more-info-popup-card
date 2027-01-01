@@ -35,7 +35,7 @@ describe("state card editor defaults", () => {
       remote_view: "now_playing",
       haptics: true,
       seek_color: "theme",
-      washer_colors: "full",
+      washer_colors: "accent",
     });
   });
 

@@ -343,6 +343,10 @@ const stateCardSchema = (
     ),
   },
   {
+    name: "washer_colors",
+    selector: select(["accent", "full"], "controls.washer_colors"),
+  },
+  {
     name: "",
     type: "grid",
     schema: [
@@ -364,10 +368,6 @@ const stateCardSchema = (
       { name: "color", selector: { ui_color: {} } },
       { name: "color_off", selector: { ui_color: {} } },
     ],
-  },
-  {
-    name: "washer_colors",
-    selector: select(["full", "accent"], "controls.washer_colors"),
   },
   {
     name: "button_layout",

@@ -315,7 +315,7 @@ describe("state card", () => {
     expect(options({}).has("washer_colors")).toBe(true);
     expect(options({ control: "auto" }).has("washer_colors")).toBe(false);
     expect(
-      STATE_CARD_DEFAULTS.strip({ ...config, washer_colors: "full" }, hass),
+      STATE_CARD_DEFAULTS.strip({ ...config, washer_colors: "accent" }, hass),
     ).toEqual(config);
     expect(options({ show_last_changed: false }).has("time_entity")).toBe(
       false,
@@ -463,13 +463,13 @@ describe("state card", () => {
     });
 
     it("one color for all of it, or a grey machine with an accent", async () => {
-      const full = await mount("drying", {});
+      const full = await mount("drying", { washer_colors: "full" });
+      expect(full.washer().color).toBe("var(--orange-color)");
       expect(full.washer().baseColor).toBeUndefined();
-      const accent = await mount("drying", { washer_colors: "accent" });
+      const accent = await mount("drying", {});
       expect(accent.washer().color).toBe("var(--orange-color)");
       expect(accent.washer().baseColor).toBe("var(--state-inactive-color)");
       const own = await mount("drying", {
-        washer_colors: "accent",
         color: "pink",
         color_off: "#123456",
       });
