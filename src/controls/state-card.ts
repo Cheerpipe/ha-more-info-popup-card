@@ -64,10 +64,11 @@ import {
 } from "./cover-control";
 import { ensureMoreInfoElements } from "./loader";
 import type { PushLayout } from "./trigger-control";
-import { stateColorVars } from "../ha/color";
+import { computeCssColor, stateColorVars } from "../ha/color";
 import { resolveIconPath } from "../ha/icons";
 import "./trigger-control";
 import "./remote-control";
+import "./washer-control";
 import { localize } from "../localize/localize";
 import type { RemoteKeyValue } from "./remote-keymap";
 import {
@@ -115,6 +116,16 @@ import {
 } from "./state-controls";
 import { STATE_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, type CardAppearance } from "./styles";
+import {
+  isEndTime,
+  loadEnglishStates,
+  WASHER_PHASES,
+  washerColor,
+  washerPhase,
+  washerStateText,
+  washerTimeLeft,
+  type WasherPhase,
+} from "./washer";
 
 /**
  * Fired when the card is attached so a containing popup can hand it the free
@@ -181,6 +192,13 @@ export interface StateCardConfig extends LovelaceCardConfig {
    * dominant color of the cover) or a theme / CSS color.
    */
   seek_color?: string;
+  /**
+   * Washer: sensor with the time the cycle ends, or how long is left. Under
+   * the state during a cycle, in the place of the last change.
+   */
+  time_entity?: string;
+  /** Washer: phase to draw for states that no integration has. */
+  washer_states?: Record<string, WasherPhase>;
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -252,6 +270,9 @@ const OPEN_CONFIRM_SECONDS = 5;
 const OPEN_DONE_SECONDS = 2;
 
 const ignore = () => undefined;
+
+/** The time left of a washer is in minutes. */
+const CLOCK_MS = 30_000;
 
 const SCRIPT_MAX_MODES = ["queued", "parallel"];
 
@@ -377,6 +398,12 @@ export class MoreInfoStateCard extends LitElement {
     ) {
       throw new Error(`Unknown control "${config.control}"`);
     }
+    for (const phase of Object.values(config.washer_states ?? {})) {
+      if (WASHER_PHASES.includes(phase)) continue;
+      throw new Error(
+        `Unknown washer phase "${phase}": use ${WASHER_PHASES.join(", ")}`,
+      );
+    }
     const prev = this._config;
     this._config = config;
     if (prev?.icon !== config.icon || prev?.icon_off !== config.icon_off) {
@@ -413,13 +440,34 @@ export class MoreInfoStateCard extends LitElement {
     });
   }
 
+  /** Redraws the time left, which goes down without a state change. */
+  private _clock?: ReturnType<typeof setTimeout>;
+
+  protected override updated(): void {
+    clearTimeout(this._clock);
+    if (!this.isConnected || !this._showsEndTime()) return;
+    this._clock = setTimeout(() => this.requestUpdate(), CLOCK_MS);
+  }
+
+  private _showsEndTime(): boolean {
+    const stateObj = this._stateObj;
+    const timeObj = this.hass?.states[this._config?.time_entity ?? ""];
+    return Boolean(
+      stateObj &&
+      isEndTime(timeObj) &&
+      this._washerHeader(stateObj)?.changedTextOverride,
+    );
+  }
+
   override connectedCallback(): void {
     super.connectedCallback();
+    if (this._config?.time_entity) this.requestUpdate();
     fireEvent(this, POPUP_FILL_EVENT);
   }
 
   override disconnectedCallback(): void {
     super.disconnectedCallback();
+    clearTimeout(this._clock);
     this._setOpenState("normal");
   }
 
@@ -528,6 +576,7 @@ export class MoreInfoStateCard extends LitElement {
       ></ha-more-info-logbook>`;
     }
     if (name === "remote") return this._remote(stateObj);
+    if (name === "washer") return this._washer(stateObj);
     const domain = computeDomain(stateObj.entity_id);
     if (domain === "cover" && COVER_CONTROLS.includes(name)) {
       return this._coverControls(stateObj);
@@ -1660,16 +1709,57 @@ export class MoreInfoStateCard extends LitElement {
     `;
   }
 
+  private _washer(stateObj: HassEntity) {
+    const { color, color_off: colorOff, washer_states } = this._config!;
+    const phase = washerPhase(stateObj, washer_states);
+    return html`<more-info-popup-washer-control
+      .phase=${phase}
+      .color=${washerColor(
+        phase,
+        color && computeCssColor(color),
+        colorOff && computeCssColor(colorOff),
+      )}
+      .label=${
+        this._config!.state_override ||
+        (washerStateText(this.hass!, stateObj) ??
+          this.hass!.formatEntityState(stateObj))
+      }
+    ></more-info-popup-washer-control>`;
+  }
+
+  /** Texts of the header that `control: washer` changes. */
+  private _washerHeader(stateObj: HassEntity) {
+    if (this._controlName !== "washer") return undefined;
+    const hass = this.hass!;
+    const { time_entity: timeEntity, washer_states: states } = this._config!;
+    loadEnglishStates(hass, stateObj).then(
+      (loaded) => loaded && this.requestUpdate(),
+    );
+    return {
+      stateOverride: washerStateText(hass, stateObj),
+      changedTextOverride: timeEntity
+        ? washerTimeLeft(
+            hass,
+            washerPhase(stateObj, states),
+            hass.states[timeEntity],
+          )
+        : undefined,
+    };
+  }
+
   private _header(stateObj: HassEntity) {
     const config = this._config!;
     if (!this._showState) return nothing;
+    const washer = this._washerHeader(stateObj);
     const cover =
       computeDomain(stateObj.entity_id) === "cover"
         ? this._cover.header(this.hass!, stateObj)
         : undefined;
     const override =
       config.state_override ||
-      (cover?.stateOverride ?? autoStateOverride(this.hass!, stateObj));
+      (cover?.stateOverride ??
+        washer?.stateOverride ??
+        autoStateOverride(this.hass!, stateObj));
     if (config.show_last_changed === false) {
       return html`<p
         class=${classMap({ state: true, accent: Boolean(cover?.stateAccent) })}
@@ -1682,7 +1772,9 @@ export class MoreInfoStateCard extends LitElement {
         .hass=${this.hass}
         .stateObj=${stateObj}
         .stateOverride=${override}
-        .changedTextOverride=${cover?.changedTextOverride}
+        .changedTextOverride=${
+          cover?.changedTextOverride ?? washer?.changedTextOverride
+        }
         .stateAccent=${cover?.stateAccent ?? false}
         .changedOverride=${
           ["script", "automation"].includes(computeDomain(stateObj.entity_id))

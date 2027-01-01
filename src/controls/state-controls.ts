@@ -122,6 +122,16 @@ export const STATE_CONTROLS = {
     tag: "ha-state-control-lawn_mower-status",
     load: "lawn_mower",
   },
+  /**
+   * Washing machine drawn by the card (`washer-control.ts`), for the sensor
+   * with its state: Home Assistant has no washer entity. Never automatic: the
+   * sensor of a dryer or a dishwasher looks the same.
+   */
+  washer: {
+    tag: "more-info-popup-washer-control",
+    load: "switch",
+    inline: true,
+  },
   /** The whole native media player content (cover, transport, volume…). */
   media_player: { tag: "more-info-media_player", load: "media_player" },
   /**

@@ -79,6 +79,64 @@ describe("suggestPopup", () => {
   });
 });
 
+describe("suggestStateCard for a washer", () => {
+  const sensor = (id: string, attributes: Record<string, unknown>) => ({
+    entity_id: id,
+    state: "unknown",
+    attributes,
+  });
+  const withSensors = (...sensors: ReturnType<typeof sensor>[]) =>
+    ({
+      ...hass,
+      states: Object.fromEntries(sensors.map((s) => [s.entity_id, s])),
+      entities: Object.fromEntries(
+        sensors.map(({ entity_id: id }) => [
+          id,
+          { entity_id: id, device_id: "washer" },
+        ]),
+      ),
+    }) as unknown as HomeAssistant;
+  const washer = sensor("sensor.washer", {
+    options: ["running", "rinsing", "spinning", "end"],
+  });
+  const end = (id: string) => sensor(id, { device_class: "timestamp" });
+
+  it("draws it, with the end time of its device", () => {
+    expect(
+      suggestStateCard(withSensors(washer, end("sensor.end")), "sensor.washer"),
+    ).toEqual({
+      config: {
+        type: "custom:more-info-state-card",
+        entity: "sensor.washer",
+        control: "washer",
+        time_entity: "sensor.end",
+      },
+    });
+  });
+
+  it("does not guess between two times", () => {
+    const two = withSensors(washer, end("sensor.start"), end("sensor.end"));
+    expect(
+      suggestStateCard(two, "sensor.washer")?.config.time_entity,
+    ).toBeUndefined();
+  });
+
+  it("is not for a select with the cycles", () => {
+    const select = withSensors({ ...washer, entity_id: "select.washer" });
+    expect(suggestStateCard(select, "select.washer")).toBeNull();
+  });
+
+  it("is not for a dryer or a dishwasher", () => {
+    for (const options of [
+      ["running", "drying", "cooling", "end"],
+      ["running", "rinsing", "drying", "end"],
+    ]) {
+      const other = withSensors(sensor("sensor.other", { options }));
+      expect(suggestStateCard(other, "sensor.other")).toBeNull();
+    }
+  });
+});
+
 describe("suggestStateCard and suggestControlsCard", () => {
   it.each([
     ["climate.ac", true, true],

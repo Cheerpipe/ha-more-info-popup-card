@@ -3,8 +3,9 @@
  * ("By entity" tab, `getEntitySuggestion` of `window.customCards`).
  */
 import { CARD_TYPE, slugify, type PopupCardConfig } from "./config";
-import { CONTROLS_CARD_TYPE } from "./controls/card-types";
+import { CONTROLS_CARD_TYPE, STATE_CARD_TYPE } from "./controls/card-types";
 import { autoStateControl } from "./controls/state-controls";
+import { isWasher, washerTimeEntity } from "./controls/washer";
 import { computeStateName } from "./ha/entity";
 import type { CustomCardSuggestion, HomeAssistant } from "./ha/types";
 import { localize } from "./localize/localize";
@@ -48,12 +49,23 @@ export const suggestPopup = (
   return { label: localize(hass, "native.suggestion"), config };
 };
 
-/** Only for the entities whose more-info has a control of its own. */
+/** Only for washers, and the entities whose more-info has its own control. */
 export const suggestStateCard = (
   hass: HomeAssistant,
   entityId: string,
 ): CustomCardSuggestion | null => {
   const stateObj = hass.states[entityId];
+  if (stateObj && isWasher(stateObj)) {
+    const timeEntity = washerTimeEntity(hass, entityId);
+    return {
+      config: {
+        type: `custom:${STATE_CARD_TYPE}`,
+        entity: entityId,
+        control: "washer",
+        ...(timeEntity ? { time_entity: timeEntity } : {}),
+      },
+    };
+  }
   const control = stateObj && autoStateControl(stateObj);
   return control && control !== "more_info"
     ? { config: nativeStateCard(hass, targetOf(entityId)) }

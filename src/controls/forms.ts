@@ -35,6 +35,7 @@ import {
   STATE_CONTROLS,
   type StateControlName,
 } from "./state-controls";
+import { hasUnknownStates, washerPhaseNames } from "./washer";
 
 const lang = () => undefined;
 
@@ -209,6 +210,16 @@ export const stateCardOptions = (
       "show_clean_areas",
       control === "vacuum_status" && supportsCleanArea(stateObj),
     ],
+    [
+      "time_entity",
+      control === "washer" && showState && config.show_last_changed !== false,
+    ],
+    [
+      "washer_states",
+      control === "washer" &&
+        (hasUnknownStates(stateObj) ||
+          Object.keys(config.washer_states ?? {}).length > 0),
+    ],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
     ["icon_off", control === "toggle"],
@@ -245,6 +256,35 @@ export const stateCardOptions = (
     ...options.filter(([, shown]) => shown).map(([name]) => name),
   ]);
 };
+
+/** Rows of a state of the entity and its drawing (`editor-defaults.ts`). */
+const washerStatesSelector = (entity: string | undefined) => ({
+  object: {
+    multiple: true,
+    reorder: false,
+    label_field: "state",
+    description_field: "phase",
+    fields: {
+      state: {
+        label: label("washer_state"),
+        required: true,
+        selector: {
+          state: {
+            entity_id: entity,
+            hide_states: ["unavailable", "unknown"],
+          },
+        },
+      },
+      phase: {
+        label: label("washer_phase"),
+        required: true,
+        selector: {
+          select: { mode: "dropdown", options: washerPhaseNames() },
+        },
+      },
+    },
+  },
+});
 
 interface FormField {
   name: string;
@@ -309,6 +349,8 @@ const stateCardSchema = (
       { name: "show_clean_areas", selector: { boolean: {} } },
     ],
   },
+  { name: "time_entity", selector: { entity: { domain: "sensor" } } },
+  { name: "washer_states", selector: washerStatesSelector(config.entity) },
   { name: "state_override", selector: { text: {} } },
   {
     name: "",

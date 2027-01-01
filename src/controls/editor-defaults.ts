@@ -6,6 +6,7 @@ import type { HomeAssistant } from "../ha/types";
 import { defaultShowArrow, type ControlsCardConfig } from "./items";
 import type { StateCardConfig } from "./state-card";
 import { defaultShowState, resolveStateControl } from "./state-controls";
+import { washerStateRows, washerStatesOf, type WasherStateRow } from "./washer";
 
 export interface EditorDefaults<C> {
   /** Config as shown: options left unset get the value the card uses. */
@@ -48,9 +49,29 @@ const stateCardValues = (
   seek_color: "theme",
 });
 
+/** `washer_states` is a list of rows in the form (the `object` selector). */
+const withStateRows = (config: StateCardConfig): StateCardConfig =>
+  config.washer_states && !Array.isArray(config.washer_states)
+    ? {
+        ...config,
+        washer_states: washerStateRows(config.washer_states) as never,
+      }
+    : config;
+
+const withoutStateRows = (config: StateCardConfig): StateCardConfig => {
+  if (!Array.isArray(config.washer_states)) return config;
+  const { washer_states: rows, ...rest } = config;
+  const states = washerStatesOf(rows as WasherStateRow[]);
+  return (states ? { ...rest, washer_states: states } : rest) as never;
+};
+
 export const STATE_CARD_DEFAULTS: EditorDefaults<StateCardConfig> = {
-  fill: (config, hass) => ({ ...stateCardValues(config, hass), ...config }),
-  strip: (config, hass) => stripDefaults(config, stateCardValues(config, hass)),
+  fill: (config, hass) => ({
+    ...stateCardValues(config, hass),
+    ...withStateRows(config),
+  }),
+  strip: (config, hass) =>
+    stripDefaults(withoutStateRows(config), stateCardValues(config, hass)),
 };
 
 type ControlItem = ControlsCardConfig["controls"][number];
