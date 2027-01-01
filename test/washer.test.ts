@@ -312,11 +312,6 @@ describe("state card", () => {
     expect(options({}).has("washer_states")).toBe(true);
     expect(options({}).has("icon")).toBe(false);
     expect(options({}).has("color")).toBe(true);
-    expect(options({}).has("washer_colors")).toBe(true);
-    expect(options({ control: "auto" }).has("washer_colors")).toBe(false);
-    expect(
-      STATE_CARD_DEFAULTS.strip({ ...config, washer_colors: "accent" }, hass),
-    ).toEqual(config);
     expect(options({ show_last_changed: false }).has("time_entity")).toBe(
       false,
     );
@@ -462,11 +457,9 @@ describe("state card", () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
-    it("one color for all of it, or a grey machine with an accent", async () => {
-      const full = await mount("drying", { washer_colors: "full" });
-      expect(full.washer().color).toBe("var(--orange-color)");
-      expect(full.washer().baseColor).toBeUndefined();
-      const accent = await mount("drying", {});
+    it("a grey machine, with the color of the phase as an accent", async () => {
+      // `washer_colors` was an option of 0.30.0 only: it does nothing now.
+      const accent = await mount("drying", { washer_colors: "full" });
       expect(accent.washer().color).toBe("var(--orange-color)");
       expect(accent.washer().baseColor).toBe("var(--state-inactive-color)");
       const own = await mount("drying", {
@@ -499,16 +492,15 @@ describe("drawing", () => {
     washer.remove();
   });
 
-  it("the machine has the color of the phase, unless it has its own", async () => {
+  it("the machine is grey, and what moves has the color of the phase", async () => {
     const washer = document.createElement(
       "more-info-popup-washer-control",
     ) as HTMLElement & {
       color: string;
-      baseColor?: string;
       updateComplete: Promise<boolean>;
     };
-    const colors = async (phase: string, color: string, base?: string) => {
-      Object.assign(washer, { phase, color, baseColor: base });
+    const colors = async (phase: string, color: string, baseColor = "grey") => {
+      Object.assign(washer, { phase, color, baseColor });
       await washer.updateComplete;
       const { style } = washer.shadowRoot!.querySelector("svg")!;
       return ["accent", "base"].map((name) =>
@@ -519,16 +511,15 @@ describe("drawing", () => {
     // Each one can be changed from outside, with the variables of its CSS.
     const drying =
       "var(--appliance-drying-color, var(--appliance-accent-color, orange))";
-    expect(await colors("drying", "orange")).toEqual([drying, drying]);
-    expect(await colors("drying", "orange", "grey")).toEqual([
+    expect(await colors("drying", "orange")).toEqual([
       drying,
       "var(--appliance-base-color, grey)",
     ]);
-    expect((await colors("error", "red", "grey"))[0]).toBe(
+    expect((await colors("error", "red"))[0]).toBe(
       "var(--appliance-error-color, red)",
     );
     expect((await colors("off", "grey"))[1]).toBe(
-      "var(--appliance-off-color, var(--appliance-base-color, grey))",
+      "var(--appliance-base-color, grey)",
     );
     washer.remove();
   });

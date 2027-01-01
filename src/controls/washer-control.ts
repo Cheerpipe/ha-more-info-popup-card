@@ -184,25 +184,19 @@ export class MoreInfoPopupWasherControl extends LitElement {
   /** Color of the phase. */
   @property() accessor color = "";
 
-  /**
-   * Color of the machine, to leave the one of the phase to what moves behind
-   * the glass. Without it the whole drawing has the color of the phase.
-   */
-  @property() accessor baseColor: string | undefined;
+  /** Color of the machine: the one of the phase is for what moves in it. */
+  @property() accessor baseColor = "var(--state-inactive-color)";
 
   /** What the drawing shows, for a screen reader. */
   @property() accessor label = "";
 
   protected override render() {
-    const accent = phaseColor(this.phase, this.color);
     return html`
       <svg
         class=${this.phase}
         style=${styleMap({
-          "--washer-accent": accent,
-          "--washer-base": this.baseColor
-            ? `var(--appliance-base-color, ${this.baseColor})`
-            : accent,
+          "--washer-accent": phaseColor(this.phase, this.color),
+          "--washer-base": `var(--appliance-base-color, ${this.baseColor})`,
         })}
         viewBox="0 0 240 240"
         role="img"

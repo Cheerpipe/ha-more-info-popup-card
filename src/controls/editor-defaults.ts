@@ -47,7 +47,6 @@ const stateCardValues = (
   remote_view: "now_playing",
   haptics: true,
   seek_color: "theme",
-  washer_colors: "accent",
 });
 
 /** `washer_states` is a list of rows in the form (the `object` selector). */

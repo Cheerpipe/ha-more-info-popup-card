@@ -429,7 +429,4 @@ export const es: Record<keyof typeof en, string> = {
   "controls.washer_states": "Dibujo de otros estados",
   "controls.washer_state": "Estado",
   "controls.washer_phase": "Dibujo",
-  "controls.washer_colors": "Modo de color",
-  "controls.washer_colors.full": "A todo color",
-  "controls.washer_colors.accent": "Acento (lavadora gris, color en el tambor)",
 };
