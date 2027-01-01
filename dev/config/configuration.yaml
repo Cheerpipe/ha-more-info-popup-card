@@ -45,6 +45,14 @@ template:
         state: "{{ states('input_select.washer_state') }}"
         attributes:
           options: "{{ state_attr('input_select.washer_state', 'options') }}"
+      # States of no integration (`washer_states`), W0 to W5 and E1.
+      - name: Old washer
+        unique_id: old_washer
+        icon: mdi:washing-machine
+        state: >-
+          {{ {'power_off': 'W0', 'running': 'W1', 'rinsing': 'W2',
+              'drying': 'W3', 'spinning': 'W4', 'end': 'W5', 'error': 'E1'}
+             .get(states('input_select.washer_state'), 'W9') }}
   - triggers:
       - trigger: homeassistant
         event: start
