@@ -23,6 +23,7 @@
   - [water_heater](#water_heater)
   - [vacuum_status](#vacuum_status)
   - [washer](#washer)
+  - [Washer with less color](#washer-with-less-color)
   - [Washers with other states](#washers-with-other-states)
   - [state_row, history, logbook](#state_row-history-logbook)
 - [Remote](#remote)
@@ -274,6 +275,20 @@ type: custom:more-info-state-card
 entity: sensor.washer
 control: washer
 time_entity: sensor.washer_end
+```
+
+### Washer with less color
+
+`washer_colors: accent` leaves the washer white and grey, like a vacuum in its dock, and colors only what tells the phase: what moves in the drum and the light of the panel. In an error the circle behind is red too. `color` changes the color, and `color_off` the grey. In the editor it is **Colors of the drawing**. By default (`full`) the whole washer has the color.
+
+<sub>Shown inside a popup bound to `sensor.washer`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: washer
+time_entity: sensor.washer_end
+washer_colors: accent
 ```
 
 ### Washers with other states

@@ -917,6 +917,19 @@ export const PAGES = [
             ],
           ),
           inPopup(
+            "state_washer_accent",
+            "Washer with less color",
+            "`washer_colors: accent` leaves the washer white and grey, like a vacuum in its dock, and colors only what tells the phase: what moves in the drum and the light of the panel. In an error the circle behind is red too. `color` changes the color, and `color_off` the grey. In the editor it is **Colors of the drawing**. By default (`full`) the whole washer has the color.",
+            "sensor.washer",
+            [
+              state("sensor.washer", {
+                control: "washer",
+                time_entity: "sensor.washer_end",
+                washer_colors: "accent",
+              }),
+            ],
+          ),
+          inPopup(
             "state_washer_states",
             "Washers with other states",
             [
