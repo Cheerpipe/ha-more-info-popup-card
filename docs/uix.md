@@ -41,18 +41,19 @@ The state and controls cards are made of native controls, with their variables.
 Home Assistant sets them on each control, so they have to be set there too, not
 on `ha-card`:
 
-| Piece                       | Selector                              | Variables                                                                                                         |
-| --------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Selects and the other chips | `ha-control-select-menu, .chip`       | `--control-select-menu-background-color`, `-background-opacity`, `-border-radius`, `-height`, `-padding`          |
-| Command buttons             | `ha-control-button`                   | `--control-button-background-color`, `-background-opacity`, `-icon-color`, and `-border-radius` with `!important` |
-| Big slider of a light       | `ha-state-control-light-brightness $` | In `ha-control-slider`, with `!important`: `--control-slider-thickness`, `-border-radius`, `-color`               |
-| Big switch                  | `ha-state-control-toggle $`           | In `ha-control-switch`, with `!important`: `--control-switch-thickness`, `-border-radius`, `-on-color`            |
+| Piece                       | Selector                              | Variables                                                                                                             |
+| --------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Selects and the other chips | `ha-control-select-menu, .chip`       | `--control-select-menu-background-color`, `-background-opacity`, `-border-radius`, `-height`, `-padding`              |
+| Command buttons             | `ha-control-button`                   | `--control-button-background-color`, `-background-opacity`, `-icon-color`, and `-border-radius` with `!important`     |
+| Big slider of a light       | `ha-state-control-light-brightness $` | In `ha-control-slider`, with `!important`: `--control-slider-thickness`, `-border-radius`, `-color`                   |
+| Big switch                  | `ha-state-control-toggle $`           | In `ha-control-switch`, with `!important`: `--control-switch-thickness`, `-border-radius`, `-on-color`                |
+| Washer                      | `:host`                               | `--appliance-accent-color`, `--appliance-base-color` and the rest of [its colors](state-card.md#washer-in-full-color) |
 
 To style only one chip, use its place: `.chip:nth-child(2)`, or
 `ha-control-select-menu:nth-child(2)` for a select, is the second one. Command
 buttons and hidden items don't count.
 
-The last two of the table are inside another element, which takes a path with `$`:
+The big slider and the big switch are inside another element, which takes a path with `$`:
 
 ```yaml
 type: custom:more-info-state-card

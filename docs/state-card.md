@@ -281,6 +281,27 @@ time_entity: sensor.washer_end
 
 `washer_colors: full` draws the whole washer in the color of what it is doing, like a vacuum that is cleaning. By default (`accent`) only the drum and the light of the panel have it. In the editor it is **Color mode**, which shows only with the washer.
 
+The colors are also CSS variables, for a theme or for [UIX](uix.md). They go over `color` and `color_off`:
+
+| Variable                      | Color of                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| `--appliance-accent-color`    | Every drawing but the error                                               |
+| `--appliance-<drawing>-color` | One drawing, like `--appliance-drying-color` or `--appliance-error-color` |
+| `--appliance-base-color`      | The grey of the machine                                                   |
+| `--appliance-body-color`      | The inside of the machine, white in a light theme                         |
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: washer
+uix:
+  style: |
+    :host {
+      --appliance-drying-color: gold;
+      --appliance-base-color: slategray;
+    }
+```
+
 ![Washer in full color](images/state_washer_full.png)
 
 <sub>Shown inside a popup bound to `sensor.washer`.</sub>
