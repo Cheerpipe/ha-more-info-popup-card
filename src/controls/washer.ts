@@ -121,6 +121,41 @@ const stateKey = (state: string): string =>
     .toLowerCase()
     .replace(/[\s-]+/g, "_");
 
+/** What `washer_states` says of a state: its phase, its name, or both. */
+export type WasherStateConfig =
+  WasherPhase | { phase?: WasherPhase; name?: string };
+
+export type WasherStates = Record<string, WasherStateConfig>;
+
+const phaseAndName = (
+  value: WasherStateConfig,
+): { phase?: WasherPhase; name?: string } =>
+  typeof value === "string" ? { phase: value } : value;
+
+/** The entry of `washer_states` for the state the entity has. */
+const ownState = (stateObj: HassEntity, states: WasherStates | undefined) => {
+  const key = stateKey(stateObj.state);
+  const own = Object.entries(states ?? {}).find(
+    ([state]) => stateKey(state) === key,
+  );
+  return own && phaseAndName(own[1]);
+};
+
+/** Throws for a `washer_states` that the card can't read. */
+export const assertWasherStates = (states: WasherStates | undefined): void => {
+  for (const [state, value] of Object.entries(states ?? {})) {
+    const { phase, name } = (value && phaseAndName(value)) || {};
+    if (phase !== undefined && !WASHER_PHASES.includes(phase)) {
+      throw new Error(
+        `Unknown washer phase "${phase}": use ${WASHER_PHASES.join(", ")}`,
+      );
+    }
+    if (!phase && !name) {
+      throw new Error(`washer_states: "${state}" needs a phase or a name`);
+    }
+  }
+};
+
 /** Phase of a state the integrations use, if it is one. */
 const knownPhase = (stateObj: HassEntity): WasherPhase | undefined =>
   // A binary sensor or a switch only says that the machine is working.
@@ -134,13 +169,11 @@ const knownPhase = (stateObj: HassEntity): WasherPhase | undefined =>
  */
 export const washerPhase = (
   stateObj: HassEntity,
-  states?: Record<string, WasherPhase>,
+  states?: WasherStates,
 ): WasherPhase => {
   const { state } = stateObj;
-  const own = Object.entries(states ?? {}).find(
-    ([name]) => stateKey(name) === stateKey(state),
-  );
-  if (own) return own[1];
+  const own = ownState(stateObj, states)?.phase;
+  if (own) return own;
   if (state === "unavailable" || state === "unknown") return "off";
   return knownPhase(stateObj) ?? "ready";
 };
@@ -200,23 +233,29 @@ export const washerPhaseNames = (): string[] => WASHER_PHASES.map(phaseName);
 export interface WasherStateRow {
   state?: string;
   phase?: string;
+  /** Only in YAML: the row keeps it, without a field for it. */
+  name?: string;
 }
 
-export const washerStateRows = (
-  states: Record<string, WasherPhase>,
-): WasherStateRow[] =>
-  Object.entries(states).map(([state, phase]) => ({
-    state,
-    phase: phaseName(phase),
-  }));
+export const washerStateRows = (states: WasherStates): WasherStateRow[] =>
+  Object.entries(states).map(([state, value]) => {
+    const { phase, name } = phaseAndName(value);
+    return {
+      state,
+      ...(phase ? { phase: phaseName(phase) } : {}),
+      ...(name ? { name } : {}),
+    };
+  });
 
 /** The rows as they are saved; undefined when none is complete. */
 export const washerStatesOf = (
   rows: WasherStateRow[],
-): Record<string, WasherPhase> | undefined => {
-  const entries = rows.flatMap(({ state, phase: name }) => {
-    const phase = WASHER_PHASES.find((id) => phaseName(id) === name);
-    return state && phase ? [[state, phase] as const] : [];
+): WasherStates | undefined => {
+  const entries = rows.flatMap(({ state, phase: label, name }) => {
+    const phase = WASHER_PHASES.find((id) => phaseName(id) === label);
+    if (!state || (!phase && !name)) return [];
+    const value = name ? { ...(phase ? { phase } : {}), name } : phase!;
+    return [[state, value] as const];
   });
   return entries.length ? Object.fromEntries(entries) : undefined;
 };
@@ -324,8 +363,8 @@ export const loadEnglishStates = async (
   return true;
 };
 
-/** Name the card gives to a state (or else, to its phase). */
-const ownName = (
+/** Name the card gives to a state of the integrations, or to its phase. */
+const knownName = (
   hass: HomeAssistant,
   stateObj: HassEntity,
   phase: WasherPhase,
@@ -336,23 +375,30 @@ const ownName = (
   ) || localize(hass, `washer.phase.${phase}` as TranslationKey);
 
 /**
- * Text of the state when Home Assistant has none in the user's language: it
- * would show `cool_down`, or the English text. Undefined to leave its text.
+ * Text of the state: the name `washer_states` gives it, or the card's one when
+ * Home Assistant has none in the user's language (it would show `cool_down`,
+ * or the English text). Undefined to leave its text.
  */
 export const washerStateText = (
   hass: HomeAssistant,
   stateObj: HassEntity,
+  states?: WasherStates,
 ): string | undefined => {
-  const phase = knownPhase(stateObj);
+  const own = ownState(stateObj, states);
+  if (own?.name) return own.name;
+  const phase = own?.phase ?? knownPhase(stateObj);
   if (!phase) return undefined;
+  const name = own?.phase
+    ? localize(hass, `washer.phase.${phase}` as TranslationKey)
+    : knownName(hass, stateObj, phase);
   const text = hass.formatEntityState(stateObj);
-  if (text === stateObj.state) return ownName(hass, stateObj, phase);
+  if (text === stateObj.state) return name;
   if (!hasLanguage(hass)) return undefined;
   const translation = stateTranslation(hass, stateObj);
-  const states = translation && english.get(translation.platform);
-  return states && !(states instanceof Promise)
-    ? states[translation.key] === text
-      ? ownName(hass, stateObj, phase)
+  const texts = translation && english.get(translation.platform);
+  return texts && !(texts instanceof Promise)
+    ? texts[translation.key] === text
+      ? name
       : undefined
     : undefined;
 };
