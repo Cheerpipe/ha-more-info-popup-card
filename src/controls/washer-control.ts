@@ -24,6 +24,20 @@ const WATER = "M80 140q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0";
 /** A thread of steam, from under the drum to over it: waves of 26. */
 const STEAM = "q-9-6.500 0-13t0-13".repeat(4);
 
+/**
+ * Colors that CSS can change from outside (a theme, UIX): the one of a phase,
+ * `--appliance-drying-color`, or the one of all of them,
+ * `--appliance-accent-color`, which like `color` leaves out the errors.
+ */
+const phaseColor = (phase: WasherPhase, color: string): string => {
+  const shared = ["off", "ready"].includes(phase)
+    ? `var(--appliance-base-color, ${color})`
+    : phase === "error"
+      ? color
+      : `var(--appliance-accent-color, ${color})`;
+  return `var(--appliance-${phase}-color, ${shared})`;
+};
+
 const delay = (seconds: number) => `animation-delay: ${-seconds}s`;
 
 const turned = (count: number, d: string) =>
@@ -180,12 +194,15 @@ export class MoreInfoPopupWasherControl extends LitElement {
   @property() accessor label = "";
 
   protected override render() {
+    const accent = phaseColor(this.phase, this.color);
     return html`
       <svg
         class=${this.phase}
         style=${styleMap({
-          "--washer-accent": this.color,
-          "--washer-base": this.baseColor || this.color,
+          "--washer-accent": accent,
+          "--washer-base": this.baseColor
+            ? `var(--appliance-base-color, ${this.baseColor})`
+            : accent,
         })}
         viewBox="0 0 240 240"
         role="img"
@@ -237,7 +254,7 @@ export class MoreInfoPopupWasherControl extends LitElement {
       stroke-linejoin: round;
     }
     .body {
-      fill: var(--card-background-color, #fff);
+      fill: var(--appliance-body-color, var(--card-background-color, #fff));
       stroke: var(--washer-color);
       stroke-width: 2;
     }

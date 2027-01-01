@@ -507,16 +507,29 @@ describe("drawing", () => {
       baseColor?: string;
       updateComplete: Promise<boolean>;
     };
-    washer.color = "orange";
+    const colors = async (phase: string, color: string, base?: string) => {
+      Object.assign(washer, { phase, color, baseColor: base });
+      await washer.updateComplete;
+      const { style } = washer.shadowRoot!.querySelector("svg")!;
+      return ["accent", "base"].map((name) =>
+        style.getPropertyValue(`--washer-${name}`),
+      );
+    };
     document.body.append(washer);
-    await washer.updateComplete;
-    const { style } = washer.shadowRoot!.querySelector("svg")!;
-    expect(style.getPropertyValue("--washer-accent")).toBe("orange");
-    expect(style.getPropertyValue("--washer-base")).toBe("orange");
-    washer.baseColor = "grey";
-    await washer.updateComplete;
-    expect(style.getPropertyValue("--washer-accent")).toBe("orange");
-    expect(style.getPropertyValue("--washer-base")).toBe("grey");
+    // Each one can be changed from outside, with the variables of its CSS.
+    const drying =
+      "var(--appliance-drying-color, var(--appliance-accent-color, orange))";
+    expect(await colors("drying", "orange")).toEqual([drying, drying]);
+    expect(await colors("drying", "orange", "grey")).toEqual([
+      drying,
+      "var(--appliance-base-color, grey)",
+    ]);
+    expect((await colors("error", "red", "grey"))[0]).toBe(
+      "var(--appliance-error-color, red)",
+    );
+    expect((await colors("off", "grey"))[1]).toBe(
+      "var(--appliance-off-color, var(--appliance-base-color, grey))",
+    );
     washer.remove();
   });
 });
