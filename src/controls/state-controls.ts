@@ -123,12 +123,18 @@ export const STATE_CONTROLS = {
     load: "lawn_mower",
   },
   /**
-   * Washing machine drawn by the card (`washer-control.ts`), for the sensor
-   * with its state: Home Assistant has no washer entity. Never automatic: the
-   * sensor of a dryer or a dishwasher looks the same.
+   * Washer, dryer or dishwasher drawn by the card (`appliance-control.ts`),
+   * for the sensor with its state: Home Assistant has no entity for them.
+   * Never automatic: to it, they are sensors like any other.
    */
+  appliance: {
+    tag: "more-info-popup-appliance-control",
+    load: "switch",
+    inline: true,
+  },
+  /** The same, from when there were only washers. */
   washer: {
-    tag: "more-info-popup-washer-control",
+    tag: "more-info-popup-appliance-control",
     load: "switch",
     inline: true,
   },

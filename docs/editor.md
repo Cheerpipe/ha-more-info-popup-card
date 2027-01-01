@@ -142,9 +142,9 @@ state and controls cards.
 In a dashboard, **Add card → By entity** suggests three cards of this project for
 the entity you choose: the popup with the native controls already in it (it
 replaces the more-info of that entity), the state card and the controls card. For
-the state sensor of a washing machine, the state card is the
-[washer](state-card.md#washer), with the sensor of the end time when its device
-has one.
+the state sensor of a washing machine, a dryer or a dishwasher, the state card has
+its [drawing](state-card.md#appliance), with the sensor of the time left when its
+device has one.
 
 ![Suggestions of Home Assistant](images/suggestions.png)
 

@@ -36,7 +36,15 @@ import {
   STATE_CONTROLS,
   type StateControlName,
 } from "./state-controls";
-import { hasUnknownStates, washerPhaseNames } from "./washer";
+import {
+  appliancePhaseNames,
+  APPLIANCES,
+  configAppliance,
+  configStates,
+  detectAppliance,
+  hasUnknownStates,
+  isAppliance,
+} from "./appliance";
 
 const lang = () => undefined;
 
@@ -162,6 +170,40 @@ const profileSelector = (
   };
 };
 
+/** `appliance` option: automatic only when the integration says what it is. */
+const applianceSelector = (
+  hass: HomeAssistant | undefined,
+  config: Partial<StateCardConfig>,
+) => {
+  const name = (value: string) =>
+    localize(lang(), `controls.appliance.${value}` as TranslationKey);
+  const detected = detectAppliance(hass, config.entity);
+  return {
+    select: {
+      mode: "dropdown",
+      options: [
+        ...(detected?.sure
+          ? [
+              {
+                value: "auto",
+                label: localize(lang(), "controls.appliance.auto", {
+                  appliance: name(detected.appliance),
+                }),
+              },
+            ]
+          : []),
+        ...APPLIANCES.map((value) => ({ value, label: name(value) })),
+      ],
+    },
+  };
+};
+
+/** The one the card has: `washer_states` is the same, from an older version. */
+const statesOption = (config: Partial<StateCardConfig>) =>
+  config.washer_states && !config.appliance_states
+    ? "washer_states"
+    : "appliance_states";
+
 /** Controls that take `icon` / `color` (the others draw their own icons). */
 const ICON_CONTROLS: readonly (StateControlName | undefined)[] = [
   "toggle",
@@ -213,15 +255,15 @@ export const stateCardOptions = (
     ],
     [
       "time_entity",
-      control === "washer" && showState && config.show_last_changed !== false,
+      isAppliance(control) && showState && config.show_last_changed !== false,
     ],
+    ["appliance", control === "appliance"],
     [
-      "washer_states",
-      control === "washer" &&
+      statesOption(config),
+      isAppliance(control) &&
         (hasUnknownStates(stateObj) ||
-          Object.keys(config.washer_states ?? {}).length > 0),
+          Object.keys(configStates(config)).length > 0),
     ],
-    ["washer_colors", control === "washer"],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
     ["icon_off", control === "toggle"],
@@ -261,7 +303,10 @@ export const stateCardOptions = (
 };
 
 /** Rows of a state of the entity and its drawing (`editor-defaults.ts`). */
-const washerStatesSelector = (entity: string | undefined) => ({
+const applianceStatesSelector = (
+  hass: HomeAssistant | undefined,
+  config: Partial<StateCardConfig>,
+) => ({
   object: {
     multiple: true,
     reorder: false,
@@ -269,20 +314,23 @@ const washerStatesSelector = (entity: string | undefined) => ({
     description_field: "phase",
     fields: {
       state: {
-        label: label("washer_state"),
+        label: label("appliance_state"),
         required: true,
         selector: {
           state: {
-            entity_id: entity,
+            entity_id: config.entity,
             hide_states: ["unavailable", "unknown"],
           },
         },
       },
       phase: {
-        label: label("washer_phase"),
+        label: label("appliance_phase"),
         required: true,
         selector: {
-          select: { mode: "dropdown", options: washerPhaseNames() },
+          select: {
+            mode: "dropdown",
+            options: appliancePhaseNames(configAppliance(hass, config)),
+          },
         },
       },
     },
@@ -318,10 +366,14 @@ export const stateCardForm = () => ({
   ) =>
     filterSchema(stateCardSchema(hass, config), stateCardOptions(config, hass)),
   computeLabel,
-  computeHelper: (schema: { name: string }) =>
+  computeHelper: (schema: { name: string; helper?: string }) =>
+    schema.helper ||
     localize(lang(), `controls.${schema.name}_helper` as TranslationKey) ||
     undefined,
 });
+
+/** The same as "position" and "appliance" now: only for the cards with them. */
+const OLD_CONTROLS = ["cover_toggle", "washer"];
 
 const stateCardSchema = (
   hass: HomeAssistant | undefined,
@@ -334,17 +386,20 @@ const stateCardSchema = (
       [
         "auto",
         "none",
-        // The same as "position" now: only for the cards that have it.
         ...Object.keys(STATE_CONTROLS).filter(
-          (name) => name !== "cover_toggle" || config.control === name,
+          (name) => !OLD_CONTROLS.includes(name) || config.control === name,
         ),
       ],
       "controls.control",
     ),
   },
   {
-    name: "washer_colors",
-    selector: select(["accent", "full"], "controls.washer_colors"),
+    name: "appliance",
+    required: true,
+    helper: configAppliance(hass, config)
+      ? undefined
+      : label("appliance_unknown"),
+    selector: applianceSelector(hass, config),
   },
   {
     name: "",
@@ -357,7 +412,10 @@ const stateCardSchema = (
     ],
   },
   { name: "time_entity", selector: { entity: { domain: "sensor" } } },
-  { name: "washer_states", selector: washerStatesSelector(config.entity) },
+  {
+    name: statesOption(config),
+    selector: applianceStatesSelector(hass, config),
+  },
   { name: "state_override", selector: { text: {} } },
   {
     name: "",

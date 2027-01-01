@@ -22,9 +22,11 @@
   - [humidity](#humidity)
   - [water_heater](#water_heater)
   - [vacuum_status](#vacuum_status)
-  - [washer](#washer)
-  - [Washer in full color](#washer-in-full-color)
-  - [Washers with other states](#washers-with-other-states)
+  - [appliance](#appliance)
+  - [A dryer](#a-dryer)
+  - [A dishwasher](#a-dishwasher)
+  - [Which appliance it is](#which-appliance-it-is)
+  - [Appliances with other states](#appliances-with-other-states)
   - [state_row, history, logbook](#state_row-history-logbook)
 - [Remote](#remote)
   - [Remote view](#remote-view)
@@ -256,76 +258,127 @@ type: custom:more-info-state-card
 entity: vacuum.demo_vacuum_0_ground_floor
 ```
 
-### washer
+### appliance
 
-A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated, white and grey like a vacuum in its dock, with the color of what the machine is doing in the drum and in the light of the panel. In an error the circle behind is red too. `color` sets one color for everything but an error, and `color_off` changes the grey. To have the whole washer in color, see [Washer in full color](#washer-in-full-color).
+A washing machine, a dryer or a dishwasher, drawn like the vacuum, for the sensor with its state: Home Assistant has no entity for them. It is never automatic: choose it in **Main control → Appliance**, or add it from **Add card → By entity**, which suggests it for the sensors it knows. It is animated, white and grey like a vacuum in its dock, with the color of what the machine is doing. In an error the circle behind is red too.
 
-`time_entity` is a sensor with the time at which the cycle ends, or with how long is left. It goes under the state during a cycle, in the place of the last change.
+| Option             | What it does                                                                                                               |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `appliance`        | `washer`, `dryer` or `dishwasher`. Without it, or with `auto`, the card finds it out [when it can](#which-appliance-it-is) |
+| `time_entity`      | Sensor with the time at which the cycle ends, or with how long is left                                                     |
+| `appliance_states` | What the states of [other machines](#appliances-with-other-states) mean                                                    |
+| `color`            | One color for everything but an error                                                                                      |
+| `color_off`        | The grey of the machine                                                                                                    |
 
-It knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool; a binary sensor that is on is a machine that washes. For a sensor with other states, see [Washers with other states](#washers-with-other-states).
+With `time_entity`, the time left goes under the state during a cycle, in the place of the last change. Tap it to see how long the cycle has been running, and again to go back. That time comes from the history of the sensor in Home Assistant: if the recorder leaves the sensor out, or the cycle started more than a day ago, a tap does nothing.
 
-The buttons and settings of the machine, which each brand has its own, go under it in a [controls card](controls-card.md).
+The colors, the animations and the drawing itself can be changed, also for images of your own: see [Appliances](uix.md#appliances) in the UIX page.
 
-![washer](images/state_washer.png)
+The buttons and settings of the machine, which each brand has its own, go under it in a [controls card](controls-card.md). `control: washer` and `washer_states`, from older versions, still work.
 
-<sub>Shown inside a popup bound to `sensor.washer`.</sub>
-
-```yaml
-type: custom:more-info-state-card
-entity: sensor.washer
-control: washer
-time_entity: sensor.washer_end
-```
-
-### Washer in full color
-
-`washer_colors: full` draws the whole washer in the color of what it is doing, like a vacuum that is cleaning. By default (`accent`) only the drum and the light of the panel have it. In the editor it is **Color mode**, which shows only with the washer.
-
-![Washer in full color](images/state_washer_full.png)
+![appliance](images/state_appliance.png)
 
 <sub>Shown inside a popup bound to `sensor.washer`.</sub>
 
 ```yaml
 type: custom:more-info-state-card
 entity: sensor.washer
-control: washer
+control: appliance
+appliance: washer
 time_entity: sensor.washer_end
-washer_colors: full
 ```
 
-### Washers with other states
+### A dryer
 
-Any washing machine works, whatever its sensor says. `washer_states` tells the card what each value means. On the left goes the value of the sensor, as it is in **Developer tools → States** (capital letters, spaces and hyphens make no difference), and on the right one of these drawings. Write `"off"` and `"on"` with quotes: without them, YAML can read them as false and true.
+It has a drawing of its own for the time after the cycle in which it keeps the clothes moving so they don't crease.
 
-| Drawing     | The machine is              |
-| ----------- | --------------------------- |
-| `off`       | Off                         |
-| `ready`     | On, without a cycle         |
-| `delayed`   | Waiting for a delayed start |
-| `detecting` | Weighing the load           |
-| `washing`   | Washing                     |
-| `rinsing`   | Rinsing                     |
-| `spinning`  | Spinning                    |
-| `drying`    | Drying                      |
-| `steaming`  | Using steam                 |
-| `cooling`   | Cooling down                |
-| `paused`    | Paused                      |
-| `done`      | Finished                    |
-| `error`     | Stopped by a problem        |
+![A dryer](images/state_appliance_dryer.png)
+
+<sub>Shown inside a popup bound to `sensor.dryer`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.dryer
+control: appliance
+appliance: dryer
+```
+
+### A dishwasher
+
+![A dishwasher](images/state_appliance_dishwasher.png)
+
+<sub>Shown inside a popup bound to `sensor.dishwasher`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.dishwasher
+control: appliance
+appliance: dishwasher
+```
+
+### Which appliance it is
+
+To Home Assistant these sensors are all alike, so it depends on the integration. What you choose always wins.
+
+| Integration                                | `appliance`                                                                                                                                       |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| LG ThinQ, Miele, SmartThings, Whirlpool    | Automatic: the integration says what the machine is                                                                                               |
+| Home Connect                               | The card works it out from the programs and the other entities of the machine. The editor shows what it found and saves it, so you can correct it |
+| MQTT, templates, smart plugs and any other | Choose it                                                                                                                                         |
+
+A washer-dryer is a `washer`: it has the drawings of both. An LG WashTower that is only one device has to be chosen too.
+
+Without an appliance, the card draws a machine that could be any of them, like this one. It shows that it is working, paused or finished, without a drum or plates.
+
+![Which appliance it is](images/state_appliance_type.png)
+
+<sub>Shown inside a popup bound to `sensor.washer`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: appliance
+```
+
+### Appliances with other states
+
+The card knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool. A binary sensor or a switch that is on is a machine that works.
+
+Any other machine works too, whatever its sensor says. `appliance_states` tells the card what each value means. On the left goes the value of the sensor, as it is in **Developer tools → States** (capital letters, spaces and hyphens make no difference), and on the right one of these drawings. Write `"off"` and `"on"` with quotes: without them, YAML can read them as false and true.
+
+| Drawing     | The machine is                          | Washer |  Dryer   | Dishwasher |
+| ----------- | --------------------------------------- | :----: | :------: | :--------: |
+| `off`       | Off                                     |   ✓    |    ✓     |     ✓      |
+| `ready`     | On, without a cycle                     |   ✓    |    ✓     |     ✓      |
+| `delayed`   | Waiting for a delayed start             |   ✓    |    ✓     |     ✓      |
+| `detecting` | Weighing the load                       |   ✓    |    ✓     | `washing`  |
+| `washing`   | Washing                                 |   ✓    | `drying` |     ✓      |
+| `rinsing`   | Rinsing                                 |   ✓    | `drying` |     ✓      |
+| `spinning`  | Spinning                                |   ✓    | `drying` | `washing`  |
+| `drying`    | Drying                                  |   ✓    |    ✓     |     ✓      |
+| `steaming`  | Using steam                             |   ✓    |    ✓     | `washing`  |
+| `cooling`   | Cooling down                            |   ✓    |    ✓     |     ✓      |
+| `wrinkle`   | Moving the clothes so they don't crease | `done` |    ✓     |   `done`   |
+| `paused`    | Paused                                  |   ✓    |    ✓     |     ✓      |
+| `done`      | Finished                                |   ✓    |    ✓     |     ✓      |
+| `error`     | Stopped by a problem                    |   ✓    |    ✓     |     ✓      |
+
+Where a machine does not have a drawing, the table says the one it has instead.
 
 The text is the name of the drawing, in your language, unless Home Assistant already has a text for the state. To write your own, use `phase` and `name` (the names are only in YAML). In this example the sensor says `W3`, and the card shows **Second rinse** with the drawing of `rinsing`.
 
 With only `name`, a state that the card knows keeps its drawing and changes its text: `running: { name: Washing clothes }`. A state that is neither known nor in the list is drawn as a machine at rest, with the text of Home Assistant.
 
-![Washers with other states](images/state_washer_states.png)
+![Appliances with other states](images/state_appliance_states.png)
 
 <sub>Shown inside a popup bound to `sensor.old_washer`.</sub>
 
 ```yaml
 type: custom:more-info-state-card
 entity: sensor.old_washer
-control: washer
-washer_states:
+control: appliance
+appliance: washer
+appliance_states:
   W0: "off"
   W1: washing
   W2: rinsing

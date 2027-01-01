@@ -15,8 +15,8 @@ input_boolean:
     name: Doorbell popup
     icon: mdi:doorbell
 
-# A washing machine like the one of LG ThinQ (`control: washer`): choose its
-# state in input_select.washer_state.
+# A washing machine, a dryer and a dishwasher (`control: appliance`), like the
+# ones of LG ThinQ and SmartThings: choose the state in input_select.*_state.
 input_select:
   washer_state:
     name: Washer state
@@ -36,16 +36,59 @@ input_select:
       - pause
       - end
       - error
+  dryer_state:
+    name: Dryer state
+    icon: mdi:tumble-dryer
+    initial: drying
+    options:
+      - power_off
+      - ready
+      - delayedstart
+      - weight_sensing
+      - drying
+      - refreshing
+      - cooling
+      - wrinkle_prevent
+      - pause
+      - finished
+      - error
+  dishwasher_state:
+    name: Dishwasher state
+    icon: mdi:dishwasher
+    initial: wash
+    options:
+      - power_off
+      - ready
+      - delayedstart
+      - wash
+      - rinse
+      - drying
+      - cooling
+      - pause
+      - finish
+      - error
 
 template:
   - sensor:
+      - name: Dryer
+        unique_id: dryer
+        icon: mdi:tumble-dryer
+        state: "{{ states('input_select.dryer_state') }}"
+        attributes:
+          options: "{{ state_attr('input_select.dryer_state', 'options') }}"
+      - name: Dishwasher
+        unique_id: dishwasher
+        icon: mdi:dishwasher
+        state: "{{ states('input_select.dishwasher_state') }}"
+        attributes:
+          options: "{{ state_attr('input_select.dishwasher_state', 'options') }}"
       - name: Washer
         unique_id: washer
         icon: mdi:washing-machine
         state: "{{ states('input_select.washer_state') }}"
         attributes:
           options: "{{ state_attr('input_select.washer_state', 'options') }}"
-      # States of no integration (`washer_states`), W0 to W5 and E1.
+      # States of no integration (`appliance_states`), W0 to W5 and E1.
       - name: Old washer
         unique_id: old_washer
         icon: mdi:washing-machine

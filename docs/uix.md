@@ -47,12 +47,13 @@ on `ha-card`:
 | Command buttons             | `ha-control-button`                   | `--control-button-background-color`, `-background-opacity`, `-icon-color`, and `-border-radius` with `!important` |
 | Big slider of a light       | `ha-state-control-light-brightness $` | In `ha-control-slider`, with `!important`: `--control-slider-thickness`, `-border-radius`, `-color`               |
 | Big switch                  | `ha-state-control-toggle $`           | In `ha-control-switch`, with `!important`: `--control-switch-thickness`, `-border-radius`, `-on-color`            |
+| Appliance                   | `:host`                               | See [Appliances](#appliances)                                                                                     |
 
 To style only one chip, use its place: `.chip:nth-child(2)`, or
 `ha-control-select-menu:nth-child(2)` for a select, is the second one. Command
 buttons and hidden items don't count.
 
-The last two of the table are inside another element, which takes a path with `$`:
+The big slider and the big switch are inside another element, which takes a path with `$`:
 
 ```yaml
 type: custom:more-info-state-card
@@ -65,6 +66,183 @@ uix:
         --control-slider-border-radius: 16px !important;
       }
 ```
+
+## Appliances
+
+The [washing machine, the dryer and the dishwasher](state-card.md#appliance) of the
+state card can be changed in three ways, from the simplest to the one that reaches
+everything: with variables, with images of your own, or with CSS for any of their
+parts and animations. Your styles win over the ones of the card, without
+`!important`.
+
+### Colors
+
+They are variables, so they also work in a theme, without UIX. They go over `color`
+and `color_off`:
+
+| Variable                      | Color of                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------- |
+| `--appliance-accent-color`    | What tells the state, in every drawing but the error                                  |
+| `--appliance-<drawing>-color` | The same in one drawing, like `--appliance-drying-color` or `--appliance-error-color` |
+| `--appliance-base-color`      | The grey of the machine                                                               |
+| `--appliance-body-color`      | The inside of the machine, white in a light theme                                     |
+
+`<drawing>` is one of [this list](state-card.md#appliances-with-other-states).
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: appliance
+appliance: washer
+uix:
+  style: |
+    :host {
+      --appliance-washing-color: gold;
+      --appliance-base-color: slategray;
+    }
+```
+
+In a theme they are for all the appliances, and have no `--`:
+
+```yaml
+my_theme:
+  appliance-accent-color: "#00897b"
+  appliance-body-color: "#fafafa"
+```
+
+### Your own images
+
+An image takes the place of the whole drawing: an SVG, a PNG, a WebP or an animated
+GIF. Put the files in the `www` folder of Home Assistant, which is `/local/` here:
+
+| Variable                      | Image for                                                             |
+| ----------------------------- | --------------------------------------------------------------------- |
+| `--appliance-image`           | Every state                                                           |
+| `--appliance-<drawing>-image` | One drawing, like `--appliance-washing-image`. It wins over the other |
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: appliance
+appliance: washer
+uix:
+  style: |
+    :host {
+      --appliance-image: url("/local/washer.svg");
+      --appliance-washing-image: url("/local/washer-washing.gif");
+    }
+```
+
+Without `--appliance-image`, the states that have no image of their own keep the
+drawing of the card. An image fits in a square of 200 pixels, and has its own colors.
+These variables work in a theme too.
+
+### Your own icon, in the color of the state
+
+An SVG of one color, like an icon, can be painted by the card. Hide the drawing and use
+the image as a mask. `--accent` is the color of the state:
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: appliance
+appliance: washer
+uix:
+  style:
+    more-info-popup-appliance-control $: |
+      svg {
+        visibility: hidden;
+      }
+      .image {
+        background: var(--accent);
+        mask: url("/local/washer.svg") center / 60% no-repeat;
+      }
+      .washing .image {
+        animation: beat 2s ease-in-out infinite;
+      }
+      @keyframes beat {
+        50% {
+          opacity: 0.4;
+        }
+      }
+```
+
+### Parts and animations
+
+The drawing is inside `more-info-popup-appliance-control $`. Around it there is a
+`.drawing` with two more classes: the appliance (`.washer`, `.dryer`, `.dishwasher`, or
+`.unknown`) and the drawing of now (`.washing`, `.drying`…). Every part is always
+there, and its drawing shows it and moves it.
+
+| Selector                                        | Part                                                                       |
+| ----------------------------------------------- | -------------------------------------------------------------------------- |
+| `.machine`                                      | The whole machine                                                          |
+| `.glow`                                         | The circle behind                                                          |
+| `.led`                                          | The light of the panel                                                     |
+| `.drum`, `.clothes`, `.spun`                    | The drum, the clothes, and the drum when it spins (washer and dryer)       |
+| `.plates`                                       | The plates (dishwasher)                                                    |
+| `.water`, `.level`, `.wave`                     | The water, its height and its surface                                      |
+| `.bubbles circle`, `.drops path`                | The bubbles and the drops                                                  |
+| `.sun`, `.rays`, `.core`                        | Drying: the sun, its rays and its center                                   |
+| `.steam`, `.threads`, `.fog`                    | Steam: its lines and the fog behind                                        |
+| `.cool`, `.flake`, `.snow path`                 | Cooling: the big snowflake and the small ones                              |
+| `.shirt`, `.arrows`                             | `wrinkle`: the shirt and the arrows around it (dryer)                      |
+| `.scan`                                         | The arc that turns around the door while it weighs the load                |
+| `.clock`, `.hand`, `.pause`, `.check`, `.alert` | Delayed start, paused, finished and error                                  |
+| `.shake`                                        | The lines at the sides while it spins                                      |
+| `.line`, `.body`, `.fill`                       | Inside all of them: what is a line, a filled shape or a color without line |
+| `.image`                                        | Your own image                                                             |
+
+The colors of the moment are `--accent` (the state) and `--base` (the machine). To
+stop all the animations:
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: appliance
+appliance: washer
+uix:
+  style:
+    more-info-popup-appliance-control $: |
+      svg * {
+        animation: none;
+      }
+```
+
+To change some, write the appliance or the drawing before the part, and only what is
+different. Here the sun is slower, there are no bubbles, and the plates turn with an
+animation that the card does not have:
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.dishwasher
+control: appliance
+appliance: dishwasher
+uix:
+  style:
+    more-info-popup-appliance-control $: |
+      .drying .rays {
+        animation-duration: 60s;
+      }
+      .washing .bubbles {
+        display: none;
+      }
+      .washing .plates {
+        transform-origin: 120px 134px;
+        animation: my-plates 6s linear infinite;
+      }
+      @keyframes my-plates {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+```
+
+The drawing measures 240 × 240, and 120, 134 is the center of the door. For someone who
+asks their device for less motion, nothing in the drawing moves, not even your
+animations; an animated image does.
+
+To style the control in a popup for all its cards, see [Inside the cards](#inside-the-cards).
 
 ## The popup
 
