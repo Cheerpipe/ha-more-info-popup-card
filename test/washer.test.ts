@@ -184,6 +184,29 @@ describe("washerStateText", () => {
     );
   });
 
+  it("washer_states names the states of any other machine", () => {
+    const states = {
+      W2: "rinsing",
+      W3: { phase: "rinsing", name: "Segundo enjuague" },
+      running: { name: "Lavando ropa" },
+      rinse_hold: "done",
+    } as const;
+    const text = (state: string, formatted = {}) =>
+      washerStateText(fakeHass("es", formatted), entity(state), states);
+    expect(text("W2")).toBe("Enjuagando");
+    expect(text("w3")).toBe("Segundo enjuague");
+    expect(text("running")).toBe("Lavando ropa");
+    // Its drawing is the one it had.
+    expect(washerPhase(entity("running"), states)).toBe("washing");
+    expect(washerPhase(entity("W3"), states)).toBe("rinsing");
+    // The text goes with the drawing it was given.
+    expect(text("rinse_hold")).toBe("Terminada");
+    expect(text("W9")).toBeUndefined();
+    // A text of Home Assistant stays, unless there is a name.
+    expect(text("W2", { W2: "Aclarado" })).toBeUndefined();
+    expect(text("W3", { W3: "Aclarado" })).toBe("Segundo enjuague");
+  });
+
   it("leaves the states it does not know", () => {
     expect(
       washerStateText(fakeHass("es"), entity("2 h 16 min")),
@@ -262,6 +285,20 @@ describe("state card", () => {
         washer_states: { Lavando: "lavando" as never },
       }),
     ).toThrow('Unknown washer phase "lavando"');
+    expect(() =>
+      card.setConfig({
+        ...config,
+        washer_states: { W1: { phase: "wash" as never, name: "Lavado" } },
+      }),
+    ).toThrow('Unknown washer phase "wash"');
+    for (const value of [null, {}]) {
+      expect(() =>
+        card.setConfig({ ...config, washer_states: { W1: value as never } }),
+      ).toThrow('"W1" needs a phase or a name');
+    }
+    expect(() =>
+      card.setConfig({ ...config, washer_states: { W1: { name: "Lavado" } } }),
+    ).not.toThrow();
   });
 
   it("the editor offers its options only with it", () => {
@@ -307,7 +344,12 @@ describe("state card", () => {
   });
 
   it("the editor shows the states as rows and saves them as they were", () => {
-    const states = { Lavando: "washing", Listo: "done" } as const;
+    const states = {
+      Lavando: "washing",
+      Listo: "done",
+      W3: { phase: "rinsing", name: "Segundo enjuague" },
+      running: { name: "Lavando ropa" },
+    } as const;
     const filled = STATE_CARD_DEFAULTS.fill(
       { ...config, washer_states: states },
       undefined,
@@ -315,6 +357,9 @@ describe("state card", () => {
     expect(filled.washer_states).toEqual([
       { state: "Lavando", phase: "Washing" },
       { state: "Listo", phase: "Finished" },
+      // The names are only in YAML, and the editor does not lose them.
+      { state: "W3", phase: "Rinsing", name: "Segundo enjuague" },
+      { state: "running", name: "Lavando ropa" },
     ]);
     expect(STATE_CARD_DEFAULTS.strip(filled, undefined)).toEqual({
       ...config,

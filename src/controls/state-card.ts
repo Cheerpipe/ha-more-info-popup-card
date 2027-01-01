@@ -117,14 +117,14 @@ import {
 import { STATE_CARD_EDITOR_TAG } from "./editors";
 import { cardAppearanceStyles, type CardAppearance } from "./styles";
 import {
+  assertWasherStates,
   isEndTime,
   loadEnglishStates,
-  WASHER_PHASES,
   washerColor,
   washerPhase,
   washerStateText,
   washerTimeLeft,
-  type WasherPhase,
+  type WasherStates,
 } from "./washer";
 
 /**
@@ -197,8 +197,11 @@ export interface StateCardConfig extends LovelaceCardConfig {
    * the state during a cycle, in the place of the last change.
    */
   time_entity?: string;
-  /** Washer: phase to draw for states that no integration has. */
-  washer_states?: Record<string, WasherPhase>;
+  /**
+   * Washer: what a state is, for the ones that no integration has. The phase
+   * to draw, or `{ phase, name }` to set its text too.
+   */
+  washer_states?: WasherStates;
 }
 
 type RemoteView = "now_playing" | "remote";
@@ -398,12 +401,7 @@ export class MoreInfoStateCard extends LitElement {
     ) {
       throw new Error(`Unknown control "${config.control}"`);
     }
-    for (const phase of Object.values(config.washer_states ?? {})) {
-      if (WASHER_PHASES.includes(phase)) continue;
-      throw new Error(
-        `Unknown washer phase "${phase}": use ${WASHER_PHASES.join(", ")}`,
-      );
-    }
+    assertWasherStates(config.washer_states);
     const prev = this._config;
     this._config = config;
     if (prev?.icon !== config.icon || prev?.icon_off !== config.icon_off) {
@@ -1721,7 +1719,7 @@ export class MoreInfoStateCard extends LitElement {
       )}
       .label=${
         this._config!.state_override ||
-        (washerStateText(this.hass!, stateObj) ??
+        (washerStateText(this.hass!, stateObj, washer_states) ??
           this.hass!.formatEntityState(stateObj))
       }
     ></more-info-popup-washer-control>`;
@@ -1736,7 +1734,7 @@ export class MoreInfoStateCard extends LitElement {
       (loaded) => loaded && this.requestUpdate(),
     );
     return {
-      stateOverride: washerStateText(hass, stateObj),
+      stateOverride: washerStateText(hass, stateObj, states),
       changedTextOverride: timeEntity
         ? washerTimeLeft(
             hass,
