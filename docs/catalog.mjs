@@ -903,7 +903,7 @@ export const PAGES = [
             "state_washer",
             "washer",
             [
-              "A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated and takes the color of what the machine is doing; `color` sets one color for everything but an error.",
+              "A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated, white and grey like a vacuum in its dock, with the color of what the machine is doing in the drum and in the light of the panel. In an error the circle behind is red too. `color` sets one color for everything but an error, and `color_off` changes the grey. To have the whole washer in color, see [Washer in full color](#washer-in-full-color).",
               "`time_entity` is a sensor with the time at which the cycle ends, or with how long is left. It goes under the state during a cycle, in the place of the last change.",
               "It knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool; a binary sensor that is on is a machine that washes. For a sensor with other states, see [Washers with other states](#washers-with-other-states).",
               "The buttons and settings of the machine, which each brand has its own, go under it in a [controls card](controls-card.md).",
@@ -917,15 +917,15 @@ export const PAGES = [
             ],
           ),
           inPopup(
-            "state_washer_accent",
-            "Washer with less color",
-            "`washer_colors: accent` leaves the washer white and grey, like a vacuum in its dock, and colors only what tells the phase: what moves in the drum and the light of the panel. In an error the circle behind is red too. `color` changes the color, and `color_off` the grey. In the editor it is **Colors of the drawing**. By default (`full`) the whole washer has the color.",
+            "state_washer_full",
+            "Washer in full color",
+            "`washer_colors: full` draws the whole washer in the color of what it is doing, like a vacuum that is cleaning. By default (`accent`) only the drum and the light of the panel have it. In the editor it is **Color mode**, which shows only with the washer.",
             "sensor.washer",
             [
               state("sensor.washer", {
                 control: "washer",
                 time_entity: "sensor.washer_end",
-                washer_colors: "accent",
+                washer_colors: "full",
               }),
             ],
           ),

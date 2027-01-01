@@ -305,7 +305,7 @@ button_layout: vertical # push only: vertical | horizontal | square | circle
 show_cancel: true # Cancel button under a running script (trigger, push)
 show_clean_areas: true # vacuums: "Cleaning by area" under the commands
 time_entity: sensor.washer_end # washer: sensor with the time the cycle ends, or how long is left
-washer_colors: full # washer: full (all of it in the color of the phase) | accent (grey, color only in the drum)
+washer_colors: accent # washer: accent (grey, color only in the drum) | full (all of it in the color of the phase)
 washer_states: # washer, optional: what the states of other machines mean
   W1: washing # value of the sensor: drawing (and its name as the text)
   W3: { phase: rinsing, name: Second rinse } # drawing and your own text
