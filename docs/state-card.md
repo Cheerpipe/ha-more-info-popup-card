@@ -22,6 +22,7 @@
   - [humidity](#humidity)
   - [water_heater](#water_heater)
   - [vacuum_status](#vacuum_status)
+  - [washer](#washer)
   - [state_row, history, logbook](#state_row-history-logbook)
 - [Remote](#remote)
   - [Remote view](#remote-view)
@@ -251,6 +252,25 @@ Vacuum illustration (animated while cleaning), the command buttons (start / paus
 ```yaml
 type: custom:more-info-state-card
 entity: vacuum.demo_vacuum_0_ground_floor
+```
+
+### washer
+
+A washing machine, drawn like the vacuum, for the sensor with its state: Home Assistant has no washer entity. Choose it by hand, since the sensor of a dryer looks the same. It is animated and takes the color of what the machine is doing; `color` sets one color for everything but an error.
+
+`time_entity` is a sensor with the time at which the cycle ends, or with how long is left. It goes under the state during a cycle, in the place of the last change.
+
+It knows the states of LG ThinQ, SmartThings, Home Connect, Miele and Whirlpool; a binary sensor that is on is a machine that washes. For a sensor with other states, `washer_states` (YAML) gives each one its drawing: `off`, `ready`, `delayed`, `detecting`, `washing`, `rinsing`, `spinning`, `drying`, `steaming`, `cooling`, `paused`, `done` or `error`. For example, `washer_states: { Lavando: washing }`. A state without one is a machine at rest.
+
+The buttons and settings of the machine, which each brand has its own, go under it in a [controls card](controls-card.md).
+
+<sub>Shown inside a popup bound to `sensor.washer`.</sub>
+
+```yaml
+type: custom:more-info-state-card
+entity: sensor.washer
+control: washer
+time_entity: sensor.washer_end
 ```
 
 ### state_row, history, logbook

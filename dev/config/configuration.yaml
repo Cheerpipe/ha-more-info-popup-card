@@ -15,6 +15,45 @@ input_boolean:
     name: Doorbell popup
     icon: mdi:doorbell
 
+# A washing machine like the one of LG ThinQ (`control: washer`): choose its
+# state in input_select.washer_state.
+input_select:
+  washer_state:
+    name: Washer state
+    icon: mdi:washing-machine
+    initial: drying
+    options:
+      - power_off
+      - initial
+      - reserved
+      - detecting
+      - running
+      - rinsing
+      - spinning
+      - drying
+      - refreshing
+      - cool_down
+      - pause
+      - end
+      - error
+
+template:
+  - sensor:
+      - name: Washer
+        unique_id: washer
+        icon: mdi:washing-machine
+        state: "{{ states('input_select.washer_state') }}"
+  - triggers:
+      - trigger: homeassistant
+        event: start
+      - trigger: state
+        entity_id: input_select.washer_state
+    sensor:
+      - name: Washer end
+        unique_id: washer_end
+        device_class: timestamp
+        state: "{{ now() + timedelta(hours=2, minutes=16) }}"
+
 # One-shot entities for the state card `trigger` control.
 script:
   movie_night:
