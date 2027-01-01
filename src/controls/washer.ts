@@ -1,0 +1,282 @@
+/**
+ * What a washing machine is doing, from the sensor of its integration. Home
+ * Assistant has no washer entity: each integration has an enum sensor with
+ * states of its own, read here as the few phases that have a drawing
+ * (`washer-control.ts`).
+ */
+import { computeDomain } from "../ha/entity";
+import type { HassEntity, HomeAssistant } from "../ha/types";
+import {
+  hasLanguage,
+  localize,
+  type TranslationKey,
+} from "../localize/localize";
+
+/** States of each phase, in the integrations of the comments. */
+const PHASE_STATES = {
+  off: ["off", "power_off", "sleep", "inactive", "not_connected"],
+  ready: [
+    ...["initial", "initializing", "standby", "power_on", "on"], // lg_thinq
+    ...["ready", "idle", "none", "stop"], // home_connect, miele, smartthings
+    "system_initialize", // whirlpool
+  ],
+  delayed: [
+    "reserved", // lg_thinq, miele
+    ...["delayedstart", "delay_wash"], // home_connect, smartthings
+    ...["programmed", "waiting_to_start", "waiting_for_start"], // miele
+    ...["delay_countdown", "smart_delay"], // whirlpool
+  ],
+  detecting: [
+    ...["detecting", "display_loadsize", "detergent_amount"], // lg_thinq
+    ...["checking_turbidity", "dispensing"], // lg_thinq
+    ...["weight_sensing", "cycle_sensing"], // smartthings, whirlpool
+  ],
+  washing: [
+    ...["running", "prewash", "soaking", "cleaning"], // lg_thinq
+    ...["run", "wash", "ai_wash", "pre_wash"], // home_connect, smartthings
+    ...["in_use", "main_wash", "soak", "process_running"], // miele
+    "program_running", // miele
+    ...["cycle_washing", "cycle_soaking", "cycle_filling"], // whirlpool
+    ...["running_maincycle", "running_postcycle"], // whirlpool
+    "washing",
+  ],
+  rinsing: [
+    ...["rinsing", "softening", "add_drain"], // lg_thinq
+    ...["rinse", "ai_rinse", "cycle_rinsing"], // smartthings, whirlpool
+    ...["rinses", "interim_rinse", "final_rinse", "rinse_out_lint"], // miele
+  ],
+  spinning: [
+    ...["spinning", "spin", "ai_spin"], // lg_thinq, smartthings
+    ...["thermo_spin", "cycle_spinning"], // miele, whirlpool
+  ],
+  drying: [
+    ...["drying", "night_dry"], // lg_thinq
+    ...["air_wash", "timed_drying", "hygiene_drying", "warm_air"],
+  ],
+  steaming: [
+    ...["refreshing", "steam", "stay", "steam_softening"], // lg_thinq
+    ...["presteam", "sterilize"], // lg_thinq
+    ...["steam_smoothing", "steam_reduction", "disinfecting"], // miele
+    "freshen_up_and_moisten", // miele
+  ],
+  cooling: ["cool_down", "cooling", "cooling_down", "comfort_cooling"],
+  paused: [
+    ...["pause", "paused", "rinse_hold"],
+    ...["program_interrupted", "starch_stop"], // miele
+    ...["delay_paused", "smart_grid_pause"], // whirlpool
+  ],
+  done: [
+    ...["end", "complete", "done", "running_end", "cleaning_is_done"],
+    ...["wrinkle_care", "wrinkle_prevent", "anti_crease"],
+    ...["finish", "finished", "program_ended", "process_finished"],
+  ],
+  error: [
+    ...["error", "power_fail", "as_pop_up"], // lg_thinq
+    ...["actionrequired", "failure"], // home_connect, miele
+    ...["exception", "hard_stop_or_error", "power_failure"], // whirlpool
+  ],
+} as const satisfies Record<string, readonly string[]>;
+
+export type WasherPhase = keyof typeof PHASE_STATES;
+
+export const WASHER_PHASES = Object.keys(PHASE_STATES) as WasherPhase[];
+
+const PHASE_OF = new Map<string, WasherPhase>(
+  WASHER_PHASES.flatMap((phase) =>
+    PHASE_STATES[phase].map((state) => [state, phase] as const),
+  ),
+);
+
+/** Color of each phase; the others use the inactive color. */
+const PHASE_COLORS: Partial<Record<WasherPhase, string>> = {
+  delayed: "blue",
+  detecting: "blue",
+  washing: "blue",
+  rinsing: "cyan",
+  spinning: "blue",
+  drying: "orange",
+  steaming: "teal",
+  cooling: "light-blue",
+  paused: "warning",
+  done: "success",
+  error: "red",
+};
+
+/** Phases of a cycle that is under way: the ones with a time left. */
+const TIMED_PHASES: readonly WasherPhase[] = [
+  "detecting",
+  "washing",
+  "rinsing",
+  "spinning",
+  "drying",
+  "steaming",
+  "cooling",
+  "paused",
+];
+
+/** "Cool down", "cool-down" and "COOL_DOWN" are the same state. */
+const stateKey = (state: string): string =>
+  state
+    .trim()
+    .toLowerCase()
+    .replace(/[\s-]+/g, "_");
+
+/** Phase of a state the integrations use, if it is one. */
+const knownPhase = (stateObj: HassEntity): WasherPhase | undefined =>
+  // A binary sensor or a switch only says that the machine is working.
+  stateObj.state === "on" && computeDomain(stateObj.entity_id) !== "sensor"
+    ? "washing"
+    : PHASE_OF.get(stateKey(stateObj.state));
+
+/**
+ * Phase to draw: the one `washer_states` gives to the state, or the one of
+ * the integrations' states. A state nobody knows is a machine at rest.
+ */
+export const washerPhase = (
+  stateObj: HassEntity,
+  states?: Record<string, WasherPhase>,
+): WasherPhase => {
+  const { state } = stateObj;
+  const own = Object.entries(states ?? {}).find(
+    ([name]) => stateKey(name) === stateKey(state),
+  );
+  if (own) return own[1];
+  if (state === "unavailable" || state === "unknown") return "off";
+  return knownPhase(stateObj) ?? "ready";
+};
+
+/** CSS color of a phase. `color` replaces all but the one of an error. */
+export const washerColor = (
+  phase: WasherPhase,
+  color?: string,
+  colorOff?: string,
+): string => {
+  const name = PHASE_COLORS[phase];
+  if (!name) return colorOff ?? "var(--state-inactive-color)";
+  return color && phase !== "error" ? color : `var(--${name}-color)`;
+};
+
+const MINUTES: Record<string, number> = {
+  ms: 1 / 60000,
+  s: 1 / 60,
+  min: 1,
+  h: 60,
+  d: 1440,
+};
+
+/** The time left changes by itself: it is the time at which the cycle ends. */
+export const isEndTime = (timeObj: HassEntity | undefined): boolean =>
+  timeObj?.attributes.device_class === "timestamp";
+
+/**
+ * "2 h 16 min left", from a sensor with the end time or the duration that is
+ * left. The state of any other entity is shown as it is. Undefined when there
+ * is no cycle or no time left, so the header says when it changed.
+ */
+export const washerTimeLeft = (
+  hass: HomeAssistant,
+  phase: WasherPhase,
+  timeObj: HassEntity | undefined,
+  now = Date.now(),
+): string | undefined => {
+  if (!timeObj || !TIMED_PHASES.includes(phase)) return undefined;
+  const { state, attributes } = timeObj;
+  if (["unavailable", "unknown", ""].includes(state)) return undefined;
+  const unit = MINUTES[attributes.unit_of_measurement as string];
+  if (!isEndTime(timeObj) && !unit) return hass.formatEntityState(timeObj);
+  const left = Math.ceil(
+    isEndTime(timeObj)
+      ? (Date.parse(state) - now) / 60000
+      : // Not 31 minutes for 0.5 h, which is not exact in every unit.
+        Number((Number(state) * unit!).toFixed(3)),
+  );
+  if (!(left > 0)) return undefined;
+  if (left === 1) return localize(hass, "washer.minute_left");
+  const [hours, minutes] = [Math.floor(left / 60), left % 60];
+  const time = [hours && `${hours} h`, minutes && `${minutes} min`]
+    .filter(Boolean)
+    .join(" ");
+  return localize(hass, "washer.time_left", { time });
+};
+
+/** English states of the integrations that were asked for, by platform. */
+const english = new Map<
+  string,
+  Record<string, string> | Promise<Record<string, string>>
+>();
+
+/** Platform and translation key of the state, for an entity that has one. */
+const stateTranslation = (hass: HomeAssistant, stateObj: HassEntity) => {
+  const entry = hass.entities?.[stateObj.entity_id];
+  if (!entry?.platform || !entry.translation_key) return undefined;
+  const { platform, translation_key: key } = entry;
+  const domain = computeDomain(stateObj.entity_id);
+  return {
+    platform,
+    key: `component.${platform}.entity.${domain}.${key}.state.${stateObj.state}`,
+  };
+};
+
+/**
+ * Integrations are often not translated to the user's language, and Home
+ * Assistant gives the English state. To know it, ask once for the English
+ * ones. Resolves to true when there is something new to draw.
+ */
+export const loadEnglishStates = async (
+  hass: HomeAssistant,
+  stateObj: HassEntity,
+): Promise<boolean> => {
+  const platform = stateTranslation(hass, stateObj)?.platform;
+  if (!platform || !hasLanguage(hass)) return false;
+  let states = english.get(platform);
+  if (states && !(states instanceof Promise)) return false;
+  if (!states) {
+    states = hass
+      .callWS<{ resources: Record<string, string> }>({
+        type: "frontend/get_translations",
+        language: "en",
+        category: "entity",
+        integration: [platform],
+      })
+      .then(
+        ({ resources }) => resources,
+        () => ({}),
+      );
+    english.set(platform, states);
+  }
+  english.set(platform, await states);
+  return true;
+};
+
+/** Name the card gives to a state (or else, to its phase). */
+const ownName = (
+  hass: HomeAssistant,
+  stateObj: HassEntity,
+  phase: WasherPhase,
+): string =>
+  localize(
+    hass,
+    `washer.state.${stateKey(stateObj.state)}` as TranslationKey,
+  ) || localize(hass, `washer.phase.${phase}` as TranslationKey);
+
+/**
+ * Text of the state when Home Assistant has none in the user's language: it
+ * would show `cool_down`, or the English text. Undefined to leave its text.
+ */
+export const washerStateText = (
+  hass: HomeAssistant,
+  stateObj: HassEntity,
+): string | undefined => {
+  const phase = knownPhase(stateObj);
+  if (!phase) return undefined;
+  const text = hass.formatEntityState(stateObj);
+  if (text === stateObj.state) return ownName(hass, stateObj, phase);
+  if (!hasLanguage(hass)) return undefined;
+  const translation = stateTranslation(hass, stateObj);
+  const states = translation && english.get(translation.platform);
+  return states && !(states instanceof Promise)
+    ? states[translation.key] === text
+      ? ownName(hass, stateObj, phase)
+      : undefined
+    : undefined;
+};

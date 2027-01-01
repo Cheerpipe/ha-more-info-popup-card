@@ -209,6 +209,15 @@ export const stateCardOptions = (
       "show_clean_areas",
       control === "vacuum_status" && supportsCleanArea(stateObj),
     ],
+    [
+      "time_entity",
+      control === "washer" && showState && config.show_last_changed !== false,
+    ],
+    [
+      "washer_states",
+      control === "washer" &&
+        Object.keys(config.washer_states ?? {}).length > 0,
+    ],
     ["state_override", showState || BUTTON_TEXT_CONTROLS.includes(control)],
     ["icon", ICON_CONTROLS.includes(control)],
     ["icon_off", control === "toggle"],
@@ -308,6 +317,12 @@ const stateCardSchema = (
       { name: "show_cancel", selector: { boolean: {} } },
       { name: "show_clean_areas", selector: { boolean: {} } },
     ],
+  },
+  { name: "time_entity", selector: { entity: { domain: "sensor" } } },
+  {
+    name: "washer_states",
+    type: "constant",
+    value: Object.keys(config.washer_states ?? {}).join(", "),
   },
   { name: "state_override", selector: { text: {} } },
   {

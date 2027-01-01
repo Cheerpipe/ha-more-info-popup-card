@@ -9,6 +9,12 @@ const LANGUAGES: Record<string, Partial<Record<TranslationKey, string>>> = {
   es,
 };
 
+/** The card's own texts are in the user's language, and it is not English. */
+export const hasLanguage = (hass: HomeAssistant): boolean => {
+  const base = hass.language.split("-")[0]!;
+  return base !== "en" && base in LANGUAGES;
+};
+
 /**
  * Strings that exist in Home Assistant are always taken from `hass.localize`;
  * this only covers the card's own texts (mostly the editor).
