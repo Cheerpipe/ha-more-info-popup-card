@@ -104,6 +104,7 @@ export type CardActionHandler = HTMLElement & {
   hass?: HomeAssistant;
   lovelace?: Lovelace;
   index?: number;
+  __initialized?: boolean;
 };
 
 /**
@@ -117,5 +118,9 @@ export type CardActionHandler = HTMLElement & {
  */
 export const createCardActionHandler = (): CardActionHandler | undefined => {
   if (!sectionUsesPaths() || !customElements.get("hui-view")) return undefined;
-  return document.createElement("hui-view") as CardActionHandler;
+  const view = document.createElement("hui-view") as CardActionHandler;
+  // Set by the first render, which never comes. Without it, a copy does not
+  // replace what is already in the clipboard (HA's `@storage` decorator).
+  view.__initialized = true;
+  return view;
 };

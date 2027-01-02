@@ -950,6 +950,22 @@ export class MoreInfoPopupCardEditor extends LitElement {
     },
   };
 
+  /**
+   * `hui-grid-section` leaves a dragged card where it was dropped. Its cards
+   * are copies after every change, so that one stayed as a ghost if it was
+   * dropped in the last place. Put back by `ha-sortable`, before the grid is
+   * drawn with the new order, it goes away with the rest.
+   */
+  private _rollbackDrag = {
+    capture: true,
+    handleEvent: (ev: Event) => {
+      const sortable = ev
+        .composedPath()
+        .find((el) => (el as Partial<Element>).localName === "ha-sortable");
+      if (sortable) Object.assign(sortable, { rollback: true });
+    },
+  };
+
   /** Removes a card from the grid, with an undo notice. */
   private _removeCard(
     zone: ZoneId,
@@ -2312,6 +2328,7 @@ export class MoreInfoPopupCardEditor extends LitElement {
         @ll-copy-card=${this._interceptCardAction}
         @ll-cut-card=${this._interceptCardAction}
         @ll-paste-card=${this._interceptCardAction}
+        @pointerdown=${this._rollbackDrag}
       >
         ${this._sections.get(zone)}
       </div>
